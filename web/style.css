@@ -6,11 +6,11 @@ body{background:#17212b;color:#fff;user-select:none;overscroll-behavior:none}
 #viewer,#scene,#shade,#scene>*{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
 #viewer{position:fixed}
 #scene{cursor:grab;touch-action:none}
-#scene:active{cursor:grabbing}.preview #scene{cursor:pointer}
+#scene:active{cursor:grabbing}
 #poster{object-fit:cover;object-position:50% 48%;transition:opacity .4s}
 #scene canvas{opacity:0;transition:opacity .45s}
 #scene canvas.active{opacity:1}
-#shade{pointer-events:none;background:linear-gradient(180deg,#091729b0,transparent 24%,transparent 53%,#07121d3b 63%,#08131ec9 93%,#08131eef),linear-gradient(32deg,#07142275,transparent 35%)}
+#shade{pointer-events:none}
 button,input,select,textarea{color:inherit;font:inherit;outline-offset:4px}
 button,i{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-style:normal}
 button{background:none;cursor:pointer;padding:0;border:none;transition:background .18s,transform .18s,color .18s}
@@ -23,14 +23,14 @@ header>*{pointer-events:auto}
 .brand img{width:54px;filter:drop-shadow(0 1px 4px #1115)}
 .brand strong{display:block;font:700 1.48rem/1.22 var(--serif);letter-spacing:.17em}
 .brand small{display:block;margin-top:4px;font-size:.79rem;letter-spacing:.41em;font-weight:500}
-.nav,.tools,.place h1,#mode,#places,#dock,#hint,.actions{display:flex;align-items:center}
+.nav,.tools,#mode,#places,#dock,#hint,.actions{display:flex;align-items:center}
 .nav{background:#0b1a2c88;border:1px solid #ffffff47;box-shadow:0 4px 22px #07122317;backdrop-filter:blur(20px);padding:5px;border-radius:40px;gap:3px}
 .nav button,.upload,.actions button,#switch{height:41px;font-size:.95rem;border-radius:32px;letter-spacing:.045em;padding:0 20px;font-weight:550;white-space:nowrap}
 .nav button:hover{background:#ffffff1f}
 .nav button[aria-current]{background:#fffdf7;color:var(--ink);font-weight:650;box-shadow:0 2px 6px #0915252b}
 .nav svg{width:18px;height:18px}
 .upload{justify-self:end;height:46px;padding:0 21px;color:var(--ink);background:var(--gold);font-weight:660}
-.upload:hover,#enter:hover,#switch:hover{background:#ffebbf}
+.upload:hover,#switch:hover{background:#ffebbf}
 #hint,#progress,#toast{position:absolute;left:50%;transform:translateX(-50%);pointer-events:none;font-size:.9rem;letter-spacing:.04em;text-shadow:0 1px 6px #0008;width:max-content;max-width:92%;z-index:6}
 #hint{gap:9px;bottom:calc(var(--base) + clamp(155px,10vw,197px));transition:opacity .6s;padding:8px 15px;border-radius:24px;background:#12212db3;backdrop-filter:blur(7px)}
 #hint svg{height:18px;width:18px}
