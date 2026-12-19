@@ -135,7 +135,7 @@ function display(){
   $('timeToggle').hidden=$('labels').hidden=$('topview').hidden=flat;
   $('times').hidden=true;
   $('enter').setAttribute('aria-pressed',String(ground||flat));
-  label('enter',flat?svg('pano')+'全景模式':ground?svg('cube')+'返回鸟瞰':glyph('walk')+'地面漫游');
+  label('enter',flat?svg('cube')+'尝试 3D':ground?svg('cube')+'返回鸟瞰':glyph('walk')+'地面漫游');
   label('topview',svg('focus')+(mode==='top'?'透视':'俯瞰'));
   $('where').textContent=s.name;$('describe').textContent=s.info;
   $('mode').textContent=(flat?'360° 全景':s.zone)+'　/　'+String(index+1).padStart(2,'0');
@@ -203,6 +203,8 @@ function focus(i){
   if(i===8)return overview();
   const [x,y,z,r,a,b]=spots[i];
   const aspect=innerWidth/innerHeight;
+  // The south street is bounded by residential blocks beyond z=195.
+  if(i===0)return orbit(x,y,z,51,a,b,aspect<.78?66:50);
   return orbit(x,y,z,r*Math.max(1,Math.min(1.8,.9/aspect)),a,b,50);
 }
 function fromFrame([x,y,z,dx,dy,dz,fov]){
@@ -244,12 +246,13 @@ function transition(next,duration=960){
 function visit(i,view=null,walk=false,keepZone=false){
   if(!tour||engine==='loading')return;
   resetInput();touring=playing=false;
+  $('hint').classList.remove('fade');
   if(!keepZone&&sites[i].zone!==zone)zone='总览';
   index=i;infoOpen=!walk&&index!==8&&!view;
   mode=walk?'walk':'orbit';
   if(small()&&!keepZone)directory(false);
   if(engine==='pano'){
-    pose=initial(i);fetchPano(i);
+    mode='pano';pose=initial(i);fetchPano(i);
   }else if(view&&['x','y','z','yaw','pitch','fov'].every(k=>Number.isFinite(view[k]))&&view.y>0&&view.y<=1200&&Math.abs(view.x)<1200&&Math.abs(view.z)<1200&&Math.abs(view.pitch)<1.58&&view.fov>=16&&view.fov<110){
     mode=view.y<8?'walk':'orbit';
     transition({...view,range:mode==='walk'?0:Math.min(1080,view.y/Math.max(.18,-Math.sin(view.pitch)))});
@@ -288,7 +291,7 @@ function tick(now){
   last=now;
   if(playing){
     elapsed=Math.min(60,elapsed+dt);sample(elapsed);
-    if(elapsed>=60){visit(8);return}
+    if(elapsed>=60){directory(!small());visit(8);return}
   }
   if(flight){
     flight.time+=dt*1000;
@@ -310,7 +313,7 @@ function tourView(i,t){
   const [x,y,z]=center(base);
   let r=base.range*(i===8?1:.89-.095*t);
   let pitch=base.pitch+.05*(t-.5);
-  if(i===0){r*=.77;pitch=-.16}
+  if(i===0){r=44-5*t;pitch=-.16}
   if(i===2){r*=.74;pitch=-.085}
   if(i===3){pitch=-.73;r*=1.19}
   return orbit(x,y,z,r,base.yaw+side*(t-.5)*.51,pitch,base.fov);
@@ -615,7 +618,10 @@ function pause(){
   resetInput();if(playing)togglePlay();$('hint').classList.add('fade');
 }
 window.campus={
-  spot(){return {place:stages[index],pose:engine==='3d'&&pose?{...pose}:null}},
+  spot(){
+    const camera=flight?.b??pose;
+    return {place:stages[index],pose:engine==='3d'&&camera?{...camera}:null};
+  },
   pause,say,draw,
   async visit(place,view=null){
     const i=stages.indexOf(place);if(i<0)return;

@@ -164,7 +164,8 @@ function daylight(scene,sky,renderer,lightweight){
   setHour(14);
   function positionSky(position){
     dome.position.copy(position);
-    scene.fog.density=T.MathUtils.lerp(groundHaze,.0006,T.MathUtils.smoothstep(position.y,12,125));
+    const haze=T.MathUtils.lerp(groundHaze,.0006,T.MathUtils.smoothstep(position.y,12,125));
+    scene.fog.density=T.MathUtils.lerp(haze,.00032,T.MathUtils.smoothstep(position.y,370,850));
   }
   return {positionSky,setHour};
 }

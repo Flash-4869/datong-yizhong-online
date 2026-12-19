@@ -153,7 +153,11 @@ function album(){
   if(!photos.admin&&location.hostname.endsWith('.chatgpt.site')){
     const a=document.createElement('a');
     a.href='/signin-with-chatgpt?returnTo=%2F%3Freview';a.target='_top';
-    a.className='moderator';a.textContent='管理员登录';content.append(a);
+    a.className='moderator';a.textContent='管理员登录';
+    if(new URLSearchParams(location.search).has('review')){
+      a.textContent='用 ChatGPT 登录审核照片';a.classList.add('access');
+      content.prepend(a);
+    }else content.append(a);
   }
 }
 function filtered(){
