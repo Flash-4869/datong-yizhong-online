@@ -1,0 +1,1 @@
+{"name":"datong-yizhong","version":"0.1.0","private":true,"type":"module","scripts":{"dev":"node scripts/develop.mjs","test":"node --test server/api.test.mjs tests/*.mjs","preflight":"node scripts/publish.mjs"},"engines":{"node":">=22.13"}}

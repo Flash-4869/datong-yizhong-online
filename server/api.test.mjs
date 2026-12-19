@@ -1,0 +1,183 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mockStorage } from './mock-storage.mjs';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { api } from './api.js';
+
+const read = path => readFileSync(new URL(path,import.meta.url));
+const jpeg = read('../web/thumb/gate.jpg');
+const panorama = read('../web/pano-court.jpg');
+const base = 'https://archive.example.chatgpt.site';
+const pages = 'https://example.github.io';
+const owner = {'X-Device-Key':'a'.repeat(64)};
+const other = {'X-Device-Key':'b'.repeat(64)};
+const moderator = {'oai-authenticated-user-email':'review@example.test'};
+const pose = {x:1,y:3,z:78,pitch:0.4,yaw:-1.3,fov:55};
+
+function fixture() {
+  const {env,sql,objects} = mockStorage();
+  function call(path,headers={},method='GET',body) {
+    return api(new Request(base+'/api/'+path,{headers,method,body}),env);
+  }
+  function send(image=jpeg,fields={},headers=owner) {
+    const form = new FormData();
+    form.append('image',new Blob([image],{type:'image/jpeg'}),'never-preserve-filename.jpg');
+    for(const [k,v] of Object.entries({place:'gate',direction:'front',consent:'1',...fields})) form.append(k,v);
+    return call('photos',headers,'POST',form);
+  }
+  function status(id,status,headers=moderator,reviewNote) {
+    return call('photos/'+id+'/status',{...headers,'Content-Type':'application/json'},'POST',
+      JSON.stringify({status,reviewNote}));
+  }
+  return {call,send,status,objects,sql,env};
+}
+
+test('JPEG upload strips EXIF and trailing metadata, binds device and hides unapproved photos',async()=>{
+  const {call,send,objects}=fixture();
+  const marker = Buffer.from([255,225,0,11,...Buffer.from('ExifGPS42')]);
+  const raw=Buffer.concat([jpeg.subarray(0,2),marker,jpeg.subarray(2),marker]);
+  const submitted = await send(raw,{year:2019,note:'窗框颜色',pose:JSON.stringify({...pose,unneeded:42})});
+  assert.equal(submitted.status,201);
+  const {item}=await submitted.json();
+  assert.equal(item.status,'pending');
+  assert.equal(item.public,false);
+  assert.equal(item.allowPublic,false);
+  assert.equal(item.year,2019);
+  assert.deepEqual(item.pose,pose);
+  assert.equal(item.width,300);
+  assert.equal(item.height,180);
+  assert.equal(objects.size,1);
+  assert.deepEqual((await (await call('photos')).json()).items,[]);
+  assert.equal((await call('photos?scope=mine')).status,401);
+  const mine = await (await call('photos?scope=mine',owner)).json();
+  assert.deepEqual(mine.items,[item]);
+  assert(!JSON.stringify(mine).includes(owner['X-Device-Key']));
+  assert(!JSON.stringify(mine).includes('owner_hash'));
+  assert.deepEqual((await (await call('photos?scope=mine',other)).json()).items,[]);
+  const url='photos/'+item.id+'/image';
+  for(const who of [{},other])assert.equal((await call(url,who)).status,404);
+  for(const who of [moderator,owner]){
+    const response = await call(url,who);
+    assert.equal(response.status,200);
+    assert.equal(response.headers.get('Content-Type'),'image/jpeg');
+    assert.match(response.headers.get('Cache-Control'),/no-store/);
+    const sanitized=Buffer.from(await response.arrayBuffer());
+    assert(!sanitized.includes('ExifGPS42'));
+    assert.equal(createHash('sha256').update(sanitized).digest('hex'),item.sha256);
+  }
+  const dup=await send(jpeg);
+  assert.equal(dup.status,409);
+  assert.equal((await dup.json()).code,'duplicate');
+  assert.equal(objects.size,1);
+  assert.equal((await send(jpeg,{},other)).status,201);
+});
+
+test('review is gated, opt-in is binding, publication hides moderator notes, withdrawal erases blob',async()=>{
+  const {call,send,status,objects}=fixture();
+  const a=(await (await send()).json()).item;
+  const b=(await (await send(panorama,{allowPublic:'1'})).json()).item;
+  assert.equal((await call('photos?scope=review',owner)).status,403);
+  assert.equal((await status(a.id,'published')).status,409);
+  assert.equal((await status(b.id,'published',owner)).status,403);
+  assert.equal((await status(b.id,'unexpected')).status,400);
+  assert.equal((await status(b.id,'approved')).status,200);
+  assert.equal((await call('photos/'+b.id+'/image')).status,404);
+  assert.equal((await status(b.id,'published',moderator,'待复核')).status,200);
+  const pub = await (await call('photos?scope=public')).json();
+  assert.equal(pub.items.length,1);
+  assert.equal(pub.items[0].reviewNote,'');
+  assert.equal(pub.items[0].id,b.id);
+  assert.equal((await call('photos/'+b.id+'/image')).status,200);
+  const used=(await (await status(b.id,'used')).json()).item;
+  assert.equal(used.public,true);
+  assert.equal(used.reviewNote,'待复核');
+  assert.equal((await status(b.id,'rejected')).status,200);
+  assert.equal((await call('photos/'+b.id+'/image')).status,404);
+  assert.equal((await call('photos/'+b.id,other,'DELETE')).status,404);
+  assert.equal((await call('photos/'+b.id,owner,'DELETE')).status,200);
+  assert.equal((await call('photos/'+b.id+'/image',owner)).status,404);
+  assert.equal((await call('photos/'+a.id,moderator,'DELETE')).status,200);
+  assert.equal(objects.size,0);
+});
+
+test('CORS restricts origins and never gives Pages the signed-in Sites identity',async()=>{
+  const {call,env,send}=fixture();
+  assert.deepEqual(await (await call('session',moderator)).json(),{admin:true});
+  const cross={Origin:pages,...moderator};
+  const preflight=await call('photos',cross,'OPTIONS');
+  assert.equal(preflight.status,204);
+  assert.equal(preflight.headers.get('Access-Control-Allow-Origin'),pages);
+  assert(!preflight.headers.has('Access-Control-Allow-Credentials'));
+  assert(!preflight.headers.get('Access-Control-Allow-Headers').includes('oai-'));
+  assert.equal((await call('photos?scope=review',cross)).status,403);
+  assert.equal((await send(jpeg,{}, {Origin:pages,...owner})).status,201);
+  for(const origin of ['null',pages+'.untrusted.test','https://untrusted.test']){
+    const r=await call('session',{Origin:origin,...moderator});
+    assert.equal(r.status,403);
+    assert(!r.headers.has('Access-Control-Allow-Origin'));
+  }
+  delete env.MODERATOR_EMAIL;
+  assert.equal((await (await call('session',moderator)).json()).admin,false);
+  env.ADMIN_KEY='too-short';
+  assert.equal((await (await call('session',{'X-Admin-Key':env.ADMIN_KEY})).json()).admin,false);
+  env.ADMIN_KEY=crypto.randomUUID();
+  assert.equal((await (await call('session',{'X-Admin-Key':env.ADMIN_KEY})).json()).admin,true);
+});
+
+test('invalid bodies, dimensions, permissions and consent fail closed',async()=>{
+  const {call,send,objects}=fixture();
+  assert.equal((await send(jpeg,{},{})).status,401);
+  assert.equal((await send(jpeg,{}, {'X-Device-Key':'invalid'})).status,401);
+  for(const fields of [{consent:0},{allowPublic:2},{place:'unknown'},{year:1800},{year:2100},
+    {note:'x'.repeat(301)},{direction:'bad'},{pose:'invalid'},{pose:'{}'}]){
+    assert.equal((await send(jpeg,fields)).status,400);
+  }
+  assert.equal((await send(new Uint8Array(3*1024*1024+1))).status,413);
+  assert.equal((await send(new Uint8Array(4*1024*1024))).status,413);
+  for(const invalid of [jpeg.subarray(0,100),jpeg.subarray(0,-12),Buffer.from('<svg/>'),Buffer.from([255,216,255,217])]){
+    assert.equal((await send(invalid)).status,400);
+  }
+  const huge = Buffer.from(jpeg);
+  const sof = Math.max(huge.indexOf(Buffer.from([255,192])),huge.indexOf(Buffer.from([255,194])));
+  assert(sof>0);
+  huge.writeUInt16BE(9000,sof+5);
+  assert.equal((await send(huge)).status,413);
+  for(const path of ['photos?limit=101','photos?cursor=--','photos?scope=all'])assert.equal((await call(path)).status,400);
+  assert.equal(objects.size,0);
+});
+
+test('cursor pagination is stable and duplicate submissions are atomic',async()=>{
+  const {call,send,objects}=fixture();
+  const concurrent=await Promise.all([send(),send(),send()]);
+  assert.deepEqual(concurrent.map(r=>r.status).sort(),[201,409,409]);
+  assert.equal(objects.size,1);
+  const second=(await (await send(panorama)).json()).item;
+  const list=await (await call('photos?scope=mine&limit=1',owner)).json();
+  assert.equal(list.items[0].id,second.id);
+  assert(list.nextCursor);
+  const next=await (await call('photos?scope=mine&limit=1&cursor='+list.nextCursor,owner)).json();
+  assert.equal(next.items.length,1);
+  assert.notEqual(next.items[0].id,second.id);
+  assert.equal(next.nextCursor,null);
+});
+
+test('rolling device and global quotas precede storage and expire',async()=>{
+  const {send,sql,objects}=fixture();
+  const hash=createHash('sha256').update(owner['X-Device-Key']).digest('hex');
+  const reserve=sql.prepare('INSERT INTO photo_slots(at_ms,owner_hash) VALUES (?,?)');
+  for(let n=0;n<20;n++)reserve.run(Date.now(),hash);
+  assert.equal((await send()).status,429);
+  for(let n=0;n<180;n++)reserve.run(Date.now(),hash);
+  assert.equal((await send(jpeg,{},other)).status,429);
+  assert.equal(objects.size,0);
+  sql.exec('UPDATE photo_slots SET at_ms=1');
+  assert.equal((await send()).status,201);
+});
+
+test('database errors after storage do not leave image objects',async()=>{
+  const {send,sql,objects}=fixture();
+  sql.exec("CREATE TRIGGER noinsert BEFORE INSERT ON photos BEGIN SELECT RAISE(ABORT, 'failure'); END;");
+  assert.equal((await send()).status,503);
+  assert.equal(objects.size,0);
+});

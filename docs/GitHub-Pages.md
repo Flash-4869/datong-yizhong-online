@@ -1,0 +1,21 @@
+# 发布与维护
+
+[线上校园](https://flash-4869.github.io/datong-yizhong-online/) 使用 GitHub Pages 的分支发布方式。仓库的 **Settings → Pages → Deploy from a branch** 选择 `gh-pages` 和 `/ (root)`。`main` 保存全部源码，`gh-pages` 只保存 `web/` 内容。照片、Blender 原件和管理凭证都在仓库以外。
+
+## 在本项目更新网页
+
+1. 克隆 `main` 分支，在 `web/` 修改。推荐 Node.js 22.13 或更新版本。用 `npm run dev` 检查三维与全景，用 `npm test` 测试照片流程。
+2. 使用 `npm run preflight` 核对文件名单。运行 `git status` 和 `git diff` 检查修改，确认所有提交均可公开，没有原始投稿、个人身份信息和密钥。把需要发布的更改提交至本地 `main`。
+3. 使用有推送权限的 GitHub 账户并设置 Git 提交身份。运行 `node scripts/publish.mjs --publish`。该命令只支持原项目 HTTPS 远程地址，不强推。它把 `main` 的源码及 `web/` 对应的静态网页一起推送。若远端主分支已变化，请先拉取核对并合并。
+4. 在 [Actions](https://github.com/Flash-4869/datong-yizhong-online/actions) 核对 Pages 构建，确认线上首页、模型、全景及照片接口均正常。若仅改了服务端文件，需单独部署服务端。
+
+## 照片服务
+
+使用支持静态资源与 Cloudflare Worker 的 Sites。打包 `server/worker.js` 为 ESM，放入 `dist/server/index.js`，将 `web/` 复制到 `dist/client/`。归档根保留 `drizzle/` 迁移和站点自己的 `.openai/hosting.json`。存储绑定为 D1 的 `DB` 和 R2 的 `BUCKET`。已应用的 SQL 文件应保留，新的表结构调整追加迁移。
+
+- `PAGES_ORIGIN` 为允许的网页来源，本项目为 `https://flash-4869.github.io`。公开前端在 `web/config.js` 设置照片服务的完整 HTTPS 来源，无路径。只有该项目的 Pages 网页跨域请求此服务，开发版和 Sites 版访问各自的同源接口。
+- 审核人员在照片服务网站完成 ChatGPT 登录，再进入「影像档案 → 照片审核」。仅在 Sites 注入可信身份的环境中配置 `MODERATOR_EMAIL`。该值仅存于服务端。其他部署平台不能信任用户传入的同名头，需自行接入身份认证。独立维护工具可选用服务端机密 `ADMIN_KEY`，网页中不保存此值。
+- 投稿限制为单设备每日最多 20 张、全站每日 200 张、相册总数 2000 张。公开相册只展示单独授权且审核通过的照片。处理已撤回投稿时也要清理曾导出的内部副本。
+- 私有或离线服务不可达时请检查页面是否提示「本机草稿模式」。草稿只存在当前浏览器，恢复后需手动提交。
+
+另建分支或派生项目请调整发布脚本中的仓库名、页面地址及前后端来源，使用自己的存储和服务账号。参考 [GitHub Pages 发布设置](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)。

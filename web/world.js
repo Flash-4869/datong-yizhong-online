@@ -1,0 +1,267 @@
+import {alignSurfaces} from './surfaces.js';
+import * as T from './three.js';
+
+const readJSON=async url=> (await fetch(url)).json();
+const loader=new T.TextureLoader();
+async function texture(path){
+  const t=await loader.loadAsync(path);
+  t.colorSpace=T.SRGBColorSpace;
+  return t;
+}
+async function surroundings(scene,[trees,houses]){
+  const levels={tree:.69,broad:.68,poplar:.61,pine:.47,autumn:.68,red:.62,shrub:.62,grass:.45};
+  const actor=new T.Object3D();
+  await Promise.all(Object.entries(levels).map(async ([kind,level])=>{
+    const group=trees.filter(t=>t[0]===kind);
+    await Promise.all([true,false].map(async top=>{
+      const map=await texture('./plants/'+kind+(top?'-top':'')+'.webp');
+      const mat=new T.MeshBasicMaterial({map,side:T.DoubleSide,alphaTest:top?.34:.24,toneMapped:false});
+      const geo=new T.PlaneGeometry();
+      if(top) geo.rotateX(-Math.PI/2);else geo.translate(0,.5,0);
+      const obj=new T.InstancedMesh(geo,mat,group.length*(top?1:2));
+      let i=0;
+      for(const [,x,y,z,w,h] of group){
+        actor.position.set(x,y+(top?level:-.013)*h,z);
+        actor.rotation.y=(x+z)*17.33;
+        actor.scale.set(w,h,w);
+        actor.updateMatrix(); obj.setMatrixAt(i++,actor.matrix);
+        if(!top){
+          actor.rotation.y+=Math.PI*.5;
+          actor.updateMatrix(); obj.setMatrixAt(i++,actor.matrix);
+        }
+      }
+      obj.castShadow=kind!=='grass';
+      scene.add(obj);
+    }));
+  }));
+  // Distant residential facades follow the footprints and heights in the source.
+  const canvas=document.createElement('canvas');
+  canvas.width=128; canvas.height=96;
+  const ctx=canvas.getContext('2d');
+  ctx.fillStyle='#d9d6ce'; ctx.fillRect(0,0,128,96);
+  ctx.fillStyle='#b7b2ab'; ctx.fillRect(0,87,128,9);
+  for(let i=0;i<2;i++){
+    const x=8+i*60;
+    ctx.fillStyle='#c1bcb9'; ctx.fillRect(x,12,48,64);
+    ctx.fillStyle='#667885'; ctx.fillRect(x+3,16,42,53);
+    ctx.fillStyle='#9ca3a8';ctx.fillRect(x+5,20,16,45);
+    ctx.fillStyle='#d0cfca';ctx.fillRect(x+22,16,3,53);
+  }
+  const wall=new T.CanvasTexture(canvas);
+  wall.colorSpace=T.SRGBColorSpace;wall.wrapS=wall.wrapT=T.RepeatWrapping;
+  const walls=new T.MeshLambertMaterial({map:wall});
+  const roof=new T.MeshLambertMaterial({color:0xb2b2b1});
+  const sides=[],tops=[];
+  houses.forEach(([x,y,z,w,h,l])=>{
+    const g=new T.BoxGeometry(w,h,l);
+    g.translate(x,y,z);
+    const uv=g.attributes.uv;
+    for(let i=0;i<24;i++){
+      uv.setXY(i,uv.getX(i)*Math.round((i<8?l:w)/6),uv.getY(i)*Math.round(h/3.15));
+    }
+    const ix=g.index.array;
+    const top=g.clone();
+    top.setIndex(Array.from(ix.slice(12,18)));tops.push(top);
+    g.setIndex([...ix.slice(0,12),...ix.slice(24)]);sides.push(g);
+  });
+  for(const [geom,mat] of [[sides,walls],[tops,roof]]){
+    const group=new T.Mesh(T.mergeGeometries(geom),mat);
+    scene.add(group);
+  }
+  const ground=new T.Mesh(new T.PlaneGeometry(3400,3400),new T.MeshLambertMaterial({color:0x9c9d87}));
+  ground.rotation.x=-Math.PI/2;ground.position.y=-.44;ground.receiveShadow=true;
+  scene.add(ground);
+}
+async function walkMap(){
+  const im=new Image();
+  im.src='./walk.png';await im.decode();
+  const sheet=document.createElement('canvas');
+  sheet.width=im.width;sheet.height=im.height;
+  const ctx=sheet.getContext('2d');
+  ctx.drawImage(im,0,0);const pixels=ctx.getImageData(0,0,im.width,im.height).data;
+  return (x,z)=> Math.abs(x)<188 && Math.abs(z)<182 && pixels[4*(Math.floor(x*4+800)+1600*Math.floor(z*4+800))]===0;
+}
+
+// Keep the original HDR lighting direction at 14:00. Other hours are a visual
+// approximation, with the sunlight entering from the east in the morning.
+function daylight(scene,sky,renderer,lightweight){
+  const domeGeometry=new T.SphereGeometry(1400,48,32);
+  const uv=domeGeometry.attributes.uv;
+  for(let i=0;i<uv.count;i++)uv.setX(i,1-uv.getX(i));
+  const dome=new T.Mesh(domeGeometry,new T.MeshBasicMaterial({
+    map:sky,side:T.BackSide,depthWrite:false,fog:false
+  }));
+  dome.renderOrder=1000;
+  dome.frustumCulled=false;
+  scene.add(dome);
+  // A separate texture wrapper shares the sky pixels without changing the
+  // ordinary UV mapping on the dome. Render the reflections once.
+  const reflection=sky.clone();
+  reflection.mapping=T.EquirectangularReflectionMapping;
+  scene.environment=reflection;
+  const sun=new T.DirectionalLight();
+  const hemi=new T.HemisphereLight();
+  scene.add(sun,hemi);
+  renderer.shadowMap.enabled=true;
+  renderer.shadowMap.type=lightweight?T.PCFShadowMap:T.PCFSoftShadowMap;
+  renderer.shadowMap.autoUpdate=false;
+  sun.castShadow=true;
+  const shadowSize=Math.min(renderer.capabilities.maxTextureSize,lightweight?2048:4096);
+  sun.shadow.mapSize.set(shadowSize,shadowSize);
+  Object.assign(sun.shadow.camera,{left:-234,right:234,top:164,bottom:-148,near:30,far:850});
+  sun.shadow.camera.updateProjectionMatrix();
+  sun.shadow.bias=-.000025;
+  sun.shadow.normalBias=lightweight?.105:.065;
+
+  // Keep each pane's original material split to vary brightness room by room.
+  const panes={window:.46,window2:.04,window3:.72,glass:.23,
+    '#7a8587':.035,'#687780':.31,'#7e8f94':.14,'#8099b5':.24};
+  const lit=[],leaves=[];
+  scene.traverse(obj=>{
+    if(!obj.isMesh)return;
+    const m=obj.material;
+    if(obj.isInstancedMesh)leaves.push(m);
+    if(Object.hasOwn(panes,m.name)){
+      m.emissive.setHex(m.name==='window3'?0xffd49b:0xffb970);
+      lit.push([m,panes[m.name],0]);
+    }else if(m.name==='gold'){
+      lit.push([m,.85,m.emissiveIntensity]);
+    }else if(m.name==='#e8dabb'){
+      m.emissive.setHex(0xf5c984);
+      lit.push([m,.85,0]);
+    }
+  });
+  const tint=(color,first,second,k)=>color.setHex(first).lerp(new T.Color(second),k);
+  let previous,groundHaze;
+  function setHour(value){
+    const hour=T.MathUtils.clamp(Number(value),0,24);
+    if(!Number.isFinite(hour)||previous===hour)return;
+    previous=hour;
+    const phase=(hour-12)*Math.PI/12;
+    const height=Math.cos(phase);
+    const day=T.MathUtils.smoothstep(height,-.36,.28);
+    const sunUp=T.MathUtils.smoothstep(height,-.045,.56);
+    const warm=T.MathUtils.smoothstep(height,-.31,.04)*(1-T.MathUtils.smoothstep(height,.04,.61));
+    const lamps=1-T.MathUtils.smoothstep(height,-.23,.17);
+    const azimuth=phase+.332*Math.sin(phase*2);
+    const elevation=.13+.40*Math.max(0,height);
+    const distance=400*Math.cos(elevation);
+    sun.position.set(-Math.sin(azimuth)*distance,400*Math.sin(elevation),Math.cos(azimuth)*distance);
+    sun.intensity=2.62*sunUp+.85*warm;
+    tint(sun.color,0xffdfbd,0xff863c,warm);
+    hemi.intensity=.25+.94*day;
+    tint(hemi.color,0x7699ee,0xe5efff,day);
+    tint(hemi.groundColor,0x70648e,0xf1e4d4,day);
+    scene.environmentIntensity=.033+.70*day;
+    tint(scene.fog.color,0x182b50,0xc7d6e2,day).lerp(new T.Color(0xf7a47b),warm*.70);
+    groundHaze=.00164+.00063*(1-day);
+    dome.rotation.y=.815-azimuth;
+    tint(dome.material.color,0x253d65,0xffffff,day).lerp(new T.Color(0xffae84),warm*.89);
+    for(const [m,power,base] of lit)m.emissiveIntensity=base+power*lamps;
+    for(const m of leaves)tint(m.color,0x41527d,0xffffff,day).lerp(new T.Color(0xffbd97),warm*.75);
+    renderer.shadowMap.needsUpdate=sun.intensity>0;
+  }
+  setHour(14);
+  function positionSky(position){
+    dome.position.copy(position);
+    scene.fog.density=T.MathUtils.lerp(groundHaze,.0006,T.MathUtils.smoothstep(position.y,12,125));
+  }
+  return {positionSky,setHour};
+}
+
+export async function makeWorld(canvas,onProgress){
+  const gl=canvas.getContext('webgl2',{antialias:!matchMedia('(pointer:coarse)').matches,alpha:false,powerPreference:'high-performance'});
+  if(!gl)throw new Error('WebGL 2 unavailable');
+  const diagnostic=gl.getExtension('WEBGL_debug_renderer_info');
+  const software=diagnostic&&/swiftshader|llvmpipe|software/i.test(gl.getParameter(diagnostic.UNMASKED_RENDERER_WEBGL));
+  const lightweight=software||globalThis.matchMedia?.('(pointer: coarse)').matches||
+    globalThis.navigator?.hardwareConcurrency<=4;
+  const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:!lightweight,alpha:false,powerPreference:'high-performance'});
+  const scene=new T.Scene(), camera=new T.PerspectiveCamera(48,1,.16,1800);
+  scene.fog=new T.FogExp2(0xc5d0da,.00205);
+  const texCache=new Map();
+  const glb=new T.GLTFLoader().setMeshoptDecoder(T.MeshoptDecoder);
+  const [gltf,sky,materials,free]=await Promise.all([
+    glb.loadAsync('./campus.glb',e=>onProgress(Math.round(80*Math.min(1,e.loaded/(e.total||6790364))))),
+    texture('./sky.jpg'),readJSON('./maps.json'),walkMap(),
+    readJSON('./surround.json').then(data=>surroundings(scene,data))
+  ]);
+  onProgress(85);
+  const pending=[];
+  gltf.scene.traverse(o=>{
+    if(!o.isMesh)return;
+    const m=o.material, key=m.name;
+    o.castShadow=o.receiveShadow=true;
+    o.matrixAutoUpdate=false;o.updateMatrix();
+    if(materials[key] && o.geometry.attributes.uv){
+      const [file,color]=materials[key];
+      if(!texCache.has(file))texCache.set(file,texture('./tex/'+file).then(t=>{
+        t.flipY=false;t.wrapS=t.wrapT=T.RepeatWrapping;
+        t.anisotropy=lightweight?2:4;return t;
+      }));
+      pending.push(texCache.get(file).then(t=>{m.map=t;m.color.fromArray(color);m.needsUpdate=true;}));
+    }
+    if(key.startsWith('window')||key==='glass'||key.startsWith('awning')){
+      m.metalness=.46;m.roughness=.23;m.envMapIntensity=.58;
+      m.color.multiplyScalar(1.18);
+    }
+    if(key==='gold'){m.metalness=.35;m.emissive.setHex(0x553507)}
+    if(key==='silver'||key==='frame')m.metalness=.42;
+    if(key.startsWith('#')||key==='gold'||key==='frame'||key==='metal')m.side=T.DoubleSide;
+    if(['track','court','turf','turf2'].includes(key))m.side=T.DoubleSide;
+  });
+  await Promise.all(pending);
+  scene.add(gltf.scene);
+  if(software){
+    gltf.scene.traverse(o=>{
+      if(!o.isMesh)return;
+      const m=o.material;
+      o.material=new T.MeshLambertMaterial({name:m.name,map:m.map,color:m.color,side:m.side,
+        transparent:m.transparent,opacity:m.opacity,alphaTest:m.alphaTest,emissive:m.emissive});
+    });
+  }
+  alignSurfaces(gltf.scene);
+  const {positionSky,setHour}=daylight(scene,sky,renderer,lightweight);
+  onProgress(95);
+  if(software){renderer.shadowMap.enabled=false;scene.environment=null}
+  let lastW=0,lastH=0;
+  const bounds={x:0,y:0,width:0,height:0};
+  const caster=new T.Raycaster(),mouse=new T.Vector2(),ndc=new T.Vector3();
+  function hit(clientX,clientY){
+    const {x,y,width,height}=bounds;
+    if(!width||!height)return null;
+    mouse.set((clientX-x)/width*2-1,1-(clientY-y)/height*2);
+    if(Math.abs(mouse.x)>1||Math.abs(mouse.y)>1)return null;
+    caster.setFromCamera(mouse,camera);
+    const pick=caster.intersectObject(gltf.scene,true)[0];
+    if(!pick)return null;
+    const p=pick.point;
+    return {x:p.x,y:p.y,z:p.z};
+  }
+  function project({x,y,z}){
+    ndc.set(x,y,z).project(camera);
+    return {
+      x:bounds.x+(ndc.x+1)*bounds.width*.5,
+      y:bounds.y+(1-ndc.y)*bounds.height*.5,
+      visible:bounds.width>0&&Math.abs(ndc.z)<=1&&Math.abs(ndc.x)<=1&&Math.abs(ndc.y)<=1
+    };
+  }
+  function draw({x,y,z,yaw,pitch},fov,active){
+    const w=canvas.clientWidth,h=canvas.clientHeight;
+    if(!w||!h)return;
+    const rect=canvas.getBoundingClientRect();
+    bounds.x=rect.left;bounds.y=rect.top;bounds.width=rect.width;bounds.height=rect.height;
+    const budget=software?(active?235000:1120000):lightweight?(active?490000:1440000):(active?1090000:2700000);
+    const ratio=Math.min(devicePixelRatio,1.9,Math.sqrt(budget/(w*h)));
+    const width=Math.round(w*ratio),height=Math.round(h*ratio);
+    if(lastW!==width||lastH!==height){
+      renderer.setSize(width,height,false);
+      lastW=width;lastH=height;
+    }
+    camera.fov=fov;camera.aspect=w/h;camera.near=Math.max(.16,Math.min(220,(y-34)*.42));camera.updateProjectionMatrix();
+    camera.position.set(x,y,z);camera.rotation.set(pitch,-yaw,0,'YXZ');
+    positionSky(camera.position);
+    renderer.render(scene,camera);
+  }
+  return {draw,free,setHour,hit,project};
+}
