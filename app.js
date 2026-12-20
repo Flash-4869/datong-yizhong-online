@@ -459,8 +459,10 @@ scene.onpointermove=e=>{
       const g=gesture();zoom(pinch.d/g.d);pan(g.x-pinch.x,g.y-pinch.y);pinch=g;
     }else if(old.pan&&pose.range)pan(dx,dy);
     else{
-      const factor=pose.range?3.6/Math.min(innerWidth,innerHeight):viewFov()*.022/innerHeight;
-      turn(-dx*factor,dy*factor);
+      // Orbiting a target and looking around in place need opposite yaw for a grab gesture.
+      const orbiting=engine==='3d'&&pose.range>0;
+      const factor=orbiting?3.6/Math.min(innerWidth,innerHeight):viewFov()*.022/innerHeight;
+      turn((orbiting?dx:-dx)*factor,dy*factor);
     }
   }
   draw();
