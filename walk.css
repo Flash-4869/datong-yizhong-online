@@ -1,0 +1,54 @@
+/* Only the walking toolbar changes. Mouse look clears the view until Esc. */
+#moveControls{display:contents}
+#moveControls button{touch-action:none}
+#moveControls kbd{font:500 .75rem/1.5 system-ui;color:#ffffffd9;padding:1px 5px;border:1px solid #ffffff5c;border-radius:6px}
+#brisk[aria-pressed=true],#jump:active{background:var(--gold);color:var(--ink)}
+#brisk[aria-pressed=true] kbd,#jump:active kbd{border-color:#162c3950;color:inherit}
+.walking #actions :is(#home,#topview),.walking #tools .zoom,.walking #labels,#restStick,#aim{display:none}
+.walking #actions #play{font-size:0;gap:0;background:none;color:white}
+.walking .actions button{font-size:14px;padding:0 12px}
+.walking #hint{pointer-events:none;white-space:nowrap}
+.first-person #shade{background:linear-gradient(#0a1e36aa,transparent 20%,transparent 86%,#0c223938)}
+.first-person #aim{
+  display:block;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:5px;height:5px;border-radius:50%;background:#fff9;box-shadow:0 0 2px #102436ad;pointer-events:none
+}
+.mouse-look :is(header,#dock,#tools,#listButton,#hint),.first-person .browsing #aim{display:none}
+.mouse-look #toast{top:24px}
+@media (pointer:coarse),(max-width:870px){
+  .walking{--pad:34dvh}
+  .walking #dock .actions{backdrop-filter:none}
+  .walking #actions #play{font-size:13px;gap:4px}
+  .walking #dock .actions>button{padding:0 4px}
+  .walking #moveControls{
+    display:flex;position:absolute;flex-direction:column;gap:10px;
+    right:0;bottom:calc(var(--pad) - var(--base))
+  }
+  .walking #moveControls button{
+    width:57px;height:57px;flex:none;padding:0;flex-direction:column;gap:2px;
+    font-size:12px;line-height:1.25;border-radius:50%;color:white;font-weight:600;
+    border:1px solid #ffffff8a;background:#142f40b8;backdrop-filter:blur(10px);
+    box-shadow:0 4px 14px #142f4033
+  }
+  .walking #moveControls svg{display:block;width:20px;height:20px;stroke-width:2}
+  .walking #moveControls #brisk[aria-pressed=true],.walking #moveControls #jump:active{background:var(--gold);color:var(--ink)}
+  #moveControls :is(kbd,#mouseLook){display:none}
+  .walking #tourUI:not(.browsing) #stick[hidden]+#restStick{
+    display:block;position:absolute;pointer-events:none;bottom:var(--pad);opacity:.74;
+    left:calc(var(--gutter,var(--side)) + 8px);width:86px;height:86px;
+    background:#112b3e33;border:1px solid #ffffffad;border-radius:50%
+  }
+  #restStick:before{
+    content:"";position:absolute;inset:28px;border-radius:50%;background:#ffffffe0;
+    box-shadow:0 2px 14px #0b203a55
+  }
+  #stick{z-index:4}
+}
+@media (orientation:landscape) and (pointer:coarse),(orientation:landscape) and (max-width:870px){
+  .walking{--pad:39dvh}
+  .walking #moveControls{right:var(--gutter,0px)}
+  .walking #moveControls button{width:52px;height:52px}
+}
+@media (min-width:601px) and (min-height:556px) and (pointer:coarse){
+  .walking #moveControls{right:calc(50% - 50vw + var(--side))}
+}

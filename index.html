@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="./style.css?v=6">
 <link rel="stylesheet" href="./archive.css?v=6">
 <link id="phoneStyles" rel="stylesheet" href="./phone.css?v=7" media="(max-width:600px), (any-pointer:coarse) and (max-width:1000px) and (max-height:555px) and (orientation:landscape)">
+<link rel="stylesheet" href="./walk.css?v=8">
 </head>
 <body class="aerial">
 <main id="viewer">
@@ -50,7 +51,7 @@
       <div id="lighting">
         <div id="looks" role="group" aria-label="校园模型">
           <button id="simple" title="简约模式 · 查看校园轮廓" aria-pressed="true">简约</button>
-          <button id="real" title="实景模式 · 查看精细三维复原" aria-pressed="false">实景</button>
+          <button id="real" title="实景模式 · 第一人称漫游" aria-pressed="false">实景</button>
         </div>
         <button id="timeToggle"><span id="timeLabel">14:00</span></button>
       </div>
@@ -91,15 +92,28 @@
         <div id="transport"><button id="previous" aria-label="上一站"></button><button id="pause" aria-label="暂停"></button><button id="next" aria-label="下一站"></button><span id="clock"></span></div>
       </section>
       <div class="actions" id="actions">
-        <button id="play">自动巡游</button>
+        <button id="play" title="自动巡游">自动巡游</button>
         <button id="enter">地面漫游</button>
         <button id="topview">俯瞰</button>
         <button id="home">复位</button>
+        <div id="moveControls" hidden>
+          <button id="brisk" aria-pressed="false" title="切换快走，也可按住 Shift">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 13 7-7 7 7m-14 6 7-7 7 7"/></svg>
+            快走<kbd>Shift</kbd>
+          </button>
+          <button id="jump" title="跳跃，也可按空格">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-6 6 6-6 6 6M4 20h16"/></svg>
+            跳跃<kbd>空格</kbd>
+          </button>
+          <button id="mouseLook" title="锁定鼠标自由环顾，按 Esc 释放">鼠标环视</button>
+        </div>
       </div>
     </section>
     <div id="hint"></div>
     <div id="progress" role="status"><i></i><span>正在加载校园</span></div>
     <div id="stick" hidden><i></i></div>
+    <div id="restStick" aria-hidden="true"></div>
+    <div id="aim" aria-hidden="true"></div>
   </div>
   <div id="toast" role="status" hidden></div>
   <section id="library" hidden aria-label="照片与共建"><div id="content"></div></section>
@@ -154,7 +168,7 @@
   <audio id="ambience" src="./ambience.mp3" loop preload="none"></audio>
   <noscript>请开启 JavaScript 浏览校园。</noscript>
 </main>
-<script type="module" src="./app.js?v=7"></script>
+<script type="module" src="./app.js?v=8"></script>
 <script type="module" src="./archive.js?v=6"></script>
 </body>
 </html>

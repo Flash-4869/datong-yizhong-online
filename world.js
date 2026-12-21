@@ -250,7 +250,7 @@ export async function makeWorld(canvas){
   const life=students();
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const cache=new Map();
-  let current,hour=14;
+  let current,drawBody,hour=14;
   async function select(name,onProgress){
     if(!cache.has(name)){
       const scene=new T.Scene(),simple=name==='simple';
@@ -258,6 +258,7 @@ export async function makeWorld(canvas){
       const emblem=simple?await texture('./bo-emblem.webp').catch(()=>null):null;
       const {model,sky,treeTops=[]}=simple?{model:miniature(data,lightweight,emblem),sky:paperSky()}:
         await detailed(scene,data,software,lightweight,onProgress);
+      if(!simple)drawBody=(await import('./body.js?v=8')).firstPersonBody();
       addFacilities(model,simple);
       scene.add(model);
       cache.set(name,{scene,model,name,treeTops,...daylight(scene,sky,renderer,lightweight,simple)});
@@ -290,7 +291,7 @@ export async function makeWorld(canvas){
       visible:bounds.width>0&&Math.abs(ndc.z)<=1&&Math.abs(ndc.x)<=1&&Math.abs(ndc.y)<=1
     };
   }
-  function draw({x,y,z,yaw,pitch},fov,active){
+  function draw({x,y,z,yaw,pitch},fov,active,motion){
     const w=canvas.clientWidth,h=canvas.clientHeight;
     if(!w||!h)return;
     const rect=canvas.getBoundingClientRect();
@@ -302,14 +303,17 @@ export async function makeWorld(canvas){
       renderer.setSize(width,height,false);
       lastW=width;lastH=height;
     }
-    camera.fov=fov;camera.aspect=w/h;camera.near=Math.max(.16,Math.min(220,(y-34)*.42));camera.updateProjectionMatrix();
-    camera.position.set(x,y,z);camera.rotation.set(pitch,-yaw,0,'YXZ');
+    camera.fov=fov+(motion?.fov||0);camera.aspect=w/h;camera.near=Math.max(.16,Math.min(220,(y-34)*.42));camera.updateProjectionMatrix();
+    const lean=motion?.lean||0;
+    camera.position.set(x+lean*Math.cos(yaw),y+(motion?.up||0),z+lean*Math.sin(yaw));
+    camera.rotation.set(pitch,-yaw,motion?.roll||0,'YXZ');
     current.positionSky(camera.position);
     // The canopy top is only needed looking down. Its horizontal plane can
     // cut across a trunk or appear suspended above eye level on the ground.
     for(const top of current.treeTops)top.visible=y>12;
     life.update(reduced.matches?0:performance.now()/1000,current.name==='real');
     renderer.render(current.scene,camera);
+    if(motion&&current.name==='real')drawBody(renderer,camera,motion,hour);
   }
   function animationDelay(y){
     if(reduced.matches||y>115)return 0;
