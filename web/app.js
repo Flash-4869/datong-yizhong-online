@@ -1,6 +1,6 @@
 import {glyph} from './icons.js';
 import {loadPanorama} from './panorama.js';
-import {phone,setupPhone,setExpanded,showSummary} from './phone.js?v=7';
+import {phone,setupPhone,setExpanded,showSummary} from './phone.js?v=10';
 import {Walker,eyeHeight} from './walk.js?v=9';
 
 const $=id=>document.getElementById(id);
@@ -29,7 +29,7 @@ function button(id,name,label){
 for(const name of ['share','help','home','full'])button(name,name);
 for(const name of ['close','exit','closeCopy'])button(name,'close');
 button('sound','mute');
-import {landmarks as sites,campusPlan,westBuildingAt} from './landmarks.js?v=6';
+import {landmarks as sites,campusPlan,westBuildingAt,canonicalPlace,inShelter} from './landmarks.js?v=10';
 Object.assign(icon,{
   map:'<path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2zm6-2v16m6-14v16"/>',
   list:'<path d="M9 6h12M9 12h12M9 18h12M3 6h1m-1 6h1m-1 6h1"/>',
@@ -49,12 +49,12 @@ const overviewIndex=stages.indexOf('overview');
 const mapped=sites.flatMap((site,i)=>site.id==='badge'||site.id==='overview'?[]:[i]);
 const mainPins=['gate','teaching','library','canteen','track'].map(id=>stages.indexOf(id));
 const phonePins=[...new Set([...mainPins,...mapped,2])];
-const sharedFacilities=['tennis','pavilion'];
+const sharedFacilities=['tennis'];
 const matches=(site,group=zone)=>group==='总览'||site.zone===group||group==='设施'&&sharedFacilities.includes(site.id);
 const coarse=matchMedia('(pointer:coarse)').matches,small=()=>innerWidth<985||innerHeight<610;
 const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const scene=$('scene'),canvas=$('world'),pc=$('panorama'),poster=$('poster'),ambience=$('ambience');
-let world,pano,tour,engine='loading',index=stages.indexOf(args.get('start'));
+let world,pano,tour,engine='loading',index=stages.indexOf(canonicalPlace(args.get('start')));
 if(index<0)index=8;
 let mode=args.has('walk')?'walk':'orbit',pose,flight,zone='总览',pinOn=true,frame=0,last=0,seq=0,alertTimer,settle;
 if(args.get('zone')==='facilities'||sites[index].zone==='设施')zone='设施';
@@ -129,7 +129,7 @@ const cards=[],pins=[];
 function setLook(){
   const previews=engine==='pano'||look==='real'?'thumb':'simple';
   for(const b of $('looks').children)b.setAttribute('aria-pressed',String(b.id===look));
-  const suffix=previews==='simple'?'.jpg?v=6':'.jpg';
+  const suffix='.jpg?v=10';
   cards.forEach((card,i)=>card.firstChild.src='./'+previews+'/'+stages[i]+suffix);
   if(infoOpen)showSummary(sites[index],cards[index].firstChild.src);
 }
@@ -173,9 +173,8 @@ sites.forEach((s,i)=>{
   card.innerHTML='<img alt="">'+s.name+svg('next');
   card.onclick=()=>{if(phone.matches||inPerson())zone=filter;chooseStop(i)};
   cards.push(card);$('places').append(card);
-  if(s.approximate)card.querySelector('svg').insertAdjacentHTML('beforebegin','<small>示意</small>');
   if(i===overviewIndex)return;
-  const pin=document.createElement('button');pin.className='pin';pin.textContent=s.name+(s.approximate?' · 示意':'');
+  const pin=document.createElement('button');pin.className='pin';pin.textContent=s.name;
   pin.hidden=true;pin.onclick=()=>visit(i);pins[i]=pin;$('pins').append(pin);
 });
 setLook();
@@ -191,7 +190,7 @@ for(const name of ['总览','教学','运动','设施','风物']){
 }
 label('mini',campusPlan(mapped.map(i=>{
   const s=sites[i];
-  return '<circle cx="'+s.x+'" cy="'+s.z+'" r="10" data-mark="'+i+'"><title>'+s.name+(s.approximate?'（示意）':'')+'</title></circle>';
+  return '<circle cx="'+s.x+'" cy="'+s.z+'" r="10" data-mark="'+i+'"><title>'+s.name+'</title></circle>';
 }).join('')+'<path id="heading" d="M0-17 11 11 0 6 -11 11Z" fill="#efa832" stroke="#453722" stroke-width="2" pointer-events="none"/>'));
 $('mini').onclick=e=>{
   const el=$('mini').firstChild;
@@ -204,6 +203,7 @@ function chooseStop(i){
   else visit(i);
 }
 function nearest(x,z){
+  if(inShelter(x,z))return stages.indexOf('bike');
   const west=westBuildingAt(x,z);
   if(west)return stages.indexOf(west);
   const dist=i=>Math.hypot(sites[i].x-x,sites[i].z-z);
@@ -216,8 +216,7 @@ function identify({x,y,z}){
   if(x>-79&&x<52&&z<-43&&z>-101)return stages.indexOf('boshi');
   if(z<-122&&z>=-160){
     if(x>25&&x<65)return stages.indexOf('tennis');
-    if(x>=-42&&x<=25&&z<-134)return stages.indexOf('pavilion');
-    if(x>-78&&x<-44&&z<-142&&z>-154)return stages.indexOf('bike');
+    if(inShelter(x,z))return stages.indexOf('bike');
   }
   if(x>70&&z<20)return z>-18&&x>120?5:7;
   if(x>130&&z>=20&&z<=130)return 6;
@@ -348,8 +347,7 @@ function focus(i){
   const aspect=innerWidth/innerHeight;
   // The south street is bounded by residential blocks beyond z=195.
   if(i===0)return orbit(x,y,z,51,a,b,aspect<.78?66:50);
-  // Stay inside the space between the tree line and the bike racks on mobile.
-  if(stages[i]==='bike')return aspect<.78?orbit(-55.6,.94,-145.1,9.05,1.24,-.2,60):orbit(x,y,z,r,a,b,54);
+  if(stages[i]==='bike'&&aspect<.78)return orbit(x,1,z,116,.98,-.72,57);
   return orbit(x,y,z,r*Math.max(1,Math.min(1.8,.9/aspect)),a,b,50);
 }
 function fromFrame([x,y,z,dx,dy,dz,fov]){
@@ -851,10 +849,10 @@ act('switch',()=>{$('guide').close();if(engine==='pano')enableWorld();else enabl
 for(const dialog of document.querySelectorAll('.viewer-dialog'))dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
 async function fetchPano(i){
   const token=++seq;
-  poster.src='./'+stages[i]+'.jpg';poster.alt=sites[i].name+'渲染图';
+  poster.src='./'+stages[i]+'.jpg?v=10';poster.alt=sites[i].name+'渲染图';
   show(poster);pano?.dispose();pano=null;
   try{
-    const img=await loadPanorama(pc,'./pano-'+stages[i]+'.jpg');
+    const img=await loadPanorama(pc,'./pano-'+stages[i]+'.jpg?v=10');
     if(seq!==token||engine!=='pano'){img.dispose();return}
     pano=img;paint();show(pc);
   }catch{if(seq===token)say('全景加载失败，已显示该视角的渲染图')}
@@ -883,7 +881,7 @@ async function enableWorld(restore=false){
   $('progress').lastChild.textContent='正在加载校园';
   try{
     if(!world){
-      const {makeWorld}=await import('./world.js?v=9');
+      const {makeWorld}=await import('./world.js?v=10');
       world=await makeWorld(canvas);
     }
     try{
@@ -924,7 +922,7 @@ window.campus={
   },
   pause,say,draw,
   async visit(place,view=null){
-    const i=stages.indexOf(place);if(i<0)return;
+    const i=stages.indexOf(canonicalPlace(place));if(i<0)return;
     if(view&&engine==='pano')await enableWorld();
     visit(i,view);
   }

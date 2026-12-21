@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,statSync} from 'node:fs';
-import {landmarks,westBuildingAt,campusPlan} from '../web/landmarks.js';
+import {landmarks,westBuildingAt,campusPlan,canonicalPlace,inShelter} from '../web/landmarks.js';
 import {routes} from '../web/routes.js';
 import {onCourt,occupied} from '../web/facilities.js';
 import {planEvidence} from '../web/evidence.js';
@@ -51,7 +51,7 @@ test('new stops have clear ground poses, panorama files and matching photo categ
   assert.equal(tour.length,9);
   const plans=planEvidence([]);
   const extras=landmarks.slice(tour.length);
-  assert.deepEqual(extras.map(s=>s.id),['library','canteen','dorm-south','dorm-north','bike','hall','boshi','tennis','pavilion']);
+  assert.deepEqual(extras.map(s=>s.id),['library','canteen','dorm-south','dorm-north','bike','hall','boshi','tennis']);
   for(const {id,name,orbit,ground} of extras){
     assert.equal(plans.find(row=>row.place===id)?.label,name);
     assert.equal(orbit.length,6);
@@ -62,7 +62,6 @@ test('new stops have clear ground poses, panorama files and matching photo categ
       assert.ok(statSync(f).size>4096,id);
     }
   }
-  assert.equal(landmarks.find(s=>s.id==='bike').approximate,true);
   assert.equal(plans.find(s=>s.place==='canteen').priority,'待征集');
   assert.deepEqual(plans.map(s=>s.place),landmarks.map(s=>s.id));
 });
@@ -85,11 +84,23 @@ test('west campus runs north from the library to the canteen and the two dormito
   assert.ok(west[2].ground[2]<west[2].z&&west[3].ground[2]>west[3].z);
 });
 
-test('bike racks, tables and tennis nets leave their aisles clear',()=>{
-  assert.ok(occupied(-61,-150.3));
-  assert.ok(!occupied(-61,-148));
+test('north white roof is the single bike shelter, including the original pavilion link',()=>{
+  const bike=landmarks.find(s=>s.id===canonicalPlace('pavilion'));
+  assert.equal(bike.id,'bike');
+  assert.ok(inShelter(bike.x,bike.z));
+  assert.ok(inShelter(-38,-155)&&inShelter(22,-139));
+  assert.ok(!inShelter(-61,-148));
+  assert.equal(campusPlan('',true).match(/自行车棚/g)?.length,1);
+  assert.equal(landmarks.filter(s=>s.name==='自行车棚').length,1);
+});
+
+test('only racks and pillars block walking inside the white roof, leaving aisles clear',()=>{
+  assert.ok(!occupied(-61,-150.3));
   assert.ok(occupied(-38.19,-155.27));
   assert.ok(!occupied(-35,-155.27));
+  assert.ok(!occupied(-38.19,-147.44));
+  assert.ok(occupied(-34.88,-147.44));
+  assert.ok(!occupied(-38.19,-149.5));
   assert.ok(onCourt(55.3,-149));
   assert.ok(!onCourt(55.3,-116));
   assert.ok(!occupied(55.3,-149));

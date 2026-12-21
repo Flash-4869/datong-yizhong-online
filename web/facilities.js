@@ -1,29 +1,30 @@
-// Shared overlays in the same metre grid as the campus. The bike shelter is a
-// provisional reconstruction, separate from the white table-tennis pavilion.
+// Shared equipment and signs in the same metre grid as the campus.
 import * as T from './three.js';
-import {shelter,pavilion,tennisCourts} from './landmarks.js?v=6';
+import {shelter,inShelter,tennisCourts} from './landmarks.js?v=10';
 
 const {x:cx,z:cz,w,d}=shelter;
-const steel=0x405766,aluminium=0xbacace,teal=0x246975,ink=0x253540;
+const bays=10,span=w/bays;
+const rows=[-8,-4,4,8];
+const steel=0x405766,aluminium=0xbacace,ink=0x253540;
 const signs=[
-  ['自行车棚',-54,-144.6,-.42],
+  ['自行车棚',cx-2*span,cz+d/2+.25,-.5],
   ['图书馆',-113.5,135.4,1.27],
   ['学生食堂',-99.85,-6.25,1.66],
   ['宿舍南楼',-121.65,-77.24,2.89],
   ['宿舍北楼',-134,-122.65,-.28]
 ];
-export function inShelter(x,z){
-  return Math.abs(x-cx)<w/2+1&&Math.abs(z-cz)<d/2+1.2;
-}
 export function onCourt(x,z){
   return Math.abs(z+141)<16&&tennisCourts.some(mid=>Math.abs(x-mid)<7.9);
 }
 export function occupied(x,z){
   if(Math.abs(z+141)<.37&&tennisCourts.some(mid=>Math.abs(x-mid)<6.57))return true;
   if(inShelter(x,z)){
+    // Each arch has a group of racks. Leave aisles between them and
+    // across the middle of the shelter, except for the roof supports.
     const dx=Math.abs(x-cx),dz=Math.abs(z-cz);
-    // Keep the central aisle and the two entrances clear.
-    if(dx<15.25&&dz>1.04&&dz<3.6)return true;
+    const post=Math.abs(dx-Math.round(dx/span)*span);
+    if(post<.4&&(dz<.4||Math.abs(dz-d/2)<.4))return true;
+    if(dx<w/2&&post>span/2-2.62&&rows.some(offset=>Math.abs(z-cz-offset)<1.3))return true;
   }
   if(Math.hypot(x+129,z+102)<6.26)return true;
   for(const [,sx,sz,yaw] of signs){
@@ -31,11 +32,6 @@ export function occupied(x,z){
     if(Math.abs(dx)>2||Math.abs(dz)>2)continue;
     const s=Math.sin(yaw),c=Math.cos(yaw);
     if(Math.abs(dx*c-dz*s)<1.7&&Math.abs(dx*s+dz*c)<.39)return true;
-  }
-  if(Math.abs(x-pavilion.x)<33.1&&Math.abs(z-pavilion.z)<11.3){
-    const bay=Math.abs((x-pavilion.x+33.1)%6.62-3.31);
-    const row=Math.abs((z-pavilion.z+10.44)%5.22-2.61);
-    return bay<1.1&&row<1.72||bay>2.95&&Math.abs((z-pavilion.z+15)%10-5)<.38;
   }
   return false;
 }
@@ -120,39 +116,23 @@ function wayfinding(root,part,title,x,z,yaw){
 
 export function addFacilities(root,simple){
   const {part,bike,finish}=kit(root,simple);
-  part(0xbfc3b8,cx,.04,cz,w+1,.16,d+1.1);
+  // The white roof already exists in both models. Only fit out its bays.
   const tones=[0xd5744e,0x257f91,0x426ac4,0xf2c052,0x678691,0xa4404e,0xe8ddbd,0x4c7166];
-  for(const side of [-1,1]){
-    const z=cz+side*2.32;
-    part(0x8e9d9b,cx,.13,z,w-.2,.025,2.26);
-    part(0xf3e6b1,cx,.14,z-side*1.15,w,.02,.08);
-    part(aluminium,cx,.4,z+side*.78,w,.065,.08);
-    for(let i=0;i<32;i++){
-      const x=cx+(i-15.5)*.9;
-      part(aluminium,x,.27,z+side*.77,.047,.3,.05);
-      if((i*13+side*3+7)%9<3||Math.abs(x+54)<1.5)continue;
-      bike(x,z+(i%3)*.068,-side,tones[(i*5+side+4)%tones.length],i%3===1);
+  for(let bay=0;bay<bays;bay++){
+    const mid=cx-w/2+(bay+.5)*span;
+    for(const [row,offset] of rows.entries()){
+      const side=Math.sign(offset),z=cz+offset;
+      part(0x8e9d9b,mid,.08,z,4.65,.08,2.1);
+      part(0xf3e6b1,mid,.13,z-side*1.01,4.65,.02,.08);
+      part(aluminium,mid,.4,z+side*.78,4.6,.065,.08);
+      for(let i=0;i<5;i++){
+        const x=mid+(i-2)*.91;
+        part(aluminium,x,.27,z+side*.77,.047,.3,.05);
+        const n=bay*17+row*7+i*13;
+        if(n%11<6)continue;
+        bike(x,z+n%3*.055,-side,tones[n%tones.length],n%3===1);
+      }
     }
-    part(steel,cx,2.66,cz+side*3.32,w+.2,.19,.12);
-    part(teal,cx,2.76,cz+side*3.51,w+.3,.18,.12);
-  }
-  // Sectional barrel roof with light purlins. Different profile and colour
-  // from the ten much taller, white north-south vaults next door.
-  const segments=simple?8:18;
-  for(let i=0;i<segments;i++){
-    const a=(i+.5-segments/2)*.78/segments;
-    const z=cz+9.2*Math.sin(a),y=2.79+9.2*(Math.cos(a)-Math.cos(.39));
-    part(i%2?0x80b7ba:0x74aeb7,cx,y,z,w+.24,.09,7.2/segments+.035,a);
-    for(let j=-3;j<=3;j++)part(0xc0d5d2,cx+j*5,y,z,.093,.18,7.2/segments+.035,a);
-  }
-  for(let j=-3;j<=3;j++){
-    const x=cx+5*j;
-    for(const s of [-1,1]){
-      part(steel,x,1.45,cz+s*3.27,.13,2.72,.13);
-      part(0x879496,x,.29,cz+s*3.27,.31,.44,.31);
-      part(steel,x,2.53,cz+s*2.87,.085,1.18,.09,-s*.81);
-    }
-    part(steel,x,2.71,cz,.14,.13,6.77);
   }
   for(const sign of signs)wayfinding(root,part,...sign);
   finish();

@@ -25,7 +25,7 @@ test('coverage is separate by year and excludes rejected, unreviewed and low res
     sample('other',{place:'forbidden'})
   ];
   const plans=planEvidence(a);
-  assert.equal(plans.length,18);
+  assert.equal(plans.length,17);
   const gate=plans[0];
   assert.equal(gate.accepted,5);
   assert.equal(gate.used,1);
@@ -40,6 +40,21 @@ test('coverage is separate by year and excludes rejected, unreviewed and low res
   assert.equal(planEvidence(ready)[0].priority,'可校对');
   assert.equal(planEvidence(ready.map(i=>({...i,status:'used'})))[0].priority,'已采用');
   assert.equal(planEvidence([{...item,year:null}])[0].priority,'待定年');
+});
+
+test('old pavilion photos share the bicycle shelter category without changing original records',async()=>{
+  const legacy={...item,place:'pavilion'};
+  const recent=sample('racks',{place:'bike',direction:'left'});
+  const plans=planEvidence([legacy,recent]);
+  const bike=plans.find(p=>p.place==='bike');
+  assert.equal(bike.count,2);
+  assert.equal(bike.accepted,2);
+  assert.equal(bike.priority,'待补角度');
+  assert.deepEqual(bike.directions,['front','left']);
+  assert.ok(!plans.some(p=>p.place==='pavilion'));
+  const data=await exportEvidence([legacy],read);
+  assert.ok((await data.text()).includes('photos/bike/0001.jpg'));
+  assert.equal(legacy.place,'pavilion');
 });
 
 test('package verifies each photo, deduplicates inputs and never exports hidden credentials or unapproved uploads',async()=>{

@@ -7,9 +7,8 @@ const locations={
   corridor:'两栋博学楼之间',courtyard:'博学楼与博士楼之间',track:'校园东侧 · 田径场',
   court:'校园东南角',field:'校园东侧 · 操场上空',library:'校园西南角 · 向阳街',
   canteen:'校园西侧 · 图书馆以北','dorm-south':'校园西侧 · 食堂以北',
-  'dorm-north':'校园西北角 · 柳航里',bike:'北侧路边 · 位置示意',
-  hall:'校园东侧 · 田径场以南',boshi:'中央庭院以北',tennis:'校园北侧 · 白棚以东',
-  pavilion:'校园北侧 · 网球场以西'
+  'dorm-north':'校园西北角 · 柳航里',bike:'北侧白棚 · 网球场以西',
+  hall:'校园东侧 · 田径场以南',boshi:'中央庭院以北',tennis:'校园北侧 · 自行车棚以东'
 };
 
 export function setExpanded(open){

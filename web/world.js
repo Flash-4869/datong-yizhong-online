@@ -1,7 +1,8 @@
-import {miniature} from './miniature.js?v=6';
-import {addFacilities,inShelter,onCourt,occupied} from './facilities.js?v=6';
+import {miniature} from './miniature.js?v=10';
+import {inShelter} from './landmarks.js?v=10';
+import {addFacilities,onCourt,occupied} from './facilities.js?v=10';
 import {students} from './students.js?v=6';
-import {alignSurfaces} from './surfaces.js?v=6';
+import {alignSurfaces} from './surfaces.js?v=10';
 import * as T from './three.js';
 
 const readJSON=async url=> (await fetch(url)).json();
@@ -86,7 +87,7 @@ async function walkMap(){
   const ctx=sheet.getContext('2d');
   ctx.drawImage(im,0,0);const pixels=ctx.getImageData(0,0,im.width,im.height).data;
   return (x,z)=> Math.abs(x)<188 && Math.abs(z)<182 && !occupied(x,z) &&
-    (onCourt(x,z)||pixels[4*(Math.floor(x*4+800)+1600*Math.floor(z*4+800))]===0);
+    (inShelter(x,z)||onCourt(x,z)||pixels[4*(Math.floor(x*4+800)+1600*Math.floor(z*4+800))]===0);
 }
 
 // Keep the original HDR lighting direction at 14:00. Other hours are a visual

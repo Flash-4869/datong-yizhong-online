@@ -1,7 +1,7 @@
 // Simplified campus. All lengths use the same metre grid as the Blender export.
 // One printed ground plane keeps paint, paths and contact shadows coplanar.
 import * as T from './three.js';
-import {footprint,pavilion,tennisCourts} from './landmarks.js?v=6';
+import {footprint,shelter,tennisCourts} from './landmarks.js?v=10';
 
 const tau=2*Math.PI;
 function sheet(width,height){
@@ -101,7 +101,7 @@ function terrain(size){
     for(let i=-Math.floor(d/8);i<=d/8;i++)slab(x,z+i*4,w,.12,'#67574030');
   }
   athletics(c);
-  slab(pavilion.x,pavilion.z,pavilion.w,pavilion.d,'#649589');
+  slab(shelter.x,shelter.z,shelter.w,shelter.d,'#649589');
   for(const x of tennisCourts){
     const z=-141;
     slab(x,z,15.8,32,'#599887');
@@ -385,25 +385,18 @@ function grounds({box,column,crown,remote},[trees,houses],shade){
     box(45,y,-158,38,.07,.07,0x39695c);
     for(const x of [30,45,60])box(x,y,-124,x===45?15:8,.07,.07,0x39695c);
   }
-  // Match the white vaults and rows of table-tennis tables in the detailed mesh.
+  // White vaults over the bicycle racks. The equipment is shared with the detailed view.
   for(let i=0;i<10;i++){
-    const x=pavilion.x+(i-4.5)*6.62;
+    const x=shelter.x+(i-4.5)*6.62;
     for(let j=-3;j<=3;j++){
       const a=j*.233;
-      box(x+4.56*Math.sin(a),1.72+4.56*Math.cos(a),pavilion.z,1.12,.14,pavilion.d,0xfffcf0,-a);
-    }
-    for(let j=0;j<4;j++){
-      const z=pavilion.z+(j-1.5)*5.22;
-      box(x,.79,z,1.52,.09,2.74,0x3278a0);
-      box(x,.91,z,1.63,.17,.035,slate);
-      box(x,1,z,1.67,.025,.038,ivory);
-      for(const s of [-1,1])box(x,.39,z+s*.89,1.05,.78,.11,slate);
+      box(x+4.56*Math.sin(a),1.72+4.56*Math.cos(a),shelter.z,1.12,.14,shelter.d,0xfffcf0,-a);
     }
   }
   for(let j=-5;j<=5;j++){
-    const x=pavilion.x+j*6.62;
-    box(x,5,pavilion.z,.19,.2,22.6,ivory);
-    for(const dz of [-10,0,10])column(x,2.5,pavilion.z+dz,.19,5,.19,ivory);
+    const x=shelter.x+j*6.62;
+    box(x,5,shelter.z,.19,.2,shelter.d,ivory);
+    for(const dz of [-shelter.d/2,0,shelter.d/2])column(x,2.5,shelter.z+dz,.19,5,.19,ivory);
   }
   for(let i=0;i<6;i++){
     const z=33.5+16.6*i;
