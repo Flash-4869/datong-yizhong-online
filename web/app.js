@@ -1,6 +1,7 @@
 import {glyph} from './icons.js';
 import {loadPanorama} from './panorama.js';
 import {phone,setupPhone,setExpanded,showSummary} from './phone.js?v=7';
+import {Walker,eyeHeight} from './walk.js?v=8';
 
 const $=id=>document.getElementById(id);
 const icon={
@@ -62,6 +63,12 @@ let look=args.get('mode')==='real'?'real':'simple';
 let touring=false,playing=false,elapsed=0,infoOpen=index!==8,hour=14;
 const touches=new Map(),keys=new Set();
 let joystick=null,axes=[0,0],pinch=null;
+const walker=new Walker();
+let brisk=false;
+const walking=()=>engine==='3d'&&mode==='walk'&&!touring;
+const inPerson=()=>walking()&&look==='real';
+const locked=()=>document.pointerLockElement===scene;
+const groundStop=i=>[0,1,1,3,4,5,6,5,0][i]??i;
 const label=(id,markup)=>$(id).innerHTML=markup;
 const act=(id,fn)=>$(id).onclick=fn;
 function say(text,ms=3000){
@@ -92,11 +99,12 @@ function showMap(open){
   label('mapButton',svg('map')+(phone.matches&&open?'返回名录':'校园平面图')+svg('down'));
 }
 function directory(open){
+  if(open&&walking())resetInput();
   $('directory').hidden=!open;$('listButton').hidden=open;
   $('listButton').setAttribute('aria-expanded',String(open));
   $('directoryShade').hidden=!phone.matches||!open;
   $('tourUI').classList.toggle('browsing',phone.matches&&open);
-  if(phone.matches&&open){
+  if((phone.matches||inPerson())&&open){
     showMap(false);
     filterCards(infoOpen&&zone==='总览'?sites[index].zone:zone);
     $('places').scrollTop=0;
@@ -125,7 +133,11 @@ function setLook(){
   if(infoOpen)showSummary(sites[index],cards[index].firstChild.src);
 }
 async function changeLook(name){
-  if(changing||engine!=='3d'||look===name)return;
+  if(changing||engine!=='3d')return;
+  if(look===name){
+    if(name==='real'&&!walking())enterGround();
+    return;
+  }
   changing=true;
   $('times').hidden=true;
   $('looks').setAttribute('aria-busy','true');
@@ -133,7 +145,10 @@ async function changeLook(name){
   $('progress').lastChild.textContent=name==='real'?'正在加载实景模型':'正在加载简约模型';
   try{
     await world.select(name,progress);
-    look=name;setLook();draw();
+    look=name;setLook();
+    if(name==='real'&&!walking())enterGround();
+    else if(name==='simple'&&walking())visit(overviewIndex);
+    else{display();draw()}
   }catch(error){
     console.warn('Could not switch models',error);
     say('模型未能加载，已保留当前画面。请稍后重试');
@@ -147,7 +162,7 @@ act('simple',()=>changeLook('simple'));
 sites.forEach((s,i)=>{
   const card=document.createElement('button');card.className='card';card.dataset.place=s.id;
   card.innerHTML='<img alt="">'+s.name+svg('next');
-  card.onclick=()=>{if(phone.matches)zone=filter;visit(i)};
+  card.onclick=()=>{if(phone.matches||inPerson())zone=filter;chooseStop(i)};
   cards.push(card);$('places').append(card);
   if(s.approximate)card.querySelector('svg').insertAdjacentHTML('beforebegin','<small>示意</small>');
   if(i===overviewIndex)return;
@@ -159,7 +174,7 @@ for(const name of ['总览','教学','运动','设施','风物']){
   const b=document.createElement('button');b.textContent=name;
   b.onclick=()=>{
     // Browsing a phone sheet must not move the camera until a stop is picked.
-    if(phone.matches)filterCards(name);
+    if(phone.matches||inPerson())filterCards(name);
     else{zone=name;visit(overviewIndex,null,false,true)}
     $('places').scrollTop=$('directory').scrollTop=0;
   };
@@ -173,8 +188,12 @@ $('mini').onclick=e=>{
   const el=$('mini').firstChild;
   const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(el.getScreenCTM().inverse());
   const n=e.target.dataset.mark;
-  visit(n===undefined?nearest(p.x,p.y):+n);
+  chooseStop(n===undefined?nearest(p.x,p.y):+n);
 };
+function chooseStop(i){
+  if(inPerson()&&i!==overviewIndex)visit(groundStop(i),null,true);
+  else visit(i);
+}
 function nearest(x,z){
   const west=westBuildingAt(x,z);
   if(west)return stages.indexOf(west);
@@ -205,6 +224,10 @@ function identify({x,y,z}){
 function display(){
   const s=sites[index],flat=engine==='pano',ground=mode==='walk';
   document.body.classList.toggle('tour',touring);
+  document.body.classList.toggle('walking',walking());
+  document.body.classList.toggle('first-person',inPerson());
+  $('moveControls').hidden=!walking();
+  $('mouseLook').hidden=!scene.requestPointerLock||coarse;
   document.body.classList.toggle('selected',infoOpen&&!touring);
   $('info').hidden=touring||!infoOpen;$('playing').hidden=!touring;$('actions').hidden=touring;
   $('info').classList.toggle('facility',index>overviewIndex);
@@ -228,8 +251,8 @@ function display(){
   }
   $('mode').textContent=(flat?'360° 全景':s.zone)+'　/　'+String(index+1).padStart(2,'0');
   $('hint').hidden=touring||infoOpen||engine==='loading';
-  $('hint').textContent=flat?'拖动环顾 · 在校园名录切换全景':ground?(coarse?'左侧滑动行走 · 右侧拖动环顾':'W A S D 行走 · 拖动环顾 · Shift 加速'):(coarse?'单指旋转 · 双指缩放 · 点按建筑':'拖动旋转 · 滚轮缩放 · 右键平移 · 点选建筑');
-  filterCards(phone.matches&&!$('directory').hidden?filter:zone);
+  $('hint').textContent=flat?'拖动环顾 · 在校园名录切换全景':ground?(coarse?'左侧滑动行走 · 右侧拖动环顾':'W A S D 行走 · 拖动环顾'+(inPerson()?' · 低头看脚步':'')):(coarse?'单指旋转 · 双指缩放 · 点按建筑':'拖动旋转 · 滚轮缩放 · 右键平移 · 点选建筑');
+  filterCards((phone.matches||inPerson())&&!$('directory').hidden?filter:zone);
   cards.forEach((c,i)=>{
     c.setAttribute('aria-current',String(i===index));
     pins[i]?.setAttribute('aria-current',String(i===index));
@@ -336,8 +359,8 @@ function initial(i){
   return p;
 }
 function ground(i){
-  const p=initial([0,1,1,3,4,5,6,5,0][i]??i);
-  p.y=2.05;p.fov=55;
+  const p=initial(groundStop(i));
+  p.y=eyeHeight;p.fov=63;
   if(i===0||i===8)p.pitch=.103;
   if(i===5||i===7)p.yaw=.35;
   return p;
@@ -375,8 +398,14 @@ function visit(i,view=null,walk=false,keepZone=false){
   }else if(view&&['x','y','z','yaw','pitch','fov'].every(k=>Number.isFinite(view[k]))&&view.y>0&&view.y<=1200&&Math.abs(view.x)<1200&&Math.abs(view.z)<1200&&Math.abs(view.pitch)<1.58&&view.fov>=16&&view.fov<110){
     mode=view.y<8?'walk':'orbit';
     if(mode==='walk')directory(false);
-    transition({...view,range:mode==='walk'?0:Math.min(1080,view.y/Math.max(.18,-Math.sin(view.pitch)))});
-  }else transition(walk?ground(i):focus(i));
+    if(mode==='walk')transition({...view,y:eyeHeight,range:0},0);
+    else transition({...view,range:Math.min(1080,view.y/Math.max(.18,-Math.sin(view.pitch)))});
+  }else if(walk){
+    // Don't fly through intervening walls or let a drag interrupt the
+    // descent before the player has reached a valid walking surface.
+    transition(ground(i),0);
+    if(!reduced)scene.animate([{opacity:.25},{opacity:1}],{duration:380,easing:'ease-out'});
+  }else transition(focus(i));
   display();draw();
 }
 function step(dir){
@@ -390,19 +419,26 @@ act('topview',()=>{
   if(!world)return;
   if(phone.matches&&touring)stopTour();
   if(mode==='top')return visit(8);
+  resetInput();
   index=8;zone='总览';mode='top';infoOpen=false;display();transition(overview());
 });
 act('labels',()=>{pinOn=!pinOn;$('labels').setAttribute('aria-pressed',String(pinOn));display();draw()});
+function enterGround(){
+  visit(groundStop(index),null,true);
+  if(phone.matches&&coarse)say('左侧滑动行走 · 右侧拖动环顾',2400);
+}
 act('enter',()=>{
   if(engine==='pano')return enableWorld();
   if(mode==='walk')return visit(8);
-  const stop=[0,1,1,3,4,5,6,5,0][index]??index;
-  visit(stop,null,true);
-  if(phone.matches&&coarse)say('左侧滑动行走 · 右侧拖动环顾',2400);
+  enterGround();
 });
+function drawWorld(active){
+  const motion=walking()?walker.sample(performance.now(),reduced):null;
+  world.draw(pose,viewFov(),active,motion);
+}
 function paint(active=false){
   if(!pose||document.body.classList.contains('reading'))return;
-  if(engine==='3d'&&world)world.draw(pose,viewFov(),active);
+  if(engine==='3d'&&world)drawWorld(active);
   if(engine==='pano'&&pano)pano.draw(pose.yaw,pose.pitch,viewFov(),active);
   locate();
   clearTimeout(idleTimer);
@@ -414,7 +450,7 @@ function paint(active=false){
 function idleFrame(){
   if(document.hidden||engine!=='3d'||frame||document.body.classList.contains('reading'))return;
   if(document.querySelector('dialog[open]')){idleTimer=setTimeout(idleFrame,300);return}
-  world.draw(pose,viewFov(),false);
+  drawWorld(false);
   const delay=world.animationDelay(pose.y);
   if(delay)idleTimer=setTimeout(idleFrame,delay);
 }
@@ -433,8 +469,8 @@ function tick(now){
     pose=blend(flight.a,flight.b,t*t*(3-2*t),flight.arc);
     if(t===1){pose=flight.b;flight=null}
   }
-  if(keys.size||joystick!==null)move(Math.min(dt,.12));
-  const active=!!(flight||playing||keys.size||joystick!==null);
+  if(keys.size||joystick!==null||walker.active)move(Math.min(dt,.15));
+  const active=!!(flight||playing||keys.size||joystick!==null||walker.active);
   paint(true);clearTimeout(settle);
   if(active)draw();
   else{last=0;settle=setTimeout(()=>paint(false),170)}
@@ -492,6 +528,7 @@ function stopTour(){
   if(!touring)return;
   playing=touring=false;infoOpen=false;
   mode=pose.y<8?'walk':'orbit';
+  if(walking())pose=ground(index);
   if(mode==='orbit'&&!pose.range)pose.range=Math.min(450,pose.y/Math.max(.22,-Math.sin(pose.pitch)));
   display();draw();
 }
@@ -503,17 +540,55 @@ sites.slice(0,overviewIndex+1).forEach((s,i)=>{
   b.title=s.name;b.setAttribute('aria-label','前往'+s.name);b.innerHTML='<i></i>';
   b.onclick=()=>seek(i);$('segments').append(b);
 });
+function updateBrisk(){
+  $('brisk').setAttribute('aria-pressed',String(brisk||keys.has('shift')));
+}
 function resetInput(){
   keys.clear();touches.clear();joystick=null;axes=[0,0];pinch=null;$('stick').hidden=true;
+  if(locked())document.exitPointerLock();
+  if(walking()&&pose)pose.y=eyeHeight;
+  walker.reset();brisk=false;updateBrisk();
 }
+function jump(){
+  if(!walking()||!walker.jump())return;
+  $('hint').classList.add('fade');draw();
+}
+act('brisk',()=>{brisk=!brisk;updateBrisk();draw()});
+// Respond at touch-down even while the other thumb owns the joystick.
+// Keyboard / assistive clicks have no pointer-down event.
+act('jump',e=>{if(e.detail===0)jump()});
+$('jump').onpointerdown=e=>{
+  if(e.button===0)jump();
+};
+act('mouseLook',async()=>{
+  if(!walking())return;
+  try{await scene.requestPointerLock()}
+  catch{say('浏览器未允许锁定鼠标，可按住左键拖动环顾')}
+});
+document.addEventListener('pointerlockchange',()=>{
+  document.body.classList.toggle('mouse-look',locked());
+  if(locked()){
+    directory(false);$('hint').classList.add('fade');
+    say('移动鼠标环顾 · 按 Esc 释放鼠标',2000);
+  }else resetInput();
+});
+document.addEventListener('mousemove',e=>{
+  if(!locked()||!walking())return;
+  turn(e.movementX*.0022,-e.movementY*.0022);draw();
+});
+$('phoneMenu').addEventListener('beforetoggle',e=>{
+  if(e.newState==='open'&&walking())resetInput();
+});
 function interrupt(){
   if(touring)stopTour();
+  if(flight&&mode==='orbit'&&!pose.range)pose=flight.b;
   flight=null;
   if(infoOpen){infoOpen=false;display()}
   $('hint').classList.add('fade');
   $('times').hidden=true;
 }
 function turn(dx,dy){
+  if(walking())walker.look(dx,dy);
   if(mode==='top'){mode='orbit';display()}
   if(pose.range&&engine==='3d'){
     pose=orbit(...center(pose),pose.range,pose.yaw+dx,clamp(pose.pitch-dy,-1.553,-.12),pose.fov);
@@ -542,17 +617,15 @@ function move(dt){
   const press=(a,b)=>Number(keys.has(a))-Number(keys.has(b));
   const ahead=press('w','s')+press('arrowup','arrowdown')+axes[1],side=press('d','a')+axes[0];
   if(keys.has('arrowright')||keys.has('arrowleft'))turn(press('arrowright','arrowleft')*dt*1.28,0);
-  if(engine!=='3d'||!world||(!ahead&&!side))return;
-  const speed=dt*(pose.range?Math.min(95,pose.range*.48):keys.has('shift')?11:5.4)/Math.max(1,Math.hypot(ahead,side));
-  const dx=speed*(Math.sin(pose.yaw)*ahead+Math.cos(pose.yaw)*side);
-  const dz=speed*(-Math.cos(pose.yaw)*ahead+Math.sin(pose.yaw)*side);
-  if(pose.range){pose.x=clamp(pose.x+dx,-960,960);pose.z=clamp(pose.z+dz,-960,960);return}
-  const steps=Math.ceil(speed/.12);
-  for(let i=0;i<steps;i++){
-    const x=pose.x+dx/steps,z=pose.z+dz/steps;
-    if(world.free(x,pose.z))pose.x=x;
-    if(world.free(pose.x,z))pose.z=z;
+  if(engine!=='3d'||!world)return;
+  if(!walking()){
+    const speed=dt*Math.min(95,pose.range*.48)/Math.max(1,Math.hypot(ahead,side));
+    pose.x=clamp(pose.x+speed*(Math.sin(pose.yaw)*ahead+Math.cos(pose.yaw)*side),-960,960);
+    pose.z=clamp(pose.z+speed*(-Math.cos(pose.yaw)*ahead+Math.sin(pose.yaw)*side),-960,960);
+    return;
   }
+  walker.advance(dt,pose,side,ahead,brisk||keys.has('shift'),world.free);
+  if(!walker.speed)return;
   const i=nearest(pose.x,pose.z);
   if(i!==index&&Math.hypot(pose.x-sites[i].x,pose.z-sites[i].z)<40){index=i;display()}
 }
@@ -562,7 +635,7 @@ function gesture(){
 }
 scene.oncontextmenu=e=>e.preventDefault();
 scene.onpointerdown=e=>{
-  if(!pose||engine==='loading')return;
+  if(locked()||!pose||engine==='loading')return;
   if(small()&&!$('directory').hidden)directory(false);
   scene.setPointerCapture(e.pointerId);
   touches.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,pan:e.button!==0||e.shiftKey,moved:false});
@@ -608,6 +681,11 @@ scene.onpointerup=scene.onpointercancel=scene.onlostpointercapture=e=>{
   else if(e.type==='pointerup'&&!p.moved&&!p.pan){
     if(touring){togglePlay();return}
     $('times').hidden=true;
+    if(inPerson()){
+      $('hint').classList.add('fade');
+      if(!$('directory').hidden)directory(false);
+      return;
+    }
     const hit=engine==='3d'&&world?.hit(p.x,p.y);
     const i=hit?identify(hit):-1;
     if(i>=0)visit(i);
@@ -625,7 +703,11 @@ addEventListener('keydown',e=>{
     if(k==='escape')$('fold').click();
     return;
   }
+  if(walking()&&k===' '){
+    e.preventDefault();if(!e.repeat)jump();return;
+  }
   if(phone.matches&&k===' '&&e.target.closest('button'))return;
+  if(k==='escape'&&locked()){document.exitPointerLock();return}
   if(k==='escape'){if(touring)visit(8);else if(infoOpen)$('collapse').click();else visit(8);return}
   if(k==='l'){if(!e.repeat)$('labels').click();return}
   if(k===' '){e.preventDefault();if(!e.repeat)togglePlay();return}
@@ -635,9 +717,15 @@ addEventListener('keydown',e=>{
   }
   if(!['w','a','s','d','shift','arrowup','arrowdown','arrowleft','arrowright'].includes(k))return;
   if(engine==='pano'&&!['arrowleft','arrowright'].includes(k))return;
-  e.preventDefault();interrupt();keys.add(k);draw();
+  e.preventDefault();interrupt();keys.add(k);
+  if(k==='shift')updateBrisk();
+  draw();
 });
-addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
+addEventListener('keyup',e=>{
+  const k=e.key.toLowerCase();
+  keys.delete(k);
+  if(k==='shift')updateBrisk();
+});
 addEventListener('blur',resetInput);
 addEventListener('resize',()=>{
   if(small()&&!phone.matches)directory(false);
@@ -650,7 +738,7 @@ addEventListener('resize',()=>{
   draw();
 });
 document.addEventListener('visibilitychange',()=>{
-  if(document.hidden&&playing)togglePlay();
+  if(document.hidden){resetInput();if(playing)togglePlay()}
   if(!document.hidden)draw();
 });
 function setTime(t){
@@ -704,10 +792,11 @@ document.addEventListener('fullscreenchange',()=>button('full',document.fullscre
 act('help',()=>{
   pause();
   const real=engine!=='pano';
-  const rows=real?(coarse?[['单指拖动','绕校园旋转'],['双指捏合、拖动','缩放、平移'],['地面漫游','左手移动，右手环顾']]:[['左键 / 右键拖动','旋转 / 平移'],['滚轮 / L 键','缩放 / 切换标注'],['地面漫游','W A S D 行走，Shift 加速']]):[['拖动画面','左右环顾、上下俯仰'],['滚轮或双指捏合','缩放画面']];
-  rows.push(['校园名录','选择地点或点按平面图'],['自动巡游','空格暂停，方向键左右换站']);
+  const rows=real?(coarse?[['单指拖动','绕校园旋转'],['双指捏合、拖动','缩放、平移'],['地面漫游','左手移动，右手环顾']]:[['左键 / 右键拖动','旋转 / 平移'],['滚轮 / L 键','缩放 / 切换标注'],['地面漫游','W A S D 行走，拖动环顾']]):[['拖动画面','左右环顾、上下俯仰'],['滚轮或双指捏合','缩放画面']];
+  if(real)rows.push(['实景漫游',coarse?'点快走切换速度，点跳跃起跳':'按住 Shift 快走，空格跳跃'],['第一人称',coarse?'上滑画面低头看脚步':'鼠标环视时按 Esc 释放鼠标']);
+  rows.push(['校园名录','选择地点或点按平面图'],['自动巡游',coarse?'点画面暂停或继续':'空格暂停，方向键左右换站']);
   label('tips',rows.map(([k,v])=>'<p><b>'+k+'</b><span>'+v+'</span></p>').join(''));
-  $('intro').textContent=real?'大同一中向阳街校本部的非官方三维复原，供浏览与回忆。简约模式突出建筑轮廓，实景模式展示精细三维模型。切换时保留视角和光影。学生形象参考 2025 级新生报到须知中的校服款式。':'当前为轻量全景模式，提供'+sites.length+'个固定机位。支持 WebGL 2 的设备可切换到三维校园。';
+  $('intro').textContent=real?'大同一中向阳街校本部的非官方三维复原，供浏览与回忆。简约模式突出建筑轮廓，实景模式从当前地点附近进入第一人称。选「返回鸟瞰」可查看全校。学生形象参考 2025 级新生报到须知中的校服款式。':'当前为轻量全景模式，提供'+sites.length+'个固定机位。支持 WebGL 2 的设备可切换到三维校园。';
   $('switch').textContent=real?'切换至 360° 全景':'返回 3D 校园';
   $('guide').showModal();
 });
@@ -723,19 +812,20 @@ async function fetchPano(i){
     pano=img;paint();show(pc);
   }catch{if(seq===token)say('全景加载失败，已显示该视角的渲染图')}
 }
-function restorePose(){
+function savedPose(){
   if(!args.has('v'))return;
   const a=args.get('v').split(',').map(Number);
   if(a.length!==6||!a.every(Number.isFinite))return;
   const [yaw,pitch,fov,x,y,z]=a;
   if(Math.abs(pitch)>1.58||fov<16||fov>110||Math.abs(yaw)>1e5)return;
-  if(engine==='3d')visit(index,{x,y,z,yaw,pitch,fov});
-  else Object.assign(pose,{yaw,pitch,fov});
+  if(y<=0||y>1200||Math.abs(x)>=1200||Math.abs(z)>=1200)return;
+  return {x,y,z,yaw,pitch,fov};
 }
 function enablePanorama(restore=false){
-  engine='pano';flight=null;touring=playing=false;mode='pano';
+  resetInput();engine='pano';flight=null;touring=playing=false;mode='pano';
   $('progress').hidden=true;pose=initial(index);
-  if(restore)restorePose();
+  const saved=restore&&savedPose();
+  if(saved)Object.assign(pose,{yaw:saved.yaw,pitch:saved.pitch,fov:saved.fov});
   setLook();display();fetchPano(index);freeze(false);
 }
 function freeze(flag){
@@ -746,7 +836,7 @@ async function enableWorld(restore=false){
   $('progress').lastChild.textContent='正在加载校园';
   try{
     if(!world){
-      const {makeWorld}=await import('./world.js?v=6');
+      const {makeWorld}=await import('./world.js?v=8');
       world=await makeWorld(canvas);
     }
     try{
@@ -759,12 +849,14 @@ async function enableWorld(restore=false){
     }
     setLook();
     engine='3d';touring=playing=false;flight=null;
-    if(mode!=='walk')mode='orbit';
-    if(mode==='walk'&&index===8)index=0;
+    const saved=restore&&savedPose();
+    if(look==='real'&&!saved)mode='walk';
+    else if(mode!=='walk')mode='orbit';
+    if(mode==='walk')index=groundStop(index);
     pose=mode==='walk'?ground(index):focus(index);
     if(mode==='walk'){infoOpen=false;directory(false)}
     setTime(restore&&args.has('hour')&&Number.isFinite(+args.get('hour'))?+args.get('hour'):hour);
-    if(restore)restorePose();
+    if(saved)visit(index,saved);
     display();paint();show(canvas);pano?.dispose();pano=null;
   }catch(error){
     console.warn('3D rendering unavailable',error);
