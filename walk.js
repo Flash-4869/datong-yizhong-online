@@ -7,6 +7,26 @@ const approach=(from,to,dt,rate)=>to+(from-to)*Math.exp(-rate*dt);
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
 const PI=Math.PI;
 
+// Angles in radians measured from a hanging arm, positive towards the front.
+// Drive the shoulder opposite the foot. A small phase lag lets the elbow
+// finish its swing after the shoulder has already changed direction.
+export function armPose(s,m){
+  const cross=Math.sin(2*PI*m.phase)*m.amount;
+  const swing=-s*(m.swing*m.forward+.62*cross*m.side);
+  const lag=-s*(cross*m.forward-.62*m.swing*m.side);
+  const air=m.lift,ground=1-air;
+  const upper=-.09+m.amount*(.11+.12*m.quick)+swing*(.47+.13*m.quick);
+  const bend=.25+m.amount*(.38+.35*m.quick)+.2*swing+.1*lag;
+  const shoulder=upper*ground+(.96-.07*s)*air-2.3*m.bend;
+  const forearm=shoulder+bend*ground+(.96+.04*s)*air;
+  return {
+    shoulder,forearm,
+    wrist:forearm-.12-(.07*lag+.08*m.quick)*ground-.21*air,
+    open:(.67-.18*m.amount-.29*m.quick)*ground+.94*air,
+    reach:Math.max(0,swing)*ground+air
+  };
+}
+
 export class Walker{
   constructor(){this.reset()}
   reset(){

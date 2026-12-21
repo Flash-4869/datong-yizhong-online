@@ -13,7 +13,8 @@
   display:block;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
   width:5px;height:5px;border-radius:50%;background:#fff9;box-shadow:0 0 2px #102436ad;pointer-events:none
 }
-.mouse-look :is(header,#dock,#tools,#listButton,#hint),.first-person .browsing #aim{display:none}
+.mouse-look :is(header,#dock,#tools,#listButton,#pins,#quick,#hint),.first-person .browsing #aim{display:none}
+.first-person:has(#mouseLook:not([hidden])) #scene:not(:active){cursor:pointer}
 .mouse-look #toast{top:24px}
 @media (pointer:coarse),(max-width:870px){
   .walking{--pad:34dvh}

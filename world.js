@@ -258,7 +258,7 @@ export async function makeWorld(canvas){
       const emblem=simple?await texture('./bo-emblem.webp').catch(()=>null):null;
       const {model,sky,treeTops=[]}=simple?{model:miniature(data,lightweight,emblem),sky:paperSky()}:
         await detailed(scene,data,software,lightweight,onProgress);
-      if(!simple)drawBody=(await import('./body.js?v=8')).firstPersonBody();
+      if(!simple)drawBody=(await import('./body.js?v=9')).firstPersonBody();
       addFacilities(model,simple);
       scene.add(model);
       cache.set(name,{scene,model,name,treeTops,...daylight(scene,sky,renderer,lightweight,simple)});
