@@ -184,7 +184,7 @@ test('database errors after storage do not leave image objects',async()=>{
 
 test('facility suggestions preserve the model-grid note and stay private pending review',async()=>{
   const note='【建议位置 · 校园图 X -3，Z 0】 门口';
-  for(const place of ['library','bike','hall','boshi','tennis','pavilion','canteen']){
+  for(const place of ['library','bike','hall','boshi','tennis','pavilion','canteen','dorm-south','dorm-north']){
     const {send}=fixture();
     const response=await send(jpeg,{place,note});
     assert.equal(response.status,201,place);

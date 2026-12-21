@@ -1,10 +1,17 @@
 // Shared overlays in the same metre grid as the campus. The bike shelter is a
 // provisional reconstruction, separate from the white table-tennis pavilion.
 import * as T from './three.js';
-import {shelter,pavilion,tennisCourts} from './landmarks.js?v=5';
+import {shelter,pavilion,tennisCourts} from './landmarks.js?v=6';
 
 const {x:cx,z:cz,w,d}=shelter;
 const steel=0x405766,aluminium=0xbacace,teal=0x246975,ink=0x253540;
+const signs=[
+  ['自行车棚',-54,-144.6,-.42],
+  ['图书馆',-113.5,135.4,1.27],
+  ['学生食堂',-99.85,-6.25,1.66],
+  ['宿舍南楼',-121.65,-77.24,2.89],
+  ['宿舍北楼',-134,-122.65,-.28]
+];
 export function inShelter(x,z){
   return Math.abs(x-cx)<w/2+1&&Math.abs(z-cz)<d/2+1.2;
 }
@@ -17,9 +24,14 @@ export function occupied(x,z){
     const dx=Math.abs(x-cx),dz=Math.abs(z-cz);
     // Keep the central aisle and the two entrances clear.
     if(dx<15.25&&dz>1.04&&dz<3.6)return true;
-    if(Math.abs(x+54)<1.5&&Math.abs(z+144.6)<.48)return true;
   }
-  if(Math.abs(x+113.5)<.55&&Math.abs(z-135.4)<1.9)return true;
+  if(Math.hypot(x+129,z+102)<6.26)return true;
+  for(const [,sx,sz,yaw] of signs){
+    const dx=x-sx,dz=z-sz;
+    if(Math.abs(dx)>2||Math.abs(dz)>2)continue;
+    const s=Math.sin(yaw),c=Math.cos(yaw);
+    if(Math.abs(dx*c-dz*s)<1.7&&Math.abs(dx*s+dz*c)<.39)return true;
+  }
   if(Math.abs(x-pavilion.x)<33.1&&Math.abs(z-pavilion.z)<11.3){
     const bay=Math.abs((x-pavilion.x+33.1)%6.62-3.31);
     const row=Math.abs((z-pavilion.z+10.44)%5.22-2.61);
@@ -91,9 +103,13 @@ function wayfinding(root,part,title,x,z,yaw){
   c.font='bold 122px "Noto Serif CJK SC",serif';c.fillText(title,286,182);
   c.font='46px "Noto Sans CJK SC",sans-serif';c.fillText('大同一中　校园导览',292,273);
   c.lineWidth=10;c.lineJoin='round';c.lineCap='round';c.strokeStyle='#ffda8c';
-  c.stroke(new Path2D(title==='图书馆'
-    ?'M64 103Q118 88 155 121Q196 88 246 103V236Q192 224 155 255Q114 222 64 236ZM155 122V254M90 138L127 148M90 168L127 178'
-    :'M139 205a41 41 0 1 0-82 0a41 41 0 1 0 82 0M259 205a41 41 0 1 0-82 0a41 41 0 1 0 82 0M98 205L135 146H202L157 205H98M157 205L126 121H106M218 205L192 99H222'));
+  const pictogram={
+    图书馆:'M64 103Q118 88 155 121Q196 88 246 103V236Q192 224 155 255Q114 222 64 236ZM155 122V254M90 138L127 148M90 168L127 178',
+    自行车棚:'M139 205a41 41 0 1 0-82 0a41 41 0 1 0 82 0M259 205a41 41 0 1 0-82 0a41 41 0 1 0 82 0M98 205L135 146H202L157 205H98M157 205L126 121H106M218 205L192 99H222',
+    学生食堂:'M63 158H246Q225 239 155 239Q85 239 63 158ZM115 249H195M108 129Q124 112 108 96M154 129Q170 112 154 88M200 129Q216 112 200 96',
+    宿舍:'M60 246H248M82 246V86H226V246M134 245V199H174V245M112 120H132M176 120H196M112 160H132M176 160H196'
+  };
+  c.stroke(new Path2D(pictogram[title]||pictogram.宿舍));
   const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
   const board=new T.Mesh(new T.PlaneGeometry(2.8,1.1),new T.MeshBasicMaterial({map}));
   board.position.set(x+.07*Math.sin(yaw),1.46,z+.07*Math.cos(yaw));board.rotation.y=yaw;
@@ -138,7 +154,6 @@ export function addFacilities(root,simple){
     }
     part(steel,x,2.71,cz,.14,.13,6.77);
   }
-  wayfinding(root,part,'自行车棚',-54,-144.6,-.42);
-  wayfinding(root,part,'图书馆',-113.5,135.4,1.27);
+  for(const sign of signs)wayfinding(root,part,...sign);
   finish();
 }

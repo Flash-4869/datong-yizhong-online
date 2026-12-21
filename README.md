@@ -24,23 +24,24 @@
 
 ## 两种模型与校园人物
 
-- 简约版参考了[玉林一中项目的预览](https://github.com/CJJ1025/YLYZ-Model)，用大同一中自己的建筑轮廓与树木坐标生成。入口为 `web/miniature.js`，十五个地点的预览和加载封面在 `web/simple/`。
+- 简约版参考了[玉林一中项目的预览](https://github.com/CJJ1025/YLYZ-Model)，用大同一中自己的建筑轮廓与树木坐标生成。入口为 `web/miniature.js`，十八个地点的预览和加载封面在 `web/simple/`。
 - 实景版按需载入 `web/campus.glb` 和材质贴图。可近看校门钢架、教学楼窗框、地面铺装和球架。两种模型共用机位、通行图和巡游路线，实景为三维复原。影像档案保留 Blender 模型参考图，方便与实拍照片对照。
 - 学生为原创虚构形象，服装参考[大同一中 2025 级高一新生报到须知中的校服款式公示（转载）](https://www.sohu.com/a/912661613_121123766)。春秋装采用深蓝白、红白两种拼色，夏装采用藏青白配色。发型、书包和活动路线经过艺术化处理。页面没有引入活动照片和个人肖像。
 - 在 `web/routes.js` 中调整行走、交谈、慢跑的位置，在 `web/students.js` 调整衣着和动作。远景静止时暂停人物刷新。浏览器设置为减少动态效果时，学生保持静态。执行 `npm test` 可检查预览资源和人物路线。
 
 ## 校内设施与资料依据
 
-打开[设施名录](https://flash-4869.github.io/datong-yizhong-online/?zone=facilities)，可以从鸟瞰进入[西南角图书馆](https://flash-4869.github.io/datong-yizhong-online/?start=library)、[北侧车棚](https://flash-4869.github.io/datong-yizhong-online/?start=bike)、[演运中心](https://flash-4869.github.io/datong-yizhong-online/?start=hall)、网球场和北侧白棚。「教学」中可到博士楼。全景支持十五个机位，自动巡游沿用原有的九站路线。
+在[设施名录](https://flash-4869.github.io/datong-yizhong-online/?zone=facilities)里，沿校园西侧从南向北依次是[图书馆](https://flash-4869.github.io/datong-yizhong-online/?start=library)、[学生食堂](https://flash-4869.github.io/datong-yizhong-online/?start=canteen)、[宿舍南楼](https://flash-4869.github.io/datong-yizhong-online/?start=dorm-south)和[宿舍北楼](https://flash-4869.github.io/datong-yizhong-online/?start=dorm-north)。从图书馆点「下一处」就能按这个顺序走一遍。全景支持十八个机位，自动巡游沿用原有的九站路线。
 
 | 地点 | 可以核对的内容 | 资料及复原范围 |
 | --- | --- | --- |
 | 图书馆 | 向阳街校本部西南角。复原圆厅、连廊和面向院内的入口。 | 楼址依据对校园的直接回忆。轮廓与[高中部平面示意图](https://q3.itc.cn/q_70/images03/20260710/95018c529ede448393801f531bfcecd5.png)及原模型相符。导览牌是网页增设的标识，未复原室内。 |
+| 学生食堂 | 图书馆以北、两栋宿舍以南的方形楼。 | 楼址依据校园回忆，外观沿用模型。按 [2022 年食堂服务纪实](https://daydaynews.cc/zh-cn/hotcomm/3156581.html)记载，食堂上下两层，面积 6,000 多平方米，当时可容纳 2,500 多人就餐。 |
+| 学生宿舍 | 食堂以北的两栋长楼，围绕有圆形花坛的院子相对而立。 | 用途依据校园回忆。南楼、北楼表示两楼的相对方位，正式楼名、楼号和住宿分配未核实。 |
 | 自行车棚 | 校园北侧临路。 | 方位依据校园回忆。暂用白棚西侧靠柳航里的区域做示意。具体落点、棚顶、车架、车辆与标牌有待实拍核对。 |
 | 演运中心 | 田径场南侧、篮球场西侧。南门内向东，再沿教学楼东侧北行。 | [2026 年高一新生报到指南转载及附图](https://www.sohu.com/a/1048315728_121123766)标注了报到地点和入校路线。 |
 | 博学楼与博士楼 | 南侧两栋为博学楼（1）、（2），中央庭院北侧两栋为博士楼（1）、（2）。 | [大同一中考场路线照片](https://www.douyin.com/video/7512813312600132924)中的楼名与相对位置。 |
 | 网球场与北侧白棚 | 博士楼北侧有两片蓝色网球场，向西是一排白色棚顶。 | 报到图与考点路线图能核对场地轮廓。棚下的球台来自原模型，公开图中未注明用途。 |
-| [学生食堂](https://flash-4869.github.io/datong-yizhong-online/?start=canteen) | 2022 年报道记载上下两层、面积 6,000 多平方米，当时可容纳 2,500 多人同时就餐。 | [食堂餐饮服务纪实](https://daydaynews.cc/zh-cn/hotcomm/3156581.html)未标明楼址。名录用餐盘插画和「待定位」标记，不设置地图坐标。 |
 
 网页未转载上述现场照片。设施坐标与机位见 `web/landmarks.js`。两种模型共用 `web/facilities.js` 中的车棚、导览牌与通行限制。多数校园陈设的尺寸、颜色与数量来自模型，不能用于实地测量。
 

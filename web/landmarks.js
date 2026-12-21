@@ -4,6 +4,22 @@ const exam=['考点路线图','https://www.douyin.com/video/7512813312600132924'
 export const shelter={x:-61,z:-148,w:30,d:7};
 export const pavilion={x:-8.4,z:-147.44,w:66.2,d:22.6};
 export const tennisCourts=[35.8,54.1];
+// 西侧楼群由南向北。南北只表示相对方位，不代指楼号或住宿分配。
+const canteen={id:'canteen',name:'学生食堂',zone:'设施',x:-130,y:15.5,z:-13.1,w:51.8,d:58.6};
+const south={id:'dorm-south',name:'宿舍南楼',zone:'设施',x:-127.75,y:21,z:-62.65,w:55.7,d:18.9};
+const north={id:'dorm-north',name:'宿舍北楼',zone:'设施',x:-127.55,y:21,z:-136.7,w:54.7,d:17.4};
+export function westBuildingAt(x,z){
+  for(const b of [canteen,south,north]){
+    if(Math.abs(x-b.x)<=b.w/2+.55&&Math.abs(z-b.z)<=b.d/2+.55)return b.id;
+  }
+  // Include the three projecting entrance canopies.
+  if(x>=-104.1&&x<=-99.8&&Math.abs(z-canteen.z)<5.8)return canteen.id;
+  if(Math.abs(x-south.x)<5.9){
+    if(z>=-76.3&&z<=-72)return south.id;
+    if(z>=-128.1&&z<=-123.8)return north.id;
+  }
+  if(x<-95&&x>-159&&z>85&&z<142)return 'library';
+}
 export const landmarks = [
   {
     id: 'gate', name: '向阳街南门', zone: '风物',
@@ -48,15 +64,34 @@ export const landmarks = [
   {
     id: 'overview', name: '校园鸟瞰', zone: '总览',
     x: 2, y: 26, z: -8.5, w: 340, d: 307,
-    info: '从向阳街向北望，教学楼和庭院依次展开。西南角是图书馆，东侧是操场，北边的围墙外是柳航里。',source:plan
+    info: '从向阳街向北望，教学楼和庭院依次展开。沿西侧从图书馆往北走，依次是学生食堂、宿舍南楼和宿舍北楼。东侧是操场。'
   },
   // 自由探索的机位独立于 tour.json 的九站路线。orbit 末三项为距离、水平角和俯仰角。
   {
     id:'library',name:'图书馆',zone:'设施',
     x:-123,y:17,z:129,w:58,d:52,
     orbit:[-130,0,122,82,-.87,-.59],ground:[-104,2.05,139,-1.15,.22],
-    info:'进南门往西走，图书馆就在校园西南角。沿连廊看向临街的一端，能认出外墙呈弧形的圆厅。',
+    info:'进南门往西走，临街的圆厅和连廊就是图书馆。沿西侧校道向北，穿过树荫就能看到学生食堂。',
     note:'楼址依据校园回忆，导览牌为模型增设'
+  },
+  {
+    ...canteen,
+    orbit:[-128,1,-14,94,-1.04,-.62],ground:[-91.5,2.05,-4,-1.1,.17],
+    info:'学生食堂在图书馆北边、两栋宿舍南边。2022 年的报道记载，食堂上下两层，面积超过 6,000 平方米，当时能容纳 2,500 多人同时就餐。',
+    note:'楼址依据校园回忆，外立面沿用原模型',
+    source:['食堂服务纪实','https://daydaynews.cc/zh-cn/hotcomm/3156581.html']
+  },
+  {
+    ...south,
+    orbit:[-127,2,-65,78,-2.58,-.57],ground:[-118,2.05,-93,-2.7,.25],
+    info:'从食堂继续往北，先到这栋学生宿舍。绕到楼的北面，穿过有圆形花坛的院子，就能到达另一栋宿舍。',
+    note:'按两栋宿舍的相对方位称为南楼'
+  },
+  {
+    ...north,
+    orbit:[-128,2,-134,78,-.55,-.56],ground:[-137,2.05,-106,.41,.25],
+    info:'校园西北角的学生宿舍靠近柳航里。站在朝南的门廊前，隔着院子里的花坛就能看到宿舍南楼。',
+    note:'按两栋宿舍的相对方位称为北楼'
   },
   {
     id:'bike',name:'自行车棚',zone:'设施',...shelter,y:3.8,
@@ -98,8 +133,8 @@ export const footprint = [
   [-13.15, 43.35, 19.5, 14.5], [-13.15, 26.6, 125.5, 19.2],
   // 北侧教学区
   [-13.15, -54.7, 125.5, 19.4], [-13.15, -72, 19.5, 16], [-13.15, -89.4, 119.5, 19.2],
-  // 西侧配楼及西南组团
-  [-127.55, -136.7, 54.7, 17.4], [-127.75, -62.65, 55.7, 18.9], [-130, -13.1, 51.8, 58.6],
+  // 西侧宿舍、食堂和图书馆
+  ...[north,south,canteen].map(({x,z,w,d})=>[x,z,w,d]),
   [-126.9, 95, 58.4, 14], [-147.8, 109.5, 16.6, 15], [-141.25, 126, 29.7, 18.2],
   [-122.7, 114.4, 7.8, 25.2], [-122.7, 131.7, 14.5, 14.5],
   // 东南区
@@ -113,14 +148,15 @@ export function campusPlan(content,labels=false){
   return '<svg viewBox="-180 -182 364 350" role="img" aria-label="向阳街校本部平面示意图，上北下南">'+
     '<rect x="-168" y="-161" width="340" height="306" rx="9" fill="#f7f2e5"/>'+
     '<path d="M-89-159V144M61-159V144M-159 21H166M-89-116H63" fill="none" stroke="#dfdacd" stroke-width="5"/>'+
-    footprint.map(box).join('')+'<circle cx="-122.7" cy="131.7" r="8.3"/>'+
+    footprint.map(box).join('')+'<circle cx="-122.7" cy="131.7" r="8.3"/><circle cx="-129" cy="-102" r="9" fill="#91b496" stroke="#d6ddc5" stroke-width="4"/>'+
     '<rect x="70" y="-159" width="98" height="178" rx="49" fill="#cf8264"/><rect x="81" y="-147" width="76" height="155" rx="39" fill="#83b891"/>'+
     '<rect x="135" y="25" width="32" height="100" fill="#75aba5"/>'+
     '<rect x="-42" y="-159" width="67" height="23" rx="2" fill="#ccd6d3"/>'+
     '<rect x="-76" y="-152" width="30" height="8" stroke="#33706f" fill="#aad4cc" stroke-dasharray="3 3"/>'+
     tennisCourts.map(x=>'<rect x="'+(x-8)+'" y="-157" width="16" height="32" fill="#679abb"/>').join('')+
     (labels?'<g fill="#284756" text-anchor="middle" font-size="12" font-weight="600">'+
-      [[0,-166,'柳航里'],[-13,65,'博学楼'],[-13,-50,'博士楼'],[-13,-11,'中央庭院'],[-130,99,'图书馆'],[119,-64,'田径场'],[99,56,'演运中心'],[-16,161,'向阳街南门']]
+      [[0,-166,'柳航里'],[-13,65,'博学楼'],[-13,-50,'博士楼'],[-13,-11,'中央庭院'],[-130,99,'图书馆'],
+       ...[canteen,south,north].map(b=>[b.x,b.z+4,b.name]),[119,-64,'田径场'],[99,56,'演运中心'],[-16,161,'向阳街南门']]
         .map(([x,z,name])=>'<text x="'+x+'" y="'+z+'">'+name+'</text>').join('')+'</g>':'')+
     content+'</svg>';
 }

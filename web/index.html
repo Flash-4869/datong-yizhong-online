@@ -7,13 +7,13 @@
 <meta name="description" content="向阳街校本部的互动三维校园。自由漫游、查看影像档案，为校园模型补充你镜头里的细节。">
 <meta name="theme-color" content="#142234">
 <link rel="icon" href="./mark.svg">
-<link rel="stylesheet" href="./style.css?v=5">
-<link rel="stylesheet" href="./archive.css?v=5">
+<link rel="stylesheet" href="./style.css?v=6">
+<link rel="stylesheet" href="./archive.css?v=6">
 </head>
 <body class="aerial">
 <main id="viewer">
   <div id="scene">
-    <img id="poster" alt="校园鸟瞰三维渲染图" src="./simple/poster.jpg?v=5" fetchpriority="high" draggable="false">
+    <img id="poster" alt="校园鸟瞰三维渲染图" src="./simple/poster.jpg?v=6" fetchpriority="high" draggable="false">
     <canvas id="world" aria-label="三维校园"></canvas>
     <canvas id="panorama" aria-label="校园全景"></canvas>
   </div>
@@ -33,7 +33,6 @@
       <div class="head"><strong>校园名录</strong><button id="fold" aria-label="收起校园名录"></button></div>
       <div id="zones"></div>
       <div id="places"></div>
-      <button id="mealCard" class="card" hidden><img src="./canteen.svg" alt="">学生食堂<small>待定位</small></button>
       <button id="mapButton">校园平面图</button>
       <div id="mini" hidden></div>
     </aside>
@@ -98,14 +97,6 @@
     <h2>分享视角</h2><p>复制链接即可分享当前视角。访问权限由站点设置决定。</p>
     <input id="url" readonly aria-label="视角链接">
   </dialog>
-  <dialog id="meal" class="paper" aria-labelledby="mealTitle">
-    <div class="modalTitle"><h2 id="mealTitle">学生食堂</h2><form method="dialog"><button aria-label="关闭食堂资料"><i data-icon="x"></i></button></form></div>
-    <img src="./canteen.svg" alt="餐盘插画">
-    <p>据 2022 年的食堂服务报道，大同一中食堂分上下两层，建筑面积超过 6,000 平方米，当时能容纳 2,500 多人同时就餐。</p>
-    <a href="https://daydaynews.cc/zh-cn/hotcomm/3156581.html" target="_blank" rel="noopener noreferrer">查阅《大同一中抓食堂餐饮服务纪实》 ↗</a>
-    <p class="soft">高中部食堂的具体位置还待核实。欢迎上传能看到入口和邻近楼栋的照片，在平面图上标出位置。</p>
-    <button class="primary" id="addMeal"><i data-icon="imagePlus"></i>补充食堂照片</button>
-  </dialog>
   <dialog id="submission" class="paper">
     <form id="photoForm">
       <div class="modalTitle"><h2>上传校园照片</h2><button type="button" data-close aria-label="关闭上传"><i data-icon="x"></i></button></div>
@@ -145,7 +136,7 @@
   <audio id="ambience" src="./ambience.mp3" loop preload="none"></audio>
   <noscript>请开启 JavaScript 浏览校园。</noscript>
 </main>
-<script type="module" src="./app.js?v=5"></script>
-<script type="module" src="./archive.js?v=5"></script>
+<script type="module" src="./app.js?v=6"></script>
+<script type="module" src="./archive.js?v=6"></script>
 </body>
 </html>

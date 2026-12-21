@@ -5,7 +5,7 @@ const maxBytes = 3 * MiB;
 const localOnly = () => API_BASE === 'local' || !/^https?:$/.test(location.protocol);
 const base = () => API_BASE.replace(/\/+$/, '');
 const cleanImages = new WeakMap();
-const places = new Set(['gate','teaching','badge','corridor','courtyard','track','court','field','overview','library','bike','hall','boshi','tennis','pavilion','canteen']);
+const places = new Set(['gate','teaching','badge','corridor','courtyard','track','court','field','overview','library','bike','hall','boshi','tennis','pavilion','canteen','dorm-south','dorm-north']);
 const directions = new Set(['front','left','right','back','detail','other']);
 let online = false, admin = false, attempted = false;
 const offlineMessage = '照片服务暂时无法连接，当前只能查看本机草稿。';

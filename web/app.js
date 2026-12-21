@@ -27,7 +27,7 @@ function button(id,name,label){
 for(const name of ['share','help','home','full'])button(name,name);
 for(const name of ['close','exit','closeCopy'])button(name,'close');
 button('sound','mute');
-import {landmarks as sites,campusPlan} from './landmarks.js?v=5';
+import {landmarks as sites,campusPlan,westBuildingAt} from './landmarks.js?v=6';
 Object.assign(icon,{
   map:'<path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2zm6-2v16m6-14v16"/>',
   list:'<path d="M9 6h12M9 12h12M9 18h12M3 6h1m-1 6h1m-1 6h1"/>',
@@ -45,15 +45,15 @@ const args=new URLSearchParams(location.search);
 const stages=sites.map(s=>s.id);
 const overviewIndex=stages.indexOf('overview');
 const mapped=sites.flatMap((site,i)=>site.id==='badge'||site.id==='overview'?[]:[i]);
-const facilities=['library','bike','hall','tennis','pavilion'];
-const matches=site=>zone==='总览'||site.zone===zone||zone==='设施'&&facilities.includes(site.id);
+const sharedFacilities=['tennis','pavilion'];
+const matches=site=>zone==='总览'||site.zone===zone||zone==='设施'&&sharedFacilities.includes(site.id);
 const coarse=matchMedia('(pointer:coarse)').matches,small=()=>innerWidth<985||innerHeight<610;
 const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const scene=$('scene'),canvas=$('world'),pc=$('panorama'),poster=$('poster'),ambience=$('ambience');
 let world,pano,tour,engine='loading',index=stages.indexOf(args.get('start'));
 if(index<0)index=8;
 let mode=args.has('walk')?'walk':'orbit',pose,flight,zone='总览',pinOn=true,frame=0,last=0,seq=0,alertTimer,settle;
-if(args.get('zone')==='facilities'||args.get('start')==='canteen'||sites[index].zone==='设施')zone='设施';
+if(args.get('zone')==='facilities'||sites[index].zone==='设施')zone='设施';
 let tourOrigin,idleTimer,changing=false;
 let look=args.get('mode')==='real'?'real':'simple';
 let touring=false,playing=false,elapsed=0,infoOpen=index!==8,hour=14;
@@ -96,7 +96,7 @@ const cards=[],pins=[];
 function setLook(){
   const previews=engine==='pano'||look==='real'?'thumb':'simple';
   for(const b of $('looks').children)b.setAttribute('aria-pressed',String(b.id===look));
-  const suffix=previews==='simple'?'.jpg?v=5':'.jpg';
+  const suffix=previews==='simple'?'.jpg?v=6':'.jpg';
   cards.forEach((card,i)=>card.firstChild.src='./'+previews+'/'+stages[i]+suffix);
 }
 async function changeLook(name){
@@ -129,14 +129,12 @@ sites.forEach((s,i)=>{
   const pin=document.createElement('button');pin.className='pin';pin.textContent=s.name+(s.approximate?' · 示意':'');
   pin.hidden=true;pin.onclick=()=>visit(i);pins[i]=pin;$('pins').append(pin);
 });
-$('places').append($('mealCard'));
 setLook();
 for(const name of ['总览','教学','运动','设施','风物']){
   const b=document.createElement('button');b.textContent=name;
   b.onclick=()=>{zone=name;visit(overviewIndex,null,false,true);$('places').scrollTop=$('directory').scrollTop=0};
   $('zones').append(b);
 }
-act('mealCard',()=>{pause();$('meal').showModal()});
 label('mini',campusPlan(mapped.map(i=>{
   const s=sites[i];
   return '<circle cx="'+s.x+'" cy="'+s.z+'" r="10" data-mark="'+i+'"><title>'+s.name+(s.approximate?'（示意）':'')+'</title></circle>';
@@ -148,11 +146,14 @@ $('mini').onclick=e=>{
   visit(n===undefined?nearest(p.x,p.y):+n);
 };
 function nearest(x,z){
+  const west=westBuildingAt(x,z);
+  if(west)return stages.indexOf(west);
   const dist=i=>Math.hypot(sites[i].x-x,sites[i].z-z);
   return mapped.reduce((a,b)=>dist(a)<dist(b)?a:b);
 }
 function identify({x,y,z}){
-  if(x<-95&&x>-159&&z>85&&z<142)return stages.indexOf('library');
+  const west=westBuildingAt(x,z);
+  if(west)return stages.indexOf(west);
   if(x>69&&x<130&&z>=27&&z<74)return stages.indexOf('hall');
   if(x>-79&&x<52&&z<-43&&z>-101)return stages.indexOf('boshi');
   if(z<-122&&z>=-160){
@@ -190,7 +191,6 @@ function display(){
   if(s.source){
     $('citation').href=s.source[1];$('citation').textContent=s.source[0]+' ↗';
   }
-  $('mealCard').hidden=zone!=='设施'&&zone!=='总览';
   $('mode').textContent=(flat?'360° 全景':s.zone)+'　/　'+String(index+1).padStart(2,'0');
   $('hint').hidden=touring||infoOpen||engine==='loading';
   $('hint').textContent=flat?'拖动环顾 · 在校园名录切换全景':ground?(coarse?'左侧滑动行走 · 右侧拖动环顾':'W A S D 行走 · 拖动环顾 · Shift 加速'):(coarse?'单指旋转 · 双指缩放 · 点按建筑':'拖动旋转 · 滚轮缩放 · 右键平移 · 点选建筑');
@@ -683,7 +683,7 @@ async function enableWorld(restore=false){
   $('progress').lastChild.textContent='正在加载校园';
   try{
     if(!world){
-      const {makeWorld}=await import('./world.js?v=5');
+      const {makeWorld}=await import('./world.js?v=6');
       world=await makeWorld(canvas);
     }
     try{
@@ -722,14 +722,12 @@ window.campus={
   },
   pause,say,draw,
   async visit(place,view=null){
-    if(place==='canteen'){pause();$('meal').showModal();return}
     const i=stages.indexOf(place);if(i<0)return;
     if(view&&engine==='pano')await enableWorld();
     visit(i,view);
   }
 };
 freeze(true);directory(!small()||args.get('zone')==='facilities');display();setTime(14);
-if(args.get('start')==='canteen')$('meal').showModal();
 try{
   tour=await (await fetch('./tour.json')).json();
   if(args.get('mode')==='pano')enablePanorama(true);

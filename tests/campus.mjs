@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,statSync} from 'node:fs';
-import {landmarks} from '../web/landmarks.js';
+import {landmarks,westBuildingAt,campusPlan} from '../web/landmarks.js';
 import {routes} from '../web/routes.js';
 import {onCourt,occupied} from '../web/facilities.js';
 import {planEvidence} from '../web/evidence.js';
@@ -51,7 +51,7 @@ test('new stops have clear ground poses, panorama files and matching photo categ
   assert.equal(tour.length,9);
   const plans=planEvidence([]);
   const extras=landmarks.slice(tour.length);
-  assert.deepEqual(extras.map(s=>s.id),['library','bike','hall','boshi','tennis','pavilion']);
+  assert.deepEqual(extras.map(s=>s.id),['library','canteen','dorm-south','dorm-north','bike','hall','boshi','tennis','pavilion']);
   for(const {id,name,orbit,ground} of extras){
     assert.equal(plans.find(row=>row.place===id)?.label,name);
     assert.equal(orbit.length,6);
@@ -63,8 +63,26 @@ test('new stops have clear ground poses, panorama files and matching photo categ
     }
   }
   assert.equal(landmarks.find(s=>s.id==='bike').approximate,true);
-  assert.ok(!landmarks.some(s=>s.id==='canteen'));
-  assert.equal(plans.find(s=>s.place==='canteen').priority,'待定位');
+  assert.equal(plans.find(s=>s.place==='canteen').priority,'待征集');
+  assert.deepEqual(plans.map(s=>s.place),landmarks.map(s=>s.id));
+});
+
+test('west campus runs north from the library to the canteen and the two dormitories',()=>{
+  const west=landmarks.slice(9,13);
+  const drawing=campusPlan('',true);
+  for(const [i,site] of west.entries()){
+    assert.equal(site.zone,'设施');
+    assert.ok(site.x<-95);
+    if(i)assert.ok(west[i-1].z>site.z);
+    assert.equal(westBuildingAt(site.x,site.z),site.id);
+    assert.ok(drawing.includes(site.name));
+  }
+  assert.equal(westBuildingAt(-100.5,-13.1),'canteen');
+  assert.equal(westBuildingAt(-127,-75),'dorm-south');
+  assert.equal(westBuildingAt(-127,-125),'dorm-north');
+  assert.equal(westBuildingAt(-129,-102),undefined);
+  assert.ok(occupied(-129,-102));
+  assert.ok(west[2].ground[2]<west[2].z&&west[3].ground[2]>west[3].z);
 });
 
 test('bike racks, tables and tennis nets leave their aisles clear',()=>{

@@ -1,7 +1,7 @@
 // Simplified campus. All lengths use the same metre grid as the Blender export.
 // One printed ground plane keeps paint, paths and contact shadows coplanar.
 import * as T from './three.js';
-import {footprint,pavilion,tennisCourts} from './landmarks.js?v=5';
+import {footprint,pavilion,tennisCourts} from './landmarks.js?v=6';
 
 const tau=2*Math.PI;
 function sheet(width,height){
@@ -77,7 +77,7 @@ function terrain(size){
   for(const x of [-93,62])slab(x,-6,5,300,'#c5c7be');
   for(const z of [-117,12,81])slab(-12,z,304,5,walk);
   for(const [x,z,w,d] of [
-    [-128,-98,59,32],[-129,51,66,55],[-88,-8,3,286],[54,-6,3,289],
+    [-151,-102,7,37],[-105,-102,7,37],[-129,51,66,55],[-88,-8,3,286],[54,-6,3,289],
     [-50,131,48,14],[24,131,50,14],[-73,102,7,39],[44,102,7,39],
     [-45,43,38,11],[21,43,38,11],[-44,-72,38,10],[20,-72,38,10],
     [-51,-29,43,13],[24,-29,43,13],[-51,-6,43,10],[24,-6,43,10],
@@ -87,6 +87,9 @@ function terrain(size){
     slab(x,z,w+1,d+1,'#d2cbbb');slab(x,z,w,d,grass);
   }
   for(const z of [-72,43])slab(-13,z,134,3.9,walk);
+  // A paved court between the two dormitories, with a central tree bed.
+  slab(-128,-100,38,43,'#e6dcc8');
+  c.fillStyle='#c9bdae';c.beginPath();c.arc(-129,-102,10,0,tau);c.fill();
   for(const z of [87,114])for(let x=-54;x<=26;x+=20){
     c.strokeStyle='#cfbfa7';c.lineWidth=.25;c.strokeRect(x-1.5,z-1.5,3,3);
   }
@@ -153,7 +156,7 @@ function architecture(root,{box,glass,shade,column,crown},emblem){
     box(x,h+.23,z,w+.95,.46,d+.85,ivory);
     box(x,h+.56,z,w-.45,.25,d-.65,0xb5c2be);
     box(x,.4,z,w+.32,.8,d+.28,0xb19e8c);
-    if(w>24)box(x,h+1.1,z,w*.39,.95,d*.47,0xe5ded0);
+    if(w>24&&d<50)box(x,h+1.1,z,w*.39,.95,d*.47,0xe5ded0);
     for(const side of [-1,1]){
       const face=z+side*(d/2+.09);
       for(let floor=0;floor<floors;floor++){
@@ -217,10 +220,40 @@ function architecture(root,{box,glass,shade,column,crown},emblem){
     canopy(x,z,d,20.45);
   }
   portal(60,54,true);
-  for(let i=9;i<footprint.length;i++){
+  for(let i=12;i<footprint.length;i++){
     if(i>=15&&i<=17)continue;
-    building(footprint[i],[5,4,3,4,4,4,0,0,0,3,3,2][i-9],i>=17?0x74939d:clay);
+    building(footprint[i],i<15?4:i===20?2:3,i>=17?0x74939d:clay);
   }
+  // Match the bay spacing, entrance directions and dining hall skylight
+  // of the existing detailed model. All distances are in metres.
+  for(const i of [9,10]){
+    const [x,z,w,d]=footprint[i],s=i===9?1:-1;
+    building(footprint[i],5,0xbb8d72,true);
+    const face=z+s*(d/2+3.1);
+    box(x,2,face-s*1.6,10.8,4,3.3,ivory);
+    glass(x,2,face+s*.15,9.4,3.5,.21,0x405d6e);
+    for(let k=-4;k<=4;k++)box(x+k*1.1,2,face+s*.27,.085,3.46,.09,ivory);
+    box(x,4.05,face-s,11,.21,3.5,slate);
+    box(x,.15,face+s*.56,11.4,.3,1.2,0xb8a996);
+    box(x,20.75,z,w-.4,.42,d-.6,0x657581);
+  }
+  column(-129,.18,-102,12,.36,12,ivory);
+  column(-129,.4,-102,11.45,.13,11.45,0x8eb56c);
+  building(footprint[11],3,0xb1896c);
+  for(const x of [-155.98,-104.02]){
+    for(let f=0;f<3;f++)for(let j=-5;j<=5;j++){
+      glass(x,2.3+f*4,-13.1+5.14*j,.52,2.49,4.55,pane);
+    }
+    for(let i=1;i<4;i++)box(x,i*4,-13.1,.67,.28,58.6,ivory);
+  }
+  box(-102.4,2,-13.1,3.75,4,11.25,ivory);
+  glass(-100.48,2,-13.1,.19,3.55,9.62,0x365364);
+  for(let k=-4;k<=4;k++)box(-100.34,2,-13.1+k*1.1,.08,3.54,.09,ivory);
+  box(-102,4.09,-13.1,4.59,.26,11.8,slate);
+  for(let k=0;k<3;k++)box(-100.5+.29*k,.16-.05*k,-13.1,.74,.32-.1*k,11.6,0xb8a996);
+  box(-130,12.8,-13.1,51.6,.41,58.5,0x75848a);
+  box(-117.1,13.12,-19.1,10.45,.39,14.86,0x487c95);
+  for(let j=-3;j<=3;j++)box(-117.1,13.34,-19.1+2*j,10.45,.09,.16,0xb8cfd4);
   // The library's glazed bridge is open at street level. The hall is circular.
   glass(-122.7,9.9,114.4,7.8,11.9,25.2,pane);
   for(const s of [-1,1]){
