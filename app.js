@@ -1,5 +1,6 @@
 import {glyph} from './icons.js';
 import {loadPanorama} from './panorama.js';
+import {phone,setupPhone,setExpanded,showSummary} from './phone.js?v=7';
 
 const $=id=>document.getElementById(id);
 const icon={
@@ -45,8 +46,10 @@ const args=new URLSearchParams(location.search);
 const stages=sites.map(s=>s.id);
 const overviewIndex=stages.indexOf('overview');
 const mapped=sites.flatMap((site,i)=>site.id==='badge'||site.id==='overview'?[]:[i]);
+const mainPins=['gate','teaching','library','canteen','track'].map(id=>stages.indexOf(id));
+const phonePins=[...new Set([...mainPins,...mapped,2])];
 const sharedFacilities=['tennis','pavilion'];
-const matches=site=>zone==='总览'||site.zone===zone||zone==='设施'&&sharedFacilities.includes(site.id);
+const matches=(site,group=zone)=>group==='总览'||site.zone===group||group==='设施'&&sharedFacilities.includes(site.id);
 const coarse=matchMedia('(pointer:coarse)').matches,small=()=>innerWidth<985||innerHeight<610;
 const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const scene=$('scene'),canvas=$('world'),pc=$('panorama'),poster=$('poster'),ambience=$('ambience');
@@ -76,17 +79,38 @@ label('listButton',svg('list')+'校园名录');
 label('play',svg('play')+'自动巡游');label('home',svg('home')+'复位');
 label('lastPlace',svg('prev')+'上一处');label('nextPlace','下一处'+svg('next'));
 label('addHere',glyph('imagePlus')+'补充照片');
-label('mapButton',svg('map')+'校园平面图'+svg('down'));
+showMap(false);
+let filter;
+function filterCards(group){
+  filter=group;
+  for(const b of $('zones').children)b.setAttribute('aria-pressed',String(group===b.textContent));
+  cards.forEach((card,i)=>card.hidden=!matches(sites[i],group));
+}
+function showMap(open){
+  $('mini').hidden=!open;
+  $('mapButton').setAttribute('aria-expanded',String(open));
+  label('mapButton',svg('map')+(phone.matches&&open?'返回名录':'校园平面图')+svg('down'));
+}
 function directory(open){
   $('directory').hidden=!open;$('listButton').hidden=open;
+  $('listButton').setAttribute('aria-expanded',String(open));
+  $('directoryShade').hidden=!phone.matches||!open;
+  $('tourUI').classList.toggle('browsing',phone.matches&&open);
+  if(phone.matches&&open){
+    showMap(false);
+    filterCards(infoOpen&&zone==='总览'?sites[index].zone:zone);
+    $('places').scrollTop=0;
+    if(infoOpen)cards[index].scrollIntoView({block:'nearest'});
+    $('fold').focus({preventScroll:true});
+  }
   if(open&&small())$('times').hidden=true;
   draw();
 }
-act('fold',()=>directory(false));act('listButton',()=>directory(true));
+act('fold',()=>{directory(false);if(phone.matches)$('listButton').focus({preventScroll:true})});
+act('listButton',()=>directory(true));
 act('addHere',()=>$('upload').click());
 act('mapButton',()=>{
-  $('mini').hidden=!$('mini').hidden;
-  $('mapButton').setAttribute('aria-expanded',String(!$('mini').hidden));
+  showMap($('mini').hidden);
   if(!$('mini').hidden)$('directory').scrollTop=$('directory').scrollHeight;
   draw();
 });
@@ -98,6 +122,7 @@ function setLook(){
   for(const b of $('looks').children)b.setAttribute('aria-pressed',String(b.id===look));
   const suffix=previews==='simple'?'.jpg?v=6':'.jpg';
   cards.forEach((card,i)=>card.firstChild.src='./'+previews+'/'+stages[i]+suffix);
+  if(infoOpen)showSummary(sites[index],cards[index].firstChild.src);
 }
 async function changeLook(name){
   if(changing||engine!=='3d'||look===name)return;
@@ -122,7 +147,7 @@ act('simple',()=>changeLook('simple'));
 sites.forEach((s,i)=>{
   const card=document.createElement('button');card.className='card';card.dataset.place=s.id;
   card.innerHTML='<img alt="">'+s.name+svg('next');
-  card.onclick=()=>visit(i);
+  card.onclick=()=>{if(phone.matches)zone=filter;visit(i)};
   cards.push(card);$('places').append(card);
   if(s.approximate)card.querySelector('svg').insertAdjacentHTML('beforebegin','<small>示意</small>');
   if(i===overviewIndex)return;
@@ -132,7 +157,12 @@ sites.forEach((s,i)=>{
 setLook();
 for(const name of ['总览','教学','运动','设施','风物']){
   const b=document.createElement('button');b.textContent=name;
-  b.onclick=()=>{zone=name;visit(overviewIndex,null,false,true);$('places').scrollTop=$('directory').scrollTop=0};
+  b.onclick=()=>{
+    // Browsing a phone sheet must not move the camera until a stop is picked.
+    if(phone.matches)filterCards(name);
+    else{zone=name;visit(overviewIndex,null,false,true)}
+    $('places').scrollTop=$('directory').scrollTop=0;
+  };
   $('zones').append(b);
 }
 label('mini',campusPlan(mapped.map(i=>{
@@ -181,6 +211,11 @@ function display(){
   $('pins').hidden=flat||!pinOn||touring||ground;
   $('labels').disabled=ground||touring;
   $('lighting').hidden=$('labels').hidden=$('topview').hidden=flat;
+  $('looks').hidden=flat;
+  if(phone.matches){
+    $('quick').hidden=ground||touring||infoOpen;
+    if(infoOpen)showSummary(s,cards[index].firstChild.src);
+  }
   $('times').hidden=true;
   $('enter').setAttribute('aria-pressed',String(ground||flat));
   label('enter',flat?svg('cube')+'尝试 3D':ground?svg('cube')+'返回鸟瞰':glyph('walk')+'地面漫游');
@@ -194,9 +229,8 @@ function display(){
   $('mode').textContent=(flat?'360° 全景':s.zone)+'　/　'+String(index+1).padStart(2,'0');
   $('hint').hidden=touring||infoOpen||engine==='loading';
   $('hint').textContent=flat?'拖动环顾 · 在校园名录切换全景':ground?(coarse?'左侧滑动行走 · 右侧拖动环顾':'W A S D 行走 · 拖动环顾 · Shift 加速'):(coarse?'单指旋转 · 双指缩放 · 点按建筑':'拖动旋转 · 滚轮缩放 · 右键平移 · 点选建筑');
-  for(const b of $('zones').children)b.setAttribute('aria-pressed',String(zone===b.textContent));
+  filterCards(phone.matches&&!$('directory').hidden?filter:zone);
   cards.forEach((c,i)=>{
-    c.hidden=!matches(sites[i]);
     c.setAttribute('aria-current',String(i===index));
     pins[i]?.setAttribute('aria-current',String(i===index));
   });
@@ -214,23 +248,35 @@ function locate(){
   const d=pose.range||0;
   $('heading').setAttribute('transform','translate('+clamp(pose.x+d*Math.cos(pose.pitch)*Math.sin(pose.yaw),-163,165)+' '+clamp(pose.z-d*Math.cos(pose.pitch)*Math.cos(pose.yaw),-155,139)+') rotate('+(pose.yaw*180/Math.PI)+')');
   if($('pins').hidden||!world||engine!=='3d')return;
+  const mobile=phone.matches;
+  if(mobile&&(infoOpen||!$('directory').hidden))return;
+  const wide=mobile&&zone==='总览'&&d>=overview().range*.84;
+  const compactPins=mobile&&(innerWidth<=345||innerHeight<=350);
   const placed=[];
-  const left=$('directory').hidden?5:$('directory').getBoundingClientRect().right+6;
-  const controls=$('tools').getBoundingClientRect();
-  const bottom=innerHeight-($('dock').offsetHeight+38);
-  for(const i of new Set([index,0,1,4,7,6,...mapped,2])){
+  const controls=$(mobile?'quick':'tools').getBoundingClientRect();
+  const left=mobile?innerWidth-controls.right:$('directory').hidden?5:$('directory').getBoundingClientRect().right+6;
+  const top=mobile?$('more').parentElement.offsetHeight+16:Math.min(169,$('tools').offsetTop+40);
+  const bottom=mobile?$('dock').getBoundingClientRect().top-41:innerHeight-($('dock').offsetHeight+38);
+  const order=mobile?phonePins:new Set([index,0,1,4,7,6,...mapped,2]);
+  for(const i of order){
     if(i===8)continue;
     const pin=pins[i],s=sites[i],p=world.project(s);
-    const x=p.x,y=p.y-37,w=pin.textContent.length*(innerWidth<560?12:14)+28;
-    const right=y<controls.top+62?controls.left-8:innerWidth-(y<controls.bottom+20?86:6);
+    const y=p.y-37,n=pin.textContent.length;
+    const w=mobile?(compactPins?n*13+14:n*13.5+24):n*(innerWidth<560?12:14)+28;
+    const right=mobile?(y>controls.top-42?controls.left-8:controls.right)
+      :y<controls.top+62?controls.left-8:innerWidth-(y<controls.bottom+20?86:6);
+    // A short, offset stem lets the outer buildings keep their labels on narrow phones.
+    const x=mobile?clamp(p.x,left+w/2,right-w/2):p.x;
     // Keep labels for the courtyard and passage behind the facade off the crest.
-    pin.hidden=(stages[index]==='badge'&&d<40&&i!==index)||
+    pin.hidden=(mobile&&(Math.abs(p.x-x)>w*.36||placed.length>=8||(wide&&!mainPins.includes(i))))||
+      (stages[index]==='badge'&&d<40&&i!==index)||
       (i===index&&index>overviewIndex&&infoOpen&&d<40)||
-      !p.visible||x-w/2<left||x+w/2>right||y<Math.min(169,$('tools').offsetTop+40)||y>bottom||
+      !p.visible||x-w/2<left||x+w/2>right||y<top||y>bottom||
       !matches(s)||(infoOpen&&index>overviewIndex&&i!==index)||(i===2&&i!==index&&pose.y>75)||
       placed.some(a=>Math.abs(a.x-x)<(a.w+w)/2+8&&Math.abs(a.y-y)<51);
     if(pin.hidden)continue;
     placed.push({x,y,w});
+    if(mobile)pin.style.setProperty('--stem',(p.x-x).toFixed(1)+'px');
     pin.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px) translate(-50%,-50%)';
   }
 }
@@ -321,6 +367,7 @@ function visit(i,view=null,walk=false,keepZone=false){
   $('hint').classList.remove('fade');
   if(!keepZone&&!matches(sites[i]))zone='总览';
   index=i;infoOpen=!walk&&index!==8&&!view;
+  if(phone.matches)setExpanded(false);
   mode=walk?'walk':'orbit';
   if(walk||small()&&!keepZone)directory(false);
   if(engine==='pano'){
@@ -341,6 +388,7 @@ act('collapse',()=>{infoOpen=false;display();draw()});
 act('home',()=>{zone='总览';visit(8)});
 act('topview',()=>{
   if(!world)return;
+  if(phone.matches&&touring)stopTour();
   if(mode==='top')return visit(8);
   index=8;zone='总览';mode='top';infoOpen=false;display();transition(overview());
 });
@@ -350,6 +398,7 @@ act('enter',()=>{
   if(mode==='walk')return visit(8);
   const stop=[0,1,1,3,4,5,6,5,0][index]??index;
   visit(stop,null,true);
+  if(phone.matches&&coarse)say('左侧滑动行走 · 右侧拖动环顾',2400);
 });
 function paint(active=false){
   if(!pose||document.body.classList.contains('reading'))return;
@@ -514,7 +563,7 @@ function gesture(){
 scene.oncontextmenu=e=>e.preventDefault();
 scene.onpointerdown=e=>{
   if(!pose||engine==='loading')return;
-  if(small())directory(false);
+  if(small()&&!$('directory').hidden)directory(false);
   scene.setPointerCapture(e.pointerId);
   touches.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,pan:e.button!==0||e.shiftKey,moved:false});
   if(e.pointerType==='touch'&&mode==='walk'&&!touring&&engine==='3d'&&e.clientX<innerWidth*.4&&joystick===null){
@@ -572,6 +621,11 @@ scene.addEventListener('wheel',e=>{
 addEventListener('keydown',e=>{
   if(engine==='loading'||document.body.classList.contains('reading')||document.querySelector('dialog[open]')||e.target.tagName==='INPUT'||e.metaKey||e.ctrlKey||e.altKey)return;
   const k=e.key.toLowerCase();
+  if(phone.matches&&!$('directory').hidden){
+    if(k==='escape')$('fold').click();
+    return;
+  }
+  if(phone.matches&&k===' '&&e.target.closest('button'))return;
   if(k==='escape'){if(touring)visit(8);else if(infoOpen)$('collapse').click();else visit(8);return}
   if(k==='l'){if(!e.repeat)$('labels').click();return}
   if(k===' '){e.preventDefault();if(!e.repeat)togglePlay();return}
@@ -586,8 +640,13 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 addEventListener('blur',resetInput);
 addEventListener('resize',()=>{
-  if(small())directory(false);
+  if(small()&&!phone.matches)directory(false);
   if(!touring&&mode!=='walk'&&index===8&&engine==='3d'){flight=null;pose=overview()}
+  // Reframe the selected building on rotation. A manual drag dismisses
+  // the card, so custom views and ground-level walks keep their camera.
+  else if(phone.matches&&infoOpen&&!touring&&mode==='orbit'&&engine==='3d'){
+    flight=null;pose=focus(index);
+  }
   draw();
 });
 document.addEventListener('visibilitychange',()=>{
@@ -602,7 +661,11 @@ function setTime(t){
   for(const b of document.querySelectorAll('[data-hour]'))b.setAttribute('aria-pressed',String(+b.dataset.hour===hour));
   world?.setHour(hour);draw();
 }
-act('timeToggle',()=>{if(small())directory(false);$('times').hidden=!$('times').hidden});
+act('timeToggle',()=>{
+  if(small())directory(false);
+  $('times').hidden=!$('times').hidden;
+  if(phone.matches&&!$('times').hidden)$('times').scrollIntoView({block:'nearest'});
+});
 $('hour').oninput=e=>setTime(+e.target.value);
 for(const b of document.querySelectorAll('[data-hour]'))b.onclick=()=>setTime(+b.dataset.hour);
 $('sound').onclick=async()=>{
@@ -676,7 +739,7 @@ function enablePanorama(restore=false){
   setLook();display();fetchPano(index);freeze(false);
 }
 function freeze(flag){
-  for(const id of ['directory','dock','tools','listButton'])$(id).inert=flag;
+  for(const id of ['directory','dock','tools','listButton','quick','menuTools','looks'])$(id).inert=flag;
 }
 async function enableWorld(restore=false){
   ++seq;engine='loading';freeze(true);$('progress').hidden=false;
@@ -727,6 +790,9 @@ window.campus={
     visit(i,view);
   }
 };
+setupPhone(()=>{
+  showMap(false);directory(!small());display();
+});
 freeze(true);directory(!small()||args.get('zone')==='facilities');display();setTime(14);
 try{
   tour=await (await fetch('./tour.json')).json();
