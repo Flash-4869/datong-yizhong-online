@@ -1,7 +1,7 @@
 // Original articulated miniatures. Colours and V-shaped panels follow the
 // spring/autumn and summer outfits in the 2025 registration notice.
 import * as T from './three.js';
-import {routes} from './routes.js';
+import {routes} from './routes.js?v=5';
 
 const white=0xfffcf3, navy=0x193971, red=0xda283d, ink=0x1e2635;
 const tau=2*Math.PI;

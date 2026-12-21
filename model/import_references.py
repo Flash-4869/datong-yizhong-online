@@ -13,7 +13,7 @@ from zipfile import ZipFile
 import bpy
 
 
-PLACES = "gate teaching badge corridor courtyard track court field overview".split()
+PLACES = "gate teaching badge corridor courtyard track court field overview library bike hall boshi tennis pavilion canteen".split()
 MIB = 1024 * 1024
 
 

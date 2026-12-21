@@ -1,8 +1,10 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {statSync} from 'node:fs';
+import {readFileSync,statSync} from 'node:fs';
 import {landmarks} from '../web/landmarks.js';
 import {routes} from '../web/routes.js';
+import {onCourt,occupied} from '../web/facilities.js';
+import {planEvidence} from '../web/evidence.js';
 
 test('each directory location has a simplified and a detailed preview',()=>{
   for(const {id} of landmarks){
@@ -42,4 +44,36 @@ test('runners follow the marked oval across both straights and bends',()=>{
     const last=route(duration);
     assert.ok(Math.hypot(first.x-last.x,first.z-last.z)<1e-6);
   }
+});
+
+test('new stops have clear ground poses, panorama files and matching photo categories',()=>{
+  const tour=JSON.parse(readFileSync(new URL('../web/tour.json',import.meta.url)));
+  assert.equal(tour.length,9);
+  const plans=planEvidence([]);
+  const extras=landmarks.slice(tour.length);
+  assert.deepEqual(extras.map(s=>s.id),['library','bike','hall','boshi','tennis','pavilion']);
+  for(const {id,name,orbit,ground} of extras){
+    assert.equal(plans.find(row=>row.place===id)?.label,name);
+    assert.equal(orbit.length,6);
+    assert.equal(ground.length,5);
+    assert.equal(occupied(ground[0],ground[2]),false,id);
+    for(const prefix of ['','pano-']){
+      const f=new URL('../web/'+prefix+id+'.jpg',import.meta.url);
+      assert.ok(statSync(f).size>4096,id);
+    }
+  }
+  assert.equal(landmarks.find(s=>s.id==='bike').approximate,true);
+  assert.ok(!landmarks.some(s=>s.id==='canteen'));
+  assert.equal(plans.find(s=>s.place==='canteen').priority,'待定位');
+});
+
+test('bike racks, tables and tennis nets leave their aisles clear',()=>{
+  assert.ok(occupied(-61,-150.3));
+  assert.ok(!occupied(-61,-148));
+  assert.ok(occupied(-38.19,-155.27));
+  assert.ok(!occupied(-35,-155.27));
+  assert.ok(onCourt(55.3,-149));
+  assert.ok(!onCourt(55.3,-116));
+  assert.ok(!occupied(55.3,-149));
+  assert.ok(occupied(54.1,-141));
 });

@@ -205,3 +205,26 @@ dialog::backdrop{background:#07141c80;backdrop-filter:blur(6px)}
  #tools .toolgroup:not(.zoom){position:fixed;bottom:calc(var(--base) + 112px);left:50%;transform:translateX(-50%);flex-direction:row;gap:6px}
  #tools .toolgroup button{width:38px}
 }
+
+/* Keep the category switch and campus map reachable on a long directory. */
+#directory #places{flex:0 1 auto;min-height:118px;overflow-y:auto;scrollbar-width:thin;overscroll-behavior:contain}
+#places .card{flex-shrink:0}
+.card small{margin-left:auto;padding:2px 5px;border-radius:5px;color:#835219;background:#f6eace;font-size:.71rem;letter-spacing:0}
+.card small+svg{margin-left:0}
+#mealCard{margin-top:3px}
+#citation,#meal a{color:#246764;text-decoration:none;font-size:.8rem}
+#citation{margin:0 9px 0 auto}
+#citation:hover,#meal a:hover{text-decoration:underline}
+#basis{font-size:.78rem;line-height:1.55;color:#76582c;border-left:2px solid #e1ac50;padding-left:9px;margin:0 0 8px}
+@media(min-width:1100px){
+ #info.facility{transform:translateX(min(26vw,50vw - 290px))}
+}
+#mini svg,#markMap svg{fill:#a8b9b8;stroke:none}
+#mini circle:not([data-mark]){pointer-events:none}
+@media(max-width:1080px),(max-height:720px){
+ .card small+svg{display:none}
+ #directory #places{min-height:85px}
+}
+@media(max-height:500px){
+ #directory #places{min-height:65px}
+}

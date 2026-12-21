@@ -25,7 +25,7 @@ test('coverage is separate by year and excludes rejected, unreviewed and low res
     sample('other',{place:'forbidden'})
   ];
   const plans=planEvidence(a);
-  assert.equal(plans.length,9);
+  assert.equal(plans.length,16);
   const gate=plans[0];
   assert.equal(gate.accepted,5);
   assert.equal(gate.used,1);

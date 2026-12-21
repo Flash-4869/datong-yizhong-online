@@ -1,6 +1,7 @@
-import {miniature} from './miniature.js?v=4';
-import {students} from './students.js';
-import {alignSurfaces} from './surfaces.js';
+import {miniature} from './miniature.js?v=5';
+import {addFacilities,inShelter,onCourt,occupied} from './facilities.js?v=5';
+import {students} from './students.js?v=5';
+import {alignSurfaces} from './surfaces.js?v=5';
 import * as T from './three.js';
 
 const readJSON=async url=> (await fetch(url)).json();
@@ -84,7 +85,8 @@ async function walkMap(){
   sheet.width=im.width;sheet.height=im.height;
   const ctx=sheet.getContext('2d');
   ctx.drawImage(im,0,0);const pixels=ctx.getImageData(0,0,im.width,im.height).data;
-  return (x,z)=> Math.abs(x)<188 && Math.abs(z)<182 && pixels[4*(Math.floor(x*4+800)+1600*Math.floor(z*4+800))]===0;
+  return (x,z)=> Math.abs(x)<188 && Math.abs(z)<182 && !occupied(x,z) &&
+    (onCourt(x,z)||pixels[4*(Math.floor(x*4+800)+1600*Math.floor(z*4+800))]===0);
 }
 
 // Keep the original HDR lighting direction at 14:00. Other hours are a visual
@@ -244,6 +246,7 @@ export async function makeWorld(canvas){
   renderer.shadowMap.enabled=!software;
   const camera=new T.PerspectiveCamera(48,1,.16,1800);
   const [free,data]=await Promise.all([walkMap(),readJSON('./surround.json')]);
+  data[0]=data[0].filter(([,x,,z])=>!inShelter(x,z)&&!onCourt(x,z));
   const life=students();
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const cache=new Map();
@@ -255,6 +258,7 @@ export async function makeWorld(canvas){
       const emblem=simple?await texture('./bo-emblem.webp').catch(()=>null):null;
       const {model,sky,treeTops=[]}=simple?{model:miniature(data,lightweight,emblem),sky:paperSky()}:
         await detailed(scene,data,software,lightweight,onProgress);
+      addFacilities(model,simple);
       scene.add(model);
       cache.set(name,{scene,model,name,treeTops,...daylight(scene,sky,renderer,lightweight,simple)});
     }

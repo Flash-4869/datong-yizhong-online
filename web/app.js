@@ -27,7 +27,7 @@ function button(id,name,label){
 for(const name of ['share','help','home','full'])button(name,name);
 for(const name of ['close','exit','closeCopy'])button(name,'close');
 button('sound','mute');
-import {landmarks as sites,footprint} from './landmarks.js?v=4';
+import {landmarks as sites,campusPlan} from './landmarks.js?v=5';
 Object.assign(icon,{
   map:'<path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2zm6-2v16m6-14v16"/>',
   list:'<path d="M9 6h12M9 12h12M9 18h12M3 6h1m-1 6h1m-1 6h1"/>',
@@ -43,12 +43,17 @@ const lerp=(a,b,t)=>a+(b-a)*t;
 const angle=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const args=new URLSearchParams(location.search);
 const stages=sites.map(s=>s.id);
+const overviewIndex=stages.indexOf('overview');
+const mapped=sites.flatMap((site,i)=>site.id==='badge'||site.id==='overview'?[]:[i]);
+const facilities=['library','bike','hall','tennis','pavilion'];
+const matches=site=>zone==='总览'||site.zone===zone||zone==='设施'&&facilities.includes(site.id);
 const coarse=matchMedia('(pointer:coarse)').matches,small=()=>innerWidth<985||innerHeight<610;
 const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const scene=$('scene'),canvas=$('world'),pc=$('panorama'),poster=$('poster'),ambience=$('ambience');
 let world,pano,tour,engine='loading',index=stages.indexOf(args.get('start'));
 if(index<0)index=8;
 let mode=args.has('walk')?'walk':'orbit',pose,flight,zone='总览',pinOn=true,frame=0,last=0,seq=0,alertTimer,settle;
+if(args.get('zone')==='facilities'||args.get('start')==='canteen'||sites[index].zone==='设施')zone='设施';
 let tourOrigin,idleTimer,changing=false;
 let look=args.get('mode')==='real'?'real':'simple';
 let touring=false,playing=false,elapsed=0,infoOpen=index!==8,hour=14;
@@ -91,7 +96,7 @@ const cards=[],pins=[];
 function setLook(){
   const previews=engine==='pano'||look==='real'?'thumb':'simple';
   for(const b of $('looks').children)b.setAttribute('aria-pressed',String(b.id===look));
-  const suffix=previews==='simple'?'.jpg?v=4':'.jpg';
+  const suffix=previews==='simple'?'.jpg?v=5':'.jpg';
   cards.forEach((card,i)=>card.firstChild.src='./'+previews+'/'+stages[i]+suffix);
 }
 async function changeLook(name){
@@ -119,21 +124,23 @@ sites.forEach((s,i)=>{
   card.innerHTML='<img alt="">'+s.name+svg('next');
   card.onclick=()=>visit(i);
   cards.push(card);$('places').append(card);
-  if(i===8)return;
-  const pin=document.createElement('button');pin.className='pin';pin.textContent=s.name;
-  pin.hidden=true;pin.onclick=()=>visit(i);pins.push(pin);$('pins').append(pin);
+  if(s.approximate)card.querySelector('svg').insertAdjacentHTML('beforebegin','<small>示意</small>');
+  if(i===overviewIndex)return;
+  const pin=document.createElement('button');pin.className='pin';pin.textContent=s.name+(s.approximate?' · 示意':'');
+  pin.hidden=true;pin.onclick=()=>visit(i);pins[i]=pin;$('pins').append(pin);
 });
+$('places').append($('mealCard'));
 setLook();
-for(const name of ['总览','教学','运动','风物']){
+for(const name of ['总览','教学','运动','设施','风物']){
   const b=document.createElement('button');b.textContent=name;
-  b.onclick=()=>{zone=name;visit(8,null,false,true)};
+  b.onclick=()=>{zone=name;visit(overviewIndex,null,false,true);$('places').scrollTop=$('directory').scrollTop=0};
   $('zones').append(b);
 }
-const rect=([x,z,w,d])=>'<rect x="'+(x-w/2)+'" y="'+(z-d/2)+'" width="'+w+'" height="'+d+'" rx="2"/>';
-label('mini','<svg viewBox="-180 -174 364 332" role="img" aria-label="校园平面图，上北下南">'+footprint.map(rect).join('')+
-  '<rect x="70" y="-159" width="98" height="178" rx="49" fill="#cf8264"/><rect x="81" y="-147" width="76" height="155" rx="39" fill="#83b891"/><rect x="135" y="25" width="32" height="100" fill="#75aba5"/>'+
-  sites.slice(0,8).map((s,i)=>i===2?'':'<circle cx="'+s.x+'" cy="'+s.z+'" r="10" data-mark="'+i+'"><title>'+s.name+'</title></circle>').join('')+
-  '<path id="heading" d="M0-17 11 11 0 6 -11 11Z" fill="#efa832" stroke="#453722" stroke-width="2"/></svg>');
+act('mealCard',()=>{pause();$('meal').showModal()});
+label('mini',campusPlan(mapped.map(i=>{
+  const s=sites[i];
+  return '<circle cx="'+s.x+'" cy="'+s.z+'" r="10" data-mark="'+i+'"><title>'+s.name+(s.approximate?'（示意）':'')+'</title></circle>';
+}).join('')+'<path id="heading" d="M0-17 11 11 0 6 -11 11Z" fill="#efa832" stroke="#453722" stroke-width="2" pointer-events="none"/>'));
 $('mini').onclick=e=>{
   const el=$('mini').firstChild;
   const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(el.getScreenCTM().inverse());
@@ -142,9 +149,17 @@ $('mini').onclick=e=>{
 };
 function nearest(x,z){
   const dist=i=>Math.hypot(sites[i].x-x,sites[i].z-z);
-  return [0,1,3,4,5,6,7].reduce((a,b)=>dist(a)<dist(b)?a:b);
+  return mapped.reduce((a,b)=>dist(a)<dist(b)?a:b);
 }
 function identify({x,y,z}){
+  if(x<-95&&x>-159&&z>85&&z<142)return stages.indexOf('library');
+  if(x>69&&x<130&&z>=27&&z<74)return stages.indexOf('hall');
+  if(x>-79&&x<52&&z<-43&&z>-101)return stages.indexOf('boshi');
+  if(z<-122&&z>=-160){
+    if(x>25&&x<65)return stages.indexOf('tennis');
+    if(x>=-42&&x<=25&&z<-134)return stages.indexOf('pavilion');
+    if(x>-78&&x<-44&&z<-142&&z>-154)return stages.indexOf('bike');
+  }
   if(x>70&&z<20)return z>-18&&x>120?5:7;
   if(x>130&&z>=20&&z<=130)return 6;
   if(Math.abs(x+15)<33&&z>131&&z<150)return 0;
@@ -161,6 +176,7 @@ function display(){
   document.body.classList.toggle('tour',touring);
   document.body.classList.toggle('selected',infoOpen&&!touring);
   $('info').hidden=touring||!infoOpen;$('playing').hidden=!touring;$('actions').hidden=touring;
+  $('info').classList.toggle('facility',index>overviewIndex);
   $('pins').hidden=flat||!pinOn||touring||ground;
   $('labels').disabled=ground||touring;
   $('lighting').hidden=$('labels').hidden=$('topview').hidden=flat;
@@ -169,15 +185,24 @@ function display(){
   label('enter',flat?svg('cube')+'尝试 3D':ground?svg('cube')+'返回鸟瞰':glyph('walk')+'地面漫游');
   label('topview',svg('focus')+(mode==='top'?'透视':'俯瞰'));
   $('where').textContent=s.name;$('describe').textContent=s.info;
+  $('basis').hidden=!s.note;$('basis').textContent=s.note||'';
+  $('citation').hidden=!s.source;
+  if(s.source){
+    $('citation').href=s.source[1];$('citation').textContent=s.source[0]+' ↗';
+  }
+  $('mealCard').hidden=zone!=='设施'&&zone!=='总览';
   $('mode').textContent=(flat?'360° 全景':s.zone)+'　/　'+String(index+1).padStart(2,'0');
   $('hint').hidden=touring||infoOpen||engine==='loading';
   $('hint').textContent=flat?'拖动环顾 · 在校园名录切换全景':ground?(coarse?'左侧滑动行走 · 右侧拖动环顾':'W A S D 行走 · 拖动环顾 · Shift 加速'):(coarse?'单指旋转 · 双指缩放 · 点按建筑':'拖动旋转 · 滚轮缩放 · 右键平移 · 点选建筑');
   for(const b of $('zones').children)b.setAttribute('aria-pressed',String(zone===b.textContent));
   cards.forEach((c,i)=>{
-    c.hidden=zone!=='总览'&&sites[i].zone!==zone;
+    c.hidden=!matches(sites[i]);
     c.setAttribute('aria-current',String(i===index));
     pins[i]?.setAttribute('aria-current',String(i===index));
   });
+  if(infoOpen&&!$('directory').hidden&&!cards[index].hidden){
+    cards[index].scrollIntoView({block:'nearest'});
+  }
   for(const m of $('mini').querySelectorAll('[data-mark]'))m.setAttribute('aria-current',String(+m.dataset.mark===index));
   if(touring){
     $('station').textContent='第 '+(index+1)+' 站　'+s.name;
@@ -193,15 +218,16 @@ function locate(){
   const left=$('directory').hidden?5:$('directory').getBoundingClientRect().right+6;
   const controls=$('tools').getBoundingClientRect();
   const bottom=innerHeight-($('dock').offsetHeight+38);
-  for(const i of new Set([index,0,1,4,7,6,5,3,2])){
+  for(const i of new Set([index,0,1,4,7,6,...mapped,2])){
     if(i===8)continue;
     const pin=pins[i],s=sites[i],p=world.project(s);
     const x=p.x,y=p.y-37,w=pin.textContent.length*(innerWidth<560?12:14)+28;
     const right=y<controls.top+62?controls.left-8:innerWidth-(y<controls.bottom+20?86:6);
     // Keep labels for the courtyard and passage behind the facade off the crest.
     pin.hidden=(stages[index]==='badge'&&d<40&&i!==index)||
+      (i===index&&index>overviewIndex&&infoOpen&&d<40)||
       !p.visible||x-w/2<left||x+w/2>right||y<Math.min(169,$('tools').offsetTop+40)||y>bottom||
-      (zone!=='总览'&&s.zone!==zone)||(i===2&&i!==index&&pose.y>75)||
+      !matches(s)||(infoOpen&&index>overviewIndex&&i!==index)||(i===2&&i!==index&&pose.y>75)||
       placed.some(a=>Math.abs(a.x-x)<(a.w+w)/2+8&&Math.abs(a.y-y)<51);
     if(pin.hidden)continue;
     placed.push({x,y,w});
@@ -222,6 +248,7 @@ function overview(){
   const turn=aspect<.78?-.16:-.385;
   const offset=!small()&&!$('directory').hidden?-.073*r:aspect<.72?12:0;
   if(mode==='top')return orbit(2+offset,0,-8,r,0,-1.569);
+  if(zone==='设施')return orbit(-10+offset,0,-12,r*1.06,.08,-1.12);
   if(zone==='运动')return orbit(112,0,-9,r*.82,-.7,-.85);
   if(zone==='教学')return orbit(-14,5,18,r*.56,-.54,-.78);
   if(zone==='风物')return orbit(-14,3,90,r*.48,.48,-.55);
@@ -238,16 +265,22 @@ const spots=[
 ];
 function focus(i){
   if(i===8)return overview();
-  const [x,y,z,r,a,b]=spots[i];
+  const [x,y,z,r,a,b]=sites[i].orbit||spots[i];
   const aspect=innerWidth/innerHeight;
   // The south street is bounded by residential blocks beyond z=195.
   if(i===0)return orbit(x,y,z,51,a,b,aspect<.78?66:50);
+  // Stay inside the space between the tree line and the bike racks on mobile.
+  if(stages[i]==='bike')return aspect<.78?orbit(-55.6,.94,-145.1,9.05,1.24,-.2,60):orbit(x,y,z,r,a,b,54);
   return orbit(x,y,z,r*Math.max(1,Math.min(1.8,.9/aspect)),a,b,50);
 }
 function fromFrame([x,y,z,dx,dy,dz,fov]){
   return {x,y,z,yaw:Math.atan2(dx,-dz),pitch:Math.asin(clamp(dy,-1,1)),fov,range:0};
 }
 function initial(i){
+  if(sites[i].ground){
+    const [x,y,z,yaw,pitch]=sites[i].ground;
+    return {x,y,z,yaw,pitch,range:0,fov:55};
+  }
   const f=tour[i].frames;
   const p=fromFrame(f[Math.floor(f.length/2)]);
   p.fov=[47,53,35,54,52,56,57,48,50][i];
@@ -257,7 +290,7 @@ function initial(i){
   return p;
 }
 function ground(i){
-  const p=initial([0,1,1,3,4,5,6,5,0][i]);
+  const p=initial([0,1,1,3,4,5,6,5,0][i]??i);
   p.y=2.05;p.fov=55;
   if(i===0||i===8)p.pitch=.103;
   if(i===5||i===7)p.yaw=.35;
@@ -286,7 +319,7 @@ function visit(i,view=null,walk=false,keepZone=false){
   if(!tour||engine==='loading')return;
   resetInput();touring=playing=false;
   $('hint').classList.remove('fade');
-  if(!keepZone&&sites[i].zone!==zone)zone='总览';
+  if(!keepZone&&!matches(sites[i]))zone='总览';
   index=i;infoOpen=!walk&&index!==8&&!view;
   mode=walk?'walk':'orbit';
   if(walk||small()&&!keepZone)directory(false);
@@ -300,7 +333,7 @@ function visit(i,view=null,walk=false,keepZone=false){
   display();draw();
 }
 function step(dir){
-  const choices=sites.map((s,i)=>zone==='总览'||s.zone===zone?i:-1).filter(i=>i>=0);
+  const choices=sites.map((s,i)=>matches(s)?i:-1).filter(i=>i>=0);
   visit(choices[(choices.indexOf(index)+dir+choices.length)%choices.length]);
 }
 act('lastPlace',()=>step(-1));act('nextPlace',()=>step(1));
@@ -315,7 +348,7 @@ act('labels',()=>{pinOn=!pinOn;$('labels').setAttribute('aria-pressed',String(pi
 act('enter',()=>{
   if(engine==='pano')return enableWorld();
   if(mode==='walk')return visit(8);
-  const stop=[0,1,1,3,4,5,6,5,0][index];
+  const stop=[0,1,1,3,4,5,6,5,0][index]??index;
   visit(stop,null,true);
 });
 function paint(active=false){
@@ -393,7 +426,7 @@ function sample(time){
   [...$('segments').children].forEach((el,j)=>el.style.setProperty('--pct',(j<i?100:j===i?100*u:0)+'%'));
 }
 function seek(i){
-  const n=(i+9)%9;
+  const n=(i+tour.length)%tour.length;
   elapsed=tour[n].start+Math.min(2.7,((tour[n+1]?.start??60)-tour[n].start)*.4);
   sample(elapsed);
   if(!ambience.paused)ambience.currentTime=elapsed;draw();
@@ -416,7 +449,7 @@ function stopTour(){
 act('play',togglePlay);act('pause',togglePlay);
 act('previous',()=>seek(index-1));act('next',()=>seek(index+1));
 act('exit',()=>{visit(8);directory(!small())});
-sites.forEach((s,i)=>{
+sites.slice(0,overviewIndex+1).forEach((s,i)=>{
   const b=document.createElement('button');
   b.title=s.name;b.setAttribute('aria-label','前往'+s.name);b.innerHTML='<i></i>';
   b.onclick=()=>seek(i);$('segments').append(b);
@@ -611,7 +644,7 @@ act('help',()=>{
   const rows=real?(coarse?[['单指拖动','绕校园旋转'],['双指捏合、拖动','缩放、平移'],['地面漫游','左手移动，右手环顾']]:[['左键 / 右键拖动','旋转 / 平移'],['滚轮 / L 键','缩放 / 切换标注'],['地面漫游','W A S D 行走，Shift 加速']]):[['拖动画面','左右环顾、上下俯仰'],['滚轮或双指捏合','缩放画面']];
   rows.push(['校园名录','选择地点或点按平面图'],['自动巡游','空格暂停，方向键左右换站']);
   label('tips',rows.map(([k,v])=>'<p><b>'+k+'</b><span>'+v+'</span></p>').join(''));
-  $('intro').textContent=real?'大同一中向阳街校本部的非官方三维复原，供浏览与回忆。简约模式突出建筑轮廓，实景模式展示精细三维模型。切换时保留视角和光影。学生形象参考 2025 级新生报到须知中的校服款式。':'当前为轻量全景模式，提供九个固定机位。支持 WebGL 2 的设备可切换到三维校园。';
+  $('intro').textContent=real?'大同一中向阳街校本部的非官方三维复原，供浏览与回忆。简约模式突出建筑轮廓，实景模式展示精细三维模型。切换时保留视角和光影。学生形象参考 2025 级新生报到须知中的校服款式。':'当前为轻量全景模式，提供'+sites.length+'个固定机位。支持 WebGL 2 的设备可切换到三维校园。';
   $('switch').textContent=real?'切换至 360° 全景':'返回 3D 校园';
   $('guide').showModal();
 });
@@ -650,7 +683,7 @@ async function enableWorld(restore=false){
   $('progress').lastChild.textContent='正在加载校园';
   try{
     if(!world){
-      const {makeWorld}=await import('./world.js?v=4');
+      const {makeWorld}=await import('./world.js?v=5');
       world=await makeWorld(canvas);
     }
     try{
@@ -689,12 +722,14 @@ window.campus={
   },
   pause,say,draw,
   async visit(place,view=null){
+    if(place==='canteen'){pause();$('meal').showModal();return}
     const i=stages.indexOf(place);if(i<0)return;
     if(view&&engine==='pano')await enableWorld();
     visit(i,view);
   }
 };
-freeze(true);directory(!small());display();setTime(14);
+freeze(true);directory(!small()||args.get('zone')==='facilities');display();setTime(14);
+if(args.get('start')==='canteen')$('meal').showModal();
 try{
   tour=await (await fetch('./tour.json')).json();
   if(args.get('mode')==='pano')enablePanorama(true);

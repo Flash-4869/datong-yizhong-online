@@ -104,3 +104,16 @@
 
 .moderator{display:inline-block;margin:28px 0 0;font-size:.9rem;color:var(--accent)}
 .moderator.access{margin:0 0 20px;background:var(--accent);color:white;border-radius:24px;text-decoration:none;display:inline-flex;align-items:center;padding:11px 19px}
+
+#meal{width:min(440px,94vw)}
+#meal img{width:100%;max-height:160px;object-fit:cover;border-radius:14px;margin:17px 0 10px}
+#meal p{margin-bottom:8px;font-size:.94rem;line-height:1.8}
+#meal .soft{margin:16px 0}
+#markLocation{margin-top:12px;color:var(--accent);font-size:.88rem}
+#markLocation summary{cursor:pointer;font-weight:550}
+#markLocation summary span{margin-left:8px;color:var(--muted);font-size:.8rem;font-weight:400}
+#markLocation p{font-size:.8rem;margin:6px 0}
+#markMap{border-radius:13px;background:#e5ede3;cursor:crosshair;touch-action:manipulation}
+#markMap svg{display:block;width:100%;height:clamp(235px,37vh,325px)}
+#markLocation>div:last-child{display:flex;justify-content:space-between;margin-top:5px}
+#clearMark{font-size:.85rem;text-decoration:underline}

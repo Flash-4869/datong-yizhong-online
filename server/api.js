@@ -1,6 +1,6 @@
 // Sites injects its authenticated identity headers. Never enable MODERATOR_EMAIL
 // on an independent host that forwards untrusted client headers as identity.
-const PLACES = ['gate','teaching','badge','corridor','courtyard','track','court','field','overview'];
+const PLACES = ['gate','teaching','badge','corridor','courtyard','track','court','field','overview','library','bike','hall','boshi','tennis','pavilion','canteen'];
 const DIRECTIONS = ['front','left','right','back','detail','other'];
 const STATUSES = ['pending','approved','published','rejected','used'];
 const FILE_LIMIT = 3 * 1024 * 1024;

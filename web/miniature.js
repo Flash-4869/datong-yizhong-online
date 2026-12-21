@@ -1,7 +1,7 @@
 // Simplified campus. All lengths use the same metre grid as the Blender export.
 // One printed ground plane keeps paint, paths and contact shadows coplanar.
 import * as T from './three.js';
-import {footprint} from './landmarks.js?v=4';
+import {footprint,pavilion,tennisCourts} from './landmarks.js?v=5';
 
 const tau=2*Math.PI;
 function sheet(width,height){
@@ -81,7 +81,7 @@ function terrain(size){
     [-50,131,48,14],[24,131,50,14],[-73,102,7,39],[44,102,7,39],
     [-45,43,38,11],[21,43,38,11],[-44,-72,38,10],[20,-72,38,10],
     [-51,-29,43,13],[24,-29,43,13],[-51,-6,43,10],[24,-6,43,10],
-    [-132,144,57,4],[95,107,9,66],[144,138,40,12],[-14,-139,76,29],
+    [-132,144,57,4],[95,107,9,66],[144,138,40,12],[-61,-147,32,22],
     [-100,158,136,5],[95,158,134,5],[-164,0,4,283]
   ]){
     slab(x,z,w+1,d+1,'#d2cbbb');slab(x,z,w,d,grass);
@@ -98,10 +98,11 @@ function terrain(size){
     for(let i=-Math.floor(d/8);i<=d/8;i++)slab(x,z+i*4,w,.12,'#67574030');
   }
   athletics(c);
-  for(const [x,z] of [[35,-141],[50,-141],[35,-111],[50,-111]]){
-    c.fillStyle='#b9725c';c.fillRect(x-7.4,z-14.9,14.8,29.8);
-    c.fillStyle='#6ea28a';c.fillRect(x-5.4,z-12,10.8,24);
-    c.strokeStyle='#fff5df';c.strokeRect(x-5.4,z-12,10.8,24);c.strokeRect(x-4,z-6,8,12);
+  slab(pavilion.x,pavilion.z,pavilion.w,pavilion.d,'#649589');
+  for(const x of tennisCourts){
+    const z=-141;
+    slab(x,z,15.8,32,'#599887');
+    slab(x,z,10.97,23.77,'#478cc0');
   }
   for(const [x,z,w,d] of footprint){
     for(let i=1;i<=6;i++)slab(x+i*.42,z-i*.32,w+i*1.4,d+i*1.3,'rgba(62,75,68,.047)');
@@ -216,11 +217,42 @@ function architecture(root,{box,glass,shade,column,crown},emblem){
     canopy(x,z,d,20.45);
   }
   portal(60,54,true);
-  for(let i=9;i<footprint.length;i++)
-    building(footprint[i],[5,4,3,4,4,4,3,3,4,3,3,2][i-9],i>=17?0x74939d:clay);
-  // Round hall and blue roof of the southeast annex.
-  column(-122.7,7.8,131.7,16.5,15.6,16.5,slate);
-  for(let f=0;f<=4;f++)column(-122.7,4*f+.1,131.7,17.1,.52,17.1,ivory);
+  for(let i=9;i<footprint.length;i++){
+    if(i>=15&&i<=17)continue;
+    building(footprint[i],[5,4,3,4,4,4,0,0,0,3,3,2][i-9],i>=17?0x74939d:clay);
+  }
+  // The library's glazed bridge is open at street level. The hall is circular.
+  glass(-122.7,9.9,114.4,7.8,11.9,25.2,pane);
+  for(const s of [-1,1]){
+    for(let j=0;j<6;j++){
+      const z=102+4.2*j;
+      box(-122.7+s*3.9,10,z,.25,12,.19,ivory);
+      if(j%2)column(-122.7+s*3.15,2,z,.55,4,.55,ivory);
+    }
+  }
+  for(let f=1;f<=4;f++)box(-122.7,f*4,114.4,8.18,.3,25.2,ivory);
+  column(-122.7,8,131.7,16.5,16,16.5,0x375466);
+  for(let f=0;f<=4;f++)column(-122.7,4*f+.1,131.7,16.95,.34,16.95,0xbeccca);
+  for(let j=0;j<12;j++){
+    const a=j*tau/12;
+    box(-122.7+Math.cos(a)*8.25,8,131.7+Math.sin(a)*8.25,.12,16,.12,0x8ba6ab);
+  }
+  box(-114.62,4.25,131,3.65,.27,5.75,ivory);
+  box(-114.46,2,131,.32,3.9,4.5,0x263f50);
+  for(let k=-2;k<=2;k++)box(-114.26,2,131+k, .09,3.91,.1,ivory);
+  for(let k=0;k<3;k++)box(-114.31+k*.41,.26-k*.08,131,.85,.52-k*.16,4.9,ivory);
+  // West-facing entrance of the activity centre, looking towards the main building.
+  box(98.4,7.9,51.7,49.8,15.8,40.2,0xdac5ae);
+  box(98.4,16,51.7,51,.54,41,ivory);
+  for(const x of [73.32,123.48]){
+    for(let f=0;f<3;f++)glass(x,2.6+f*5.12,51.7,.43,3.54,39,pane);
+    for(let k=-4;k<=4;k++)box(x,7.8,51.7+k*4.84,.96,15.6,.48,ivory);
+  }
+  glass(72.75,2.26,51.7,.31,4,8.7,slate);
+  for(let i=-3;i<=3;i++)box(72.54,2,51.7+i*1.31,.1,3.9,.11,ivory);
+  box(71.95,4.31,51.7,2.86,.37,10.4,slate);
+  for(let k=0;k<3;k++)box(72.28-k*.44,.27-k*.09,51.7,.72,.54-k*.18,10,ivory);
+  // Blue roof of the southeast annex.
   box(104.5,13,86.75,47.5,.66,31.5,0x75a9b8);
   box(113.5,13,116.9,24.4,.66,29.3,0x75a9b8);
   for(let k=-3;k<=3;k++)box(104.5+5.7*k,13.4,86.75,.35,.19,31.3,0xc6e5e6);
@@ -256,10 +288,10 @@ function architecture(root,{box,glass,shade,column,crown},emblem){
   box(g,11.54,140.1,45.2,.38,8.6,0x80b3bc);
   for(let i=-10;i<=10;i++)box(g+i*2.2,11.76,140.1,.11,.18,8.6,slate);
   box(g,9.23,144.48,7.4,2.28,.29,0xeebb57);
-  function sign(map,x,y,z,w,h){
+  function sign(map,x,y,z,w,h,turn=0){
     const panel=new T.Mesh(new T.PlaneGeometry(w,h),
       new T.MeshBasicMaterial({map,alphaTest:.2}));
-    panel.position.set(x,y,z);root.add(panel);
+    panel.position.set(x,y,z);panel.rotation.y=turn;root.add(panel);
   }
   const name=sheet(960,270);
   name.fillStyle='#164974';name.fillRect(0,0,960,270);
@@ -278,6 +310,8 @@ function architecture(root,{box,glass,shade,column,crown},emblem){
     emblem=picture(badge);
   }
   sign(emblem,-13.15,20.61,70.45,2.94,2.94);
+  sign(emblem,-13.15,20.61,-44.25,2.54,2.54);
+  for(const z of [16.15,-99.85])sign(emblem,-13.15,20.61,z,2.54,2.54,Math.PI);
   box(-14.53,.31,129.4,6.5,.62,3.4,slate);
   crown(-14.53,1.31,129,5,2,2.7,0x948d80);
   column(-14.53,10.25,125.54,.17,20.5,.17,0xcec4a5);
@@ -296,6 +330,48 @@ function architecture(root,{box,glass,shade,column,crown},emblem){
 }
 
 function grounds({box,column,crown,remote},[trees,houses],shade){
+  for(const x of tennisCourts){
+    for(const s of [-1,1]){
+      for(const offset of [5.485,4.115])box(x+s*offset,.016,-141,.084,.029,23.8,ivory);
+      box(x,.016,-141+s*11.885,11,.029,.084,ivory);
+      box(x,.016,-141+s*6.4,8.25,.029,.084,ivory);
+    }
+    box(x,.016,-141,.084,.029,12.8,ivory);
+    for(const s of [-1,1])column(x+s*6.31,.58,-141,.12,1.16,.12,slate);
+    for(let i=0;i<7;i++)box(x,.13+i*.14,-141,12.6,.036,.04,slate);
+    for(let i=-31;i<=31;i++)box(x+i*.2,.58,-141,.021,.95,.035,slate);
+    box(x,1.07,-141,12.6,.09,.07,ivory);
+  }
+  for(let j=0;j<=10;j++){
+    const t=j*3.4;
+    for(const x of [26,64])column(x,1.6,-158+t,.11,3.2,.11,0x39695c);
+    for(const z of [-158,-124])column(26+t*1.12,1.6,z,.11,3.2,.11,0x39695c);
+  }
+  for(const y of [.4,1.3,2.2,3.1]){
+    for(const x of [26,64])box(x,y,-141,.07,.07,34,0x39695c);
+    box(45,y,-158,38,.07,.07,0x39695c);
+    for(const x of [30,45,60])box(x,y,-124,x===45?15:8,.07,.07,0x39695c);
+  }
+  // Match the white vaults and rows of table-tennis tables in the detailed mesh.
+  for(let i=0;i<10;i++){
+    const x=pavilion.x+(i-4.5)*6.62;
+    for(let j=-3;j<=3;j++){
+      const a=j*.233;
+      box(x+4.56*Math.sin(a),1.72+4.56*Math.cos(a),pavilion.z,1.12,.14,pavilion.d,0xfffcf0,-a);
+    }
+    for(let j=0;j<4;j++){
+      const z=pavilion.z+(j-1.5)*5.22;
+      box(x,.79,z,1.52,.09,2.74,0x3278a0);
+      box(x,.91,z,1.63,.17,.035,slate);
+      box(x,1,z,1.67,.025,.038,ivory);
+      for(const s of [-1,1])box(x,.39,z+s*.89,1.05,.78,.11,slate);
+    }
+  }
+  for(let j=-5;j<=5;j++){
+    const x=pavilion.x+j*6.62;
+    box(x,5,pavilion.z,.19,.2,22.6,ivory);
+    for(const dz of [-10,0,10])column(x,2.5,pavilion.z+dz,.19,5,.19,ivory);
+  }
   for(let i=0;i<6;i++){
     const z=33.5+16.6*i;
     for(const s of [-1,1]){

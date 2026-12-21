@@ -181,3 +181,18 @@ test('database errors after storage do not leave image objects',async()=>{
   assert.equal((await send()).status,503);
   assert.equal(objects.size,0);
 });
+
+test('facility suggestions preserve the model-grid note and stay private pending review',async()=>{
+  const note='【建议位置 · 校园图 X -3，Z 0】 门口';
+  for(const place of ['library','bike','hall','boshi','tennis','pavilion','canteen']){
+    const {send}=fixture();
+    const response=await send(jpeg,{place,note});
+    assert.equal(response.status,201,place);
+    const {item}=await response.json();
+    assert.equal(item.note,note);
+    assert.equal(item.place,place);
+    assert.equal(item.status,'pending');
+    assert.equal(item.public,false);
+    assert.ok(!item.pose);
+  }
+});
