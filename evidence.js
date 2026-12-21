@@ -13,12 +13,14 @@ const targets = {
   field: ['东操场上空', '场地与楼群的相对位置', 'front left right back'],
   overview: ['校园鸟瞰', '建筑轮廓和道路边界', 'front left right back'],
   library: ['图书馆','圆厅、入口、连廊和阅览室门牌','front left right detail'],
+  canteen: ['学生食堂','临校道的入口、外墙与屋顶采光窗','front left right detail'],
+  'dorm-south': ['宿舍南楼','靠食堂一侧的楼体外观与院内门廊','front back detail'],
+  'dorm-north': ['宿舍北楼','北侧宿舍外墙、屋顶和院内花坛','front back detail'],
   bike: ['自行车棚','棚顶、停车架与北侧围墙的相对位置','front left right detail'],
   hall: ['演运中心','西侧入口、外墙和连体楼屋顶','front left right detail'],
   boshi: ['博士楼','两栋楼的门廊、楼名和连廊','front back detail'],
   tennis: ['网球场','场线、球网和围网出入口','front right detail'],
-  pavilion: ['北侧白棚','拱顶、棚下设施和相邻场地','front left detail'],
-  canteen: ['学生食堂','食堂门牌、入口和相邻建筑','front left right detail']
+  pavilion: ['北侧白棚','拱顶、棚下设施和相邻场地','front left detail']
 };
 const reviewed = new Set(['approved', 'published', 'used']);
 const priority = {used: 3, published: 2, approved: 1};
@@ -74,8 +76,8 @@ function assess(place, records, count) {
   } else {
     priority='可校对'; advice='对齐'+current.year+'年同一版建筑，核对'+feature+'。';
   }
-  if(place==='canteen'||place==='bike'){
-    priority=place==='canteen'?'待定位':'位置待核';
+  if(place==='bike'){
+    priority='位置待核';
     advice='先对照平面图核实位置。'+advice;
   }
   return {place,label,count,accepted:records.length,used,directions:current?.directions || [],missing,
@@ -158,7 +160,7 @@ export async function exportEvidence(items,getBlob) {
     records.push({id,place,path,sha256,width,height,year:dated(p)?p.year:null,direction,
       note,reviewNote,createdAt,status,allowPublic:p.allowPublic===true,
       pose:pose?{x:pose.x,y:pose.y,z:pose.z,yaw:pose.yaw,pitch:pose.pitch,fov:pose.fov}:null,
-      referenceOnly:['bike','canteen'].includes(place)||!passSize(p)||!dated(p)||direction==='other'});
+      referenceOnly:place==='bike'||!passSize(p)||!dated(p)||direction==='other'});
   }
   const plan=planEvidence(records).filter(g=>g.accepted);
   const manifest={schema:1,createdAt:new Date().toISOString(),plan,items:records};

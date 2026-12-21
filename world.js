@@ -1,7 +1,7 @@
-import {miniature} from './miniature.js?v=5';
-import {addFacilities,inShelter,onCourt,occupied} from './facilities.js?v=5';
-import {students} from './students.js?v=5';
-import {alignSurfaces} from './surfaces.js?v=5';
+import {miniature} from './miniature.js?v=6';
+import {addFacilities,inShelter,onCourt,occupied} from './facilities.js?v=6';
+import {students} from './students.js?v=6';
+import {alignSurfaces} from './surfaces.js?v=6';
 import * as T from './three.js';
 
 const readJSON=async url=> (await fetch(url)).json();
