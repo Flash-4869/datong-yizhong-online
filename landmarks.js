@@ -1,4 +1,9 @@
 // 模型坐标以米为单位，东为 +x，南为 +z，y 是标签悬挂高度。w、d 对应东西宽度和南北进深。
+const plan=['高中部报到示意图','https://www.sohu.com/a/1048315728_121123766'];
+const exam=['考点路线图','https://www.douyin.com/video/7512813312600132924'];
+export const shelter={x:-61,z:-148,w:30,d:7};
+export const pavilion={x:-8.4,z:-147.44,w:66.2,d:22.6};
+export const tennisCourts=[35.8,54.1];
 export const landmarks = [
   {
     id: 'gate', name: '向阳街南门', zone: '风物',
@@ -8,7 +13,7 @@ export const landmarks = [
   {
     id: 'teaching', name: '主教学楼', zone: '教学',
     x: -13.15, y: 25, z: 64.75, w: 130.3, d: 29.3,
-    info: '主教学楼正对南门，中央入口向内退进。沿着两侧成排的窗户看去，楼身一段段向广场伸展。'
+    info: '正对南门的主教学楼是博学楼（1）。穿过楼后的连廊就是博学楼（2），再往北是中央庭院。',source:exam
   },
   {
     id: 'badge', name: '校徽与雨棚', zone: '风物',
@@ -18,12 +23,12 @@ export const landmarks = [
   {
     id: 'corridor', name: '教学连廊', zone: '教学',
     x: -13.15, y: 22, z: 43.35, w: 19.5, d: 14.5,
-    info: '两排教学楼之间，石板小路从树下通向玻璃连廊。路旁有长椅，透过枝叶可以看清窗格。'
+    info: '玻璃连廊串起博学楼的前后两栋楼。沿树下的小路向东走，出了楼间的院子就能望见演运中心。',source:exam
   },
   {
     id: 'courtyard', name: '中央庭院', zone: '风物',
     x: -13, y: 1.4, z: -17, w: 128, d: 56,
-    info: '南北两组教学楼之间是一片开阔的庭院。树木与灌木分列两侧，向北望去，正对着楼前的门廊。'
+    info: '从博学楼走到博士楼，中间要穿过这片庭院。沿着树荫和矮灌木向北望，正对着博士楼（1）的门廊。',source:exam
   },
   {
     id: 'track', name: '田径场', zone: '运动',
@@ -43,7 +48,45 @@ export const landmarks = [
   {
     id: 'overview', name: '校园鸟瞰', zone: '总览',
     x: 2, y: 26, z: -8.5, w: 340, d: 307,
-    info: '从南门上空向北望，广场、教学楼和庭院依次展开。东侧的红色跑道和绿茵场清晰可见。'
+    info: '从向阳街向北望，教学楼和庭院依次展开。西南角是图书馆，东侧是操场，北边的围墙外是柳航里。',source:plan
+  },
+  // 自由探索的机位独立于 tour.json 的九站路线。orbit 末三项为距离、水平角和俯仰角。
+  {
+    id:'library',name:'图书馆',zone:'设施',
+    x:-123,y:17,z:129,w:58,d:52,
+    orbit:[-130,0,122,82,-.87,-.59],ground:[-104,2.05,139,-1.15,.22],
+    info:'进南门往西走，图书馆就在校园西南角。沿连廊看向临街的一端，能认出外墙呈弧形的圆厅。',
+    note:'楼址依据校园回忆，导览牌为模型增设'
+  },
+  {
+    id:'bike',name:'自行车棚',zone:'设施',...shelter,y:3.8,
+    orbit:[-57,.36,-147,11,1.06,-.29],ground:[-63,2.05,-142.35,1.04,-.1],
+    info:'据校园回忆，车棚靠近北侧的柳航里。模型暂放在白棚西边的树带旁，欢迎补充能看见棚顶、围墙和邻楼的照片。',
+    note:'具体位置、棚顶样式和车架排列为示意',approximate:true
+  },
+  {
+    id:'hall',name:'演运中心',zone:'设施',
+    x:98.4,y:17,z:51.7,w:50.8,d:40.2,
+    orbit:[93,1,51,88,1.08,-.51],ground:[55,2.05,49,1.71,.285],
+    info:'从南门进校右转，沿教学楼东侧的路向北走，右手边就是演运中心。它在田径场南侧、篮球场西侧，2026 级高一新生在这里报到。',source:plan
+  },
+  {
+    id:'boshi',name:'博士楼',zone:'教学',
+    x:-13.15,y:24,z:-54.7,w:125.5,d:55,
+    orbit:[-13,2,-62,102,-.34,-.54],ground:[-24,2.05,-18,.37,.21],
+    info:'中央庭院北面是博士楼（1），再往北是博士楼（2）。两楼之间由连廊相接，楼群北边能看到网球场和一排白棚。',source:exam
+  },
+  {
+    id:'tennis',name:'网球场',zone:'运动',
+    x:44.95,y:1.3,z:-141,w:34.1,d:32,
+    orbit:[45,-4,-141,50,-.55,-.81],ground:[35.8,2.05,-126,.09,-.065],
+    info:'从博士楼北侧向东走，能看到两片并排的蓝色硬地网球场。球网横跨场地，东边紧邻田径场的北弯道。',source:exam
+  },
+  {
+    id:'pavilion',name:'北侧白棚',zone:'运动',...pavilion,y:6.5,
+    orbit:[-9,-3,-147,60,.42,-.48],ground:[-29,2.05,-132,.67,-.04],
+    info:'沿着网球场向西看，一排白色拱顶沿围墙展开。棚下的乒乓球台沿用原模型，公开平面图没有标明这里的用途。',
+    source:plan
   }
 ];
 
@@ -63,3 +106,21 @@ export const footprint = [
   [98.4, 51.7, 50.8, 40.2], [104.5, 86.75, 47.2, 31.1], [113.5, 116.9, 24.2, 29.2],
   [110.5, 136, 31.6, 6.8]
 ];
+
+// The same drawing is used to navigate and to annotate a photo. No GPS input.
+export function campusPlan(content,labels=false){
+  const box=([x,z,w,d])=>'<rect x="'+(x-w/2)+'" y="'+(z-d/2)+'" width="'+w+'" height="'+d+'" rx="2"/>';
+  return '<svg viewBox="-180 -182 364 350" role="img" aria-label="向阳街校本部平面示意图，上北下南">'+
+    '<rect x="-168" y="-161" width="340" height="306" rx="9" fill="#f7f2e5"/>'+
+    '<path d="M-89-159V144M61-159V144M-159 21H166M-89-116H63" fill="none" stroke="#dfdacd" stroke-width="5"/>'+
+    footprint.map(box).join('')+'<circle cx="-122.7" cy="131.7" r="8.3"/>'+
+    '<rect x="70" y="-159" width="98" height="178" rx="49" fill="#cf8264"/><rect x="81" y="-147" width="76" height="155" rx="39" fill="#83b891"/>'+
+    '<rect x="135" y="25" width="32" height="100" fill="#75aba5"/>'+
+    '<rect x="-42" y="-159" width="67" height="23" rx="2" fill="#ccd6d3"/>'+
+    '<rect x="-76" y="-152" width="30" height="8" stroke="#33706f" fill="#aad4cc" stroke-dasharray="3 3"/>'+
+    tennisCourts.map(x=>'<rect x="'+(x-8)+'" y="-157" width="16" height="32" fill="#679abb"/>').join('')+
+    (labels?'<g fill="#284756" text-anchor="middle" font-size="12" font-weight="600">'+
+      [[0,-166,'柳航里'],[-13,65,'博学楼'],[-13,-50,'博士楼'],[-13,-11,'中央庭院'],[-130,99,'图书馆'],[119,-64,'田径场'],[99,56,'演运中心'],[-16,161,'向阳街南门']]
+        .map(([x,z,name])=>'<text x="'+x+'" y="'+z+'">'+name+'</text>').join('')+'</g>':'')+
+    content+'</svg>';
+}

@@ -1,9 +1,12 @@
-import {photos,prepare} from './photos.js';
+import {photos,prepare} from './photos.js?v=5';
 import {glyph} from './icons.js';
-import {planEvidence,exportEvidence} from './evidence.js';
+import {planEvidence,exportEvidence} from './evidence.js?v=5';
+import {campusPlan} from './landmarks.js?v=5';
 
 const $=id=>document.getElementById(id), html=(id,value)=>$(id).innerHTML=value;
 const places=Object.fromEntries(planEvidence([]).map(x=>[x.place,x.label]));
+const reference=k=>k==='canteen'?'./canteen.svg':'./'+k+'.jpg';
+const referenceLabel=k=>k==='canteen'?'食堂插画 · 位置待核':k==='bike'?'车棚位置与外形示意':'模型参考';
 const angles={front:'正面',left:'左侧',right:'右侧',back:'背面',detail:'局部细节',other:'其他角度'};
 const states={local:'本机草稿',pending:'待审核',approved:'已收录',published:'已公开',used:'已用于建模',rejected:'未收录'};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -41,10 +44,39 @@ function navigate(to){
 $('brand').onclick=()=>navigate('tour');
 for(const b of document.querySelectorAll('[data-page]'))b.onclick=()=>navigate(b.dataset.page);
 $('upload').onclick=()=>openForm();
+$('addMeal').onclick=()=>{$('meal').close();openForm('canteen')};
 for(const d of [submission,detail])d.addEventListener('click',e=>{
   if(e.target.closest('[data-close]')&&!saving)d.close();
 });
 function resetFilters(){placeFilter=yearFilter=stateFilter=''}
+// Keep suggestions in the reviewable note, separate from the camera pose.
+// The grid is internal to the model and never uses the device's location.
+let mark=null;
+html('markMap',campusPlan('<g id="proposal" visibility="hidden"><circle r="14" fill="#ffe3a3" opacity=".8"/><circle r="8" fill="#ac4f31" stroke="#fff" stroke-width="3"/></g>',true));
+function setMark(x,z){
+  const limit=(n,low,high)=>Math.min(high,Math.max(low,Math.round(n)));
+  mark=x==null?null:[limit(x,-168,172),limit(z,-161,145)];
+  $('clearMark').hidden=!mark;
+  $('proposal').setAttribute('visibility',mark?'visible':'hidden');
+  if(mark)$('proposal').setAttribute('transform','translate('+mark.join(' ')+')');
+  const caption=mark?'建议位置 · 校园图 X '+mark[0]+'，Z '+mark[1]:'尚未标记';
+  $('markText').textContent=caption;
+  $('markLocation').querySelector('span').textContent=mark?'已标记':'选填';
+  $('note').maxLength=300-(mark?caption.length+3:0);
+}
+$('markMap').onclick=e=>{
+  const svg=$('markMap').firstChild;
+  const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+  setMark(p.x,p.y);
+};
+$('markMap').onkeydown=e=>{
+  const delta={ArrowLeft:[-3,0],ArrowRight:[3,0],ArrowUp:[0,-3],ArrowDown:[0,3]}[e.key];
+  if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();setMark();return}
+  if(!delta)return;
+  e.preventDefault();
+  const [x,z]=mark||[0,0];setMark(x+delta[0],z+delta[1]);
+};
+$('clearMark').onclick=()=>setMark();
 function openForm(place){
   pause();sourcePose=spotlight();
   $('photoForm').reset();$('formMessage').textContent='';
@@ -64,6 +96,7 @@ function openForm(place){
   });
 }
 $('location').onchange=()=>{
+  setMark();$('markLocation').open=$('location').value==='canteen';
   const aligned=sourcePose?.pose&&sourcePose.place===$('location').value;
   $('linked').hidden=!aligned;
   $('linked').textContent=aligned?'会附上当前 3D 视角，方便建模时对照。':'';
@@ -100,8 +133,9 @@ $('photoForm').onsubmit=async e=>{
   saving=true;$('submitPhoto').disabled=true;
   $('formMessage').textContent='正在保存…';
   const place=$('location').value;
+  const note=(mark?'【'+$('markText').textContent+'】 ':'')+$('note').value;
   try{
-    const item=await photos.add({blob:prepared.blob,place,year:$('year').value,direction:$('angle').value,note:$('note').value,allowPublic:$('publish').checked,consent:$('rights').checked,pose:place===sourcePose.place?sourcePose.pose:null});
+    const item=await photos.add({blob:prepared.blob,place,year:$('year').value,direction:$('angle').value,note,allowPublic:$('publish').checked,consent:$('rights').checked,pose:place===sourcePose.place?sourcePose.pose:null});
     submission.close();tab='mine';resetFilters();navigate('album');
     message(item.local?'照片已存为本机草稿，尚未提交':'照片已提交，可在上传记录中查看审核进度');
   }catch(err){$('formMessage').textContent=err.message}
@@ -132,7 +166,7 @@ async function refresh(){
   }
 }
 function references(keys=Object.keys(places)){
-  return '<div class="grid refs">'+keys.map(k=>'<button class="photo reference" data-view="'+k+'"><img loading="lazy" src="./'+k+'.jpg" alt="'+places[k]+'模型渲染图"><span><strong>'+places[k]+'</strong>'+glyph('compass')+'</span></button>').join('')+'</div>';
+  return '<div class="grid refs">'+keys.map(k=>'<button class="photo reference" data-view="'+k+'"><img loading="lazy" src="'+reference(k)+'" alt="'+places[k]+' · '+referenceLabel(k)+'"><span><strong>'+places[k]+(k==='canteen'?' · 待定位':k==='bike'?' · 示意':'')+'</strong>'+glyph('compass')+'</span></button>').join('')+'</div>';
 }
 function album(){
   const tabs={mine:'上传记录',public:'公开相册',model:'模型参考',...(photos.admin?{review:'照片审核'}:{})};
@@ -207,7 +241,7 @@ function plan(){
     '<div>'+glyph('images')+'<strong>对照影像</strong><p>审核授权，筛除重复图，按年份对照窗框、标牌等细节。</p></div>'+
     '<div>'+glyph('box')+'<strong>更新模型</strong><p>将参考图导入 Blender，人工校准、修模并复核后发布。</p></div></div>'+
     '<div class="summary"><h3>各地点补拍清单</h3>'+(photos.admin?btn('export','导出内部校对包','download'):btn('reload','刷新进度'))+'</div>'+
-    '<div class="projects">'+list.map(r=>'<article><button data-view="'+r.place+'" aria-label="查看'+r.label+'"><img src="./'+r.place+'.jpg" loading="lazy" alt=""></button><div><strong>'+r.label+'</strong><small>'+r.priority+(photos.online?' · 已收录 '+r.accepted+' 张':'')+'</small><p>'+r.advice+'</p></div><button class="round" title="补充'+r.label+'照片" aria-label="补充'+r.label+'照片" data-contribute="'+r.place+'">'+glyph('add')+'</button></article>').join('')+
+    '<div class="projects">'+list.map(r=>'<article><button data-view="'+r.place+'" aria-label="查看'+r.label+'"><img src="'+reference(r.place)+'" loading="lazy" alt=""></button><div><strong>'+r.label+'</strong><small>'+r.priority+(photos.online?' · 已收录 '+r.accepted+' 张':'')+'</small><p>'+r.advice+'</p></div><button class="round" title="补充'+r.label+'照片" aria-label="补充'+r.label+'照片" data-contribute="'+r.place+'">'+glyph('add')+'</button></article>').join('')+
     '</div><p class="soft">角度覆盖按最近有记录的年份统计。清晰度参考标准为长边至少 1280 像素、短边至少 640 像素。请只分享有权提供的照片。</p>';
 }
 content.onclick=async e=>{
@@ -238,7 +272,7 @@ async function openDetail(r){
   const mayReview=photos.admin&&tab==='review';
   const allowed={pending:'待审核',approved:'收录，仅供建模',...(r.allowPublic?{published:'收录并公开'}:{}),used:'已用于建模（保留可见范围）',rejected:'不收录'};
   detail.innerHTML='<div class="modalTitle"><h2>'+places[r.place]+'</h2>'+close+'</div><p class="soft">'+(r.year?r.year+' 年':'年份未填')+' · '+angles[r.direction]+' · '+r.width+' × '+r.height+' · '+states[r.status]+'</p>'+
-    '<div class="comparison"><figure><img id="proof" alt="正在读取照片"><figcaption>投稿照片</figcaption></figure><figure><img src="./'+r.place+'.jpg" alt="模型参考"><figcaption>相同地点的模型参考</figcaption></figure></div>'+
+    '<div class="comparison"><figure><img id="proof" alt="正在读取照片"><figcaption>投稿照片</figcaption></figure><figure><img src="'+reference(r.place)+'" alt="'+referenceLabel(r.place)+'"><figcaption>'+referenceLabel(r.place)+'</figcaption></figure></div>'+
     '<p class="long">'+esc(r.note||'未填写补充说明')+'</p><p class="soft">'+when(r.createdAt)+' '+(r.local?'本机保存':'提交')+' · '+(r.public?'已公开':r.allowPublic?'允许审核后公开':'仅供建模')+'</p>'+
     (mayReview?'<div class="review"><label>审核结果<select id="status">'+opts(allowed,r.status)+'</select></label><label>审核说明或模型版本号<input id="reason" maxlength="500" value="'+esc(r.reviewNote)+'" placeholder="请勿填写个人信息"></label>'+btn('review','保存结果',null,'primary')+'</div>':
      r.reviewNote?'<p class="long">审核说明　'+esc(r.reviewNote)+'</p>':'')+

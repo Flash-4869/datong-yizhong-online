@@ -1,10 +1,29 @@
-import { AlwaysDepth, BufferGeometry } from './three.js';
+import { AlwaysDepth, BufferGeometry, Vector3 } from './three.js';
+
+// The imported north-south planting strip and its stone curb continue
+// straight through the east tennis court. Trim only the isolated planter.
+function clearPlanter(mesh){
+  const {geometry}=mesh;
+  const pos=geometry.attributes.position,point=new Vector3();
+  const inside=Array.from({length:pos.count},(_,i)=>{
+    point.fromBufferAttribute(pos,i).applyMatrix4(mesh.matrixWorld);
+    return point.x>53.7&&point.x<57.3&&point.z>-151.3&&point.z<-125.7&&point.y<.25;
+  });
+  if(!inside.some(Boolean))return;
+  const idx=geometry.index.array,keep=[];
+  for(let i=0;i<idx.length;i+=3){
+    const a=idx[i],b=idx[i+1],c=idx[i+2];
+    if(!inside[a]||!inside[b]||!inside[c])keep.push(a,b,c);
+  }
+  geometry.setIndex(keep);
+}
 
 // These stacked planes are only 1–8 mm apart. Thin triangles along bends can
 // interpolate depth inaccurately even with a high near clip. Draw the paint in
 // physical layer order before the rest of the scene, retaining depth writes so
 // buildings, trees and goalposts can still occlude it.
 export function alignSurfaces(gltfScene) {
+  gltfScene.updateMatrixWorld(true);
   const order = new Map([
     ['court', -9], ['courtred', -8], ['track', -7],
     ['turf', -6], ['turf2', -6], ['sand', -5], ['#dfcb49', -4],
@@ -17,6 +36,7 @@ export function alignSurfaces(gltfScene) {
   }
   for (const mesh of meshes) {
     const name = mesh.material.name;
+    if(name==='stone'||name==='grass')clearPlanter(mesh);
     const lines = name === '#e9e8dc' || name === '#f1f2e6';
     if (name !== 'court' && name !== 'courtred' && !lines) {
       if (order.has(name)) layer(mesh, order.get(name));
