@@ -1,7 +1,7 @@
 // Simplified campus. All lengths use the same metre grid as the Blender export.
 // One printed ground plane keeps paint, paths and contact shadows coplanar.
 import * as T from './three.js';
-import {footprint} from './landmarks.js';
+import {footprint} from './landmarks.js?v=4';
 
 const tau=2*Math.PI;
 function sheet(width,height){
@@ -144,7 +144,7 @@ function parts(root){
 }
 
 const ivory=0xfff5dd, facade=0xd6bd9f, clay=0xd78568, slate=0x486474, pane=0x466b7a;
-function architecture(root,{box,glass,shade,column,crown}){
+function architecture(root,{box,glass,shade,column,crown},emblem){
   // Projecting classroom bays and a light cornice give the four wings their rhythm.
   function building([x,z,w,d],floors,accent=clay,main=false){
     const h=floors*4, bays=Math.max(1,Math.round(w/9.4)),bay=(w-1)/bays;
@@ -256,9 +256,9 @@ function architecture(root,{box,glass,shade,column,crown}){
   box(g,11.54,140.1,45.2,.38,8.6,0x80b3bc);
   for(let i=-10;i<=10;i++)box(g+i*2.2,11.76,140.1,.11,.18,8.6,slate);
   box(g,9.23,144.48,7.4,2.28,.29,0xeebb57);
-  function sign(ctx,x,y,z,w,h){
+  function sign(map,x,y,z,w,h){
     const panel=new T.Mesh(new T.PlaneGeometry(w,h),
-      new T.MeshBasicMaterial({map:picture(ctx),alphaTest:.2}));
+      new T.MeshBasicMaterial({map,alphaTest:.2}));
     panel.position.set(x,y,z);root.add(panel);
   }
   const name=sheet(960,270);
@@ -266,12 +266,18 @@ function architecture(root,{box,glass,shade,column,crown}){
   name.fillStyle='#ffdd7e';name.font='bold 183px "Noto Serif CJK SC",serif';
   name.textAlign='center';name.textBaseline='middle';
   [...'大同一中'].forEach((ch,i)=>name.fillText(ch,145+i*224,128));
-  sign(name,g,9.23,144.64,7.16,2.08);
-  const badge=sheet(256,256);
-  badge.fillStyle='#a43528';badge.strokeStyle='#f5c36c';badge.lineWidth=14;
-  badge.beginPath();badge.arc(128,128,119,0,tau);badge.fill();badge.stroke();
-  badge.textAlign='center';badge.font='bold 134px serif';badge.fillStyle='#ffe8a6';badge.fillText('同',128,171);
-  sign(badge,-13.15,20.65,70.45,2.54,2.54);
+  sign(picture(name),g,9.23,144.64,7.16,2.08);
+  // The texture projects the original Blender crest, including its calligraphic 博.
+  if(!emblem){
+    const badge=sheet(256,256);
+    badge.fillStyle='#a21c25';badge.strokeStyle='#f5c36c';badge.lineWidth=14;
+    badge.beginPath();badge.arc(128,128,119,0,tau);badge.fill();badge.stroke();
+    badge.textAlign='center';badge.textBaseline='middle';
+    badge.font='bold 148px "KaiTi","Noto Serif CJK SC",serif';badge.fillStyle='#ffdf84';
+    badge.fillText('博',128,128);
+    emblem=picture(badge);
+  }
+  sign(emblem,-13.15,20.61,70.45,2.94,2.94);
   box(-14.53,.31,129.4,6.5,.62,3.4,slate);
   crown(-14.53,1.31,129,5,2,2.7,0x948d80);
   column(-14.53,10.25,125.54,.17,20.5,.17,0xcec4a5);
@@ -286,7 +292,7 @@ function architecture(root,{box,glass,shade,column,crown}){
     }
     flag.fill();
   }
-  sign(flag,-13,19.43,125.59,3,2);
+  sign(picture(flag),-13,19.43,125.59,3,2);
 }
 
 function grounds({box,column,crown,remote},[trees,houses],shade){
@@ -342,10 +348,10 @@ function grounds({box,column,crown,remote},[trees,houses],shade){
     for(let y=3;y<height-2;y+=4)remote(x,y,z,w*.86,1.64,d+.14,0xa3b1b0);
   }
 }
-export function miniature(data,lightweight){
+export function miniature(data,lightweight,emblem){
   const root=new T.Group(), shapes=parts(root);
   const {c,shade}=terrain(lightweight?2048:3072);
-  architecture(root,shapes);
+  architecture(root,shapes,emblem);
   grounds(shapes,data,shade);
   shapes.finish();
   const floor=new T.Mesh(new T.PlaneGeometry(400,400),new T.MeshLambertMaterial({map:picture(c)}));

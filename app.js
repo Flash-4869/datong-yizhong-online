@@ -27,7 +27,7 @@ function button(id,name,label){
 for(const name of ['share','help','home','full'])button(name,name);
 for(const name of ['close','exit','closeCopy'])button(name,'close');
 button('sound','mute');
-import {landmarks as sites,footprint} from './landmarks.js';
+import {landmarks as sites,footprint} from './landmarks.js?v=4';
 Object.assign(icon,{
   map:'<path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2zm6-2v16m6-14v16"/>',
   list:'<path d="M9 6h12M9 12h12M9 18h12M3 6h1m-1 6h1m-1 6h1"/>',
@@ -91,7 +91,8 @@ const cards=[],pins=[];
 function setLook(){
   const previews=engine==='pano'||look==='real'?'thumb':'simple';
   for(const b of $('looks').children)b.setAttribute('aria-pressed',String(b.id===look));
-  cards.forEach((card,i)=>card.firstChild.src='./'+previews+'/'+stages[i]+'.jpg');
+  const suffix=previews==='simple'?'.jpg?v=4':'.jpg';
+  cards.forEach((card,i)=>card.firstChild.src='./'+previews+'/'+stages[i]+suffix);
 }
 async function changeLook(name){
   if(changing||engine!=='3d'||look===name)return;
@@ -197,7 +198,9 @@ function locate(){
     const pin=pins[i],s=sites[i],p=world.project(s);
     const x=p.x,y=p.y-37,w=pin.textContent.length*(innerWidth<560?12:14)+28;
     const right=y<controls.top+62?controls.left-8:innerWidth-(y<controls.bottom+20?86:6);
-    pin.hidden=!p.visible||x-w/2<left||x+w/2>right||y<Math.min(169,$('tools').offsetTop+40)||y>bottom||
+    // Keep labels for the courtyard and passage behind the facade off the crest.
+    pin.hidden=(stages[index]==='badge'&&d<40&&i!==index)||
+      !p.visible||x-w/2<left||x+w/2>right||y<Math.min(169,$('tools').offsetTop+40)||y>bottom||
       (zone!=='总览'&&s.zone!==zone)||(i===2&&i!==index&&pose.y>75)||
       placed.some(a=>Math.abs(a.x-x)<(a.w+w)/2+8&&Math.abs(a.y-y)<51);
     if(pin.hidden)continue;
@@ -229,7 +232,7 @@ function overview(){
   return orbit(x,0,aspect<.78?3:20,range,turn,aspect<.78?-1.04:-.82);
 }
 const spots=[
-  [-16,6,140,66,-.29,-.36],[-13,10,64,122,.38,-.39],[-13,19,67,36,-.21,-.26],
+  [-16,6,140,66,-.29,-.36],[-13,10,64,122,.38,-.39],[-13.15,18.9,69.1,17,-.085,-.14],
   [-13,11,43,58,1.39,-.45],[-12,3,-15,109,.84,-.67],[135,1,-26,105,-.36,-.58],
   [148,1,79,109,-.62,-.56],[118,1,-69,191,1.02,-.78]
 ];
@@ -647,7 +650,7 @@ async function enableWorld(restore=false){
   $('progress').lastChild.textContent='正在加载校园';
   try{
     if(!world){
-      const {makeWorld}=await import('./world.js?v=3');
+      const {makeWorld}=await import('./world.js?v=4');
       world=await makeWorld(canvas);
     }
     try{

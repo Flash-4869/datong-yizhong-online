@@ -1,4 +1,4 @@
-import {miniature} from './miniature.js';
+import {miniature} from './miniature.js?v=4';
 import {students} from './students.js';
 import {alignSurfaces} from './surfaces.js';
 import * as T from './three.js';
@@ -252,7 +252,8 @@ export async function makeWorld(canvas){
     if(!cache.has(name)){
       const scene=new T.Scene(),simple=name==='simple';
       scene.fog=new T.FogExp2(0xc5d0da,.00205);
-      const {model,sky,treeTops=[]}=simple?{model:miniature(data,lightweight),sky:paperSky()}:
+      const emblem=simple?await texture('./bo-emblem.webp').catch(()=>null):null;
+      const {model,sky,treeTops=[]}=simple?{model:miniature(data,lightweight,emblem),sky:paperSky()}:
         await detailed(scene,data,software,lightweight,onProgress);
       scene.add(model);
       cache.set(name,{scene,model,name,treeTops,...daylight(scene,sky,renderer,lightweight,simple)});
