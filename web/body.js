@@ -1,12 +1,12 @@
 // Local player faces -Z. Vertex-coloured meshes pivot at shoulders, wrists,
 // hips, knees and ankles. Fingers uncurl with a second pose during a jump.
 import * as T from './three.js';
-import {eyeHeight} from './walk.js?v=8';
+import {armPose,eyeHeight} from './walk.js?v=9';
 
 const navy=0x193a72,blue=0x254c8b,ink=0x0e244b,white=0xf3f5ee;
 const skin=0xe9ad87,knuckle=0xe5a17d,sole=0xc5cdd0,gold=0xffc16a;
 const {sin,cos,PI}=Math;
-const {lerp,clamp,smoothstep}=T.MathUtils;
+const {clamp,smoothstep}=T.MathUtils;
 const up=new T.Vector3(0,1,0);
 const mat=new T.MeshLambertMaterial({vertexColors:true});
 
@@ -184,39 +184,38 @@ function leg(parent){
 }
 
 function arm(parent,left){
-  const forearm=sleeve(parent,left),palm=hand(parent);
-  const shoulder=mesh(parent,profile([[-.015,.078,.08],[.14,.081,.083],[.32,.079,.079]],
+  const pivot=new T.Group();
+  parent.add(pivot);
+  const forearm=sleeve(pivot,left),palm=hand(pivot);
+  const shoulder=mesh(pivot,profile([[-.015,.078,.08],[.14,.081,.083],[.32,.079,.079]],
     (u,v,i)=>i===0||u>.62?white:navy).rotateX(PI/2));
-  const elbow=new T.Vector3(),start=new T.Vector3(),axis=new T.Vector3();
+  const elbow=new T.Vector3(),axis=new T.Vector3();
   return (s,m,pitch,aspect,fov,hour)=>{
-    const low=smoothstep(-pitch,.22,1.39);
-    const tan=Math.tan(fov*PI/360),width=Math.min(1.24,tan*aspect);
+    const pose=armPose(s,m),reach=pose.reach;
     const portrait=smoothstep(1-aspect,0,.57);
-    const swing=-s*m.swing*(1-m.lift);
+    const low=smoothstep(-pitch,0,1.18);
+    // A level camera crops the lower periphery. Bring just the forward arc
+    // into view, tapering off in a wider field of view or when looking down.
+    const arc=.65-(.22*m.quick*(1-m.lift)+.31*m.lift)-.009*(fov-63);
+    pivot.position.y=eyeHeight+m.up;
+    pivot.rotation.x=arc*smoothstep(reach,0,.84)*(1-low);
+
     const breath=.004*sin(m.time*2.24+s*.45);
-    const run=m.quick,air=m.lift;
-    const distance=.43+swing*.063+air*.03+.008*s;
-    const x=width*(.352-.063*portrait)-.03*swing+.011*air+s*m.sway*.09;
-    const y=-tan*(.349-.098*portrait-.028*run)+swing*(.053+.029*run)+air*.097+breath+m.nod*.06-m.bend*.42-.012*s;
-    // Keep the hands in the periphery on both a narrow and a wide screen.
-    // Lower the wrists alongside the body when looking down at the shoes.
-    const lift=clamp(pitch,-.9,.38);
-    const wrist=palm.position;
-    wrist.set(lerp(x,.303+.035*swing,low),
-      eyeHeight+m.up+lerp(y*cos(lift)+distance*sin(lift),-.62+.09*swing,low),
-      lerp(y*sin(lift)-distance*cos(lift),-.065-.185*swing,low));
-    const yaw=lerp(.36-.195*portrait+.145*swing,.10,low);
-    palm.morphTargetInfluences[0]=.18-.15*run+(.75+.14*run)*air;
-    palm.rotation.set(lerp(-.24+lift+.27*swing+.19*air,-1.19,low),yaw,.19-.11*swing-.44*run-.12*s,'YXZ');
-    forearm.rotation.set(lerp(.30+lift*.42+.14*swing,-.97,low),yaw+.14,.18+.08*swing,'YXZ');
-    forearm.position.set(0,0,-.031).applyQuaternion(forearm.quaternion).add(wrist);
-    forearm.setTime?.(hour);
-    start.set(.22,1.382+m.up,.30);
-    elbow.set(0,0,.315).applyQuaternion(forearm.quaternion).add(wrist);
-    shoulder.position.copy(start);
+    const start=shoulder.position;
+    start.set(.22,-.265+breath,.18-.045*reach+.055*low);
+    elbow.set(.27+.026*m.lift,start.y-.31*cos(pose.shoulder),start.z-.31*sin(pose.shoulder));
     axis.subVectors(elbow,start);
     shoulder.scale.y=axis.length()/.31;
     shoulder.quaternion.setFromUnitVectors(up,axis.normalize());
+
+    // The sleeve runs backwards from the cuff to the elbow along local +Z.
+    const yaw=.065+(.064+.15*portrait)*reach+s*m.sway*.13;
+    forearm.rotation.set(pose.forearm-PI/2,yaw,-.47+.36*reach,'YXZ');
+    forearm.position.set(0,0,-.315).applyQuaternion(forearm.quaternion).add(elbow);
+    forearm.setTime?.(hour);
+    palm.position.set(0,0,.031).applyQuaternion(forearm.quaternion).add(forearm.position);
+    palm.rotation.set(pose.wrist-PI/2+m.nod*.05,yaw,-1.31+.68*reach+1.05*m.lift,'YXZ');
+    palm.morphTargetInfluences[0]=pose.open;
   };
 }
 

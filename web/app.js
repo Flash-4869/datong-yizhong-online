@@ -1,7 +1,7 @@
 import {glyph} from './icons.js';
 import {loadPanorama} from './panorama.js';
 import {phone,setupPhone,setExpanded,showSummary} from './phone.js?v=7';
-import {Walker,eyeHeight} from './walk.js?v=8';
+import {Walker,eyeHeight} from './walk.js?v=9';
 
 const $=id=>document.getElementById(id);
 const icon={
@@ -68,6 +68,7 @@ let brisk=false;
 const walking=()=>engine==='3d'&&mode==='walk'&&!touring;
 const inPerson=()=>walking()&&look==='real';
 const locked=()=>document.pointerLockElement===scene;
+const canLock=!coarse&&typeof scene.requestPointerLock==='function';
 const groundStop=i=>[0,1,1,3,4,5,6,5,0][i]??i;
 const label=(id,markup)=>$(id).innerHTML=markup;
 const act=(id,fn)=>$(id).onclick=fn;
@@ -132,13 +133,19 @@ function setLook(){
   cards.forEach((card,i)=>card.firstChild.src='./'+previews+'/'+stages[i]+suffix);
   if(infoOpen)showSummary(sites[index],cards[index].firstChild.src);
 }
-async function changeLook(name){
+async function changeLook(name,event){
   if(changing||engine!=='3d')return;
   if(look===name){
-    if(name==='real'&&!walking())enterGround();
+    if(name==='real'){
+      if(!walking())enterGround();
+      requestLook(event);
+    }
     return;
   }
-  changing=true;
+  changing=name;
+  // Use the click while it still counts as a user gesture. The model may
+  // take several seconds to load, and Esc during that wait must be honoured.
+  if(name==='real')requestLook(event);
   $('times').hidden=true;
   $('looks').setAttribute('aria-busy','true');
   $('progress').hidden=false;
@@ -149,7 +156,9 @@ async function changeLook(name){
     if(name==='real'&&!walking())enterGround();
     else if(name==='simple'&&walking())visit(overviewIndex);
     else{display();draw()}
+    if(locked())showLookHint();
   }catch(error){
+    if(locked())document.exitPointerLock();
     console.warn('Could not switch models',error);
     say('模型未能加载，已保留当前画面。请稍后重试');
   }finally{
@@ -157,7 +166,7 @@ async function changeLook(name){
   }
 }
 function progress(p){$('progress').lastChild.textContent='正在加载实景模型　'+p+'%'}
-act('real',()=>changeLook('real'));
+act('real',e=>changeLook('real',e));
 act('simple',()=>changeLook('simple'));
 sites.forEach((s,i)=>{
   const card=document.createElement('button');card.className='card';card.dataset.place=s.id;
@@ -227,7 +236,7 @@ function display(){
   document.body.classList.toggle('walking',walking());
   document.body.classList.toggle('first-person',inPerson());
   $('moveControls').hidden=!walking();
-  $('mouseLook').hidden=!scene.requestPointerLock||coarse;
+  $('mouseLook').hidden=!canLock;
   document.body.classList.toggle('selected',infoOpen&&!touring);
   $('info').hidden=touring||!infoOpen;$('playing').hidden=!touring;$('actions').hidden=touring;
   $('info').classList.toggle('facility',index>overviewIndex);
@@ -251,7 +260,8 @@ function display(){
   }
   $('mode').textContent=(flat?'360° 全景':s.zone)+'　/　'+String(index+1).padStart(2,'0');
   $('hint').hidden=touring||infoOpen||engine==='loading';
-  $('hint').textContent=flat?'拖动环顾 · 在校园名录切换全景':ground?(coarse?'左侧滑动行走 · 右侧拖动环顾':'W A S D 行走 · 拖动环顾'+(inPerson()?' · 低头看脚步':'')):(coarse?'单指旋转 · 双指缩放 · 点按建筑':'拖动旋转 · 滚轮缩放 · 右键平移 · 点选建筑');
+  $('hint').textContent=flat?'拖动环顾 · 在校园名录切换全景':ground?groundHint():
+    coarse?'单指旋转 · 双指缩放 · 点按建筑':'拖动旋转 · 滚轮缩放 · 右键平移 · 点选建筑';
   filterCards((phone.matches||inPerson())&&!$('directory').hidden?filter:zone);
   cards.forEach((c,i)=>{
     c.setAttribute('aria-current',String(i===index));
@@ -386,7 +396,7 @@ function transition(next,duration=960){
 }
 function visit(i,view=null,walk=false,keepZone=false){
   if(!tour||engine==='loading')return;
-  resetInput();touring=playing=false;
+  resetInput({keepMouse:walk&&look==='real'});touring=playing=false;
   $('hint').classList.remove('fade');
   if(!keepZone&&!matches(sites[i]))zone='总览';
   index=i;infoOpen=!walk&&index!==8&&!view;
@@ -427,10 +437,11 @@ function enterGround(){
   visit(groundStop(index),null,true);
   if(phone.matches&&coarse)say('左侧滑动行走 · 右侧拖动环顾',2400);
 }
-act('enter',()=>{
+act('enter',e=>{
   if(engine==='pano')return enableWorld();
   if(mode==='walk')return visit(8);
   enterGround();
+  if(inPerson())requestLook(e);
 });
 function drawWorld(active){
   const motion=walking()?walker.sample(performance.now(),reduced):null;
@@ -543,11 +554,15 @@ sites.slice(0,overviewIndex+1).forEach((s,i)=>{
 function updateBrisk(){
   $('brisk').setAttribute('aria-pressed',String(brisk||keys.has('shift')));
 }
-function resetInput(){
+function clearControls(){
   keys.clear();touches.clear();joystick=null;axes=[0,0];pinch=null;$('stick').hidden=true;
-  if(locked())document.exitPointerLock();
+  brisk=false;updateBrisk();
+}
+function resetInput({keepMouse=false}={}){
+  clearControls();
+  if(!keepMouse&&locked())document.exitPointerLock();
   if(walking()&&pose)pose.y=eyeHeight;
-  walker.reset();brisk=false;updateBrisk();
+  walker.reset();
 }
 function jump(){
   if(!walking()||!walker.jump())return;
@@ -560,17 +575,43 @@ act('jump',e=>{if(e.detail===0)jump()});
 $('jump').onpointerdown=e=>{
   if(e.button===0)jump();
 };
-act('mouseLook',async()=>{
-  if(!walking())return;
+const lookHint='W A S D 行走 · Shift 快走 · 空格跳跃 · Esc 释放鼠标';
+let lockBlocked=false;
+function groundHint(){
+  if(coarse)return '左侧滑动行走 · 右侧拖动环顾';
+  if(!inPerson()||!canLock)return 'W A S D 行走 · 拖动环顾';
+  return lockBlocked?'按住左键拖动环顾 · 点击画面重试鼠标环视':'点击画面随鼠标环视 · Esc 释放鼠标';
+}
+function restoreLookHint(){
+  $('hint').textContent=groundHint();
+  $('hint').classList.remove('fade');
+}
+function showLookHint(){say(lookHint,3200)}
+function lookDenied(){
+  if(locked())return;
+  lockBlocked=true;
+  if(inPerson())restoreLookHint();
+  else if(walking()&&!changing)say('浏览器未允许锁定鼠标，可按住左键拖动环顾');
+}
+async function requestLook(event){
+  if(!canLock||locked()||event.pointerType==='touch')return;
   try{await scene.requestPointerLock()}
-  catch{say('浏览器未允许锁定鼠标，可按住左键拖动环顾')}
-});
+  catch{lookDenied()}
+}
+act('mouseLook',requestLook);
+document.addEventListener('pointerlockerror',lookDenied);
 document.addEventListener('pointerlockchange',()=>{
   document.body.classList.toggle('mouse-look',locked());
   if(locked()){
+    if(!walking()&&changing!=='real')return document.exitPointerLock();
+    lockBlocked=false;
     directory(false);$('hint').classList.add('fade');
-    say('移动鼠标环顾 · 按 Esc 释放鼠标',2000);
-  }else resetInput();
+    if(!changing)showLookHint();
+  }else{
+    clearControls();
+    if($('toast').textContent===lookHint)$('toast').hidden=true;
+    if(inPerson())restoreLookHint();
+  }
 });
 document.addEventListener('mousemove',e=>{
   if(!locked()||!walking())return;
@@ -684,6 +725,7 @@ scene.onpointerup=scene.onpointercancel=scene.onlostpointercapture=e=>{
     if(inPerson()){
       $('hint').classList.add('fade');
       if(!$('directory').hidden)directory(false);
+      if(e.pointerType==='mouse')requestLook(e);
       return;
     }
     const hit=engine==='3d'&&world?.hit(p.x,p.y);
@@ -708,6 +750,11 @@ addEventListener('keydown',e=>{
   }
   if(phone.matches&&k===' '&&e.target.closest('button'))return;
   if(k==='escape'&&locked()){document.exitPointerLock();return}
+  if(k==='escape'&&(inPerson()||changing==='real')){
+    if(!$('directory').hidden)directory(false);
+    $('times').hidden=true;
+    return;
+  }
   if(k==='escape'){if(touring)visit(8);else if(infoOpen)$('collapse').click();else visit(8);return}
   if(k==='l'){if(!e.repeat)$('labels').click();return}
   if(k===' '){e.preventDefault();if(!e.repeat)togglePlay();return}
@@ -793,7 +840,7 @@ act('help',()=>{
   pause();
   const real=engine!=='pano';
   const rows=real?(coarse?[['单指拖动','绕校园旋转'],['双指捏合、拖动','缩放、平移'],['地面漫游','左手移动，右手环顾']]:[['左键 / 右键拖动','旋转 / 平移'],['滚轮 / L 键','缩放 / 切换标注'],['地面漫游','W A S D 行走，拖动环顾']]):[['拖动画面','左右环顾、上下俯仰'],['滚轮或双指捏合','缩放画面']];
-  if(real)rows.push(['实景漫游',coarse?'点快走切换速度，点跳跃起跳':'按住 Shift 快走，空格跳跃'],['第一人称',coarse?'上滑画面低头看脚步':'鼠标环视时按 Esc 释放鼠标']);
+  if(real)rows.push(['实景漫游',coarse?'点快走切换速度，点跳跃起跳':'按住 Shift 快走，空格跳跃'],['第一人称',coarse?'上滑画面低头看脚步':canLock?'Esc 释放鼠标，点击画面继续环视':'拖动画面环顾，向上拖动低头']);
   rows.push(['校园名录','选择地点或点按平面图'],['自动巡游',coarse?'点画面暂停或继续':'空格暂停，方向键左右换站']);
   label('tips',rows.map(([k,v])=>'<p><b>'+k+'</b><span>'+v+'</span></p>').join(''));
   $('intro').textContent=real?'大同一中向阳街校本部的非官方三维复原，供浏览与回忆。简约模式突出建筑轮廓，实景模式从当前地点附近进入第一人称。选「返回鸟瞰」可查看全校。学生形象参考 2025 级新生报到须知中的校服款式。':'当前为轻量全景模式，提供'+sites.length+'个固定机位。支持 WebGL 2 的设备可切换到三维校园。';
@@ -836,7 +883,7 @@ async function enableWorld(restore=false){
   $('progress').lastChild.textContent='正在加载校园';
   try{
     if(!world){
-      const {makeWorld}=await import('./world.js?v=8');
+      const {makeWorld}=await import('./world.js?v=9');
       world=await makeWorld(canvas);
     }
     try{

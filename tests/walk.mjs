@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {eyeHeight,Walker} from '../web/walk.js';
+import {armPose,eyeHeight,Walker} from '../web/walk.js';
 
 const clear=()=>true;
 const spawn=()=>({x:0,y:eyeHeight,z:0,yaw:0});
@@ -66,4 +66,42 @@ test('reset clears input lag and airborne state, reduced motion removes camera s
   w.jump();w.advance(.15,p,0,1,true,clear);
   w.reset();assert.equal(w.active,false);
   assert.equal(w.height,0);assert.equal(w.phase,0);
+});
+
+test('arms hang at rest and swing opposite each step, with more reach at speed',()=>{
+  const w=new Walker(),p=spawn();
+  const arms=()=>[-1,1].map(s=>armPose(s,w.sample(0)));
+  const rest=arms();
+  assert.deepEqual(rest[0],rest[1]);
+  assert.ok(Math.abs(rest[0].shoulder)<.15&&Math.abs(rest[0].wrist)<.15);
+  assert.equal(rest[0].reach,0);
+  w.advance(1,p,0,1,false,clear);
+  w.phase=0; // Right foot forward.
+  const [left,right]=arms();
+  assert.ok(left.shoulder>0&&right.shoulder<0);
+  assert.ok(left.reach>.99&&right.reach===0);
+  w.phase=.5;
+  const [back,front]=arms();
+  assert.equal(back.shoulder,right.shoulder);
+  assert.equal(front.shoulder,left.shoulder);
+  w.advance(1,p,0,1,true,clear);
+  w.phase=.5;
+  const fast=arms()[1];
+  assert.ok(fast.shoulder>front.shoulder&&fast.forearm>front.forearm);
+  assert.ok(fast.open<front.open);
+  w.advance(1,p,0,1,true,()=>false);
+  assert.deepEqual(arms(),rest);
+});
+
+test('jump from rest draws both arms back, lifts and opens the hands, then settles',()=>{
+  const w=new Walker(),p=spawn();
+  const hands=()=>[-1,1].map(s=>armPose(s,w.sample(0)));
+  const idle=hands();
+  w.jump();
+  w.advance(.04,p,0,0,false,clear);
+  assert.ok(hands().every(h=>h.shoulder<idle[0].shoulder));
+  w.advance(.34,p,0,0,false,clear);
+  assert.ok(hands().every(h=>h.shoulder>.8&&h.open>idle[0].open&&h.reach>.95));
+  w.advance(1,p,0,0,false,clear);
+  assert.deepEqual(hands(),idle);
 });
