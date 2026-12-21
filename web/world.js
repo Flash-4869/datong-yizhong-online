@@ -1,3 +1,5 @@
+import {miniature} from './miniature.js';
+import {students} from './students.js';
 import {alignSurfaces} from './surfaces.js';
 import * as T from './three.js';
 
@@ -9,6 +11,7 @@ async function texture(path){
   return t;
 }
 async function surroundings(scene,[trees,houses]){
+  const treeTops=[];
   const levels={tree:.69,broad:.68,poplar:.61,pine:.47,autumn:.68,red:.62,shrub:.62,grass:.45};
   const actor=new T.Object3D();
   await Promise.all(Object.entries(levels).map(async ([kind,level])=>{
@@ -30,6 +33,7 @@ async function surroundings(scene,[trees,houses]){
           actor.updateMatrix(); obj.setMatrixAt(i++,actor.matrix);
         }
       }
+      if(top)treeTops.push(obj);
       obj.castShadow=kind!=='grass';
       scene.add(obj);
     }));
@@ -71,6 +75,7 @@ async function surroundings(scene,[trees,houses]){
   const ground=new T.Mesh(new T.PlaneGeometry(3400,3400),new T.MeshLambertMaterial({color:0x9c9d87}));
   ground.rotation.x=-Math.PI/2;ground.position.y=-.44;ground.receiveShadow=true;
   scene.add(ground);
+  return treeTops;
 }
 async function walkMap(){
   const im=new Image();
@@ -84,7 +89,7 @@ async function walkMap(){
 
 // Keep the original HDR lighting direction at 14:00. Other hours are a visual
 // approximation, with the sunlight entering from the east in the morning.
-function daylight(scene,sky,renderer,lightweight){
+function daylight(scene,sky,renderer,lightweight,simple){
   const domeGeometry=new T.SphereGeometry(1400,48,32);
   const uv=domeGeometry.attributes.uv;
   for(let i=0;i<uv.count;i++)uv.setX(i,1-uv.getX(i));
@@ -96,13 +101,13 @@ function daylight(scene,sky,renderer,lightweight){
   scene.add(dome);
   // A separate texture wrapper shares the sky pixels without changing the
   // ordinary UV mapping on the dome. Render the reflections once.
-  const reflection=sky.clone();
-  reflection.mapping=T.EquirectangularReflectionMapping;
-  scene.environment=reflection;
+  if(!simple&&renderer.shadowMap.enabled){
+    scene.environment=sky.clone();
+    scene.environment.mapping=T.EquirectangularReflectionMapping;
+  }
   const sun=new T.DirectionalLight();
   const hemi=new T.HemisphereLight();
   scene.add(sun,hemi);
-  renderer.shadowMap.enabled=true;
   renderer.shadowMap.type=lightweight?T.PCFShadowMap:T.PCFSoftShadowMap;
   renderer.shadowMap.autoUpdate=false;
   sun.castShadow=true;
@@ -120,7 +125,7 @@ function daylight(scene,sky,renderer,lightweight){
   scene.traverse(obj=>{
     if(!obj.isMesh)return;
     const m=obj.material;
-    if(obj.isInstancedMesh)leaves.push(m);
+    if(obj.isInstancedMesh&&m.isMeshBasicMaterial)leaves.push(m);
     if(Object.hasOwn(panes,m.name)){
       m.emissive.setHex(m.name==='window3'?0xffd49b:0xffb970);
       lit.push([m,panes[m.name],0]);
@@ -144,17 +149,17 @@ function daylight(scene,sky,renderer,lightweight){
     const warm=T.MathUtils.smoothstep(height,-.31,.04)*(1-T.MathUtils.smoothstep(height,.04,.61));
     const lamps=1-T.MathUtils.smoothstep(height,-.23,.17);
     const azimuth=phase+.332*Math.sin(phase*2);
-    const elevation=.13+.40*Math.max(0,height);
+    const elevation=.13+(simple?.81:.40)*Math.max(0,height);
     const distance=400*Math.cos(elevation);
     sun.position.set(-Math.sin(azimuth)*distance,400*Math.sin(elevation),Math.cos(azimuth)*distance);
-    sun.intensity=2.62*sunUp+.85*warm;
+    sun.intensity=(simple?1.95:2.62)*sunUp+.85*warm;
     tint(sun.color,0xffdfbd,0xff863c,warm);
-    hemi.intensity=.25+.94*day;
+    hemi.intensity=.25+(simple?1.86:1.06)*day;
     tint(hemi.color,0x7699ee,0xe5efff,day);
     tint(hemi.groundColor,0x70648e,0xf1e4d4,day);
     scene.environmentIntensity=.033+.70*day;
-    tint(scene.fog.color,0x182b50,0xc7d6e2,day).lerp(new T.Color(0xf7a47b),warm*.70);
-    groundHaze=.00164+.00063*(1-day);
+    tint(scene.fog.color,0x182b50,simple?0xe3eee9:0xc7d6e2,day).lerp(new T.Color(0xf7a47b),warm*.70);
+    groundHaze=(simple?.00295:.00164)+.00063*(1-day);
     dome.rotation.y=.815-azimuth;
     tint(dome.material.color,0x253d65,0xffffff,day).lerp(new T.Color(0xffae84),warm*.89);
     for(const [m,power,base] of lit)m.emissiveIntensity=base+power*lamps;
@@ -164,28 +169,19 @@ function daylight(scene,sky,renderer,lightweight){
   setHour(14);
   function positionSky(position){
     dome.position.copy(position);
-    const haze=T.MathUtils.lerp(groundHaze,.0006,T.MathUtils.smoothstep(position.y,12,125));
+    const haze=T.MathUtils.lerp(groundHaze,simple?.00082:.0006,T.MathUtils.smoothstep(position.y,12,125));
     scene.fog.density=T.MathUtils.lerp(haze,.00032,T.MathUtils.smoothstep(position.y,370,850));
   }
   return {positionSky,setHour};
 }
 
-export async function makeWorld(canvas,onProgress){
-  const gl=canvas.getContext('webgl2',{antialias:!matchMedia('(pointer:coarse)').matches,alpha:false,powerPreference:'high-performance'});
-  if(!gl)throw new Error('WebGL 2 unavailable');
-  const diagnostic=gl.getExtension('WEBGL_debug_renderer_info');
-  const software=diagnostic&&/swiftshader|llvmpipe|software/i.test(gl.getParameter(diagnostic.UNMASKED_RENDERER_WEBGL));
-  const lightweight=software||globalThis.matchMedia?.('(pointer: coarse)').matches||
-    globalThis.navigator?.hardwareConcurrency<=4;
-  const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:!lightweight,alpha:false,powerPreference:'high-performance'});
-  const scene=new T.Scene(), camera=new T.PerspectiveCamera(48,1,.16,1800);
-  scene.fog=new T.FogExp2(0xc5d0da,.00205);
+async function detailed(scene,data,software,lightweight,onProgress){
   const texCache=new Map();
   const glb=new T.GLTFLoader().setMeshoptDecoder(T.MeshoptDecoder);
-  const [gltf,sky,materials,free]=await Promise.all([
-    glb.loadAsync('./campus.glb',e=>onProgress(Math.round(80*Math.min(1,e.loaded/(e.total||6790364))))),
-    texture('./sky.jpg'),readJSON('./maps.json'),walkMap(),
-    readJSON('./surround.json').then(data=>surroundings(scene,data))
+  const [gltf,sky,materials,treeTops]=await Promise.all([
+    glb.loadAsync('./campus.glb?v=3',e=>onProgress(Math.round(80*Math.min(1,e.loaded/(e.total||8540916))))),
+    texture('./sky.jpg'),readJSON('./maps.json'),
+    surroundings(scene,data)
   ]);
   onProgress(85);
   const pending=[];
@@ -196,7 +192,7 @@ export async function makeWorld(canvas,onProgress){
     o.matrixAutoUpdate=false;o.updateMatrix();
     if(materials[key] && o.geometry.attributes.uv){
       const [file,color]=materials[key];
-      if(!texCache.has(file))texCache.set(file,texture('./tex/'+file).then(t=>{
+      if(!texCache.has(file))texCache.set(file,texture('./tex/'+file+'?v=3').then(t=>{
         t.flipY=false;t.wrapS=t.wrapT=T.RepeatWrapping;
         t.anisotropy=lightweight?2:4;return t;
       }));
@@ -212,7 +208,6 @@ export async function makeWorld(canvas,onProgress){
     if(['track','court','turf','turf2'].includes(key))m.side=T.DoubleSide;
   });
   await Promise.all(pending);
-  scene.add(gltf.scene);
   if(software){
     gltf.scene.traverse(o=>{
       if(!o.isMesh)return;
@@ -222,9 +217,52 @@ export async function makeWorld(canvas,onProgress){
     });
   }
   alignSurfaces(gltf.scene);
-  const {positionSky,setHour}=daylight(scene,sky,renderer,lightweight);
   onProgress(95);
-  if(software){renderer.shadowMap.enabled=false;scene.environment=null}
+  return {model:gltf.scene,sky,treeTops};
+}
+
+function paperSky(){
+  const c=document.createElement('canvas');
+  c.width=4;c.height=128;
+  const ctx=c.getContext('2d');
+  const gradient=ctx.createLinearGradient(0,0,0,c.height);
+  gradient.addColorStop(0,'#72b9dd');gradient.addColorStop(.33,'#addded');
+  gradient.addColorStop(.5,'#f6efdc');gradient.addColorStop(1,'#e1e2d8');
+  ctx.fillStyle=gradient;ctx.fillRect(0,0,c.width,c.height);
+  const sky=new T.CanvasTexture(c);sky.colorSpace=T.SRGBColorSpace;
+  return sky;
+}
+
+export async function makeWorld(canvas){
+  const gl=canvas.getContext('webgl2',{antialias:!matchMedia('(pointer:coarse)').matches,alpha:false,powerPreference:'high-performance'});
+  if(!gl)throw new Error('WebGL 2 unavailable');
+  const diagnostic=gl.getExtension('WEBGL_debug_renderer_info');
+  const software=diagnostic&&/swiftshader|llvmpipe|software/i.test(gl.getParameter(diagnostic.UNMASKED_RENDERER_WEBGL));
+  const lightweight=software||globalThis.matchMedia?.('(pointer: coarse)').matches||
+    globalThis.navigator?.hardwareConcurrency<=4;
+  const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:!lightweight,alpha:false,powerPreference:'high-performance'});
+  renderer.shadowMap.enabled=!software;
+  const camera=new T.PerspectiveCamera(48,1,.16,1800);
+  const [free,data]=await Promise.all([walkMap(),readJSON('./surround.json')]);
+  const life=students();
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const cache=new Map();
+  let current,hour=14;
+  async function select(name,onProgress){
+    if(!cache.has(name)){
+      const scene=new T.Scene(),simple=name==='simple';
+      scene.fog=new T.FogExp2(0xc5d0da,.00205);
+      const {model,sky,treeTops=[]}=simple?{model:miniature(data,lightweight),sky:paperSky()}:
+        await detailed(scene,data,software,lightweight,onProgress);
+      scene.add(model);
+      cache.set(name,{scene,model,name,treeTops,...daylight(scene,sky,renderer,lightweight,simple)});
+    }
+    current=cache.get(name);
+    current.scene.add(life.group);
+    current.setHour(hour);
+    renderer.shadowMap.needsUpdate=true;
+  }
+  function setHour(value){hour=value;current?.setHour(hour)}
   let lastW=0,lastH=0;
   const bounds={x:0,y:0,width:0,height:0};
   const caster=new T.Raycaster(),mouse=new T.Vector2(),ndc=new T.Vector3();
@@ -234,7 +272,7 @@ export async function makeWorld(canvas,onProgress){
     mouse.set((clientX-x)/width*2-1,1-(clientY-y)/height*2);
     if(Math.abs(mouse.x)>1||Math.abs(mouse.y)>1)return null;
     caster.setFromCamera(mouse,camera);
-    const pick=caster.intersectObject(gltf.scene,true)[0];
+    const pick=caster.intersectObject(current.model,true)[0];
     if(!pick)return null;
     const p=pick.point;
     return {x:p.x,y:p.y,z:p.z};
@@ -261,8 +299,17 @@ export async function makeWorld(canvas,onProgress){
     }
     camera.fov=fov;camera.aspect=w/h;camera.near=Math.max(.16,Math.min(220,(y-34)*.42));camera.updateProjectionMatrix();
     camera.position.set(x,y,z);camera.rotation.set(pitch,-yaw,0,'YXZ');
-    positionSky(camera.position);
-    renderer.render(scene,camera);
+    current.positionSky(camera.position);
+    // The canopy top is only needed looking down. Its horizontal plane can
+    // cut across a trunk or appear suspended above eye level on the ground.
+    for(const top of current.treeTops)top.visible=y>12;
+    life.update(reduced.matches?0:performance.now()/1000,current.name==='real');
+    renderer.render(current.scene,camera);
   }
-  return {draw,free,setHour,hit,project};
+  function animationDelay(y){
+    if(reduced.matches||y>115)return 0;
+    if(software)return current.name==='real'?650:135;
+    return y>40?100:lightweight?50:33;
+  }
+  return {draw,free,setHour,hit,project,select,animationDelay};
 }

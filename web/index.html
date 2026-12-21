@@ -7,13 +7,13 @@
 <meta name="description" content="向阳街校本部的互动三维校园。自由漫游、查看影像档案，为校园模型补充你镜头里的细节。">
 <meta name="theme-color" content="#142234">
 <link rel="icon" href="./mark.svg">
-<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./style.css?v=3">
 <link rel="stylesheet" href="./archive.css">
 </head>
 <body class="aerial">
 <main id="viewer">
   <div id="scene">
-    <img id="poster" alt="校园鸟瞰三维渲染图" src="./overview.jpg" fetchpriority="high" draggable="false">
+    <img id="poster" alt="校园鸟瞰三维渲染图" src="./simple/poster.jpg" fetchpriority="high" draggable="false">
     <canvas id="world" aria-label="三维校园"></canvas>
     <canvas id="panorama" aria-label="校园全景"></canvas>
   </div>
@@ -38,7 +38,13 @@
     </aside>
     <button id="listButton" class="sheet" hidden>校园名录</button>
     <div class="tools" id="tools">
-      <button id="timeToggle"><span id="timeLabel">14:00</span></button>
+      <div id="lighting">
+        <div id="looks" role="group" aria-label="校园模型">
+          <button id="simple" title="简约模式 · 查看校园轮廓" aria-pressed="true">简约</button>
+          <button id="real" title="实景模式 · 查看精细三维复原" aria-pressed="false">实景</button>
+        </div>
+        <button id="timeToggle"><span id="timeLabel">14:00</span></button>
+      </div>
       <div class="sheet" id="times" hidden>
         <strong>校园光影</strong>
         <input id="hour" type="range" min="0" max="24" step=".25" value="14" aria-label="校园时间">
@@ -124,7 +130,7 @@
   <audio id="ambience" src="./ambience.mp3" loop preload="none"></audio>
   <noscript>请开启 JavaScript 浏览校园。</noscript>
 </main>
-<script type="module" src="./app.js?v=2"></script>
+<script type="module" src="./app.js?v=3"></script>
 <script type="module" src="./archive.js"></script>
 </body>
 </html>
