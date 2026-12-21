@@ -34,6 +34,7 @@ Object.assign(icon,{
   next:'<path d="m9 5 7 7-7 7"/>',prev:'<path d="m15 5-7 7 7 7"/>',down:'<path d="m6 9 6 6 6-6"/>',
   focus:'<path d="M9 4H4v5m11-5h5v5M9 20H4v-5m11 5h5v-5"/><circle cx="12" cy="12" r="4"/>',
   sun:'<circle cx="12" cy="12" r="4"/><path d="M2 12h2m16 0h2M12 2v2m0 16v2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',
+  vista:'<rect x="2" y="4" width="20" height="16" rx="3"/><circle cx="8" cy="9" r="1.5"/><path d="m3 18 5-5 3 3 5-7 6 8"/>',
   night:'<path d="M21 13A9.2 9.2 0 1 1 11 3a8 8 0 0 0 10 10Z"/>',
   minus:'<path d="M4 12h16"/>',prevStop:'<path d="M5 5v14m14-14-11 7 11 7z"/>',nextStop:'<path d="M19 5v14M5 5l11 7-11 7z"/>'
 });
@@ -48,7 +49,8 @@ const scene=$('scene'),canvas=$('world'),pc=$('panorama'),poster=$('poster'),amb
 let world,pano,tour,engine='loading',index=stages.indexOf(args.get('start'));
 if(index<0)index=8;
 let mode=args.has('walk')?'walk':'orbit',pose,flight,zone='总览',pinOn=true,frame=0,last=0,seq=0,alertTimer,settle;
-let tourOrigin;
+let tourOrigin,idleTimer,changing=false;
+let look=args.get('mode')==='real'?'real':'simple';
 let touring=false,playing=false,elapsed=0,infoOpen=index!==8,hour=14;
 const touches=new Map(),keys=new Set();
 let joystick=null,axes=[0,0],pinch=null;
@@ -83,16 +85,44 @@ act('mapButton',()=>{
   if(!$('mini').hidden)$('directory').scrollTop=$('directory').scrollHeight;
   draw();
 });
+label('simple',glyph('box')+'简约');
+label('real',svg('vista')+'实景');
 const cards=[],pins=[];
+function setLook(){
+  const previews=engine==='pano'||look==='real'?'thumb':'simple';
+  for(const b of $('looks').children)b.setAttribute('aria-pressed',String(b.id===look));
+  cards.forEach((card,i)=>card.firstChild.src='./'+previews+'/'+stages[i]+'.jpg');
+}
+async function changeLook(name){
+  if(changing||engine!=='3d'||look===name)return;
+  changing=true;
+  $('times').hidden=true;
+  $('looks').setAttribute('aria-busy','true');
+  $('progress').hidden=false;
+  $('progress').lastChild.textContent=name==='real'?'正在加载实景模型':'正在加载简约模型';
+  try{
+    await world.select(name,progress);
+    look=name;setLook();draw();
+  }catch(error){
+    console.warn('Could not switch models',error);
+    say('模型未能加载，已保留当前画面。请稍后重试');
+  }finally{
+    changing=false;$('progress').hidden=true;$('looks').removeAttribute('aria-busy');
+  }
+}
+function progress(p){$('progress').lastChild.textContent='正在加载实景模型　'+p+'%'}
+act('real',()=>changeLook('real'));
+act('simple',()=>changeLook('simple'));
 sites.forEach((s,i)=>{
   const card=document.createElement('button');card.className='card';card.dataset.place=s.id;
-  card.innerHTML='<img src="./thumb/'+s.id+'.jpg" alt="">'+s.name+svg('next');
+  card.innerHTML='<img alt="">'+s.name+svg('next');
   card.onclick=()=>visit(i);
   cards.push(card);$('places').append(card);
   if(i===8)return;
   const pin=document.createElement('button');pin.className='pin';pin.textContent=s.name;
   pin.hidden=true;pin.onclick=()=>visit(i);pins.push(pin);$('pins').append(pin);
 });
+setLook();
 for(const name of ['总览','教学','运动','风物']){
   const b=document.createElement('button');b.textContent=name;
   b.onclick=()=>{zone=name;visit(8,null,false,true)};
@@ -132,7 +162,7 @@ function display(){
   $('info').hidden=touring||!infoOpen;$('playing').hidden=!touring;$('actions').hidden=touring;
   $('pins').hidden=flat||!pinOn||touring||ground;
   $('labels').disabled=ground||touring;
-  $('timeToggle').hidden=$('labels').hidden=$('topview').hidden=flat;
+  $('lighting').hidden=$('labels').hidden=$('topview').hidden=flat;
   $('times').hidden=true;
   $('enter').setAttribute('aria-pressed',String(ground||flat));
   label('enter',flat?svg('cube')+'尝试 3D':ground?svg('cube')+'返回鸟瞰':glyph('walk')+'地面漫游');
@@ -166,7 +196,7 @@ function locate(){
     if(i===8)continue;
     const pin=pins[i],s=sites[i],p=world.project(s);
     const x=p.x,y=p.y-37,w=pin.textContent.length*(innerWidth<560?12:14)+28;
-    const right=innerWidth-(y<controls.bottom+20?68:6);
+    const right=y<controls.top+62?controls.left-8:innerWidth-(y<controls.bottom+20?86:6);
     pin.hidden=!p.visible||x-w/2<left||x+w/2>right||y<Math.min(169,$('tools').offsetTop+40)||y>bottom||
       (zone!=='总览'&&s.zone!==zone)||(i===2&&i!==index&&pose.y>75)||
       placed.some(a=>Math.abs(a.x-x)<(a.w+w)/2+8&&Math.abs(a.y-y)<51);
@@ -192,7 +222,11 @@ function overview(){
   if(zone==='运动')return orbit(112,0,-9,r*.82,-.7,-.85);
   if(zone==='教学')return orbit(-14,5,18,r*.56,-.54,-.78);
   if(zone==='风物')return orbit(-14,3,90,r*.48,.48,-.55);
-  return orbit(2+offset,0,18,r,turn,aspect<.78?-1.04:-.82);
+  // Leave room for the directory and for the raised southeast corner.
+  const panel=!small()&&!$('directory').hidden;
+  const range=aspect<.78?Math.min(1200,500/aspect):Math.max(495,(panel?655:525)/aspect);
+  const x=panel?-Math.min(68,range*.107):aspect<.78?3:2;
+  return orbit(x,0,aspect<.78?3:20,range,turn,aspect<.78?-1.04:-.82);
 }
 const spots=[
   [-16,6,140,66,-.29,-.36],[-13,10,64,122,.38,-.39],[-13,19,67,36,-.21,-.26],
@@ -222,6 +256,8 @@ function initial(i){
 function ground(i){
   const p=initial([0,1,1,3,4,5,6,5,0][i]);
   p.y=2.05;p.fov=55;
+  if(i===0||i===8)p.pitch=.103;
+  if(i===5||i===7)p.yaw=.35;
   return p;
 }
 function viewFov(){
@@ -250,11 +286,12 @@ function visit(i,view=null,walk=false,keepZone=false){
   if(!keepZone&&sites[i].zone!==zone)zone='总览';
   index=i;infoOpen=!walk&&index!==8&&!view;
   mode=walk?'walk':'orbit';
-  if(small()&&!keepZone)directory(false);
+  if(walk||small()&&!keepZone)directory(false);
   if(engine==='pano'){
     mode='pano';pose=initial(i);fetchPano(i);
   }else if(view&&['x','y','z','yaw','pitch','fov'].every(k=>Number.isFinite(view[k]))&&view.y>0&&view.y<=1200&&Math.abs(view.x)<1200&&Math.abs(view.z)<1200&&Math.abs(view.pitch)<1.58&&view.fov>=16&&view.fov<110){
     mode=view.y<8?'walk':'orbit';
+    if(mode==='walk')directory(false);
     transition({...view,range:mode==='walk'?0:Math.min(1080,view.y/Math.max(.18,-Math.sin(view.pitch)))});
   }else transition(walk?ground(i):focus(i));
   display();draw();
@@ -283,6 +320,18 @@ function paint(active=false){
   if(engine==='3d'&&world)world.draw(pose,viewFov(),active);
   if(engine==='pano'&&pano)pano.draw(pose.yaw,pose.pitch,viewFov(),active);
   locate();
+  clearTimeout(idleTimer);
+  if(!active&&engine==='3d'){
+    const delay=world.animationDelay(pose.y);
+    if(delay)idleTimer=setTimeout(idleFrame,delay);
+  }
+}
+function idleFrame(){
+  if(document.hidden||engine!=='3d'||frame||document.body.classList.contains('reading'))return;
+  if(document.querySelector('dialog[open]')){idleTimer=setTimeout(idleFrame,300);return}
+  world.draw(pose,viewFov(),false);
+  const delay=world.animationDelay(pose.y);
+  if(delay)idleTimer=setTimeout(idleFrame,delay);
 }
 function draw(){if(!frame)frame=requestAnimationFrame(tick)}
 function tick(now){
@@ -536,6 +585,7 @@ $('share').onclick=async()=>{
     const {yaw,pitch,fov,x,y,z}=pose;
     link.searchParams.set('v',[yaw,pitch,fov,x,y,z].map(v=>+v.toFixed(4)).join(','));
     if(engine==='pano')link.searchParams.set('mode','pano');
+    else if(look==='real')link.searchParams.set('mode','real');
   }
   link.searchParams.set('hour',hour);
   const text=link.href;
@@ -558,7 +608,7 @@ act('help',()=>{
   const rows=real?(coarse?[['单指拖动','绕校园旋转'],['双指捏合、拖动','缩放、平移'],['地面漫游','左手移动，右手环顾']]:[['左键 / 右键拖动','旋转 / 平移'],['滚轮 / L 键','缩放 / 切换标注'],['地面漫游','W A S D 行走，Shift 加速']]):[['拖动画面','左右环顾、上下俯仰'],['滚轮或双指捏合','缩放画面']];
   rows.push(['校园名录','选择地点或点按平面图'],['自动巡游','空格暂停，方向键左右换站']);
   label('tips',rows.map(([k,v])=>'<p><b>'+k+'</b><span>'+v+'</span></p>').join(''));
-  $('intro').textContent=real?'大同一中向阳街校本部的非官方三维复原，供浏览与回忆。点选建筑看介绍，再点右上角时间切换光影。':'当前为轻量全景模式，提供九个固定机位。支持 WebGL 2 的设备可切换到三维校园。';
+  $('intro').textContent=real?'大同一中向阳街校本部的非官方三维复原，供浏览与回忆。简约模式突出建筑轮廓，实景模式展示精细三维模型。切换时保留视角和光影。学生形象参考 2025 级新生报到须知中的校服款式。':'当前为轻量全景模式，提供九个固定机位。支持 WebGL 2 的设备可切换到三维校园。';
   $('switch').textContent=real?'切换至 360° 全景':'返回 3D 校园';
   $('guide').showModal();
 });
@@ -587,7 +637,7 @@ function enablePanorama(restore=false){
   engine='pano';flight=null;touring=playing=false;mode='pano';
   $('progress').hidden=true;pose=initial(index);
   if(restore)restorePose();
-  display();fetchPano(index);freeze(false);
+  setLook();display();fetchPano(index);freeze(false);
 }
 function freeze(flag){
   for(const id of ['directory','dock','tools','listButton'])$(id).inert=flag;
@@ -597,13 +647,23 @@ async function enableWorld(restore=false){
   $('progress').lastChild.textContent='正在加载校园';
   try{
     if(!world){
-      const {makeWorld}=await import('./world.js');
-      world=await makeWorld(canvas,p=>$('progress').lastChild.textContent='正在加载校园　'+p+'%');
+      const {makeWorld}=await import('./world.js?v=3');
+      world=await makeWorld(canvas);
     }
+    try{
+      await world.select(look,progress);
+    }catch(error){
+      if(look!=='real')throw error;
+      look='simple';
+      await world.select(look,progress);
+      say('实景模型加载失败，已切换为简约模式');
+    }
+    setLook();
     engine='3d';touring=playing=false;flight=null;
     if(mode!=='walk')mode='orbit';
     if(mode==='walk'&&index===8)index=0;
     pose=mode==='walk'?ground(index):focus(index);
+    if(mode==='walk'){infoOpen=false;directory(false)}
     setTime(restore&&args.has('hour')&&Number.isFinite(+args.get('hour'))?+args.get('hour'):hour);
     if(restore)restorePose();
     display();paint();show(canvas);pano?.dispose();pano=null;

@@ -178,3 +178,30 @@ dialog::backdrop{background:#07141c80;backdrop-filter:blur(6px)}
  #hint{bottom:65px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#lighting{display:flex;align-items:center;gap:10px;pointer-events:none}
+#lighting>*{pointer-events:auto}
+#looks{display:flex;gap:2px;padding:4px;background:var(--panel);border-radius:25px;box-shadow:var(--float);color:var(--ink);backdrop-filter:blur(17px)}
+#looks button{gap:5px;min-height:36px;padding:0 15px;border-radius:22px;font-size:.9rem;font-weight:600}
+#looks svg{width:17px;height:17px}
+#looks button:hover{background:#152e3c11}
+#looks button[aria-pressed=true]{background:#173646;color:#ffdf9c}
+#looks[aria-busy] button{cursor:progress}
+#times{top:54px;right:63px;z-index:2}
+@media(max-width:825px) and (orientation:portrait){
+ #lighting{flex-direction:column;align-items:flex-end}
+ #looks button{padding:0 12px;font-size:.84rem;min-height:32px}
+ #times{top:94px;right:0}
+ #progress,#toast{top:calc(var(--head) + 105px)}
+ #directory:not([hidden])~#tools #looks{visibility:hidden}
+}
+@media(max-width:360px){#looks svg{display:none}}
+@media(max-height:555px) and (orientation:landscape),(max-width:825px) and (orientation:landscape){
+ #looks{padding:3px}
+ #looks button{padding:0 9px;min-height:27px;font-size:.8rem}
+ #looks svg{width:15px;height:15px}
+ #times{top:41px}
+}
+@media(max-width:600px) and (min-height:700px) and (orientation:portrait){
+ #tools .toolgroup:not(.zoom){position:fixed;bottom:calc(var(--base) + 112px);left:50%;transform:translateX(-50%);flex-direction:row;gap:6px}
+ #tools .toolgroup button{width:38px}
+}
