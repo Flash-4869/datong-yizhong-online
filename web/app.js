@@ -29,7 +29,7 @@ function button(id,name,label){
 for(const name of ['share','help','home','full'])button(name,name);
 for(const name of ['close','exit','closeCopy'])button(name,'close');
 button('sound','mute');
-import {landmarks as sites,campusPlan,westBuildingAt,canonicalPlace,inShelter} from './landmarks.js?v=10';
+import {landmarks as sites,campusPlan,westBuildingAt,canonicalPlace,inShelter} from './landmarks.js?v=11';
 Object.assign(icon,{
   map:'<path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2zm6-2v16m6-14v16"/>',
   list:'<path d="M9 6h12M9 12h12M9 18h12M3 6h1m-1 6h1m-1 6h1"/>',
@@ -129,7 +129,7 @@ const cards=[],pins=[];
 function setLook(){
   const previews=engine==='pano'||look==='real'?'thumb':'simple';
   for(const b of $('looks').children)b.setAttribute('aria-pressed',String(b.id===look));
-  const suffix='.jpg?v=10';
+  const suffix='.jpg?v=11';
   cards.forEach((card,i)=>card.firstChild.src='./'+previews+'/'+stages[i]+suffix);
   if(infoOpen)showSummary(sites[index],cards[index].firstChild.src);
 }
@@ -338,7 +338,7 @@ function overview(){
 }
 const spots=[
   [-16,6,140,66,-.29,-.36],[-13,10,64,122,.38,-.39],[-13.15,18.9,69.1,17,-.085,-.14],
-  [-13,11,43,58,1.39,-.45],[-12,3,-15,109,.84,-.67],[135,1,-26,105,-.36,-.58],
+  [-13,11,43,58,1.39,-.45],[-13,2,-17,122,.16,-.93],[135,1,-26,105,-.36,-.58],
   [148,1,79,109,-.62,-.56],[118,1,-69,191,1.02,-.78]
 ];
 function focus(i){
@@ -347,6 +347,12 @@ function focus(i){
   const aspect=innerWidth/innerHeight;
   // The south street is bounded by residential blocks beyond z=195.
   if(i===0)return orbit(x,y,z,51,a,b,aspect<.78?66:50);
+  if(stages[i]==='courtyard'){
+    // Fit both ends of the curved walks between the directory and toolbar.
+    if(aspect<.9)return orbit(x,y,z,Math.min(365,137/aspect),.66,-1.04,50);
+    const panel=!small()&&!$('directory').hidden;
+    return orbit(x-(panel?12:0),y,z,Math.max(r,(panel?200:150)/aspect),a,b,50);
+  }
   if(stages[i]==='bike'&&aspect<.78)return orbit(x,1,z,116,.98,-.72,57);
   return orbit(x,y,z,r*Math.max(1,Math.min(1.8,.9/aspect)),a,b,50);
 }
@@ -849,10 +855,10 @@ act('switch',()=>{$('guide').close();if(engine==='pano')enableWorld();else enabl
 for(const dialog of document.querySelectorAll('.viewer-dialog'))dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
 async function fetchPano(i){
   const token=++seq;
-  poster.src='./'+stages[i]+'.jpg?v=10';poster.alt=sites[i].name+'渲染图';
+  poster.src='./'+stages[i]+'.jpg?v=11';poster.alt=sites[i].name+'渲染图';
   show(poster);pano?.dispose();pano=null;
   try{
-    const img=await loadPanorama(pc,'./pano-'+stages[i]+'.jpg?v=10');
+    const img=await loadPanorama(pc,'./pano-'+stages[i]+'.jpg?v=11');
     if(seq!==token||engine!=='pano'){img.dispose();return}
     pano=img;paint();show(pc);
   }catch{if(seq===token)say('全景加载失败，已显示该视角的渲染图')}
@@ -881,7 +887,7 @@ async function enableWorld(restore=false){
   $('progress').lastChild.textContent='正在加载校园';
   try{
     if(!world){
-      const {makeWorld}=await import('./world.js?v=10');
+      const {makeWorld}=await import('./world.js?v=11');
       world=await makeWorld(canvas);
     }
     try{

@@ -1,7 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,statSync} from 'node:fs';
-import {landmarks,westBuildingAt,campusPlan,canonicalPlace,inShelter} from '../web/landmarks.js';
+import {landmarks,westBuildingAt,campusPlan,canonicalPlace,inShelter,roofs,teachingBays} from '../web/landmarks.js';
+import {axis,paths,beds,gardenArc,plazaArc,planting,removePlant,contains,gardenObstacle} from '../web/layout.js';
 import {routes} from '../web/routes.js';
 import {onCourt,occupied} from '../web/facilities.js';
 import {planEvidence} from '../web/evidence.js';
@@ -22,6 +23,7 @@ test('walkers stay on campus and reverse without teleporting',()=>{
       const next=route(step/20);
       const {x,y,z,yaw,speed}=next;
       assert.ok(Math.abs(x)<170&&Math.abs(z)<160&&y>=0&&y<.1);
+      assert.equal(gardenObstacle(x,z),false);
       assert.ok(Number.isFinite(yaw)&&speed>=0&&speed<=3.5);
       assert.ok(Math.hypot(x-p.x,z-p.z)<=.18);
       // Account for the 2π wrap when a runner completes a lap.
@@ -29,6 +31,45 @@ test('walkers stay on campus and reverse without teleporting',()=>{
       p=next;
     }
   }
+});
+
+test('the two wings step towards the plaza, leaving the central approach clear',()=>{
+  for(const side of [-1,1]){
+    const wing=teachingBays.filter(([x])=>side*(x-axis)>0);
+    assert.equal(wing.length,4);
+    for(const [i,[x,z,w,d]] of wing.entries()){
+      if(i){
+        assert.ok(z>wing[i-1][1]);
+        assert.ok(Math.abs(side*(x-wing[i-1][0])-w)<.01);
+      }
+      assert.ok(z+d/2<plazaArc(x)-2.55);
+    }
+  }
+  for(const path of paths){
+    for(let x=path.left;x<=path.right;x+=.5){
+      for(const [cx,cz,w,d] of roofs){
+        if(Math.abs(cx-x)<w/2)assert.ok(path.north(x)>=cz+d/2||path.south(x)<=cz-d/2);
+      }
+    }
+  }
+});
+
+test('courtyard and gate routes keep clear of beds, benches and imported vegetation',()=>{
+  const original=JSON.parse(readFileSync(new URL('../web/surround.json',import.meta.url)))[0];
+  const kept=original.filter(([,x,,z])=>!removePlant(x,z));
+  for(const [,x,,z] of planting)assert.ok(beds.some(b=>contains(b,x,z)));
+  for(const [,x,,z] of [...kept,...planting])assert.ok(!paths.some(p=>contains(p,x,z)));
+  for(let z=-43;z<12;z+=.25)assert.ok(!occupied(axis,z));
+  for(const side of [-1,1]){
+    for(let d=10;d<=61;d+=.25){
+      const x=axis+side*d,z=gardenArc(x);
+      assert.ok(occupied(x,z-3)&&occupied(x,z+3));
+      assert.ok(!occupied(x,z)&&!occupied(x,plazaArc(x)+2));
+    }
+  }
+  for(let x=-16;x<=60;x+=.25)assert.ok(!occupied(x,134));
+  for(let z=52;z<=134;z+=.25)assert.ok(!occupied(60,z));
+  for(let x=60;x<=72;x+=.25)assert.ok(!occupied(x,52));
 });
 
 test('runners follow the marked oval across both straights and bends',()=>{

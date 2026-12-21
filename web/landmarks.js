@@ -1,3 +1,4 @@
+import {axis,beds,paths,outline} from './layout.js?v=11';
 // 模型坐标以米为单位，东为 +x，南为 +z，y 是标签悬挂高度。w、d 对应东西宽度和南北进深。
 const plan=['高中部报到示意图','https://www.sohu.com/a/1048315728_121123766'];
 const exam=['考点路线图','https://www.douyin.com/video/7512813312600132924'];
@@ -26,7 +27,7 @@ export const landmarks = [
   {
     id: 'gate', name: '向阳街南门', zone: '风物',
     x: -15.85, y: 13, z: 140.15, w: 45.2, d: 8.6,
-    info: '蓝底金字的校牌悬在两根白柱之间。透过校门，能望见广场另一端的教学楼和宽阔的台阶。'
+    info: '穿过向阳街南门，正前方是博学楼（1）和楼前广场。进门右转，沿树带之间的校道往北走，就能到演运中心。',source:plan
   },
   {
     id: 'teaching', name: '主教学楼', zone: '教学',
@@ -46,7 +47,8 @@ export const landmarks = [
   {
     id: 'courtyard', name: '中央庭院', zone: '风物',
     x: -13, y: 1.4, z: -17, w: 128, d: 56,
-    info: '从博学楼走到博士楼，中间要穿过这片庭院。沿着树荫和矮灌木向北望，正对着博士楼（1）的门廊。',source:exam
+    ground:[-13.15,2.05,8,0,.124],
+    info: '从博学楼（2）往北走，穿过开阔的庭院，正对着博士楼（1）的门廊。门前两侧的弧形小路从树丛之间穿过，通向东西两边的校道。',source:exam
   },
   {
     id: 'track', name: '田径场', zone: '运动',
@@ -121,11 +123,13 @@ export const landmarks = [
   }
 ];
 
+// 博学楼（1）两翼各四段，按实景模型的屋脊位置排列。端部和门厅另列。
+export const teachingBays=[-1,1].flatMap(side=>Array.from({length:4},(_,i)=>
+  [axis+side*(18.855+9.41*i),60.78+1.91*i,9.41,16.7]));
 // 主要建筑屋顶投影的简化矩形 [中心 x, 中心 z, 宽, 深]，不含台阶、球场和绿地。
 export const footprint = [
   [-15.85, 140.15, 45.2, 8.6],
-  // 南侧主楼的两翼逐段后退，中央连廊连接前后两栋楼。
-  [-54.7, 66.5, 42.4, 17.5], [-13.15, 60, 40.7, 19], [28.4, 66.5, 42.4, 17.5],
+  [-70.425,66.65,10.97,17.54], [axis,60,28.3,19], [44.125,66.65,10.97,17.54],
   [-13.15, 43.35, 19.5, 14.5], [-13.15, 26.6, 125.5, 19.2],
   // 北侧教学区
   [-13.15, -54.7, 125.5, 19.4], [-13.15, -72, 19.5, 16], [-13.15, -89.4, 119.5, 19.2],
@@ -137,14 +141,18 @@ export const footprint = [
   [98.4, 51.7, 50.8, 40.2], [104.5, 86.75, 47.2, 31.1], [113.5, 116.9, 24.2, 29.2],
   [110.5, 136, 31.6, 6.8]
 ];
+export const roofs=footprint.concat(teachingBays);
 
 // The same drawing is used to navigate and to annotate a photo. No GPS input.
 export function campusPlan(content,labels=false){
   const box=([x,z,w,d])=>'<rect x="'+(x-w/2)+'" y="'+(z-d/2)+'" width="'+w+'" height="'+d+'" rx="2"/>';
+  const areas=(strips,fill)=>'<g fill="'+fill+'">'+strips.map(strip=>
+    '<polygon points="'+outline(strip,6).map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ')+'"/>').join('')+'</g>';
   return '<svg viewBox="-180 -182 364 350" role="img" aria-label="向阳街校本部平面示意图，上北下南">'+
     '<rect x="-168" y="-161" width="340" height="306" rx="9" fill="#f7f2e5"/>'+
-    '<path d="M-89-159V144M61-159V144M-159 21H166M-89-116H63" fill="none" stroke="#dfdacd" stroke-width="5"/>'+
-    footprint.map(box).join('')+'<circle cx="-122.7" cy="131.7" r="8.3"/><circle cx="-129" cy="-102" r="9" fill="#91b496" stroke="#d6ddc5" stroke-width="4"/>'+
+    '<path d="M-84-159V144M60-121V134M-95 11H67M-84-116H63M-13 11V-44M-159 51H-95M-138 28V78" fill="none" stroke="#dfdacd" stroke-width="5"/>'+
+    areas(paths,'#dfdacd')+areas(beds,'#acc59c')+
+    roofs.map(box).join('')+'<circle cx="-122.7" cy="131.7" r="8.3"/><circle cx="-129" cy="-102" r="9" fill="#91b496" stroke="#d6ddc5" stroke-width="4"/>'+
     '<rect x="70" y="-159" width="98" height="178" rx="49" fill="#cf8264"/><rect x="81" y="-147" width="76" height="155" rx="39" fill="#83b891"/>'+
     '<rect x="135" y="25" width="32" height="100" fill="#75aba5"/>'+
     '<g fill="#f7faf9" stroke="#33706f">'+box([shelter.x,shelter.z,shelter.w,shelter.d])+'</g>'+

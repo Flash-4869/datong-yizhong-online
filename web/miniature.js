@@ -1,7 +1,8 @@
 // Simplified campus. All lengths use the same metre grid as the Blender export.
 // One printed ground plane keeps paint, paths and contact shadows coplanar.
 import * as T from './three.js';
-import {footprint,shelter,tennisCourts} from './landmarks.js?v=10';
+import {footprint,roofs,teachingBays,shelter,tennisCourts} from './landmarks.js?v=11';
+import {beds,paths,outline} from './layout.js?v=11';
 
 const tau=2*Math.PI;
 function sheet(width,height){
@@ -74,19 +75,25 @@ function terrain(size){
   slab(1,-7,340,309,stone);
   slab(-13,-7,143,300,walk);
   slab(-14,100,104,59,'#f0dfc9');
-  for(const x of [-93,62])slab(x,-6,5,300,'#c5c7be');
-  for(const z of [-117,12,81])slab(-12,z,304,5,walk);
+  for(const x of [-95,-84,60])slab(x,-6,5,300,'#c5c7be');
+  for(const z of [-117,11,81])slab(-12,z,304,5,walk);
   for(const [x,z,w,d] of [
-    [-151,-102,7,37],[-105,-102,7,37],[-129,51,66,55],[-88,-8,3,286],[54,-6,3,289],
-    [-50,131,48,14],[24,131,50,14],[-73,102,7,39],[44,102,7,39],
+    [-151,-102,7,37],[-105,-102,7,37],[-129,53.5,65,55],
     [-45,43,38,11],[21,43,38,11],[-44,-72,38,10],[20,-72,38,10],
-    [-51,-29,43,13],[24,-29,43,13],[-51,-6,43,10],[24,-6,43,10],
     [-132,144,57,4],[95,107,9,66],[144,138,40,12],[-61,-147,32,22],
     [-100,158,136,5],[95,158,134,5],[-164,0,4,283]
   ]){
     slab(x,z,w+1,d+1,'#d2cbbb');slab(x,z,w,d,grass);
   }
   for(const z of [-72,43])slab(-13,z,134,3.9,walk);
+  slab(-129,51.3,62,4.6,walk);
+  slab(-138,52.5,4.55,50,walk);
+  for(const x of [-88.6,-79.8,55.5,64.3]){
+    for(const [a,b] of [[-62,-24],[-11,41],[54,70],[81,96],[104,139]]){
+      if(x===55.5&&a===104)continue;
+      slab(x,(a+b)/2,3.14,b-a,grass);
+    }
+  }
   // A paved court between the two dormitories, with a central tree bed.
   slab(-128,-100,38,43,'#e6dcc8');
   c.fillStyle='#c9bdae';c.beginPath();c.arc(-129,-102,10,0,tau);c.fill();
@@ -100,6 +107,14 @@ function terrain(size){
     for(let i=-Math.floor(w/8);i<=w/8;i++)slab(x+i*4,z,.12,d,'#67574030');
     for(let i=-Math.floor(d/8);i<=d/8;i++)slab(x,z+i*4,w,.12,'#67574030');
   }
+  for(const [strips,color,border] of [[paths,'#fff6e3','#cdbb9f'],[beds,grass,'#c2bba6']]){
+    c.lineWidth=.44;c.fillStyle=color;c.strokeStyle=border;
+    for(const strip of strips){
+      c.beginPath();
+      for(const [x,z] of outline(strip,1.5))c.lineTo(x,z);
+      c.closePath();c.fill();c.stroke();
+    }
+  }
   athletics(c);
   slab(shelter.x,shelter.z,shelter.w,shelter.d,'#649589');
   for(const x of tennisCourts){
@@ -107,7 +122,7 @@ function terrain(size){
     slab(x,z,15.8,32,'#599887');
     slab(x,z,10.97,23.77,'#478cc0');
   }
-  for(const [x,z,w,d] of footprint){
+  for(const [x,z,w,d] of roofs){
     for(let i=1;i<=6;i++)slab(x+i*.42,z-i*.32,w+i*1.4,d+i*1.3,'rgba(62,75,68,.047)');
   }
   function shade(x,z,w){
@@ -205,13 +220,13 @@ function architecture(root,{box,glass,shade,column,crown},emblem){
       box(x,1.12,z,15,2.26,19,ivory);
     }
   }
-  for(const i of [1,3])building(footprint[i],5,clay,true);
+  for(const bay of [footprint[1],...teachingBays,footprint[3]])building(bay,5,clay,true);
   for(const i of [5,6,8]){
     const [x,z,w,d]=footprint[i],wing=(w-19.5)/2;
     for(const s of [-1,1])building([x+s*(wing+19.5)/2,z,wing,d],5,clay,true);
     portal(z,z-6);
   }
-  for(const s of [-1,1])building([-13.15+s*14.95,60,10.5,19],5,clay,true);
+  for(const s of [-1,1])building([-13.15+s*11.95,60,4.4,19],5,clay,true);
   for(const i of [4,7]){
     const [x,z,w,d]=footprint[i];
     glass(x,10,z,w,20,d,pane);
@@ -425,7 +440,8 @@ function grounds({box,column,crown,remote},[trees,houses],shade){
     box(-15.85+s*(s<0?87:104),.6,144,s<0?130:164,1.2,.45,ivory);
     for(let z=-148;z<144;z+=21)column(s<0?-168:171,.99,z,.92,2,.92,facade);
   }
-  for(let x=-64;x<=35;x+=20)for(const z of [-24,39,85]){
+  for(let x=-64;x<=35;x+=20)for(const z of [39,95]){
+    if(z===95&&Math.abs(x+13)<14)continue;
     box(x,.48,z,2.62,.19,.72,0xaa7250);
     for(const s of [-1,1])box(x+s,.22,z,.19,.44,.44,slate);
   }
