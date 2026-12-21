@@ -1,4 +1,11 @@
 // Private review workspace. Public display consent and modeling consent are separate.
+import {canonicalPlace} from './landmarks.js?v=10';
+
+// Keep old drafts and server records untouched, including their camera poses.
+export function currentPhoto(photo){
+  const place=canonicalPlace(photo.place);
+  return place===photo.place?photo:{...photo,place};
+}
 const directions = {
   front: '正面', left: '左侧', right: '右侧', back: '背面', detail: '局部细节', other: '其他'
 };
@@ -16,11 +23,10 @@ const targets = {
   canteen: ['学生食堂','临校道的入口、外墙与屋顶采光窗','front left right detail'],
   'dorm-south': ['宿舍南楼','靠食堂一侧的楼体外观与院内门廊','front back detail'],
   'dorm-north': ['宿舍北楼','北侧宿舍外墙、屋顶和院内花坛','front back detail'],
-  bike: ['自行车棚','棚顶、停车架与北侧围墙的相对位置','front left right detail'],
+  bike: ['自行车棚','北侧白棚的拱顶、立柱间距和停车架排列','front left right detail'],
   hall: ['演运中心','西侧入口、外墙和连体楼屋顶','front left right detail'],
   boshi: ['博士楼','两栋楼的门廊、楼名和连廊','front back detail'],
-  tennis: ['网球场','场线、球网和围网出入口','front right detail'],
-  pavilion: ['北侧白棚','拱顶、棚下设施和相邻场地','front left detail']
+  tennis: ['网球场','场线、球网和围网出入口','front right detail']
 };
 const reviewed = new Set(['approved', 'published', 'used']);
 const priority = {used: 3, published: 2, approved: 1};
@@ -76,16 +82,13 @@ function assess(place, records, count) {
   } else {
     priority='可校对'; advice='对齐'+current.year+'年同一版建筑，核对'+feature+'。';
   }
-  if(place==='bike'){
-    priority='位置待核';
-    advice='先对照平面图核实位置。'+advice;
-  }
   return {place,label,count,accepted:records.length,used,directions:current?.directions || [],missing,
     priority,advice,years,checkAcrossYears:repeated,
     lowResolution:records.filter(p=>!passSize(p)).length};
 }
 
 export function planEvidence(items) {
+  items=items.map(currentPhoto);
   const accepted = usable(items);
   return Object.keys(targets).map(place=>assess(place,accepted.filter(p=>p.place===place),
     items.filter(p=>p.place===place && !p.local && (p.status==='pending'||reviewed.has(p.status))).length));
@@ -139,7 +142,7 @@ async function digest(bytes) {
 }
 
 export async function exportEvidence(items,getBlob) {
-  const selected=usable(items);
+  const selected=usable(items.map(currentPhoto));
   if(!selected.length)throw new Error('暂无审核通过的照片。');
   if(!globalThis.crypto?.subtle)throw new Error('请在 HTTPS 页面或本机服务中导出校对包。');
   const files=[], records=[];
@@ -160,7 +163,7 @@ export async function exportEvidence(items,getBlob) {
     records.push({id,place,path,sha256,width,height,year:dated(p)?p.year:null,direction,
       note,reviewNote,createdAt,status,allowPublic:p.allowPublic===true,
       pose:pose?{x:pose.x,y:pose.y,z:pose.z,yaw:pose.yaw,pitch:pose.pitch,fov:pose.fov}:null,
-      referenceOnly:place==='bike'||!passSize(p)||!dated(p)||direction==='other'});
+      referenceOnly:!passSize(p)||!dated(p)||direction==='other'});
   }
   const plan=planEvidence(records).filter(g=>g.accepted);
   const manifest={schema:1,createdAt:new Date().toISOString(),plan,items:records};

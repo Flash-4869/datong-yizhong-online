@@ -1,12 +1,12 @@
 import {photos,prepare} from './photos.js?v=6';
 import {glyph} from './icons.js';
-import {planEvidence,exportEvidence} from './evidence.js?v=6';
-import {campusPlan} from './landmarks.js?v=6';
+import {planEvidence,exportEvidence,currentPhoto} from './evidence.js?v=10';
+import {campusPlan} from './landmarks.js?v=10';
 
 const $=id=>document.getElementById(id), html=(id,value)=>$(id).innerHTML=value;
 const places=Object.fromEntries(planEvidence([]).map(x=>[x.place,x.label]));
-const reference=k=>'./'+k+'.jpg';
-const referenceLabel=k=>k==='bike'?'车棚位置与外形示意':'模型参考';
+const reference=k=>'./'+k+'.jpg'+(k==='bike'?'?v=10':'');
+const referenceLabel=k=>k==='bike'?'北侧白棚 · 模型参考':'模型参考';
 const angles={front:'正面',left:'左侧',right:'右侧',back:'背面',detail:'局部细节',other:'其他角度'};
 const states={local:'本机草稿',pending:'待审核',approved:'已收录',published:'已公开',used:'已用于建模',rejected:'未收录'};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -157,7 +157,7 @@ async function refresh(){
     }else if(page==='album'){
       const items=tab==='model'||(tab==='public'&&!photos.online)?[]:await photos.list(tab);
       if(job!==seq)return;
-      records=items;album();
+      records=items.map(currentPhoto);album();
     }
   }catch(error){
     if(job!==seq)return;
@@ -165,7 +165,7 @@ async function refresh(){
   }
 }
 function references(keys=Object.keys(places)){
-  return '<div class="grid refs">'+keys.map(k=>'<button class="photo reference" data-view="'+k+'"><img loading="lazy" src="'+reference(k)+'" alt="'+places[k]+' · '+referenceLabel(k)+'"><span><strong>'+places[k]+(k==='bike'?' · 示意':'')+'</strong>'+glyph('compass')+'</span></button>').join('')+'</div>';
+  return '<div class="grid refs">'+keys.map(k=>'<button class="photo reference" data-view="'+k+'"><img loading="lazy" src="'+reference(k)+'" alt="'+places[k]+' · '+referenceLabel(k)+'"><span><strong>'+places[k]+'</strong>'+glyph('compass')+'</span></button>').join('')+'</div>';
 }
 function album(){
   const tabs={mine:'上传记录',public:'公开相册',model:'模型参考',...(photos.admin?{review:'照片审核'}:{})};
