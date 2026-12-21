@@ -1,4 +1,5 @@
-import {inShelter} from './landmarks.js?v=10';
+import {inShelter} from './landmarks.js?v=11';
+import {inYard,replaceBed} from './layout.js?v=11';
 import { AlwaysDepth, BufferGeometry, DoubleSide, Vector3 } from './three.js';
 
 // Materials are shared across campus. Split off only complete triangles
@@ -47,11 +48,14 @@ export function alignSurfaces(gltfScene) {
     mesh.material.depthFunc = AlwaysDepth;
   }
   const tableMaterials=new Set(['frame','metal','#e9e8dc','steelblue']);
+  const oldGarden=new Set(['frame','wood','darkstone','#967448','#b68838','#7f6943','#8d6f4d']);
   for (const mesh of meshes) {
     const name = mesh.material.name;
+    if(oldGarden.has(name))separate(mesh,({x,y,z})=>y<1&&inYard(x,z));
     // Remove the imported planter crossing the tennis court and the former
     // table meshes below the white roof. Its silver posts stay in place.
-    if(name==='stone'||name==='grass')separate(mesh,({x,y,z})=>x>53.7&&x<57.3&&z>-151.3&&z<-125.7&&y<.25);
+    if(name==='stone'||name==='grass')separate(mesh,({x,y,z})=>y<.25&&
+      (replaceBed(x,z)||(x>53.7&&x<57.3&&z>-151.3&&z<-125.7)));
     if(tableMaterials.has(name))separate(mesh,({x,y,z})=>y>=0&&y<1.05&&inShelter(x,z));
     if(name==='ivory'){
       // The thin canopy must also be visible from underneath at eye level.

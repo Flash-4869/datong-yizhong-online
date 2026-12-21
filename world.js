@@ -1,8 +1,10 @@
-import {miniature} from './miniature.js?v=10';
-import {inShelter} from './landmarks.js?v=10';
-import {addFacilities,onCourt,occupied} from './facilities.js?v=10';
-import {students} from './students.js?v=6';
-import {alignSurfaces} from './surfaces.js?v=10';
+import {miniature} from './miniature.js?v=11';
+import {inShelter} from './landmarks.js?v=11';
+import {addFacilities,onCourt,occupied} from './facilities.js?v=11';
+import {students} from './students.js?v=11';
+import {alignSurfaces} from './surfaces.js?v=11';
+import {planting,removePlant,renewedGround} from './layout.js?v=11';
+import {addLandscape} from './landscape.js?v=11';
 import * as T from './three.js';
 
 const readJSON=async url=> (await fetch(url)).json();
@@ -87,7 +89,7 @@ async function walkMap(){
   const ctx=sheet.getContext('2d');
   ctx.drawImage(im,0,0);const pixels=ctx.getImageData(0,0,im.width,im.height).data;
   return (x,z)=> Math.abs(x)<188 && Math.abs(z)<182 && !occupied(x,z) &&
-    (inShelter(x,z)||onCourt(x,z)||pixels[4*(Math.floor(x*4+800)+1600*Math.floor(z*4+800))]===0);
+    (inShelter(x,z)||onCourt(x,z)||renewedGround(x,z)||pixels[4*(Math.floor(x*4+800)+1600*Math.floor(z*4+800))]===0);
 }
 
 // Keep the original HDR lighting direction at 14:00. Other hours are a visual
@@ -220,6 +222,7 @@ async function detailed(scene,data,software,lightweight,onProgress){
     });
   }
   alignSurfaces(gltf.scene);
+  addLandscape(gltf.scene);
   onProgress(95);
   return {model:gltf.scene,sky,treeTops};
 }
@@ -247,7 +250,7 @@ export async function makeWorld(canvas){
   renderer.shadowMap.enabled=!software;
   const camera=new T.PerspectiveCamera(48,1,.16,1800);
   const [free,data]=await Promise.all([walkMap(),readJSON('./surround.json')]);
-  data[0]=data[0].filter(([,x,,z])=>!inShelter(x,z)&&!onCourt(x,z));
+  data[0]=data[0].filter(([,x,,z])=>!inShelter(x,z)&&!onCourt(x,z)&&!removePlant(x,z)).concat(planting);
   const life=students();
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const cache=new Map();

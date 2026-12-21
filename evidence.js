@@ -1,5 +1,5 @@
 // Private review workspace. Public display consent and modeling consent are separate.
-import {canonicalPlace} from './landmarks.js?v=10';
+import {canonicalPlace} from './landmarks.js?v=11';
 
 // Keep old drafts and server records untouched, including their camera poses.
 export function currentPhoto(photo){
@@ -14,7 +14,7 @@ const targets = {
   teaching: ['主教学楼', '开间、层高与窗框', 'front left right back detail'],
   badge: ['校徽与雨棚', '校徽边缘与支架', 'front detail'],
   corridor: ['教学连廊', '柱距和顶棚', 'front left right detail'],
-  courtyard: ['中央庭院', '树池、步道与立面转角', 'front left right back'],
+  courtyard: ['中央庭院', '弧形小路两端、花坛边界与博士楼门前的台阶', 'front left right back'],
   track: ['田径场', '跑道分线和看台', 'front left right detail'],
   court: ['篮球场', '篮架、场线与围栏', 'front left right detail'],
   field: ['东操场上空', '场地与楼群的相对位置', 'front left right back'],

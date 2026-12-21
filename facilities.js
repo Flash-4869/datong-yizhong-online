@@ -1,6 +1,7 @@
 // Shared equipment and signs in the same metre grid as the campus.
 import * as T from './three.js';
-import {shelter,inShelter,tennisCourts} from './landmarks.js?v=10';
+import {shelter,inShelter,tennisCourts} from './landmarks.js?v=11';
+import {benches,gardenObstacle} from './layout.js?v=11';
 
 const {x:cx,z:cz,w,d}=shelter;
 const bays=10,span=w/bays;
@@ -17,6 +18,7 @@ export function onCourt(x,z){
   return Math.abs(z+141)<16&&tennisCourts.some(mid=>Math.abs(x-mid)<7.9);
 }
 export function occupied(x,z){
+  if(gardenObstacle(x,z))return true;
   if(Math.abs(z+141)<.37&&tennisCourts.some(mid=>Math.abs(x-mid)<6.57))return true;
   if(inShelter(x,z)){
     // Each arch has a group of racks. Leave aisles between them and
@@ -116,6 +118,22 @@ function wayfinding(root,part,title,x,z,yaw){
 
 export function addFacilities(root,simple){
   const {part,bike,finish}=kit(root,simple);
+  for(const [x,z,a] of benches){
+    const add=(color,dx,y,dz,w,h,d)=>part(color,x+dx*Math.cos(a)+dz*Math.sin(a),y,
+      z-dx*Math.sin(a)+dz*Math.cos(a),w,h,d,0,a);
+    for(const dx of [-.9,.9]){
+      add(steel,dx,.25,0,.13,.49,.51);
+      add(steel,dx,.65,-.29,.08,.64,.08);
+    }
+    for(const dz of [-.2,0,.2])add(0xae7044,0,.51,dz,2.38,.09,.18);
+    for(const y of [.72,.905])add(0xa4643d,0,y,-.23,2.38,.15,.065);
+  }
+  // Short rows of painted bays on the east side of the canteen and library.
+  for(const [left,z,count] of [[-102.7,-39,7],[-102.7,-3,7],[-115.6,105,6],[-103.2,105,10]]){
+    const paint=(x,y,w,d)=>part(0xfff9e4,x,.03,y,w,.019,d);
+    for(let i=0;i<=count;i++)paint(left+2.44,z+2.5*i,4.88,.12);
+    paint(left,z+1.25*count,.12,2.5*count);
+  }
   // The white roof already exists in both models. Only fit out its bays.
   const tones=[0xd5744e,0x257f91,0x426ac4,0xf2c052,0x678691,0xa4404e,0xe8ddbd,0x4c7166];
   for(let bay=0;bay<bays;bay++){
