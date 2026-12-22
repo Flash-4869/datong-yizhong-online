@@ -77,6 +77,12 @@
 #linked{color:var(--accent);margin-top:7px;font-size:.86rem}
 #submitPhoto{width:100%;margin-top:8px}
 .footnote{text-align:center;margin-top:11px;font-size:.83rem}
+#destination{font-size:.875rem}
+#destination[data-state=offline]{color:#88441f}
+#recoverUpload:not([hidden]){display:flex;align-items:center;justify-content:center;gap:8px 16px;flex-wrap:wrap;margin-top:10px}
+#recoverUpload a{font-size:.9rem;color:var(--accent);text-underline-offset:4px;padding:10px 0}
+#recoverUpload button{font-size:.9rem;min-height:44px}
+#submitPhoto:disabled{opacity:.67;cursor:progress}
 #detail{width:min(940px,94vw)}#confirm{width:min(410px,92vw)}#deletion{margin-top:12px}
 .comparison{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
 .comparison img{width:100%;height:clamp(175px,37vh,380px);background:#101c26;object-fit:contain;border-radius:10px}

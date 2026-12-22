@@ -1,4 +1,4 @@
-import {prepare} from './photos.js?v=13';
+import {prepare} from './photos.js?v=16';
 import {glyph} from './icons.js';
 import {gray,appearance,recognize,fit,inspect,views,pilots,identity,clamp,bounds,W,H} from './inspection.js';
 import {checkSheet,exportSheet} from './worksheet.js';
