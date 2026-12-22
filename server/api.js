@@ -19,6 +19,9 @@ async function identity(request, env, sameOrigin) {
   const read = name => request.headers.get(name) || '';
   const key = read('X-Device-Key');
   const owner = /^[a-f0-9]{64}$/.test(key) ? await digest(encoder.encode(key)) : '';
+  // A Pages submission must never inherit an archive moderator's privileges,
+  // even if the hosting platform supplies a signed-in identity on the frame.
+  if (read('X-Photo-Relay')) return {owner,admin:false};
   const email = env.MODERATOR_EMAIL?.trim().toLowerCase();
   const siteAdmin = sameOrigin && email && read('oai-authenticated-user-email').trim().toLowerCase() === email;
   const secret = read('X-Admin-Key');

@@ -5,7 +5,8 @@ import {readFile} from 'node:fs/promises';
 
 const source = await readFile(new URL('../web/photos.js', import.meta.url), 'utf8');
 function client(base) {
-  const js = source.replace("import {API_BASE} from './config.js';", 'const API_BASE=' + JSON.stringify(base) + ';');
+  const js = source.replace("import {API_BASE} from './config.js';", 'const API_BASE=' + JSON.stringify(base) + ';')
+    .replace('./photo-relay.js', new URL('../web/photo-relay.js',import.meta.url).href);
   return import('data:text/javascript;base64,' + Buffer.from(js).toString('base64'));
 }
 function mockIDB() {
@@ -208,4 +209,132 @@ test('使用真实接口和样本 JPEG 走完投稿、审核、公开展示与�
   await photos.remove(a);
   assert.deepEqual(await photos.list('public'),[]);
   sql.close();
+});
+
+test('GitHub 手机端可经收图站点提交和撤回，连接失败后重试，回执丢失不重发', async t => {
+  const {mockStorage}=await import('../server/mock-storage.mjs');
+  const {api}=await import('../server/api.js');
+  const {env,sql}=mockStorage();
+  const originalGlobals={window:globalThis.window,document,location,indexedDB,fetch,Image};
+  t.after(()=>{Object.assign(globalThis,originalGlobals);sql.close()});
+  const site='https://datong-campus-archive.misty-pika-6829.chatgpt.site';
+  const pages='https://flash-4869.github.io';
+  env.PAGES_ORIGIN=pages;
+  const parent={};
+  let receive;
+  globalThis.location=new URL(site+'/photo-relay.html');
+  globalThis.window={parent,addEventListener(type,fn){if(type==='message')receive=fn}};
+  await import('../web/photo-relay.js?test-child');
+  assert.ok(receive);
+  globalThis.location=new URL(pages+'/datong-yizhong-online/');
+  const jpeg=new Blob([await readFile(new URL('../web/thumb/gate.jpg',import.meta.url))],{type:'image/jpeg'});
+  globalThis.indexedDB=mockIDB();
+  globalThis.Image=class {naturalWidth=300; naturalHeight=180; set src(v){this.onload()}};
+  let mode='frame-down', relays=0, direct=0, posts=0, receiptsLost=false;
+  globalThis.document={
+    createElement(tag){
+      if(tag==='canvas')return {getContext:()=>({drawImage(){},fillRect(){}}),toBlob:cb=>cb(jpeg)};
+      assert.equal(tag,'iframe');
+      return {setAttribute(){},remove(){},contentWindow:{postMessage(data,target,ports){
+        assert.equal(target,site);
+        receive({data:structuredClone(data),ports,source:parent,origin:pages});
+      }}};
+    },
+    body:{append(frame){
+      assert.equal(new URL(frame.src).origin,site);
+      queueMicrotask(()=>mode==='frame-down'?frame.onerror():frame.onload());
+    }}
+  };
+  globalThis.fetch=async(url,init)=>{
+    const relayed=url.startsWith('/api/');
+    if(relayed){
+      relays++;
+      assert.equal(init.credentials,'omit');
+      assert.equal(init.mode,'same-origin');
+      assert.equal(init.headers['X-Photo-Relay'],'1');
+    }else{
+      direct++;
+      assert.equal(new URL(url).origin,site);
+      if(mode!=='frame-down')throw new Error('cross-site request blocked');
+    }
+    if(init.method==='POST')posts++;
+    const res=await api(new Request(new URL(url,site),{...init,headers:{
+      ...init.headers,Origin:relayed?site:pages,'oai-authenticated-user-email':env.MODERATOR_EMAIL
+    }}),env);
+    if(receiptsLost&&init.method==='POST')throw new Error('lost receipt');
+    return res;
+  };
+  const {API_BASE}=await import('../web/config.js?test-github');
+  assert.equal(API_BASE,site);
+  const {photos}=await client(API_BASE);
+  let retries=0;
+  assert.deepEqual(await photos.connect(()=>retries++),{online:true,admin:false});
+  assert.equal(retries,1);
+  assert.equal(direct,1);
+  assert.equal(photos.relayed,false);
+  assert.equal(photos.directUpload,site+'/?upload');
+  mode='cross-origin-down';
+  const results=await Promise.all([photos.connect(),photos.connect()]);
+  assert.equal(relays,1);
+  assert.equal(results[0].admin,false);
+  assert.equal(photos.relayed,true);
+  const payload={...fields,blob:jpeg};
+  const draft=await photos.add({...payload,draftOnly:true});
+  assert.equal(draft.local,true);
+  assert.equal(posts,0);
+  const row=await photos.sync(draft.id);
+  assert.equal(row.status,'pending');
+  assert.equal(posts,1);
+  assert.equal((await photos.list('local')).length,0);
+  assert.deepEqual(await photos.list('mine'),[row]);
+  assert.deepEqual(await photos.list('public'),[]);
+  assert.equal((await photos.image(row)).type,'image/jpeg');
+  await photos.remove(row);
+  assert.deepEqual(await photos.list('mine'),[]);
+  assert.equal(direct,1);
+
+  // A host-provided admin header cannot expose another device's records.
+  const another=await photos.add(payload);
+  globalThis.indexedDB=mockIDB();
+  assert.deepEqual(await photos.list('mine'),[]);
+  await assert.rejects(photos.image(another),e=>e.status===404);
+  await assert.rejects(photos.remove(another),e=>e.status===404);
+  receiptsLost=true;
+  const uncertain=await photos.add(payload);
+  assert.equal(posts,3);
+  assert.equal(uncertain.local,true);
+  assert.equal(sql.prepare('SELECT count(*) n FROM photos').get().n,2);
+  await photos.connect();
+  assert.equal(posts,3);
+  assert.equal((await photos.list('local')).length,1);
+  assert.equal((await photos.list('mine')).length,2);
+
+  const sent=relays;
+  const sample={source:parent,origin:pages,data:{protocol:'campus-photo-v1',path:'/session',method:'GET'}};
+  for(const override of [{origin:'https://example.test'},{source:{}},...[
+    '/studio/queue','/photos?scope=review&limit=100','/photos?scope=public&limit=100&scope=review','/../mcp'
+  ].map(path=>({data:{...sample.data,path}}))]){
+    await receive({...sample,...override,ports:[{postMessage(){},close(){}}]});
+  }
+  assert.equal(relays,sent);
+});
+
+test('连接检查失败时自动再试一次，仅重试会话，不提交图片',async()=>{
+  const {photos}=await client('https://retry.example.test');
+  let calls=0;
+  globalThis.fetch=async(url,options)=>{
+    assert.equal(options.method,'GET');
+    assert.equal(new URL(url).pathname,'/api/session');
+    calls++;
+    if(calls===1)throw new Error('connection reset');
+    return Response.json({admin:false});
+  };
+  await photos.connect();
+  assert.equal(calls,2);
+  assert.equal(photos.online,true);
+  globalThis.fetch=async()=>{calls++;return Response.json({error:'拒绝'},{status:403})};
+  await photos.connect();
+  assert.equal(calls,3);
+  assert.equal(photos.failure,'denied');
+  assert.equal(photos.online,false);
 });

@@ -8,6 +8,8 @@ const cleanImages = new WeakMap();
 const places = new Set(['gate','teaching','badge','corridor','courtyard','track','court','field','overview','library','bike','hall','boshi','tennis','pavilion','canteen','dorm-south','dorm-north']);
 const directions = new Set(['front','left','right','back','detail','other']);
 let online = false, admin = false, attempted = false;
+const onPages = () => location.origin==='https://flash-4869.github.io' && !!base() && !localOnly();
+let relayed=false, connecting=null, failure='';
 const offlineMessage = '照片服务暂时无法连接，当前只能查看本机草稿。';
 
 function hex(bytes) {
@@ -134,31 +136,39 @@ function discardDraft(id) {
   });
 }
 
-function unavailable() {
+function unavailable(reason='network') {
   online = admin = false;
-  return Object.assign(new Error(offlineMessage), {offline: true});
+  failure=reason;
+  return Object.assign(new Error(offlineMessage), {offline:true,reason});
 }
-async function request(path, {device = false, image = false, json, method = 'GET', body} = {}) {
-  if (localOnly()) throw unavailable();
+async function request(path, {device = false, image = false, json, method = 'GET', body, via=relayed, timeout} = {}) {
+  if (localOnly()) throw unavailable('local');
   const headers = {};
   if (device) headers['X-Device-Key'] = await deviceKey();
   if (json) { headers['Content-Type'] = 'application/json'; body = JSON.stringify(json); }
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), path === '/session' ? 6000 : 30000);
+  const signal=controller.signal;
+  const timer = setTimeout(() => controller.abort(), timeout ?? (method==='POST'?60000:30000));
   try {
     let response;
     try {
-      response = await fetch(base() + '/api' + path, {
-        method, headers, body, signal: controller.signal, credentials: 'same-origin',
-        redirect: 'error', cache: 'no-store', referrerPolicy: 'strict-origin'
-      });
+      if(via){
+        const {relay}=await import('./photo-relay.js?v=16');
+        response=await relay(base(),path,{method,headers,body,signal});
+      }else{
+        response = await fetch(base() + '/api' + path, {
+          method, headers, body, signal, credentials: 'same-origin',
+          redirect: 'error', cache: 'no-store', referrerPolicy: 'strict-origin'
+        });
+      }
     } catch {
-      throw unavailable();
+      throw unavailable(signal.aborted?'timeout':'network');
     }
     const type = response.headers.get('Content-Type') || '';
     if (response.ok && image && type.startsWith('image/jpeg')) return await response.blob();
-    if (response.status >= 500 || !type.includes('application/json')) throw unavailable();
-    const data = await response.json().catch(() => { throw unavailable(); });
+    if (response.status >= 500) throw unavailable('service');
+    if (!type.includes('application/json')) throw unavailable('response');
+    const data = await response.json().catch(() => { throw unavailable(signal.aborted?'timeout':'response'); });
     if (!response.ok) {
       throw Object.assign(new Error(data.error || '服务暂时无法完成此操作。'),
         {code: data.code, status: response.status, item: data.item});
@@ -169,16 +179,32 @@ async function request(path, {device = false, image = false, json, method = 'GET
     clearTimeout(timer);
   }
 }
-async function connect() {
+async function probe(onRetry) {
   attempted = true;
-  try {
-    const session = await request('/session');
-    online = typeof session.admin === 'boolean';
-    admin = session.admin === true;
-  } catch {
-    online = admin = false;
+  // Only a read-only handshake may be retried. A lost upload receipt must
+  // not cause the browser to submit the file again.
+  for(let attempt=0;attempt<2;attempt++){
+    const via=onPages() && attempt===0;
+    try {
+      const session=await request('/session',{via,timeout:attempt===0?6000:12000});
+      if(typeof session?.admin!=='boolean')throw unavailable('response');
+      online=true;
+      relayed=via;
+      admin=!onPages() && session.admin;
+      failure='';
+      break;
+    } catch(error) {
+      online=admin=relayed=false;
+      if(!error.offline){failure='denied';break;}
+      if(localOnly()||globalThis.navigator?.onLine===false||attempt===1)break;
+      onRetry?.();
+    }
   }
   return {online, admin};
+}
+function connect(onRetry) {
+  if(!connecting)connecting=probe(onRetry).finally(()=>{connecting=null});
+  return connecting;
 }
 async function remoteList(scope) {
   const results = [];
@@ -222,7 +248,7 @@ async function upload(meta, blob) {
   if (!data.item?.id) throw unavailable();
   return data.item;
 }
-async function add({blob, place, year, direction, note, allowPublic, pose, consent, proposal}) {
+async function add({blob, place, year, direction, note, allowPublic, pose, consent, proposal,draftOnly=false}) {
   if (consent !== true) throw new Error('请确认你有权提交照片并同意用于校园建模。');
   if (!places.has(place) || !directions.has(direction)) throw new Error('请选择拍摄地点与角度。');
   if (year && (!/^\d{4}$/.test(year) || +year < 1900 || +year > new Date().getUTCFullYear()))
@@ -231,8 +257,8 @@ async function add({blob, place, year, direction, note, allowPublic, pose, conse
   if (!cleanImages.has(blob)) ({blob} = await prepare(blob));
   const meta = {place, direction, year: year ? Number(year) : null, note: String(note || '').trim(),
     allowPublic: allowPublic === true, pose: pose || null, ...(proposal?{proposal}:{}), ...cleanImages.get(blob)};
-  if (!attempted) await connect();
-  if (online) {
+  if (!attempted&&!draftOnly) await connect();
+  if (online&&!draftOnly) {
     try { return await upload(meta, blob); }
     catch (error) { if (!error.offline) throw error; }
   }
@@ -267,4 +293,6 @@ async function review(item, status, reviewNote, reviewSheet) {
   return data.item;
 }
 export const photos = {connect, list, add, sync, image, remove, review,
+  get failure(){return failure;},get relayed(){return relayed && online;},
+  get directUpload(){return onPages()?base()+'/?upload':'';},
   get online() { return online; }, get admin() { return admin; }};

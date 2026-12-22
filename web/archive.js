@@ -1,4 +1,4 @@
-import {photos,prepare} from './photos.js?v=13';
+import {photos,prepare} from './photos.js?v=16';
 import {glyph} from './icons.js';
 import {planEvidence,exportEvidence,currentPhoto} from './evidence.js?v=13';
 import {pilots} from './inspection.js';
@@ -25,7 +25,7 @@ const supported=place=>Object.hasOwn(pilots,place);
 async function workbench(params={}){
   pause();
   try{
-    const {openBench}=await import('./workbench.js?v=14');
+    const {openBench}=await import('./workbench.js?v=16');
     openBench(params);
   }catch(error){message('校模工具未能加载，请刷新后重试。')}
 }
@@ -113,6 +113,39 @@ $('markMap').onkeydown=e=>{
   const [x,z]=mark||[0,0];setMark(x+delta[0],z+delta[1]);
 };
 $('clearMark').onclick=()=>setMark();
+let connectionId=0;
+async function checkUpload(){
+  const id=++connectionId;
+  const submit=$('submitPhoto'), status=$('destination'),recover=$('recoverUpload');
+  submit.disabled=true;
+  submit.textContent='正在连接…';
+  recover.hidden=true;
+  status.dataset.state='checking';
+  status.textContent='正在连接照片服务，可以先选照片。';
+  const {online}=await photos.connect(()=>{
+    if(id===connectionId)status.textContent='正在重试，已选照片和填写内容会保留。';
+  });
+  if(id!==connectionId||!submission.open)return;
+  status.dataset.state=online?'online':'offline';
+  submit.dataset.action=online?'submit':'draft';
+  submit.textContent=online?'提交照片':'保存本机草稿';
+  submit.disabled=saving;
+  if(online){
+    status.textContent=(photos.relayed?'已直连云端':'已连接云端')+' · 照片会压缩并移除定位信息，可在上传记录中撤回。';
+    return;
+  }
+  const reasons={local:'当前是离线页面。',timeout:'连接照片服务超时。',service:'照片服务暂时繁忙。',
+    denied:'照片服务拒绝了连接。',response:'未收到有效的服务响应。',network:'连接照片服务失败。'};
+  const reason=navigator.onLine===false?'当前设备未联网。':reasons[photos.failure];
+  status.textContent=(reason||'未连接云端。')+'草稿仅保存在本机，联网后需手动提交。';
+  recover.hidden=photos.failure==='local';
+  $('directUpload').hidden=!photos.directUpload;
+  if(photos.directUpload)$('directUpload').href=photos.directUpload;
+}
+$('retryUpload').onclick=()=>{if(!saving)checkUpload()};
+window.addEventListener('online',()=>{
+  if(submission.open&&!saving&&$('destination').dataset.state==='offline')checkUpload();
+});
 function openForm(place,data,angle){
   pause();sourcePose=spotlight();
   $('photoForm').reset();$('formMessage').textContent='';
@@ -124,14 +157,8 @@ function openForm(place,data,angle){
   $('picked').hidden=$('replace').hidden=true;$('choose').hidden=false;
   $('location').onchange();
   if(data)attachPhoto(data.image,data.sheet);
-  $('submitPhoto').disabled=true;
-  $('destination').textContent='正在连接照片服务…';
   submission.showModal();submission.scrollTop=0;
-  photos.connect().then(()=>{
-    $('destination').textContent=photos.online?'照片将压缩并移除定位信息。可在本浏览器的上传记录里撤回。':'云端暂不可用。仅保存在当前浏览器，可稍后从上传记录提交。';
-    $('submitPhoto').textContent=photos.online?'提交照片':'保存本机草稿';
-    $('submitPhoto').disabled=saving;
-  });
+  checkUpload();
 }
 $('location').onchange=()=>{
   proposal=null;showProposal();
@@ -142,6 +169,7 @@ $('location').onchange=()=>{
 };
 submission.oncancel=e=>{if(saving)e.preventDefault()};
 submission.onclose=()=>{
+  connectionId++;
   version++;prepared=proposal=null;$('picked').removeAttribute('src');if(pickUrl)URL.revokeObjectURL(pickUrl);pickUrl=null;
 };
 async function loadFile(file){
@@ -163,19 +191,20 @@ for(const type of ['dragover','dragleave','drop'])$('drop').addEventListener(typ
 });
 $('photoForm').onsubmit=async e=>{
   e.preventDefault();
-  if(saving)return;
+  if(saving||$('submitPhoto').disabled)return;
   if(!prepared){$('formMessage').textContent='请先选择一张照片，等待预览完成。';return}
-  saving=true;$('submitPhoto').disabled=true;
+  const draftOnly=$('submitPhoto').dataset.action!=='submit';
+  saving=true;$('submitPhoto').disabled=$('retryUpload').disabled=true;
   $('formMessage').textContent='正在保存…';
   const place=$('location').value;
   const note=(mark?'【'+$('markText').textContent+'】 ':'')+$('note').value;
   try{
-    const item=await photos.add({blob:prepared.blob,place,proposal,year:$('year').value,direction:$('angle').value,note,allowPublic:$('publish').checked,consent:$('rights').checked,pose:place===sourcePose.place?sourcePose.pose:null});
+    const item=await photos.add({blob:prepared.blob,place,proposal,draftOnly,year:$('year').value,direction:$('angle').value,note,allowPublic:$('publish').checked,consent:$('rights').checked,pose:place===sourcePose.place?sourcePose.pose:null});
     if(!item.local)completeMission(item);
     submission.close();tab='mine';resetFilters();navigate('album');
     message(item.local?'照片已存为本机草稿，尚未提交':'照片已提交，可在上传记录中查看审核进度');
   }catch(err){$('formMessage').textContent=err.message}
-  finally{saving=false;$('submitPhoto').disabled=false}
+  finally{saving=false;$('submitPhoto').disabled=$('retryUpload').disabled=false}
 };
 function heading(title,sub){
   return '<div class="lead"><div><div class="eyebrow">'+glyph('pin')+'向阳街校本部</div><h2>'+title+'</h2><p class="soft">'+sub+'</p></div>'+
@@ -377,5 +406,6 @@ detail.addEventListener('click',async e=>{
 
 const route=new URLSearchParams(location.search);
 if(route.has('review')){tab='review';navigate('album')}
+else if(route.has('upload'))openForm();
 else if(route.has('workbench'))launchBench(route.get('workbench'));
 else if(route.has('plan'))navigate('plan');

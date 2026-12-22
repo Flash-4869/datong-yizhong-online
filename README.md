@@ -79,7 +79,9 @@
 4. **审核后分别使用。** 投稿需授权建模，公开展示为单独的可选授权。审核人可将照片仅收录为建模资料。照片和说明只有在投稿人同意展示且审核人选择公开后，才会出现在「公开相册」。
 5. **核对再修模。** 系统对已收录照片去重，按地点、年份、拍摄方向和分辨率给出补拍建议。审核人可在照片详情中重新对齐、框选，点击「带回审核」和「保存结果」，再从共建计划导出内部校对包。投稿标记和审核标记均不会出现在公开相册。建模人员将参考图导入 Blender 副本，手动校准、修改、交叉复核后更新网页。网页机位仅供初始对齐，单张照片不会自动改变模型。
 
-照片服务未连接时，只能保存本机草稿。恢复连接后，在上传记录中手动提交。撤回会删除服务端的记录及照片，已导出的内部副本需要维护者另行清理。详细步骤见[模型修订指南](model/README.md)。
+在 [GitHub Pages 上传照片](https://flash-4869.github.io/datong-yizhong-online/?upload) 时，页面先通过收图站点的内嵌页面连接服务，连接检查失败会自动切换到跨域接口。两种方式共用原浏览器的投稿凭证和草稿。重连会保留当前表单，照片只在你点击提交时发送。若仍无法连接，可以先保存本机草稿，联网后在「影像档案 → 上传记录」中找到草稿，点击「提交至云端」。也可以直接打开[收图站点的上传页](https://datong-campus-archive.misty-pika-6829.chatgpt.site/?upload)重新选图，两个域名的浏览器记录各自独立。
+
+撤回会删除服务端的记录及照片，已导出的内部副本需要维护者另行清理。详细步骤见[模型修订指南](model/README.md)。
 
 ### 按需读取已收录照片
 
@@ -110,7 +112,7 @@ npm run dev -- --owner
 | 部分 | 源码与职责 |
 | --- | --- |
 | 三维校园 | [web/](web/) 包含 Three.js、压缩模型、贴图、全景、导览与前端交互。GitHub Pages 工作流只发布这一目录的内容。 |
-| 照片档案 | [web/photos.js](web/photos.js) 管理照片处理、设备凭证与 IndexedDB 草稿。[server/](server/) 提供照片接口和审核权限检查。 |
+| 照片档案 | [web/photos.js](web/photos.js) 管理照片处理、设备凭证与 IndexedDB 草稿。[web/photo-relay.js](web/photo-relay.js) 限定通信双方的来源，只转发投稿人可用的请求，禁用登录凭证。[server/](server/) 提供照片接口和审核权限检查。 |
 | 持久存储 | Cloudflare Worker 使用 D1 绑定 `DB` 存放记录，使用 R2 绑定 `BUCKET` 保存照片。首次部署服务时应用 [SQL 迁移](drizzle/)。 |
 | 照片对照 | [web/workbench.js](web/workbench.js) 管理机位和标记。[web/inspection.js](web/inspection.js) 做本地分类、对齐及轮廓比较。 |
 | 建模校对 | [web/evidence.js](web/evidence.js) 生成补拍清单与校对包。[model/import_references.py](model/import_references.py) 将参考图和机位导入 Blender 工程副本。 |

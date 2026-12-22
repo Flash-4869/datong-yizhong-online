@@ -104,6 +104,10 @@ test('review is gated, opt-in is binding, publication hides moderator notes, wit
 test('CORS restricts origins and never gives Pages the signed-in Sites identity',async()=>{
   const {call,env,send}=fixture();
   assert.deepEqual(await (await call('session',moderator)).json(),{admin:true});
+  const relay={...moderator,'X-Photo-Relay':'1'};
+  assert.deepEqual(await (await call('session',relay)).json(),{admin:false});
+  assert.equal((await call('photos?scope=review',relay)).status,403);
+  assert.equal((await call('studio/queue',relay)).status,403);
   const cross={Origin:pages,...moderator};
   const preflight=await call('photos',cross,'OPTIONS');
   assert.equal(preflight.status,204);
