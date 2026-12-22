@@ -1,6 +1,6 @@
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
-const migration = ['0001_gallery','0002_worksheets','0003_studio'].map(file=>
+const migration = ['0001_gallery','0002_worksheets','0003_studio','0004_model_reviews'].map(file=>
   readFileSync(new URL('../drizzle/'+file+'.sql',import.meta.url),'utf8')).join('\n');
 
 export function mockStorage() {
@@ -15,7 +15,7 @@ export function mockStorage() {
         return {
           bind(...args){params=args;return this;},
           first(){return stmt.get(...params) ?? null;},
-          run(){return {meta:stmt.run(...params)};},
+          run(){return stmt.columns().length ? this.all() : {meta:stmt.run(...params)};},
           all(){return {results:stmt.all(...params)};}
         };
       },

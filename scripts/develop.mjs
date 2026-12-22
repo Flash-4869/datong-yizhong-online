@@ -35,10 +35,14 @@ async function handle(req) {
   const origin = 'http://' + host;
   const url = new URL(req.url,origin);
   if (url.origin !== origin) return new Response('Invalid origin',{status:403});
-  if (url.pathname.startsWith('/api/')) {
+  if (url.pathname==='/mcp'||url.pathname.startsWith('/api/')) {
     const headers = new Headers(req.headers);
     headers.delete('oai-authenticated-user-email');
-    if (owner) headers.set('oai-authenticated-user-email',env.MODERATOR_EMAIL);
+    headers.delete('oai-authenticated-user-id');
+    if (owner) {
+      headers.set('oai-authenticated-user-email',env.MODERATOR_EMAIL);
+      headers.set('oai-authenticated-user-id','local-owner');
+    }
     const init = {method:req.method,headers};
     if (!['GET','HEAD'].includes(req.method)) Object.assign(init,{body:req,duplex:'half'});
     return api(new Request(url,init),env);

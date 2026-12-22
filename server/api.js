@@ -1,5 +1,6 @@
 import {studio,forgetJob} from './studio.js';
 import {checkSheet} from '../web/worksheet.js';
+import {modelReader} from './model-reader.js';
 // Sites injects its authenticated identity headers. Never enable MODERATOR_EMAIL
 // on an independent host that forwards untrusted client headers as identity.
 const PLACES = ['gate','teaching','badge','corridor','courtyard','track','court','field','overview','library','bike','hall','boshi','tennis','pavilion','canteen','dorm-south','dorm-north'];
@@ -239,11 +240,20 @@ async function review(request, env, id) {
     if(!photo)fail(409,'照片已被撤回。');
     sheet=sheetJSON(data.reviewSheet,photo.place);
   }
-  const updated = await db.prepare(`UPDATE photos SET status=?,review_note=COALESCE(?,review_note),
-    review_sheet=CASE WHEN ? THEN ? ELSE review_sheet END,
-    is_public=CASE ? WHEN 'published' THEN 1 WHEN 'used' THEN is_public ELSE 0 END
-    WHERE id=? AND (? != 'published' OR allow_public=1) RETURNING *`)
-    .bind(status,note,Number(Object.hasOwn(data,'reviewSheet')),sheet,status,id,status).first();
+  // Assign a durable cursor in the same transaction as the review. It survives
+  // simultaneous approvals, clock skew and removal of the latest photo.
+  const now=new Date();
+  const [,saved]=await db.batch([
+    db.prepare(`INSERT INTO model_clock(singleton,revision) VALUES (1,?)
+      ON CONFLICT(singleton) DO UPDATE SET revision=max(revision+1,excluded.revision)`).bind(now.valueOf()),
+    db.prepare(`UPDATE photos SET status=?,review_note=COALESCE(?,review_note),
+      review_sheet=CASE WHEN ? THEN ? ELSE review_sheet END,
+      reviewed_at=?,model_revision=(SELECT revision FROM model_clock WHERE singleton=1),
+      is_public=CASE ? WHEN 'published' THEN 1 WHEN 'used' THEN is_public ELSE 0 END
+      WHERE id=? AND (? != 'published' OR allow_public=1) RETURNING *`)
+      .bind(status,note,Number(Object.hasOwn(data,'reviewSheet')),sheet,now.toISOString(),status,id,status)
+  ]);
+  const updated=saved.results[0];
   if (!updated) fail(409,'照片已撤回，或投稿人未授权公开。');
   if(status==='pending'||status==='rejected')await forgetJob(env,id);
   return Response.json({item:item(updated,false,true)});
@@ -281,6 +291,9 @@ async function route(request, env, url, auth) {
 
 export async function api(request, env) {
   const url = new URL(request.url);
+  if (url.pathname === '/mcp') {
+    return modelReader(request,env,{limited,objectKey,digest,places:PLACES,maxBytes:FILE_LIMIT});
+  }
   const origin = request.headers.get('Origin');
   const sameOrigin = !origin || origin === url.origin;
   // Do not expose the platform identity or credentialed cookies over CORS.
