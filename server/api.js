@@ -1,3 +1,4 @@
+import {checkSheet} from '../web/worksheet.js';
 // Sites injects its authenticated identity headers. Never enable MODERATOR_EMAIL
 // on an independent host that forwards untrusted client headers as identity.
 const PLACES = ['gate','teaching','badge','corridor','courtyard','track','court','field','overview','library','bike','hall','boshi','tennis','pavilion','canteen','dorm-south','dorm-north'];
@@ -117,12 +118,20 @@ function parsePose(raw) {
   return JSON.stringify(Object.fromEntries(names.map(name => [name,pose[name]])));
 }
 
-function item(row, publicList=false) {
+function sheetJSON(value,place){
+  const sheet=checkSheet(value,place);
+  if(!sheet)fail(400,'请检查校模地点、视角和标记。');
+  return JSON.stringify(sheet);
+}
+
+function item(row, publicList=false, reviewing=false) {
   return {
     id:row.id, place:row.place, year:row.year, direction:row.direction, note:row.note,
     width:row.width, height:row.height, sha256:row.sha256, createdAt:row.created_at,
     allowPublic:Boolean(row.allow_public), status:row.status, public:Boolean(row.is_public),
-    pose:row.pose ? JSON.parse(row.pose) : null, reviewNote:publicList ? '' : row.review_note
+    pose:row.pose ? JSON.parse(row.pose) : null, reviewNote:publicList ? '' : row.review_note,
+    ...(!publicList&&row.proposal?{proposal:JSON.parse(row.proposal)}:{}),
+    ...(reviewing&&row.review_sheet?{reviewSheet:JSON.parse(row.review_sheet)}:{})
   };
 }
 
@@ -153,6 +162,12 @@ async function upload(request, env, owner) {
     fail(400,'请检查拍摄年份。');
   if (Array.from(note).length > 300 || !['0','1'].includes(allow)) fail(400,'请检查照片说明和公开选项。');
   const pose = parsePose(read('pose'));
+  let proposal=null;
+  if(read('proposal')){
+    let parsed;
+    try { parsed=JSON.parse(read('proposal')); } catch { fail(400,'校模记录格式有误。'); }
+    proposal=sheetJSON(parsed,place);
+  }
   const {width,height,bytes} = cleanJPEG(new Uint8Array(await file.arrayBuffer()));
   const sha = await digest(bytes);
   const db = env.DB;
@@ -175,9 +190,9 @@ async function upload(request, env, owner) {
   let saved;
   try {
     saved = await db.prepare(`INSERT OR IGNORE INTO photos
-      (id,owner_hash,sha256,width,height,place,year,direction,note,pose,allow_public,created_at)
-      SELECT ?,?,?,?,?,?,?,?,?,?,?,? WHERE (SELECT COUNT(*) FROM photos)<2000 RETURNING *`)
-      .bind(id,owner,sha,width,height,place,year ? +year : null,direction,note,pose,+allow,new Date(now).toISOString()).first();
+      (id,owner_hash,sha256,width,height,place,year,direction,note,pose,allow_public,created_at,proposal)
+      SELECT ?,?,?,?,?,?,?,?,?,?,?,?,? WHERE (SELECT COUNT(*) FROM photos)<2000 RETURNING *`)
+      .bind(id,owner,sha,width,height,place,year ? +year : null,direction,note,pose,+allow,new Date(now).toISOString(),proposal).first();
   } catch (err) {
     await env.BUCKET.delete(key);
     throw err;
@@ -206,7 +221,7 @@ async function list(url, db, {owner,admin}) {
   const {results} = await db.prepare(`SELECT * FROM photos WHERE ${condition} seq < ? ORDER BY seq DESC LIMIT ?`)
     .bind(...bind).all();
   const nextCursor = results.length > size ? String(results[size-1].seq) : null;
-  return Response.json({items:results.slice(0,size).map(row => item(row,scope === 'public')),nextCursor});
+  return Response.json({items:results.slice(0,size).map(row => item(row,scope === 'public',scope === 'review')),nextCursor});
 }
 
 async function review(request, db, id) {
@@ -216,12 +231,19 @@ async function review(request, db, id) {
   const status = data?.status, note = data?.reviewNote ?? null;
   if (!STATUSES.includes(status) || (note !== null && (typeof note !== 'string' || Array.from(note).length > 500)))
     fail(400,'请检查审核状态和说明。');
+  let sheet=null;
+  if(data.reviewSheet!=null){
+    const photo=await db.prepare('SELECT place FROM photos WHERE id=?').bind(id).first();
+    if(!photo)fail(409,'照片已被撤回。');
+    sheet=sheetJSON(data.reviewSheet,photo.place);
+  }
   const updated = await db.prepare(`UPDATE photos SET status=?,review_note=COALESCE(?,review_note),
+    review_sheet=CASE WHEN ? THEN ? ELSE review_sheet END,
     is_public=CASE ? WHEN 'published' THEN 1 WHEN 'used' THEN is_public ELSE 0 END
     WHERE id=? AND (? != 'published' OR allow_public=1) RETURNING *`)
-    .bind(status,note,status,id,status).first();
+    .bind(status,note,Number(Object.hasOwn(data,'reviewSheet')),sheet,status,id,status).first();
   if (!updated) fail(409,'照片已撤回，或投稿人未授权公开。');
-  return Response.json({item:item(updated)});
+  return Response.json({item:item(updated,false,true)});
 }
 
 async function route(request, env, url, auth) {

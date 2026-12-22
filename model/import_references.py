@@ -55,7 +55,9 @@ def reference(collection, row, image, n):
     if not image.packed_file:
         raise RuntimeError("参考图打包失败")
     image.filepath_raw = "//" + row["path"]
-    pose = row.get("pose")
+    sheet = row.get("calibration") or {}
+    # The candidate camera is an initial view, not a calibrated real lens.
+    pose = sheet.get("modelPose") or row.get("pose")
     if pose is not None:
         x, y, z, yaw, pitch, fov = (float(pose[k]) for k in ("x","y","z","yaw","pitch","fov"))
         if not all(math.isfinite(a) and abs(a) < 100000 for a in (x,y,z,yaw,pitch)) or not 1 < fov < 179:
@@ -83,6 +85,9 @@ def reference(collection, row, image, n):
         obj.location = (4 * n, 0, -1200)
     collection.objects.link(obj)
     obj.hide_render = True
+    if sheet:
+        obj["photo_alignment"] = json.dumps(sheet, ensure_ascii=False)[:8000]
+        obj["photo_checks"] = " / ".join(m["text"] for m in sheet["issues"])[:1024]
     for key in ("id", "place", "year", "direction", "sha256", "note", "reviewNote", "status"):
         obj["photo_" + key] = str(row.get(key) or "")[:1024]
 

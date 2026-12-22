@@ -59,7 +59,9 @@ test('old pavilion photos share the bicycle shelter category without changing or
 
 test('package verifies each photo, deduplicates inputs and never exports hidden credentials or unapproved uploads',async()=>{
   const pose={x:-16,y:3.2,z:163.5,yaw:0,pitch:.17,fov:44};
-  const records=[{...item,id:'../../unsafe',pose:{...pose,privateKey:'no'},internalToken:'no'},
+  const reviewSheet={v:1,view:'sign',coverage:.8,correlation:.47,transform:{x:1,y:2,zoom:1,angle:0},
+    issues:[{kind:'manual',text:'对照校牌边框',box:[.2,.3,.75,.6]}],internalToken:'no'};
+  const records=[{...item,id:'../../unsafe',pose:{...pose,privateKey:'no'},internalToken:'no',reviewSheet},
     {...item,id:'duplicate'},sample('pending',{status:'pending'}),sample('rejected',{status:'rejected'}),
     sample('local',{status:'local'}),sample('unknown',{place:'../../escape'}),sample('forbidden',{consent:false})];
   let reads=0;
@@ -86,6 +88,11 @@ test('package verifies each photo, deduplicates inputs and never exports hidden 
   assert.equal(r.sha256,hash);
   assert(entries.get(r.path).equals(jpeg));
   assert.deepEqual(r.pose,pose);
+  assert.equal(r.calibration.source,'review');
+  assert.equal(r.calibration.modelPose.fov,25);
+  assert.equal(r.calibration.internalToken,undefined);
+  assert.deepEqual(r.calibration.issues,reviewSheet.issues);
+  assert.ok(entries.get('校对清单.txt').toString().includes('对照校牌边框'));
   assert.equal(r.allowPublic,false);
   assert(!Object.hasOwn(r,'internalToken'));
   assert.equal(r.note,'校牌');

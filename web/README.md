@@ -1,6 +1,6 @@
 # 大同一中 · 校园影像志
 
-[简约鸟瞰](https://flash-4869.github.io/datong-yizhong-online/) · [实景漫游](https://flash-4869.github.io/datong-yizhong-online/?mode=real&walk=1&start=gate) · [全景模式](https://flash-4869.github.io/datong-yizhong-online/?mode=pano) · [完整源码和项目说明](https://github.com/Flash-4869/datong-yizhong-online/tree/main) · [建模校对流程](https://github.com/Flash-4869/datong-yizhong-online/blob/main/model/README.md)
+[简约鸟瞰](https://flash-4869.github.io/datong-yizhong-online/) · [实景漫游](https://flash-4869.github.io/datong-yizhong-online/?mode=real&walk=1&start=gate) · [照片校模](https://flash-4869.github.io/datong-yizhong-online/?workbench=teaching) · [补拍地图](https://flash-4869.github.io/datong-yizhong-online/?plan) · [全景模式](https://flash-4869.github.io/datong-yizhong-online/?mode=pano) · [完整源码和项目说明](https://github.com/Flash-4869/datong-yizhong-online/tree/main) · [建模校对流程](https://github.com/Flash-4869/datong-yizhong-online/blob/main/model/README.md)
 
 此分支由主分支的 `web/` 目录生成，供 GitHub Pages 发布。请在 [main](https://github.com/Flash-4869/datong-yizhong-online/tree/main) 分支修改源文件。
 

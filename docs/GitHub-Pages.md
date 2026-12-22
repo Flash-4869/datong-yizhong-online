@@ -13,6 +13,8 @@
 
 使用支持静态资源与 Cloudflare Worker 的 Sites。打包 `server/worker.js` 为 ESM，放入 `dist/server/index.js`，将 `web/` 复制到 `dist/client/`。归档根保留 `drizzle/` 迁移和站点自己的 `.openai/hosting.json`。存储绑定为 D1 的 `DB` 和 R2 的 `BUCKET`。已应用的 SQL 文件应保留，新的表结构调整追加迁移。
 
+校模功能需要先发布带有 `drizzle/0002_worksheets.sql` 的照片服务，再发布 Pages。该迁移为原表新增两个可空字段，旧记录仍可访问。打包 Worker 时保留 `web/worksheet.js` 和 `web/inspection.js` 的相对路径和依赖。检查授权、标记隔离及撤回行为可运行 `node --test server/api.test.mjs tests/workbench.mjs tests/evidence.mjs`。
+
 - `PAGES_ORIGIN` 为允许的网页来源，本项目为 `https://flash-4869.github.io`。公开前端在 `web/config.js` 设置照片服务的完整 HTTPS 来源，无路径。只有该项目的 Pages 网页跨域请求此服务，开发版和 Sites 版访问各自的同源接口。
 - 审核人员在照片服务网站完成 ChatGPT 登录，再进入「影像档案 → 照片审核」。仅在 Sites 注入可信身份的环境中配置 `MODERATOR_EMAIL`。该值仅存于服务端。其他部署平台不能信任用户传入的同名头，需自行接入身份认证。独立维护工具可选用服务端机密 `ADMIN_KEY`，网页中不保存此值。
 - 投稿限制为单设备每日最多 20 张、全站每日 200 张、相册总数 2000 张。公开相册只展示单独授权且审核通过的照片。处理已撤回投稿时也要清理曾导出的内部副本。

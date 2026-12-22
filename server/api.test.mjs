@@ -196,3 +196,36 @@ test('facility suggestions preserve the model-grid note and stay private pending
     assert.ok(!item.pose);
   }
 });
+
+test('photo annotations stay private, survive review and disappear on withdrawal',async()=>{
+  const {call,send,status,objects}=fixture();
+  const proposal={v:1,view:'gate',coverage:.92,correlation:.68,transform:{x:3,y:-4,zoom:1,angle:0},
+    issues:[{kind:'manual',box:[.1,.1,.7,.4],text:'检查校牌'}]};
+  const submit=s=>send(jpeg,{allowPublic:'1',proposal:JSON.stringify(s)});
+  assert.equal((await submit({...proposal,view:'library'})).status,400);
+  assert.equal((await submit({...proposal,view:['gate']})).status,400);
+  assert.equal((await submit({...proposal,issues:[{...proposal.issues[0],box:[0,0,1,2]}]})).status,400);
+  assert.equal(objects.size,0);
+  const {item}=await (await submit({...proposal,privateURL:'untrusted'})).json();
+  assert.deepEqual(item.proposal,proposal);
+  const write=(reviewSheet,auth=moderator)=>call('photos/'+item.id+'/status',
+    {...auth,'Content-Type':'application/json'},'POST',JSON.stringify({status:'published',reviewSheet}));
+  const reviewSheet={...proposal,issues:[{...proposal.issues[0],text:'内部批注'}]};
+  assert.equal((await write(reviewSheet,owner)).status,403);
+  assert.equal((await write(false)).status,400);
+  assert.equal((await write({...reviewSheet,view:'door'})).status,400);
+  assert.equal((await write(reviewSheet)).status,200);
+  assert.equal((await status(item.id,'used')).status,200);
+  const list=async(scope,auth)=>(await (await call('photos?scope='+scope,auth)).json()).items;
+  const [mine]=await list('mine',owner),[pub]=await list('public'),[row]=await list('review',moderator);
+  assert.deepEqual(mine.proposal,proposal);
+  assert.equal(mine.reviewSheet,undefined);
+  assert.deepEqual(row.reviewSheet,reviewSheet);
+  assert.deepEqual(row.proposal,proposal);
+  assert.equal(pub.proposal,undefined);
+  assert.equal(pub.reviewSheet,undefined);
+  assert.equal((await call('photos/'+item.id,owner,'DELETE')).status,200);
+  assert.equal(objects.size,0);
+  assert.deepEqual(await list('review',moderator),[]);
+  assert.equal((await write(reviewSheet)).status,409);
+});

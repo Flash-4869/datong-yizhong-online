@@ -1,6 +1,7 @@
 import {glyph} from './icons.js';
 import {loadPanorama} from './panorama.js';
 import {phone,setupPhone,setExpanded,showSummary} from './phone.js?v=10';
+import {aerialStop,streetStop,firstPersonPose} from './ground.js?v=13';
 import {Walker,eyeHeight} from './walk.js?v=9';
 
 const $=id=>document.getElementById(id);
@@ -66,10 +67,11 @@ let joystick=null,axes=[0,0],pinch=null;
 const walker=new Walker();
 let brisk=false;
 const walking=()=>engine==='3d'&&mode==='walk'&&!touring;
-const inPerson=()=>walking()&&look==='real';
+const realWorld=()=>engine==='3d'&&look==='real';
+const inPerson=()=>walking()&&realWorld();
 const locked=()=>document.pointerLockElement===scene;
 const canLock=!coarse&&typeof scene.requestPointerLock==='function';
-const groundStop=i=>[0,1,1,3,4,5,6,5,0][i]??i;
+const groundStop=i=>look==='real'?stages.indexOf(streetStop(stages[i])):([0,1,1,3,4,5,6,5,0][i]??i);
 const label=(id,markup)=>$(id).innerHTML=markup;
 const act=(id,fn)=>$(id).onclick=fn;
 function say(text,ms=3000){
@@ -92,7 +94,7 @@ let filter;
 function filterCards(group){
   filter=group;
   for(const b of $('zones').children)b.setAttribute('aria-pressed',String(group===b.textContent));
-  cards.forEach((card,i)=>card.hidden=!matches(sites[i],group));
+  cards.forEach((card,i)=>card.hidden=!matches(sites[i],group)||(realWorld()&&aerialStop(stages[i])));
 }
 function showMap(open){
   $('mini').hidden=!open;
@@ -130,7 +132,10 @@ function setLook(){
   const previews=engine==='pano'||look==='real'?'thumb':'simple';
   for(const b of $('looks').children)b.setAttribute('aria-pressed',String(b.id===look));
   const suffix=previews==='simple'?'.jpg?v=11':'.jpg?v=12';
-  cards.forEach((card,i)=>card.firstChild.src='./'+previews+'/'+stages[i]+suffix);
+  cards.forEach((card,i)=>{
+    card.firstChild.src=previews==='thumb'&&look==='real'&&stages[i]==='library'?'./survey/library.jpg?v=13':
+      './'+previews+'/'+stages[i]+suffix;
+  });
   if(infoOpen)showSummary(sites[index],cards[index].firstChild.src);
 }
 async function changeLook(name,event){
@@ -153,7 +158,10 @@ async function changeLook(name,event){
   try{
     await world.select(name,progress);
     look=name;setLook();
-    if(name==='real'&&!walking())enterGround();
+    if(name==='real'){
+      if(walking())visit(index,pose,true);
+      else enterGround();
+    }
     else if(name==='simple'&&walking())visit(overviewIndex);
     else{display();draw()}
     if(locked())showLookHint();
@@ -199,7 +207,7 @@ $('mini').onclick=e=>{
   chooseStop(n===undefined?nearest(p.x,p.y):+n);
 };
 function chooseStop(i){
-  if(inPerson()&&i!==overviewIndex)visit(groundStop(i),null,true);
+  if(realWorld())visit(i,null,true);
   else visit(i);
 }
 function nearest(x,z){
@@ -241,7 +249,9 @@ function display(){
   $('info').classList.toggle('facility',index>overviewIndex);
   $('pins').hidden=flat||!pinOn||touring||ground;
   $('labels').disabled=ground||touring;
-  $('lighting').hidden=$('labels').hidden=$('topview').hidden=flat;
+  $('lighting').hidden=flat;
+  $('labels').hidden=$('topview').hidden=flat||realWorld();
+  $('play').hidden=$('home').hidden=realWorld();
   $('looks').hidden=flat;
   if(phone.matches){
     $('quick').hidden=ground||touring||infoOpen;
@@ -249,7 +259,7 @@ function display(){
   }
   $('times').hidden=true;
   $('enter').setAttribute('aria-pressed',String(ground||flat));
-  label('enter',flat?svg('cube')+'尝试 3D':ground?svg('cube')+'返回鸟瞰':glyph('walk')+'地面漫游');
+  label('enter',realWorld()?svg('home')+'视角复位':flat?svg('cube')+'尝试 3D':ground?svg('cube')+'返回鸟瞰':glyph('walk')+'地面漫游');
   label('topview',svg('focus')+(mode==='top'?'透视':'俯瞰'));
   $('where').textContent=s.name;$('describe').textContent=s.info;
   $('basis').hidden=!s.note;$('basis').textContent=s.note||'';
@@ -269,7 +279,11 @@ function display(){
   if(infoOpen&&!$('directory').hidden&&!cards[index].hidden){
     cards[index].scrollIntoView({block:'nearest'});
   }
-  for(const m of $('mini').querySelectorAll('[data-mark]'))m.setAttribute('aria-current',String(+m.dataset.mark===index));
+  for(const m of $('mini').querySelectorAll('[data-mark]')){
+    const i=+m.dataset.mark;
+    m.style.display=realWorld()&&aerialStop(stages[i])?'none':'';
+    m.setAttribute('aria-current',String(i===index));
+  }
   if(touring){
     $('station').textContent='第 '+(index+1)+' 站　'+s.name;
     $('story').textContent=s.info;
@@ -373,6 +387,9 @@ function initial(i){
   return p;
 }
 function ground(i){
+  if(look==='real'&&stages[i]==='badge'){
+    return {x:-13.15,y:eyeHeight,z:92,yaw:0,pitch:.65,range:0,fov:54};
+  }
   const p=initial(groundStop(i));
   p.y=eyeHeight;p.fov=63;
   if(i===0||i===8)p.pitch=.103;
@@ -400,6 +417,7 @@ function transition(next,duration=960){
 }
 function visit(i,view=null,walk=false,keepZone=false){
   if(!tour||engine==='loading')return;
+  if(realWorld()){walk=true;i=groundStop(i)}
   resetInput({keepMouse:walk&&look==='real'});touring=playing=false;
   $('hint').classList.remove('fade');
   if(!keepZone&&!matches(sites[i]))zone='总览';
@@ -407,7 +425,9 @@ function visit(i,view=null,walk=false,keepZone=false){
   if(phone.matches)setExpanded(false);
   mode=walk?'walk':'orbit';
   if(walk||small()&&!keepZone)directory(false);
-  if(engine==='pano'){
+  if(realWorld()){
+    transition(firstPersonPose(ground(i),view,world.free),0);
+  }else if(engine==='pano'){
     mode='pano';pose=initial(i);fetchPano(i);
   }else if(view&&['x','y','z','yaw','pitch','fov'].every(k=>Number.isFinite(view[k]))&&view.y>0&&view.y<=1200&&Math.abs(view.x)<1200&&Math.abs(view.z)<1200&&Math.abs(view.pitch)<1.58&&view.fov>=16&&view.fov<110){
     mode=view.y<8?'walk':'orbit';
@@ -423,14 +443,14 @@ function visit(i,view=null,walk=false,keepZone=false){
   display();draw();
 }
 function step(dir){
-  const choices=sites.map((s,i)=>matches(s)?i:-1).filter(i=>i>=0);
+  const choices=sites.map((s,i)=>matches(s)&&!(realWorld()&&aerialStop(s.id))?i:-1).filter(i=>i>=0);
   visit(choices[(choices.indexOf(index)+dir+choices.length)%choices.length]);
 }
 act('lastPlace',()=>step(-1));act('nextPlace',()=>step(1));
 act('collapse',()=>{infoOpen=false;display();draw()});
-act('home',()=>{zone='总览';visit(8)});
+act('home',()=>{zone='总览';visit(realWorld()?index:overviewIndex)});
 act('topview',()=>{
-  if(!world)return;
+  if(!world||realWorld())return;
   if(phone.matches&&touring)stopTour();
   if(mode==='top')return visit(8);
   resetInput();
@@ -443,6 +463,7 @@ function enterGround(){
 }
 act('enter',e=>{
   if(engine==='pano')return enableWorld();
+  if(realWorld())return enterGround();
   if(mode==='walk')return visit(8);
   enterGround();
   if(inPerson())requestLook(e);
@@ -526,13 +547,14 @@ function sample(time){
   [...$('segments').children].forEach((el,j)=>el.style.setProperty('--pct',(j<i?100:j===i?100*u:0)+'%'));
 }
 function seek(i){
+  if(!touring||realWorld())return;
   const n=(i+tour.length)%tour.length;
   elapsed=tour[n].start+Math.min(2.7,((tour[n+1]?.start??60)-tour[n].start)*.4);
   sample(elapsed);
   if(!ambience.paused)ambience.currentTime=elapsed;draw();
 }
 function togglePlay(){
-  if(!tour||engine==='loading')return;
+  if(!tour||engine==='loading'||realWorld())return;
   if(!touring){
     tourOrigin={...pose};zone='总览';touring=true;elapsed=0;mode='orbit';resetInput();flight=null;directory(false);sample(0);
   }
@@ -671,7 +693,7 @@ function move(dt){
   }
   walker.advance(dt,pose,side,ahead,brisk||keys.has('shift'),world.free);
   if(!walker.speed)return;
-  const i=nearest(pose.x,pose.z);
+  const near=nearest(pose.x,pose.z),i=realWorld()?groundStop(near):near;
   if(i!==index&&Math.hypot(pose.x-sites[i].x,pose.z-sites[i].z)<40){index=i;display()}
 }
 function gesture(){
@@ -844,10 +866,13 @@ act('help',()=>{
   pause();
   const real=engine!=='pano';
   const rows=real?(coarse?[['单指拖动','绕校园旋转'],['双指捏合、拖动','缩放、平移'],['地面漫游','左手移动，右手环顾']]:[['左键 / 右键拖动','旋转 / 平移'],['滚轮 / L 键','缩放 / 切换标注'],['地面漫游','W A S D 行走，拖动环顾']]):[['拖动画面','左右环顾、上下俯仰'],['滚轮或双指捏合','缩放画面']];
+  if(realWorld())rows.splice(0,rows.length,...(coarse?[['移动和转向','左侧滑动行走，右侧拖动环顾']]:[['W A S D','行走，滚轮调整视野']]),['视角复位','回到所在地点的地面机位'],['简约模式','切换至简约后可查看鸟瞰和自动巡游']);
   if(real)rows.push(['实景漫游',coarse?'点快走切换速度，点跳跃起跳':'按住 Shift 快走，空格跳跃'],['第一人称',coarse?'上滑画面低头看脚步':canLock?'Esc 释放鼠标，点击画面继续环视':'拖动画面环顾，向上拖动低头']);
-  rows.push(['校园名录','选择地点或点按平面图'],['自动巡游',coarse?'点画面暂停或继续':'空格暂停，方向键左右换站']);
+  rows.push(['校园名录','选择地点或点按平面图']);
+  if(!realWorld())rows.push(['自动巡游',coarse?'点画面暂停或继续':'空格暂停，方向键左右换站']);
   label('tips',rows.map(([k,v])=>'<p><b>'+k+'</b><span>'+v+'</span></p>').join(''));
-  $('intro').textContent=real?'大同一中向阳街校本部的非官方三维复原，供浏览与回忆。简约模式突出建筑轮廓，实景模式从当前地点附近进入第一人称。选「返回鸟瞰」可查看全校。学生形象参考 2025 级新生报到须知中的校服款式。':'当前为轻量全景模式，提供'+sites.length+'个固定机位。支持 WebGL 2 的设备可切换到三维校园。';
+  $('intro').textContent=real?'大同一中向阳街校本部的非官方三维复原，供浏览与回忆。简约模式可鸟瞰校园并自动巡游。实景模式只提供第一人称漫游。学生形象参考 2025 级新生报到须知中的校服款式。':'当前为轻量全景模式，提供'+sites.length+'个固定机位。支持 WebGL 2 的设备可切换到三维校园。';
+  $('switch').hidden=realWorld();
   $('switch').textContent=real?'切换至 360° 全景':'返回 3D 校园';
   $('guide').showModal();
 });
@@ -873,6 +898,7 @@ function savedPose(){
   return {x,y,z,yaw,pitch,fov};
 }
 function enablePanorama(restore=false){
+  if(look==='real')index=groundStop(index);
   resetInput();engine='pano';flight=null;touring=playing=false;mode='pano';
   $('progress').hidden=true;pose=initial(index);
   const saved=restore&&savedPose();
@@ -901,7 +927,7 @@ async function enableWorld(restore=false){
     setLook();
     engine='3d';touring=playing=false;flight=null;
     const saved=restore&&savedPose();
-    if(look==='real'&&!saved)mode='walk';
+    if(realWorld())mode='walk';
     else if(mode!=='walk')mode='orbit';
     if(mode==='walk')index=groundStop(index);
     pose=mode==='walk'?ground(index):focus(index);

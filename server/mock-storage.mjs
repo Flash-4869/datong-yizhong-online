@@ -1,6 +1,7 @@
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
-const migration = readFileSync(new URL('../drizzle/0001_gallery.sql',import.meta.url),'utf8');
+const migration = ['0001_gallery','0002_worksheets'].map(file=>
+  readFileSync(new URL('../drizzle/'+file+'.sql',import.meta.url),'utf8')).join('\n');
 
 export function mockStorage() {
   const sql = new DatabaseSync(':memory:');
