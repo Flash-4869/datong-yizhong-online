@@ -20,13 +20,19 @@ function uniformPanel(){
   }
   geo.computeVertexNormals();return geo;
 }
-function pupil(add,id,route){
+function pupil(add,id,route,shadows){
   const pony=id%2===1,summer=id>=15;
   const color=summer?0x192e51:pony?red:navy;
   const hair=id%3?0x29212a:0x413039,skin=id%3?0xf4bc91:0xf8cba5;
   const actor=new T.Object3D(),hips=node(actor,0,.84,0);
   const body=node(hips,0,0,0),head=node(body,0,.57,0);
   actor.scale.setScalar([1.055,1,1.02,.984,1.04][id%5]);
+  if(shadows){
+    head.scale.set(.665,.72,.69);
+    head.position.y+=.038;
+    actor.scale.x*=.92;
+    actor.scale.z*=.92;
+  }
   const part=(parent,type,tint,x,y,z,w,h,d)=>{
     const joint=node(parent,x,y,z);
     joint.scale.set(w,h,d);add(type,joint,tint);
@@ -54,6 +60,11 @@ function pupil(add,id,route){
     ball(head,skin,s*.157,.089,.002,.049,.075,.049);
     ball(head,ink,s*.056,.099,.162,.021,.031,.017);
   }
+  if(shadows){
+    for(const s of [-1,1])ball(head,hair,s*.062,.136,.164,.064,.009,.009).rotation.z=s*.09;
+    ball(head,skin,0,.068,.177,.03,.055,.04);
+    ball(head,0xac675c,0,.024,.153,.053,.008,.009);
+  }
   const fringe=ball(head,hair,.045,.214,.125,.201,.095,.11);
   fringe.rotation.z=-.26;
   if(pony){
@@ -68,7 +79,7 @@ function pupil(add,id,route){
     for(const s of [-1,1])box(body,bag,s*.149,.39,.089,.034,.268,.049).rotation.z=s*.15;
   }
   const limbs=[-1,1].map(s=>{
-    const shoulder=node(body,.237*s,.435,0),elbow=node(shoulder,0,-.262,0);
+    const shoulder=node(body,(shadows?.212:.237)*s,.435,0),elbow=node(shoulder,0,-.262,0);
     const thigh=node(hips,s*.102,0,0),knee=node(thigh,0,-.393,0),ankle=node(knee,0,-.393,0);
     ball(shoulder,summer?color:white,0,0,0,.154,.151,.173);
     band(shoulder,summer?color:white,0,-.057,0,.159,.15,.161);
@@ -83,8 +94,19 @@ function pupil(add,id,route){
     box(ankle,white,0,-.03,.05,.15,.099,.256);
     box(ankle,0xb4bcbd,0,-.075,.05,.155,.027,.261);
     box(ankle,ink,0,-.015,.074,.152,.031,.047);
+    if(shadows){
+      const trim=summer?0xb9c9cf:0xe6edf1;
+      box(thigh,trim,s*.088,-.203,0,.006,.39,.018);
+      box(knee,trim,s*.079,-.19,0,.006,.361,.018);
+      band(knee,color,0,-.359,0,.165,.049,.172);
+      if(!summer){
+        band(elbow,color,0,-.228,0,.129,.041,.138);
+        box(elbow,trim,s*.058,-.111,0,.006,.18,.012);
+      }
+    }
     return {s,shoulder,elbow,thigh,knee,ankle};
   });
+  shadows?.track(actor,head,hips,limbs);
   const shadow=node(actor,0,.009,0);
   shadow.scale.set(1.14,1,1.01);add('shadow',shadow,0xffffff);
   const stride=id*.27;
@@ -119,12 +141,27 @@ function pupil(add,id,route){
     actor.updateMatrixWorld(true);
   };
 }
-export function students(){
+function roundedBox(){
+  const g=new T.BoxGeometry(1,1,1,4,4,4);
+  const {position,normal}=g.attributes;
+  const v=new T.Vector3(),base=new T.Vector3();
+  for(let i=0;i<position.count;i++){
+    v.fromBufferAttribute(position,i);
+    base.copy(v).clampScalar(-.31,.31);
+    v.sub(base).normalize();
+    normal.setXYZ(i,v.x,v.y,v.z);
+    base.addScaledVector(v,.19);
+    position.setXYZ(i,base.x,base.y,base.z);
+  }
+  return g;
+}
+
+export function students(shadows){
   const group=new T.Group(),batches={};
-  const geometry={box:new T.BoxGeometry(),ball:new T.SphereGeometry(.5,9,7),
+  const geometry={box:shadows?roundedBox():new T.BoxGeometry(),ball:new T.SphereGeometry(.5,9,7),
     band:new T.CylinderGeometry(.5,.47,1,9),yoke:uniformPanel(),shadow:new T.PlaneGeometry().rotateX(-Math.PI/2)};
   function add(kind,joint,color){(batches[kind]??=[]).push({joint,color})}
-  const walkers=routes.map((route,i)=>pupil(add,i,route));
+  const walkers=routes.map((route,i)=>pupil(add,i,route,shadows));
   const c=document.createElement('canvas');c.width=c.height=64;
   const ctx=c.getContext('2d'),fade=ctx.createRadialGradient(32,32,5,32,32,32);
   fade.addColorStop(0,'rgba(23,31,37,.49)');fade.addColorStop(1,'rgba(23,31,37,0)');
@@ -142,9 +179,15 @@ export function students(){
       mesh.instanceMatrix.needsUpdate=true;
     };
   });
-  function update(time,detail){
+  const project=shadows?.install(group);
+  if(shadows){
+    mat.color.setRGB(.79,.81,.84);
+    for(const m of group.children)if(m.material===mat)m.receiveShadow=true;
+  }
+  function update(time,detail,sun){
     for(const walk of walkers)walk(time,detail);
     for(const sync of upload)sync();
+    project?.(sun);
   }
   return {group,update};
 }
