@@ -216,12 +216,13 @@ async function upload(meta, blob) {
   }
   body.append('allowPublic', meta.allowPublic ? '1' : '0');
   body.append('consent', '1');
+  if (meta.proposal) body.append('proposal',JSON.stringify(meta.proposal));
   if (meta.pose) body.append('pose', JSON.stringify(meta.pose));
   const data = await request('/photos', {method:'POST', device:true, body});
   if (!data.item?.id) throw unavailable();
   return data.item;
 }
-async function add({blob, place, year, direction, note, allowPublic, pose, consent}) {
+async function add({blob, place, year, direction, note, allowPublic, pose, consent, proposal}) {
   if (consent !== true) throw new Error('请确认你有权提交照片并同意用于校园建模。');
   if (!places.has(place) || !directions.has(direction)) throw new Error('请选择拍摄地点与角度。');
   if (year && (!/^\d{4}$/.test(year) || +year < 1900 || +year > new Date().getUTCFullYear()))
@@ -229,7 +230,7 @@ async function add({blob, place, year, direction, note, allowPublic, pose, conse
   if (Array.from(String(note || '').trim()).length > 300) throw new Error('照片说明最多 300 字。');
   if (!cleanImages.has(blob)) ({blob} = await prepare(blob));
   const meta = {place, direction, year: year ? Number(year) : null, note: String(note || '').trim(),
-    allowPublic: allowPublic === true, pose: pose || null, ...cleanImages.get(blob)};
+    allowPublic: allowPublic === true, pose: pose || null, ...(proposal?{proposal}:{}), ...cleanImages.get(blob)};
   if (!attempted) await connect();
   if (online) {
     try { return await upload(meta, blob); }
@@ -260,9 +261,9 @@ async function remove(item) {
   if (item.local) return discardDraft(item.id);
   await request(path(item), {device: !admin, method: 'DELETE'});
 }
-async function review(item, status, reviewNote) {
+async function review(item, status, reviewNote, reviewSheet) {
   if (item.local) throw new Error('草稿需先提交才能审核。');
-  const data = await request(path(item) + '/status', {method:'POST', json:{status, reviewNote}});
+  const data = await request(path(item) + '/status', {method:'POST', json:{status, reviewNote, reviewSheet}});
   return data.item;
 }
 export const photos = {connect, list, add, sync, image, remove, review,

@@ -53,3 +53,6 @@
 @media (min-width:601px) and (min-height:556px) and (pointer:coarse){
   .walking #moveControls{right:calc(50% - 50vw + var(--side))}
 }
+.street-loading #scene{background:#192f40 url("./thumb/gate.jpg?v=12") center/cover no-repeat}
+.street-loading #poster[src*="simple/poster"]{visibility:hidden}
+.street-loading #tourUI :is(#directory,#dock,#tools,#quick,#menuTools,#listButton)[inert]{visibility:hidden}

@@ -10,11 +10,13 @@
 <link rel="stylesheet" href="./style.css?v=6">
 <link rel="stylesheet" href="./archive.css?v=6">
 <link id="phoneStyles" rel="stylesheet" href="./phone.css?v=7" media="(max-width:600px), (any-pointer:coarse) and (max-width:1000px) and (max-height:555px) and (orientation:landscape)">
-<link rel="stylesheet" href="./walk.css?v=9">
+<link rel="stylesheet" href="./walk.css?v=13">
+<link rel="stylesheet" href="./workbench.css?v=13">
 </head>
 <body class="aerial">
 <main id="viewer">
   <div id="scene">
+    <script>if(new URLSearchParams(location.search).get('mode')==='real')document.body.classList.add('street-loading')</script>
     <img id="poster" alt="校园鸟瞰三维渲染图" src="./simple/poster.jpg?v=11" fetchpriority="high" draggable="false">
     <canvas id="world" aria-label="三维校园"></canvas>
     <canvas id="panorama" aria-label="校园全景"></canvas>
@@ -25,6 +27,7 @@
     <nav class="nav" aria-label="主导航">
       <button data-page="tour" aria-current="page"><i data-icon="compass"></i>校园漫游</button>
       <button data-page="album"><i data-icon="images"></i>影像档案</button>
+      <button id="openWorkbench" aria-haspopup="dialog"><i data-icon="camera"></i>照片校模</button>
       <button data-page="plan"><i data-icon="box"></i>共建计划</button>
     </nav>
     <button class="upload" id="upload"><i data-icon="up"></i>上传照片</button>
@@ -144,6 +147,7 @@
         <label>拍摄角度<select id="angle" required></select></label>
         <label>拍摄年份<input id="year" type="number" min="1900" inputmode="numeric" placeholder="选填"></label>
       </div>
+      <div id="formCompare" hidden><span id="sheetState"></span><button id="compareFile" type="button" class="minor">校模对照</button></div>
       <details id="markLocation">
         <summary>在平面图上标记设施位置<span>选填</span></summary>
         <p class="soft">点选或用方向键移动标记。只会附上校园内的示意位置，供人工核对。</p>
@@ -160,6 +164,7 @@
     </form>
   </dialog>
   <dialog id="detail" class="paper"></dialog>
+  <dialog id="workbench" class="paper" aria-labelledby="benchTitle"></dialog>
   <dialog id="confirm" class="paper">
     <h2>确认删除这张照片？</h2>
     <p class="soft" id="deletion"></p>
@@ -168,7 +173,7 @@
   <audio id="ambience" src="./ambience.mp3" loop preload="none"></audio>
   <noscript>请开启 JavaScript 浏览校园。</noscript>
 </main>
-<script type="module" src="./app.js?v=12"></script>
-<script type="module" src="./archive.js?v=11"></script>
+<script type="module" src="./app.js?v=13"></script>
+<script type="module" src="./archive.js?v=13"></script>
 </body>
 </html>

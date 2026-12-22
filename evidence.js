@@ -1,3 +1,4 @@
+import {exportSheet} from './worksheet.js';
 // Private review workspace. Public display consent and modeling consent are separate.
 import {canonicalPlace} from './landmarks.js?v=11';
 
@@ -160,7 +161,8 @@ export async function exportEvidence(items,getBlob) {
     const path='photos/'+p.place+'/'+String(records.length+1).padStart(4,'0')+'.jpg';
     files.push([path,bytes]);
     const {id,place,direction,width,height,note,createdAt,status,reviewNote,pose}=p;
-    records.push({id,place,path,sha256,width,height,year:dated(p)?p.year:null,direction,
+    const calibration=exportSheet(p);
+    records.push({id,place,path,...(calibration?{calibration}:{}),sha256,width,height,year:dated(p)?p.year:null,direction,
       note,reviewNote,createdAt,status,allowPublic:p.allowPublic===true,
       pose:pose?{x:pose.x,y:pose.y,z:pose.z,yaw:pose.yaw,pitch:pose.pitch,fov:pose.fov}:null,
       referenceOnly:!passSize(p)||!dated(p)||direction==='other'});
@@ -179,6 +181,11 @@ export async function exportEvidence(items,getBlob) {
     }
     for(const p of records.filter(p=>p.place===g.place)){
       tasks.push('  '+p.path+'　'+(p.year||'待定年')+'　'+directions[p.direction]+'　'+p.width+'×'+p.height+(p.referenceOnly?'　仅供参考':''));
+      if(p.calibration){
+        const sheet=p.calibration;
+        tasks.push('    '+(sheet.source==='review'?'审核人校模记录':'投稿人建议，待复核')+' · '+sheet.view+' · 框选范围按模型画面左上角归一化');
+        for(const mark of sheet.issues)tasks.push('    '+mark.text.replace(/[\r\n]/g,' ')+'　'+mark.box.join(', '));
+      }
     }
     tasks.push('');
   }
