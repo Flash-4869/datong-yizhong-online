@@ -20,4 +20,10 @@
 - 投稿限制为单设备每日最多 20 张、全站每日 200 张、相册总数 2000 张。公开相册只展示单独授权且审核通过的照片。处理已撤回投稿时也要清理曾导出的内部副本。
 - 私有或离线服务不可达时请检查页面是否提示「本机草稿模式」。草稿只存在当前浏览器，恢复后需手动提交。
 
+## 修模队列
+
+先部署带有 `drizzle/0003_studio.sql` 的审核站点和照片服务。将 `server/studio.js` 及 `web/panel.js` 纳入 Worker 打包，保留既有数据库与对象存储。再发布 GitHub Pages。服务端存储配对码摘要和任务，生成的两张渲染图仅允许管理员读取。公开接口 `GET /api/studio/active` 只提供已审核的窗格参数。未应用修订时返回空值。原模型是断网回退版本。
+
+在本机运行 `npm run dev -- --owner` 后，可以用 `python3 model/studio.py --worker --out ~/dt-test --site http://127.0.0.1:3917` 连接本机临时审核服务。配对码在本机审核页生成，与线上相互独立。用有权测试的主楼照片验证，不要转发本机端口。队列和授权测试见 `tests/studio.mjs`。
+
 另建分支或派生项目请调整发布脚本中的仓库名、页面地址及前后端来源，使用自己的存储和服务账号。参考 [GitHub Pages 发布设置](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)。

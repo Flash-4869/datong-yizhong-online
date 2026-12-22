@@ -25,7 +25,7 @@ const supported=place=>Object.hasOwn(pilots,place);
 async function workbench(params={}){
   pause();
   try{
-    const {openBench}=await import('./workbench.js?v=13');
+    const {openBench}=await import('./workbench.js?v=14');
     openBench(params);
   }catch(error){message('校模工具未能加载，请刷新后重试。')}
 }
@@ -211,6 +211,7 @@ function album(){
   const intro=tab==='mine'?'这里记录本浏览器提交的照片和草稿。清除网站数据会丢失查阅凭证。':
     tab==='public'?'经投稿人授权、审核通过的校园影像。':tab==='review'?'审核后可收录为建模资料。请先检查隐私和授权，再决定是否公开。':'以下图片均由校园模型渲染。选择一处，回到对应的游览视角。';
   content.innerHTML=heading('影像档案',intro)+
+    (tab==='review'&&photos.admin?'<a class="to-studio" href="./studio.html?queue">Blender 修模任务 · 配对与审核 ↗</a>':'')+
     '<div class="listbar"><div class="tabs">'+Object.entries(tabs).map(([k,v])=>'<button data-tab="'+k+'" aria-pressed="'+(tab===k)+'">'+v+'</button>').join('')+'</div>'+
     '<div class="filters"><select id="placefilter" aria-label="按地点筛选">'+opts({'':'全部地点',...places},placeFilter)+'</select>'+
     (tab!=='model'?'<select id="yearfilter" aria-label="按年份筛选"><option value="">所有年份</option>'+years.map(y=>'<option '+(String(y)===yearFilter?'selected':'')+'>'+y+'</option>').join('')+'</select>':'')+
@@ -273,6 +274,7 @@ function plan(){
   const list=planEvidence(records);
   const desc=photos.online?(photos.admin?'按全部审核通过的照片统计，导出包仅供内部建模使用。':'以下进度仅统计已公开照片，私有的建模资料不展示。'):'云端暂不可用。以下为初始征集清单，联网后可刷新进度。';
   content.innerHTML=heading('共建计划',desc)+
+    '<a class="to-studio" href="./studio.html">查看主楼横窗的 Blender 试修对比 ↗</a>'+
     '<section id="missions"></section>'+
     '<div class="summary"><h3>各地点补拍清单</h3>'+(photos.admin?btn('export','导出内部校对包','download'):btn('reload','刷新进度'))+'</div>'+
     '<div class="projects">'+list.map(r=>'<article><button data-view="'+r.place+'" aria-label="查看'+r.label+'"><img src="'+reference(r.place)+'" loading="lazy" alt=""></button><div><strong>'+r.label+'</strong><small>'+r.priority+(photos.online?' · 已收录 '+r.accepted+' 张':'')+'</small><p>'+r.advice+'</p></div><button class="round" title="补充'+r.label+'照片" aria-label="补充'+r.label+'照片" data-contribute="'+r.place+'">'+glyph('add')+'</button></article>').join('')+
@@ -310,6 +312,8 @@ async function openDetail(r){
     '<div class="comparison"><figure><img id="proof" alt="正在读取照片"><figcaption>投稿照片</figcaption></figure><figure><img src="'+reference(r.place)+'" alt="'+referenceLabel(r.place)+'"><figcaption>'+referenceLabel(r.place)+'</figcaption></figure></div>'+
     '<p class="long">'+esc(r.note||'未填写补充说明')+'</p><p class="soft">'+when(r.createdAt)+' '+(r.local?'本机保存':'提交')+' · '+(r.public?'已公开':r.allowPublic?'允许审核后公开':'仅供建模')+'</p>'+
     (supported(r.place)?'<div class="sheet-inspect"><span id="sheetInfo"></span>'+btn('inspect','打开照片校模','camera')+'</div>':'')+
+    (mayReview&&r.place==='teaching'&&['approved','published','used'].includes(r.status)?
+      '<div class="sheet-inspect"><span>主楼正面 · 校徽下方横窗</span>'+btn('enqueue','送交 Blender','box')+'</div>':'')+
     (mayReview?'<div class="review"><label>审核结果<select id="status">'+opts(allowed,r.status)+'</select></label><label>审核说明或模型版本号<input id="reason" maxlength="500" value="'+esc(r.reviewNote)+'" placeholder="请勿填写个人信息"></label>'+btn('review','保存结果',null,'primary')+'</div>':
      r.reviewNote?'<p class="long">审核说明　'+esc(r.reviewNote)+'</p>':'')+
     '<p role="status" class="formMessage" id="detailMessage"></p><div class="controls">'+
@@ -340,6 +344,19 @@ detail.addEventListener('click',async e=>{
         $('sheetInfo').textContent='待保存 · '+sheet.issues.length+' 个审核标记';
         $('detailMessage').textContent='点击“保存结果”同步校模记录。审核说明会反馈给投稿人。';
       }:null});
+  }
+  if(act==='enqueue'&&photos.admin&&tab==='review'){
+    if(reviewSheet!==r.reviewSheet){$('detailMessage').textContent='请先保存审核标记，再打开照片送交 Blender。';return}
+    if(!confirm('已配对的 Blender 处理机会下载这张照片，用于测量主楼横窗。试修结果需另行审核。确认送交？'))return;
+    saving=true;button.disabled=true;
+    try{
+      const res=await fetch('/api/studio/enqueue',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:r.id})});
+      const out=await res.json();
+      if(!res.ok)throw Error(out.error||'提交失败');
+      location.assign('./studio.html?queue='+encodeURIComponent(out.id));
+    }catch(e){$('detailMessage').textContent=e.message}
+    finally{saving=false;button.disabled=false}
+    return;
   }
   if(act==='view')return visit(r.place,r.pose);
   if(act==='delete'){

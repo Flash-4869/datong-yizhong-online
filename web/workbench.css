@@ -152,3 +152,8 @@
   .angle-picks button{padding-inline:11px}
   .sheet-inspect{justify-content:center}
 }
+.to-studio{display:inline-flex;align-items:center;font-size:.94rem;color:#0d685a;gap:8px;font-weight:580;min-height:40px;text-decoration:underline;text-underline-offset:4px}
+#studyLink{font-size:.86rem;margin-top:3px}
+#panelPreview{display:none}
+.first-person:not(.mouse-look,.reading) #panelPreview{display:block;position:absolute;top:calc(var(--head) + 4px);left:50%;transform:translateX(-50%);z-index:4;background:#102438ea;color:#ffe6a3;border:1px solid #ffffff55;text-decoration:none;padding:7px 14px;border-radius:20px;font-size:.85rem;white-space:nowrap}
+@media(max-width:600px){.first-person:not(.mouse-look,.reading) #panelPreview{top:calc(62px + env(safe-area-inset-top));font-size:.8rem}}

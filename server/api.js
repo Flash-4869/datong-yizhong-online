@@ -1,3 +1,4 @@
+import {studio,forgetJob} from './studio.js';
 import {checkSheet} from '../web/worksheet.js';
 // Sites injects its authenticated identity headers. Never enable MODERATOR_EMAIL
 // on an independent host that forwards untrusted client headers as identity.
@@ -224,7 +225,8 @@ async function list(url, db, {owner,admin}) {
   return Response.json({items:results.slice(0,size).map(row => item(row,scope === 'public',scope === 'review')),nextCursor});
 }
 
-async function review(request, db, id) {
+async function review(request, env, id) {
+  const db=env.DB;
   if (!/^application\/json(?:;|$)/i.test(request.headers.get('Content-Type'))) fail(415,'请使用 JSON 提交审核结果。');
   const response = await limited(request,8192);
   const data = await response.json().catch(() => fail(400,'审核信息格式有误。'));
@@ -243,11 +245,13 @@ async function review(request, db, id) {
     WHERE id=? AND (? != 'published' OR allow_public=1) RETURNING *`)
     .bind(status,note,Number(Object.hasOwn(data,'reviewSheet')),sheet,status,id,status).first();
   if (!updated) fail(409,'照片已撤回，或投稿人未授权公开。');
+  if(status==='pending'||status==='rejected')await forgetJob(env,id);
   return Response.json({item:item(updated,false,true)});
 }
 
 async function route(request, env, url, auth) {
   const path = url.pathname, method = request.method;
+  if (path.startsWith('/api/studio/')) return studio(request,env,path.slice(12),auth,{limited,cleanJPEG,digest,objectKey});
   if (path === '/api/session' && method === 'GET') return Response.json({admin:auth.admin});
   if (path === '/api/photos') {
     if (method === 'POST') return upload(request,env,auth.owner);
@@ -258,7 +262,7 @@ async function route(request, env, url, auth) {
   const [,id,action] = m;
   if (action === 'status' && method === 'POST') {
     if (!auth.admin) fail(403,'需要审核权限。');
-    return review(request,env.DB,id);
+    return review(request,env,id);
   }
   const row = await env.DB.prepare('SELECT owner_hash,is_public FROM photos WHERE id=?').bind(id).first();
   const canEdit = row && (auth.admin || auth.owner === row.owner_hash);
@@ -267,6 +271,7 @@ async function route(request, env, url, auth) {
     if (photo) return new Response(photo.body,{headers:{'Content-Type':'image/jpeg','Content-Disposition':'inline; filename="campus.jpg"'}});
   }
   if (method === 'DELETE' && !action && canEdit) {
+    await forgetJob(env,id);
     await env.BUCKET.delete(objectKey(id));
     await env.DB.prepare('DELETE FROM photos WHERE id=?').bind(id).run();
     return Response.json({ok:true});

@@ -1,6 +1,6 @@
 # 大同一中 · 校园影像志
 
-[简约鸟瞰](https://flash-4869.github.io/datong-yizhong-online/) · [实景漫游 · 向阳街南门](https://flash-4869.github.io/datong-yizhong-online/?mode=real&walk=1&start=gate) · [跑道边](https://flash-4869.github.io/datong-yizhong-online/?mode=real&walk=1&start=track) · [照片校模](https://flash-4869.github.io/datong-yizhong-online/?workbench=teaching) · [补拍地图](https://flash-4869.github.io/datong-yizhong-online/?plan) · [浏览全景](https://flash-4869.github.io/datong-yizhong-online/?mode=pano)
+[简约鸟瞰](https://flash-4869.github.io/datong-yizhong-online/) · [实景漫游 · 向阳街南门](https://flash-4869.github.io/datong-yizhong-online/?mode=real&walk=1&start=gate) · [跑道边](https://flash-4869.github.io/datong-yizhong-online/?mode=real&walk=1&start=track) · [Blender 试修对照](https://flash-4869.github.io/datong-yizhong-online/studio.html) · [照片校模](https://flash-4869.github.io/datong-yizhong-online/?workbench=teaching) · [补拍地图](https://flash-4869.github.io/datong-yizhong-online/?plan) · [浏览全景](https://flash-4869.github.io/datong-yizhong-online/?mode=pano)
 
 从空中看向阳街校本部，选一栋楼，走到它的门前。手里有同一角度的老照片？把它和模型并排看，标出当年的窗框、校牌或连廊有哪些不同。
 
@@ -58,6 +58,12 @@
 - [南门内侧](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=gate&v=1.57,0.07,63,-16,1.65,133.7)的横路从门房与树带之间经过，向东到路口左转，再沿校道北行至演运中心西门。图中的红箭头仅表示报到方向，模型未将其画成地面标线。
 
 示意图可核对相对方位和道路走向。步道宽度与弧度、植株排列、座椅和西侧车位线均为近似复原。网页未转载上述现场照片。设施坐标与机位见 `web/landmarks.js`。两种模型、平面图和投稿标点共用 `web/layout.js` 中的绿地与步道轮廓。`web/surfaces.js` 只在载入时剔除旧花坛和座椅，`web/landscape.js` 按新轮廓铺设实景路面。原始 Blender 工程和导出的 GLB 均未修改。
+
+## 主楼横窗试修
+
+在[同机位对照页](https://flash-4869.github.io/datong-yizhong-online/studio.html)左右拖动，点选窗格比较原版和试修版。可[从地面预览试修窗体](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=teaching&panel=study&v=0,0.44,23,-13.15,1.65,103)。这是一项基于历史照片的局部试验，默认校园保留原模型，直至审核人应用修订。
+
+已收录的主楼照片可送交配对的本地 Blender 处理机，自动定位校徽下的窗带、测量分格并在独立工程中渲染前后对照。审核通过后，实景加载经过验证的数字参数。简约版保持不变。见[配置和操作指南](model/README.md)。
 
 ## 一张照片怎样帮助修订模型
 

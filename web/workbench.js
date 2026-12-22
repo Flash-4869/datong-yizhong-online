@@ -86,7 +86,7 @@ const markup=`
       <div class="bench-foot">
         <div id="benchMessage" role="status"></div>
         <div><button id="getReport" class="minor">${glyph('download')}导出报告</button><button id="applySheet" class="primary"></button></div>
-        <p id="benchPrivacy"></p>
+        <p id="benchPrivacy"></p><a id="studyLink" class="to-studio" href="./studio.html">查看主楼横窗的 Blender 试修对比 ↗</a>
       </div>
     </section>
   </div>`;
@@ -194,6 +194,7 @@ export function openBench({place='teaching',image,record,sheet,onApply,review=fa
       setText('recommend',preview?pilots[place]+' · '+views[exampleView[place]][1]:confident?
         pilots[views[candidate.id][0]]+' · '+views[candidate.id][1]:
         rank.length?'没有可靠匹配，请手选相近的模型机位。':'识别模型暂不可用，请手选机位。');
+      hidden('studyLink',!preview||place!=='teaching');
       setText('leftTag',preview?'旧版模型示例':record?'投稿照片':'本机照片');
       setText('applySheet',preview?'用自己的照片':review?'带回审核':fromForm?'附到表单':'带标记投稿');
       hidden('applySheet',!onApply&&!preview);
