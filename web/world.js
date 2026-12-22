@@ -1,7 +1,7 @@
 import {miniature} from './miniature.js?v=11';
 import {inShelter} from './landmarks.js?v=11';
 import {addFacilities,onCourt,occupied} from './facilities.js?v=11';
-import {students} from './students.js?v=11';
+import {students} from './students.js?v=12';
 import {alignSurfaces} from './surfaces.js?v=11';
 import {planting,removePlant,renewedGround} from './layout.js?v=11';
 import {addLandscape} from './landscape.js?v=11';
@@ -14,58 +14,56 @@ async function texture(path){
   t.colorSpace=T.SRGBColorSpace;
   return t;
 }
-async function surroundings(scene,[trees,houses]){
-  const treeTops=[];
-  const levels={tree:.69,broad:.68,poplar:.61,pine:.47,autumn:.68,red:.62,shrub:.62,grass:.45};
-  const actor=new T.Object3D();
-  await Promise.all(Object.entries(levels).map(async ([kind,level])=>{
-    const group=trees.filter(t=>t[0]===kind);
-    await Promise.all([true,false].map(async top=>{
-      const map=await texture('./plants/'+kind+(top?'-top':'')+'.webp');
-      const mat=new T.MeshBasicMaterial({map,side:T.DoubleSide,alphaTest:top?.34:.24,toneMapped:false});
-      const geo=new T.PlaneGeometry();
-      if(top) geo.rotateX(-Math.PI/2);else geo.translate(0,.5,0);
-      const obj=new T.InstancedMesh(geo,mat,group.length*(top?1:2));
-      let i=0;
-      for(const [,x,y,z,w,h] of group){
-        actor.position.set(x,y+(top?level:-.013)*h,z);
-        actor.rotation.y=(x+z)*17.33;
-        actor.scale.set(w,h,w);
-        actor.updateMatrix(); obj.setMatrixAt(i++,actor.matrix);
-        if(!top){
-          actor.rotation.y+=Math.PI*.5;
-          actor.updateMatrix(); obj.setMatrixAt(i++,actor.matrix);
-        }
-      }
-      if(top)treeTops.push(obj);
-      obj.castShadow=kind!=='grass';
-      scene.add(obj);
-    }));
-  }));
+async function surroundings(scene,[trees,houses],lightweight){
+  const {grove}=await import('./grove.js?v=12');
+  const garden=await grove(scene,trees,texture,lightweight);
   // Distant residential facades follow the footprints and heights in the source.
   const canvas=document.createElement('canvas');
-  canvas.width=128; canvas.height=96;
+  canvas.width=512; canvas.height=384;
   const ctx=canvas.getContext('2d');
-  ctx.fillStyle='#d9d6ce'; ctx.fillRect(0,0,128,96);
-  ctx.fillStyle='#b7b2ab'; ctx.fillRect(0,87,128,9);
-  for(let i=0;i<2;i++){
-    const x=8+i*60;
-    ctx.fillStyle='#c1bcb9'; ctx.fillRect(x,12,48,64);
-    ctx.fillStyle='#667885'; ctx.fillRect(x+3,16,42,53);
-    ctx.fillStyle='#9ca3a8';ctx.fillRect(x+5,20,16,45);
-    ctx.fillStyle='#d0cfca';ctx.fillRect(x+22,16,3,53);
+  function panel(c,x,y,w,h){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
+  panel('#bfbdb5',0,0,512,384);
+  for(let j=0;j<4;j++)for(let i=0;i<8;i++){
+    const x=i*64,y=j*96;
+    panel(i%4===1?'#a5a7a2':'#d4cfc3',x,y,64,90);
+    panel('#a09e97',x,y+1,64,5);
+    panel('#777c7e',x+8,y+16,48,57);
+    panel('#ece9db',x+5,y+72,54,4);
+    panel('#918d87',x+6,y+76,54,7);
+    for(let k=0;k<2;k++){
+      const level=(i*11+j*7+k*3)%5;
+      const u=x+13+21*k;
+      panel(['#6d7980','#57676e','#74868c','#a09989','#85959a'][level],u,y+21,19,47);
+      panel('#9ea5a2',u,y+32,19,2);
+      if(level===3)panel('#b5b5ab',u,y+34,10,34);
+      panel('#4e5960',u,y+21,19,5);
+    }
+    if(i%3===0){
+      panel('#767471',x+42,y+58,21,15);
+      panel('#c7c9c6',x+41,y+57,20,12);
+    }
   }
   const wall=new T.CanvasTexture(canvas);
   wall.colorSpace=T.SRGBColorSpace;wall.wrapS=wall.wrapT=T.RepeatWrapping;
-  const walls=new T.MeshLambertMaterial({map:wall});
+  const walls=new T.MeshLambertMaterial({map:wall,vertexColors:true});
+  walls.onBeforeCompile=shader=>{
+    shader.fragmentShader=shader.fragmentShader.replace('#include <fog_fragment>',`
+      #include <fog_fragment>
+      gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,.34*smoothstep(55.,270.,vFogDepth));
+    `);
+  };
   const roof=new T.MeshLambertMaterial({color:0xb2b2b1});
   const sides=[],tops=[];
   houses.forEach(([x,y,z,w,h,l])=>{
     const g=new T.BoxGeometry(w,h,l);
     g.translate(x,y,z);
+    const tint=new T.Color([0xbec4c7,0xd3cfc8,0xaaaaa9,0xcebda8,0xb6b8b6][Math.abs(Math.round(x*13+z))%5]);
+    const colors=new T.BufferAttribute(new Float32Array(24*3),3);
+    g.setAttribute('color',colors);
     const uv=g.attributes.uv;
     for(let i=0;i<24;i++){
-      uv.setXY(i,uv.getX(i)*Math.round((i<8?l:w)/6),uv.getY(i)*Math.round(h/3.15));
+      colors.setXYZ(i,tint.r,tint.g,tint.b);
+      uv.setXY(i,uv.getX(i)*Math.round((i<8?l:w)/3)/8,uv.getY(i)*Math.round(h/3.15)/4);
     }
     const ix=g.index.array;
     const top=g.clone();
@@ -79,7 +77,7 @@ async function surroundings(scene,[trees,houses]){
   const ground=new T.Mesh(new T.PlaneGeometry(3400,3400),new T.MeshLambertMaterial({color:0x9c9d87}));
   ground.rotation.x=-Math.PI/2;ground.position.y=-.44;ground.receiveShadow=true;
   scene.add(ground);
-  return treeTops;
+  return garden;
 }
 async function walkMap(){
   const im=new Image();
@@ -94,12 +92,12 @@ async function walkMap(){
 
 // Keep the original HDR lighting direction at 14:00. Other hours are a visual
 // approximation, with the sunlight entering from the east in the morning.
-function daylight(scene,sky,renderer,lightweight,simple){
+function daylight(scene,sky,renderer,lightweight,simple,syncSun){
   const domeGeometry=new T.SphereGeometry(1400,48,32);
   const uv=domeGeometry.attributes.uv;
   for(let i=0;i<uv.count;i++)uv.setX(i,1-uv.getX(i));
   const dome=new T.Mesh(domeGeometry,new T.MeshBasicMaterial({
-    map:sky,side:T.BackSide,depthWrite:false,fog:false
+    map:sky,side:T.BackSide,depthWrite:false,fog:false,toneMapped:simple
   }));
   dome.renderOrder=1000;
   dome.frustumCulled=false;
@@ -157,10 +155,11 @@ function daylight(scene,sky,renderer,lightweight,simple){
     const elevation=.13+(simple?.81:.40)*Math.max(0,height);
     const distance=400*Math.cos(elevation);
     sun.position.set(-Math.sin(azimuth)*distance,400*Math.sin(elevation),Math.cos(azimuth)*distance);
-    sun.intensity=(simple?1.95:2.62)*sunUp+.85*warm;
-    tint(sun.color,0xffdfbd,0xff863c,warm);
-    hemi.intensity=.25+(simple?1.86:1.06)*day;
-    tint(hemi.color,0x7699ee,0xe5efff,day);
+    syncSun?.(hour,day);
+    sun.intensity=(simple?1.95:3.38)*sunUp+.85*warm;
+    tint(sun.color,simple?0xffdfbd:0xffe4c5,0xff863c,warm);
+    hemi.intensity=simple?.25+1.86*day:.56+.90*day;
+    tint(hemi.color,0x7699ee,simple?0xe5efff:0xc7dcff,day);
     tint(hemi.groundColor,0x70648e,0xf1e4d4,day);
     scene.environmentIntensity=.033+.70*day;
     tint(scene.fog.color,0x182b50,simple?0xe3eee9:0xc7d6e2,day).lerp(new T.Color(0xf7a47b),warm*.70);
@@ -177,16 +176,18 @@ function daylight(scene,sky,renderer,lightweight,simple){
     const haze=T.MathUtils.lerp(groundHaze,simple?.00082:.0006,T.MathUtils.smoothstep(position.y,12,125));
     scene.fog.density=T.MathUtils.lerp(haze,.00032,T.MathUtils.smoothstep(position.y,370,850));
   }
-  return {positionSky,setHour};
+  return {positionSky,setHour,sun};
 }
 
 async function detailed(scene,data,software,lightweight,onProgress){
   const texCache=new Map();
   const glb=new T.GLTFLoader().setMeshoptDecoder(T.MeshoptDecoder);
-  const [gltf,sky,materials,treeTops]=await Promise.all([
+  const {loadFinishes,finishCampus}=await import('./finishes.js?v=12');
+  const [gltf,sky,materials,garden,bake]=await Promise.all([
     glb.loadAsync('./campus.glb?v=3',e=>onProgress(Math.round(80*Math.min(1,e.loaded/(e.total||8540916))))),
     texture('./sky.jpg'),readJSON('./maps.json'),
-    surroundings(scene,data)
+    surroundings(scene,data,lightweight),
+    loadFinishes(lightweight).catch(err=>{console.warn('Using base materials',err);return null})
   ]);
   onProgress(85);
   const pending=[];
@@ -223,8 +224,9 @@ async function detailed(scene,data,software,lightweight,onProgress){
   }
   alignSurfaces(gltf.scene);
   addLandscape(gltf.scene);
+  const syncSun=bake&&finishCampus(gltf.scene,bake,software);
   onProgress(95);
-  return {model:gltf.scene,sky,treeTops};
+  return {model:gltf.scene,sky,garden,syncSun};
 }
 
 function paperSky(){
@@ -251,7 +253,6 @@ export async function makeWorld(canvas){
   const camera=new T.PerspectiveCamera(48,1,.16,1800);
   const [free,data]=await Promise.all([walkMap(),readJSON('./surround.json')]);
   data[0]=data[0].filter(([,x,,z])=>!inShelter(x,z)&&!onCourt(x,z)&&!removePlant(x,z)).concat(planting);
-  const life=students();
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const cache=new Map();
   let current,drawBody,hour=14;
@@ -260,15 +261,19 @@ export async function makeWorld(canvas){
       const scene=new T.Scene(),simple=name==='simple';
       scene.fog=new T.FogExp2(0xc5d0da,.00205);
       const emblem=simple?await texture('./bo-emblem.webp').catch(()=>null):null;
-      const {model,sky,treeTops=[]}=simple?{model:miniature(data,lightweight,emblem),sky:paperSky()}:
+      const {model,sky,garden,syncSun}=simple?{model:miniature(data,lightweight,emblem),sky:paperSky()}:
         await detailed(scene,data,software,lightweight,onProgress);
       if(!simple)drawBody=(await import('./body.js?v=9')).firstPersonBody();
       addFacilities(model,simple);
       scene.add(model);
-      cache.set(name,{scene,model,name,treeTops,...daylight(scene,sky,renderer,lightweight,simple)});
+      const resolution=simple?null:(await import('./regions.js?v=12')).motionResolution(lightweight,software);
+      const life=students(simple?undefined:(await import('./footfall.js?v=12')).footfall());
+      cache.set(name,{scene,model,name,garden,resolution,life,...daylight(scene,sky,renderer,lightweight,simple,syncSun)});
     }
     current=cache.get(name);
-    current.scene.add(life.group);
+    renderer.toneMapping=name==='real'?T.NeutralToneMapping:T.NoToneMapping;
+    renderer.toneMappingExposure=name==='real'?1.14:1;
+    current.scene.add(current.life.group);
     current.setHour(hour);
     renderer.shadowMap.needsUpdate=true;
   }
@@ -300,7 +305,8 @@ export async function makeWorld(canvas){
     if(!w||!h)return;
     const rect=canvas.getBoundingClientRect();
     bounds.x=rect.left;bounds.y=rect.top;bounds.width=rect.width;bounds.height=rect.height;
-    const budget=software?(active?235000:1120000):lightweight?(active?490000:1440000):(active?1090000:2700000);
+    const budget=current.resolution?current.resolution(active,performance.now()):
+      software?(active?235000:1120000):lightweight?(active?490000:1440000):(active?1090000:2700000);
     const ratio=Math.min(devicePixelRatio,1.9,Math.sqrt(budget/(w*h)));
     const width=Math.round(w*ratio),height=Math.round(h*ratio);
     if(lastW!==width||lastH!==height){
@@ -312,10 +318,9 @@ export async function makeWorld(canvas){
     camera.position.set(x+lean*Math.cos(yaw),y+(motion?.up||0),z+lean*Math.sin(yaw));
     camera.rotation.set(pitch,-yaw,motion?.roll||0,'YXZ');
     current.positionSky(camera.position);
-    // The canopy top is only needed looking down. Its horizontal plane can
-    // cut across a trunk or appear suspended above eye level on the ground.
-    for(const top of current.treeTops)top.visible=y>12;
-    life.update(reduced.matches?0:performance.now()/1000,current.name==='real');
+    const time=reduced.matches?0:performance.now()/1000;
+    current.garden?.(camera.position,time);
+    current.life.update(time,current.name==='real',current.sun);
     renderer.render(current.scene,camera);
     if(motion&&current.name==='real')drawBody(renderer,camera,motion,hour);
   }

@@ -129,7 +129,7 @@ const cards=[],pins=[];
 function setLook(){
   const previews=engine==='pano'||look==='real'?'thumb':'simple';
   for(const b of $('looks').children)b.setAttribute('aria-pressed',String(b.id===look));
-  const suffix='.jpg?v=11';
+  const suffix=previews==='simple'?'.jpg?v=11':'.jpg?v=12';
   cards.forEach((card,i)=>card.firstChild.src='./'+previews+'/'+stages[i]+suffix);
   if(infoOpen)showSummary(sites[index],cards[index].firstChild.src);
 }
@@ -887,7 +887,7 @@ async function enableWorld(restore=false){
   $('progress').lastChild.textContent='正在加载校园';
   try{
     if(!world){
-      const {makeWorld}=await import('./world.js?v=11');
+      const {makeWorld}=await import('./world.js?v=12');
       world=await makeWorld(canvas);
     }
     try{
