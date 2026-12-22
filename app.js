@@ -845,7 +845,10 @@ $('share').onclick=async()=>{
     const {yaw,pitch,fov,x,y,z}=pose;
     link.searchParams.set('v',[yaw,pitch,fov,x,y,z].map(v=>+v.toFixed(4)).join(','));
     if(engine==='pano')link.searchParams.set('mode','pano');
-    else if(look==='real')link.searchParams.set('mode','real');
+    else if(look==='real'){
+      link.searchParams.set('mode','real');
+      if(['study','base'].includes(args.get('panel')))link.searchParams.set('panel',args.get('panel'));
+    }
   }
   link.searchParams.set('hour',hour);
   const text=link.href;
@@ -913,7 +916,7 @@ async function enableWorld(restore=false){
   $('progress').lastChild.textContent='正在加载校园';
   try{
     if(!world){
-      const {makeWorld}=await import('./world.js?v=12');
+      const {makeWorld}=await import('./world.js?v=14');
       world=await makeWorld(canvas);
     }
     try{

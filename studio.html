@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#122d34">
+  <title>主楼横窗 · Blender 修模对照 | 大同一中</title>
+  <link rel="icon" href="./mark.svg">
+  <link rel="stylesheet" href="./studio.css?v=14">
+</head>
+<body>
+  <header><div class="page">
+    <a id="brand" href="./"><img src="./mark.svg" alt=""><b>大同一中</b><span>校园影像志</span></a>
+    <nav><a href="./?workbench=teaching">照片校模</a><a id="return" href="./">返回校园 ↗</a></nav>
+  </div></header>
+  <main class="page">
+    <section id="jobs" hidden>
+      <div class="toolbar"><h2>Blender 修模任务</h2><span id="connection">正在连接…</span><button id="reload">刷新</button><button id="pair">配对处理机</button><button id="revoke">断开</button></div>
+      <div class="toolbar"><select id="job" aria-label="选择任务"></select><span id="status"></span><a href="./?review">去照片审核 ↗</a></div>
+      <p id="notice" role="status"></p>
+      <div class="toolbar" id="decisions">
+        <button id="source">核对投稿原图</button>
+        <button id="discard">删除任务</button>
+        <button id="publish" class="solid">审核并应用到实景</button>
+        <button id="retract">恢复原模型</button>
+      </div>
+    </section>
+    <section id="report">
+      <div class="intro">
+        <div><div class="eyebrow"><i></i> 向阳街校本部　/　主教学楼　/　南立面</div>
+          <h1>校徽下的横窗</h1>
+          <p>拖动分界线，核对横框和底排深色窗格的位置。两幅图由 Blender 在同一机位渲染。</p>
+        </div>
+        <a id="visit" class="solid" href="./?mode=real&amp;start=teaching&amp;panel=study&amp;v=0,0.44,23,-13.15,1.65,103"><svg viewBox="0 0 24 24"><path d="m12 3 9 5v9l-9 5-9-5V8zM3 8l9 5 9-5m-9 5v9"/></svg> 在校园中预览 <span>↗</span></a>
+      </div>
+      <div class="viewer">
+        <div class="compare">
+          <div class="toolbar">
+            <div class="tabs" role="group" aria-label="对照方式">
+              <button data-view="0">原模型</button><button data-view="50" aria-pressed="true">滑动对照</button><button data-view="100">试修版</button>
+            </div>
+            <button id="zoom" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.7"/><path d="m15 15 6 6M10 7v6m-3-3h6"/></svg><span>放大细节</span></button>
+          </div>
+          <div id="stage">
+            <img id="old" alt="修订前的主教学楼横窗" draggable="false">
+            <div id="updated"><img id="new" alt="按照片测量结果制作的试修版横窗" draggable="false"></div>
+            <span id="oldTag" class="tag">原模型</span><span id="newTag" class="tag">试修版</span>
+            <div id="split"><span>‹　›</span></div>
+            <input type="range" id="slider" min="0" max="100" step=".1" value="50" aria-label="试修版占比">
+            <span id="loading" role="status">载入同机位渲染图…</span>
+          </div>
+          <div class="caption"><span>主楼正面 · 固定机位</span><a id="base" href="./?mode=real&amp;start=teaching&amp;panel=base&amp;v=0,0.44,23,-13.15,1.65,103">走近原模型 ↗</a></div>
+        </div>
+        <aside>
+          <div class="panelTitle"><h2>试修清单</h2><strong id="badge">仅供预览</strong></div>
+          <div class="numbers"><div>竖向分格<b id="cols"></b></div><div>内部横框<b id="rows"></b></div><div>深色窗格<b id="count"></b></div></div>
+          <h3>下沿窗格位置</h3>
+          <p>按面对主楼时从左至右的顺序编号。</p>
+          <div class="gridlabel">原模型 <strong id="oldList"></strong></div>
+          <div class="grid" id="oldGrid"></div>
+          <div class="gridlabel">试修版 <strong id="newList"></strong></div>
+          <div class="grid" id="newGrid"></div>
+          <p id="selection" aria-live="polite">点选上方任一列，查看这一列的变化。</p>
+          <div class="caution"><b>仍需核实</b><p>深色可能来自百叶、室内遮挡或反光。试修保留原窗洞尺寸，未据此判断窗扇用途和进深。</p></div>
+        </aside>
+      </div>
+      <section class="trace">
+        <div><h2>从照片到模型</h2><p id="provenance"></p></div>
+        <div><h3>01　定位横窗</h3><p id="area"></p></div>
+        <div><h3>02　生成试修件</h3><p id="pattern"></p></div>
+        <div><h3>03　核对后再应用</h3><p id="explain">样例独立于正式校园。新投稿须经审核，只有获准的窗格参数会进入实景。</p></div>
+      </section>
+      <div id="evidence">
+        <a href="https://www.sohu.com/a/409581273_820376" target="_blank" rel="noreferrer">实拍出处 · 新大同，2020 年 7 月 ↗</a>
+        <a href="./studio/panel.glb" download="Datong-Teaching-Panel.glb">下载试修窗体 GLB ↓</a>
+        <a href="./?workbench=teaching">用自己的照片校模 ↗</a>
+      </div>
+    </section>
+    <footer><span>大同一中 · 非官方三维复原</span><a href="https://github.com/Flash-4869/datong-yizhong-online/blob/main/model/README.md">建模流程 ↗</a></footer>
+  </main>
+  <dialog id="pairing">
+    <h2>连接本地 Blender</h2>
+    <p>在项目根目录启动下方处理程序。它只会领取你送交的主楼照片。配对码有效期为 24 小时，重新配对会让旧码失效。</p>
+    <code>python3 model/studio.py --worker --out ~/dt-review</code>
+    <p>将配对码粘贴到终端提示处，不要发送给他人。</p>
+    <input id="secret" readonly aria-label="临时配对码">
+    <div class="toolbar"><button id="copy">复制配对码</button><a href="https://github.com/Flash-4869/datong-yizhong-online/blob/main/model/README.md" target="_blank" rel="noreferrer">安装说明 ↗</a><button class="solid" id="done">关闭</button></div>
+  </dialog>
+  <dialog id="original"><div class="toolbar"><h2>投稿原图 · 仅供复核</h2><button id="dismiss">关闭</button></div><img id="reference" alt="审核照片"></dialog>
+  <script type="module" src="./studio.js?v=14"></script>
+</body>
+</html>

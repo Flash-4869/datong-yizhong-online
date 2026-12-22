@@ -180,6 +180,10 @@ function daylight(scene,sky,renderer,lightweight,simple,syncSun){
 }
 
 async function detailed(scene,data,software,lightweight,onProgress){
+  const update=import('./patch.js?v=14').then(m=>m.component(location.search)).catch(e=>{
+    console.warn('Using existing entrance',e);
+    return null;
+  });
   const texCache=new Map();
   const glb=new T.GLTFLoader().setMeshoptDecoder(T.MeshoptDecoder);
   const {loadFinishes,finishCampus}=await import('./finishes.js?v=12');
@@ -225,6 +229,21 @@ async function detailed(scene,data,software,lightweight,onProgress){
   alignSurfaces(gltf.scene);
   addLandscape(gltf.scene);
   const syncSun=bake&&finishCampus(gltf.scene,bake,software);
+  // Attach after the vertex bake so existing meshes retain their original UVs
+  // and baked occlusion. The review piece is completely reversible.
+  const addition=await update;
+  if(addition){
+    addition.traverse(o=>{if(o.isMesh)o.receiveShadow=true});
+    gltf.scene.add(addition);
+  }
+  const bar=document.getElementById('panelPreview');
+  if(bar&&['study','base','job'].includes(new URLSearchParams(location.search).get('panel'))){
+    const mode=new URLSearchParams(location.search).get('panel');
+    const key=new URLSearchParams(location.search).get('job');
+    bar.textContent=(mode==='base'?'原模型':addition?'试修预览':'试修加载失败，显示原模型')+' · 返回对照 ↗';
+    bar.href='./studio.html'+(mode==='job'?'?queue='+encodeURIComponent(key):'');
+    bar.hidden=false;
+  }
   onProgress(95);
   return {model:gltf.scene,sky,garden,syncSun};
 }
