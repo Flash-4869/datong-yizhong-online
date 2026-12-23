@@ -1,6 +1,7 @@
+import {weatherControls} from './weather.js?v=17';
 import {glyph} from './icons.js';
 import {loadPanorama} from './panorama.js';
-import {phone,setupPhone,setExpanded,showSummary} from './phone.js?v=10';
+import {phone,setupPhone,setExpanded,showSummary} from './phone.js?v=17';
 import {aerialStop,streetStop,firstPersonPose} from './ground.js?v=13';
 import {Walker,eyeHeight} from './walk.js?v=9';
 
@@ -36,6 +37,10 @@ Object.assign(icon,{
   list:'<path d="M9 6h12M9 12h12M9 18h12M3 6h1m-1 6h1m-1 6h1"/>',
   next:'<path d="m9 5 7 7-7 7"/>',prev:'<path d="m15 5-7 7 7 7"/>',down:'<path d="m6 9 6 6 6-6"/>',
   focus:'<path d="M9 4H4v5m11-5h5v5M9 20H4v-5m11 5h5v-5"/><circle cx="12" cy="12" r="4"/>',
+  cloud:'<path d="M6 18a4 4 0 0 1-.5-8A6.25 6.25 0 0 1 18 9a4.5 4.5 0 0 1 0 9Z"/>',
+  fog:'<path d="M3 7h14m-9 5h13M3 17h13"/>',
+  rain:'<path d="M5 14a3.5 3.5 0 0 1 1-7A5.8 5.8 0 0 1 17 7a3.6 3.6 0 0 1 2 7M9 14l-2 5m7-5-3 7m7-4-1 3"/>',
+  snow:'<path d="M12 2v20M3 7l18 10M3 17 21 7m-12-3 3 3 3-3M9 20l3-3 3 3M3 10l4-1-1-4m12 14-1-4 4-1M3 14l4 1-1 4M18 5l-1 4 4 1"/>',
   sun:'<circle cx="12" cy="12" r="4"/><path d="M2 12h2m16 0h2M12 2v2m0 16v2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',
   vista:'<rect x="2" y="4" width="20" height="16" rx="3"/><circle cx="8" cy="9" r="1.5"/><path d="m3 18 5-5 3 3 5-7 6 8"/>',
   night:'<path d="M21 13A9.2 9.2 0 1 1 11 3a8 8 0 0 0 10 10Z"/>',
@@ -61,7 +66,7 @@ let mode=args.has('walk')?'walk':'orbit',pose,flight,zone='总览',pinOn=true,fr
 if(args.get('zone')==='facilities'||sites[index].zone==='设施')zone='设施';
 let tourOrigin,idleTimer,changing=false;
 let look=args.get('mode')==='real'?'real':'simple';
-let touring=false,playing=false,elapsed=0,infoOpen=index!==8,hour=14;
+let touring=false,playing=false,elapsed=0,infoOpen=index!==8;
 const touches=new Map(),keys=new Set();
 let joystick=null,axes=[0,0],pinch=null;
 const walker=new Walker();
@@ -814,21 +819,15 @@ document.addEventListener('visibilitychange',()=>{
   if(document.hidden){resetInput();if(playing)togglePlay()}
   if(!document.hidden)draw();
 });
-function setTime(t){
-  hour=clamp(t,0,24);$('hour').value=hour;
-  const text=String(Math.floor(hour)).padStart(2,'0')+':'+String(Math.round((hour%1)*60)).padStart(2,'0');
-  label('timeToggle',svg(hour>=19||hour<6?'night':'sun')+text);
-  $('timeToggle').setAttribute('aria-label','调节光影 '+text);
-  for(const b of document.querySelectorAll('[data-hour]'))b.setAttribute('aria-pressed',String(+b.dataset.hour===hour));
-  world?.setHour(hour);draw();
-}
+const weather=weatherControls(args,svg,state=>{
+  world?.setClimate(state);
+  if(engine==='3d')draw();
+});
 act('timeToggle',()=>{
   if(small())directory(false);
   $('times').hidden=!$('times').hidden;
   if(phone.matches&&!$('times').hidden)$('times').scrollIntoView({block:'nearest'});
 });
-$('hour').oninput=e=>setTime(+e.target.value);
-for(const b of document.querySelectorAll('[data-hour]'))b.onclick=()=>setTime(+b.dataset.hour);
 $('sound').onclick=async()=>{
   if(ambience.paused){
     if(touring)ambience.currentTime=elapsed%60;
@@ -850,7 +849,7 @@ $('share').onclick=async()=>{
       if(['study','base'].includes(args.get('panel')))link.searchParams.set('panel',args.get('panel'));
     }
   }
-  link.searchParams.set('hour',hour);
+  weather.share(link.searchParams);
   const text=link.href;
   try{
     await navigator.clipboard.writeText(text);
@@ -916,7 +915,7 @@ async function enableWorld(restore=false){
   $('progress').lastChild.textContent='正在加载校园';
   try{
     if(!world){
-      const {makeWorld}=await import('./world.js?v=14');
+      const {makeWorld}=await import('./world.js?v=17');
       world=await makeWorld(canvas);
     }
     try{
@@ -935,7 +934,7 @@ async function enableWorld(restore=false){
     if(mode==='walk')index=groundStop(index);
     pose=mode==='walk'?ground(index):focus(index);
     if(mode==='walk'){infoOpen=false;directory(false)}
-    setTime(restore&&args.has('hour')&&Number.isFinite(+args.get('hour'))?+args.get('hour'):hour);
+    weather.render();
     if(saved)visit(index,saved);
     display();paint();show(canvas);pano?.dispose();pano=null;
   }catch(error){
@@ -965,7 +964,7 @@ window.campus={
 setupPhone(()=>{
   showMap(false);directory(!small());display();
 });
-freeze(true);directory(!small()||args.get('zone')==='facilities');display();setTime(14);
+freeze(true);directory(!small()||args.get('zone')==='facilities');display();
 try{
   tour=await (await fetch('./tour.json')).json();
   if(args.get('mode')==='pano')enablePanorama(true);

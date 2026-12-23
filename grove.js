@@ -21,17 +21,17 @@ function sprayGeometry(top){
   return g;
 }
 
-function foliage(map,top,time){
+function foliage(map,top,time,wind){
   const m=new T.MeshLambertMaterial({map,side:T.DoubleSide,alphaTest:top?.33:.26,toneMapped:false});
   m.customProgramCacheKey=()=>top?'crown':'spray';
   m.onBeforeCompile=shader=>{
-    shader.uniforms.gardenTime=time;
-    shader.vertexShader='uniform float gardenTime;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+    shader.uniforms.gardenTime=time;shader.uniforms.gardenWind=wind;
+    shader.vertexShader='uniform float gardenTime; uniform vec2 gardenWind;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
       #include <begin_vertex>
       vec3 base=instanceMatrix[3].xyz;
       float phase=base.x*.46+base.z*.55;
       float breeze=sin(1.47*gardenTime+phase)+.34*sin(2.6*gardenTime-phase*1.7);
-      transformed.x+=${top?'.008':'.005*uv.y*uv.y'}*breeze*(.77+.23*uv.x);
+      transformed.xz+=gardenWind*${top?'.008':'.005*uv.y*uv.y'}*breeze*(.77+.23*uv.x);
     `);
     shader.fragmentShader=shader.fragmentShader
       .replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nnormal*=faceDirection;')
@@ -43,7 +43,7 @@ function foliage(map,top,time){
 }
 
 export async function grove(scene,trees,texture,lightweight){
-  const time={value:0},actor=new T.Object3D(),wood=[],blades=[];
+  const time={value:0},wind={value:new T.Vector2()},actor=new T.Object3D(),wood=[],blades=[];
   const planes=[sprayGeometry(false),sprayGeometry(true)];
   const kinds=Object.keys(height);
   const textures=await Promise.all(kinds.map(kind=>Promise.all(
@@ -118,7 +118,7 @@ export async function grove(scene,trees,texture,lightweight){
     }
     for(const [idx,list] of [faces,tops,clusters].entries()){
       if(!list.length)continue;
-      const mesh=new T.InstancedMesh(idx===2?sprays:planes[idx],foliage(textures[k][idx%2],idx===1,time),list.length);
+      const mesh=new T.InstancedMesh(idx===2?sprays:planes[idx],foliage(textures[k][idx%2],idx===1,time,wind),list.length);
       list.forEach(([matrix,r,g,b],i)=>{
         mesh.setMatrixAt(i,matrix);
         mesh.setColorAt(i,color.setRGB(r,g,b));
@@ -144,7 +144,8 @@ export async function grove(scene,trees,texture,lightweight){
   tufts.receiveShadow=true;
   scene.add(tufts);
   const update=shoots(scene,trees,lightweight);
-  return (camera,seconds)=>{
+  return (camera,seconds,sky)=>{
+    wind.value.set(.4+.63*sky.dx,.63*sky.dz).clampLength(0,5);
     time.value=seconds;
     update(camera);
     for(const top of aerial)top.visible=camera.y>12;

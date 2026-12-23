@@ -81,7 +81,7 @@ export function setupPhone(onChange){
     menu.scrollTop=0;
   };
   menu.addEventListener('click',e=>{
-    if(e.target===menu||e.target.closest('button:not(#timeToggle):not([data-hour])'))menu.close();
+    if(e.target===menu||(!e.target.closest('#times')&&e.target.closest('button:not(#timeToggle)')))menu.close();
   },true);
   $('directoryShade').onclick=()=>$('fold').click();
   $('expandInfo').onclick=()=>setExpanded(!$('info').classList.contains('expanded'));

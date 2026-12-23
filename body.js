@@ -241,12 +241,12 @@ export function firstPersonBody(){
   });
   const coat=mesh(scene,profile([[0,.191,.134],[.058,.198,.144],[.19,.216,.15],[.40,.221,.171]],
     (u,v,i)=>Math.abs(v)>.99&&u<.01?white:i===0?ink:navy,48).rotateX(PI/2));
-  return function draw(renderer,view,m,hour){
-    const yaw=-view.rotation.y;
-    const angle=(hour-12)*PI/12,day=smoothstep(cos(angle),-.35,.25);
-    fill.intensity=.75+1.18*day;
-    sun.intensity=.36+1.36*day;
-    sun.position.set(-sin(angle-yaw),.8,cos(angle-yaw));
+  return function draw(renderer,view,m,{hour,sun:solar},key){
+    const day=smoothstep(solar.elevation,-8,7);
+    fill.intensity=.58+1.35*day;
+    sun.intensity=.18+.5*key.intensity;
+    sun.color.copy(key.color);
+    sun.position.copy(key.position).applyAxisAngle(up,-view.rotation.y);
     camera.aspect=view.aspect;
     camera.fov=clamp(view.fov,58,96);
     camera.rotation.set(view.rotation.x,0,m.roll,'YXZ');

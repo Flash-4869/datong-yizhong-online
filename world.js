@@ -15,7 +15,7 @@ async function texture(path){
   return t;
 }
 async function surroundings(scene,[trees,houses],lightweight){
-  const {grove}=await import('./grove.js?v=12');
+  const {grove}=await import('./grove.js?v=17');
   const garden=await grove(scene,trees,texture,lightweight);
   // Distant residential facades follow the footprints and heights in the source.
   const canvas=document.createElement('canvas');
@@ -90,22 +90,18 @@ async function walkMap(){
     (inShelter(x,z)||onCourt(x,z)||renewedGround(x,z)||pixels[4*(Math.floor(x*4+800)+1600*Math.floor(z*4+800))]===0);
 }
 
-// Keep the original HDR lighting direction at 14:00. Other hours are a visual
-// approximation, with the sunlight entering from the east in the morning.
-function daylight(scene,sky,renderer,lightweight,simple,syncSun){
-  const domeGeometry=new T.SphereGeometry(1400,48,32);
-  const uv=domeGeometry.attributes.uv;
-  for(let i=0;i<uv.count;i++)uv.setX(i,1-uv.getX(i));
-  const dome=new T.Mesh(domeGeometry,new T.MeshBasicMaterial({
-    map:sky,side:T.BackSide,depthWrite:false,fog:false,toneMapped:simple
-  }));
-  dome.renderOrder=1000;
-  dome.frustumCulled=false;
-  scene.add(dome);
-  // A separate texture wrapper shares the sky pixels without changing the
-  // ordinary UV mapping on the dome. Render the reflections once.
-  if(!simple&&renderer.shadowMap.enabled){
-    scene.environment=sky.clone();
+function daylight(scene,sky,renderer,lightweight,simple,syncSun,air){
+  let dome;
+  if(simple){
+    dome=new T.Mesh(new T.SphereGeometry(1400,48,32),new T.MeshBasicMaterial({
+      map:sky,side:T.BackSide,depthWrite:false,fog:false
+    }));
+    dome.renderOrder=1000;dome.frustumCulled=false;
+    scene.add(dome);
+  }
+  // The photographic panorama is only used for indirect light.
+  if(!simple&&sky){
+    scene.environment=sky;
     scene.environment.mapping=T.EquirectangularReflectionMapping;
   }
   const sun=new T.DirectionalLight();
@@ -140,43 +136,43 @@ function daylight(scene,sky,renderer,lightweight,simple,syncSun){
     }
   });
   const tint=(color,first,second,k)=>color.setHex(first).lerp(new T.Color(second),k);
-  let previous,groundHaze;
-  function setHour(value){
-    const hour=T.MathUtils.clamp(Number(value),0,24);
-    if(!Number.isFinite(hour)||previous===hour)return;
-    previous=hour;
-    const phase=(hour-12)*Math.PI/12;
-    const height=Math.cos(phase);
-    const day=T.MathUtils.smoothstep(height,-.36,.28);
-    const sunUp=T.MathUtils.smoothstep(height,-.045,.56);
-    const warm=T.MathUtils.smoothstep(height,-.31,.04)*(1-T.MathUtils.smoothstep(height,.04,.61));
-    const lamps=1-T.MathUtils.smoothstep(height,-.23,.17);
-    const azimuth=phase+.332*Math.sin(phase*2);
-    const elevation=.13+(simple?.81:.40)*Math.max(0,height);
-    const distance=400*Math.cos(elevation);
-    sun.position.set(-Math.sin(azimuth)*distance,400*Math.sin(elevation),Math.cos(azimuth)*distance);
-    syncSun?.(hour,day);
-    sun.intensity=(simple?1.95:3.38)*sunUp+.85*warm;
-    tint(sun.color,simple?0xffdfbd:0xffe4c5,0xff863c,warm);
-    hemi.intensity=simple?.25+1.86*day:.56+.90*day;
-    tint(hemi.color,0x7699ee,simple?0xe5efff:0xc7dcff,day);
+  let groundHaze;
+  const smooth=T.MathUtils.smoothstep;
+  function setClimate({hour,sun:position,sky:conditions}){
+    const {elevation,east,up,south}=position;
+    const {clouds,rain,snow,fog}=conditions;
+    const day=smooth(elevation,-8,7);
+    const overcast=smooth(clouds,.13,1);
+    const direct=(1-.92*overcast)*(fog?.25:1);
+    const sunUp=smooth(elevation,-.833,19);
+    const warm=smooth(elevation,-7,0)*(1-smooth(elevation,1,19))*(1-.82*overcast);
+    const lamps=1-smooth(elevation,-4,6);
+    sun.position.set(east,up,south).multiplyScalar(400);
+    sun.intensity=((simple?1.95:3.54)*sunUp+.72*warm*smooth(elevation,-.833,1.5))*direct;
+    tint(sun.color,simple?0xffdfbd:0xffe8cf,0xff8338,warm);
+    hemi.intensity=(simple?.32+1.8*day:.47+1.02*day)+overcast*day*(simple?.25:.43);
+    tint(hemi.color,0x7699ee,simple?0xe5efff:0xc7dcff,day).lerp(new T.Color(0xffcfb1),warm*.40);
     tint(hemi.groundColor,0x70648e,0xf1e4d4,day);
-    scene.environmentIntensity=.033+.70*day;
-    tint(scene.fog.color,0x182b50,simple?0xe3eee9:0xc7d6e2,day).lerp(new T.Color(0xf7a47b),warm*.70);
-    groundHaze=(simple?.00295:.00164)+.00063*(1-day);
-    dome.rotation.y=.815-azimuth;
-    tint(dome.material.color,0x253d65,0xffffff,day).lerp(new T.Color(0xffae84),warm*.89);
+    scene.environmentIntensity=.035+day*(.68-.22*overcast);
+    tint(scene.fog.color,0x1d3053,simple?0xe3eee9:0xbdcfdf,day)
+      .lerp(new T.Color(0xffae84),warm*.79)
+      .lerp(new T.Color(0x91a1ae),day*overcast*.67);
+    groundHaze=(simple?.00295:.0015)+.00065*(1-day)+.00095*clouds+.0037*rain+.0051*snow+(fog?.018:0);
+    if(dome)tint(dome.material.color,0x314869,0xffffff,day).lerp(new T.Color(0xffb486),warm*.87)
+      .multiplyScalar(1-.27*overcast);
     for(const [m,power,base] of lit)m.emissiveIntensity=base+power*lamps;
     for(const m of leaves)tint(m.color,0x41527d,0xffffff,day).lerp(new T.Color(0xffbd97),warm*.75);
-    renderer.shadowMap.needsUpdate=sun.intensity>0;
+    air?.update(position,conditions,day,warm);
+    syncSun?.(hour,day,conditions,lamps);
+    renderer.shadowMap.needsUpdate=true;
   }
-  setHour(14);
-  function positionSky(position){
-    dome.position.copy(position);
-    const haze=T.MathUtils.lerp(groundHaze,simple?.00082:.0006,T.MathUtils.smoothstep(position.y,12,125));
-    scene.fog.density=T.MathUtils.lerp(haze,.00032,T.MathUtils.smoothstep(position.y,370,850));
+  function positionSky(position,time){
+    if(dome)dome.position.copy(position);
+    air?.move(position,time);
+    const haze=T.MathUtils.lerp(groundHaze,simple?.00082:.0006,smooth(position.y,12,125));
+    scene.fog.density=T.MathUtils.lerp(haze,.00032,smooth(position.y,370,850));
   }
-  return {positionSky,setHour,sun};
+  return {positionSky,setClimate,sun};
 }
 
 async function detailed(scene,data,software,lightweight,onProgress){
@@ -186,10 +182,10 @@ async function detailed(scene,data,software,lightweight,onProgress){
   });
   const texCache=new Map();
   const glb=new T.GLTFLoader().setMeshoptDecoder(T.MeshoptDecoder);
-  const {loadFinishes,finishCampus}=await import('./finishes.js?v=12');
+  const {loadFinishes,finishCampus}=await import('./finishes.js?v=17');
   const [gltf,sky,materials,garden,bake]=await Promise.all([
     glb.loadAsync('./campus.glb?v=3',e=>onProgress(Math.round(80*Math.min(1,e.loaded/(e.total||8540916))))),
-    texture('./sky.jpg'),readJSON('./maps.json'),
+    software?null:texture('./sky.jpg'),readJSON('./maps.json'),
     surroundings(scene,data,lightweight),
     loadFinishes(lightweight).catch(err=>{console.warn('Using base materials',err);return null})
   ]);
@@ -228,7 +224,13 @@ async function detailed(scene,data,software,lightweight,onProgress){
   }
   alignSurfaces(gltf.scene);
   addLandscape(gltf.scene);
-  const syncSun=bake&&finishCampus(gltf.scene,bake,software);
+  const finish=bake&&finishCampus(gltf.scene,bake);
+  const {addArchitecture}=await import('./architecture.js?v=17');
+  const lights=addArchitecture(gltf.scene);
+  function syncSun(hour,day,sky,lamps){
+    finish?.(hour,day,sky);
+    lights(lamps);
+  }
   // Attach after the vertex bake so existing meshes retain their original UVs
   // and baked occlusion. The review piece is completely reversible.
   const addition=await update;
@@ -274,7 +276,7 @@ export async function makeWorld(canvas){
   data[0]=data[0].filter(([,x,,z])=>!inShelter(x,z)&&!onCourt(x,z)&&!removePlant(x,z)).concat(planting);
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const cache=new Map();
-  let current,drawBody,hour=14;
+  let current,drawBody,climate;
   async function select(name,onProgress){
     if(!cache.has(name)){
       const scene=new T.Scene(),simple=name==='simple';
@@ -282,21 +284,23 @@ export async function makeWorld(canvas){
       const emblem=simple?await texture('./bo-emblem.webp').catch(()=>null):null;
       const {model,sky,garden,syncSun}=simple?{model:miniature(data,lightweight,emblem),sky:paperSky()}:
         await detailed(scene,data,software,lightweight,onProgress);
-      if(!simple)drawBody=(await import('./body.js?v=9')).firstPersonBody();
+      if(!simple)drawBody=(await import('./body.js?v=17')).firstPersonBody();
       addFacilities(model,simple);
       scene.add(model);
       const resolution=simple?null:(await import('./regions.js?v=12')).motionResolution(lightweight,software);
       const life=students(simple?undefined:(await import('./footfall.js?v=12')).footfall());
-      cache.set(name,{scene,model,name,garden,resolution,life,...daylight(scene,sky,renderer,lightweight,simple,syncSun)});
+      const air=simple?null:(await import('./atmosphere.js?v=17')).atmosphere(scene);
+      cache.set(name,{scene,model,name,garden,resolution,life,...daylight(scene,sky,renderer,lightweight,simple,syncSun,air)});
     }
     current=cache.get(name);
+    renderer.shadowMap.enabled=!software||name==='real';
     renderer.toneMapping=name==='real'?T.NeutralToneMapping:T.NoToneMapping;
     renderer.toneMappingExposure=name==='real'?1.14:1;
     current.scene.add(current.life.group);
-    current.setHour(hour);
+    if(climate)current.setClimate(climate);
     renderer.shadowMap.needsUpdate=true;
   }
-  function setHour(value){hour=value;current?.setHour(hour)}
+  function setClimate(state){climate=state;current?.setClimate(state)}
   let lastW=0,lastH=0;
   const bounds={x:0,y:0,width:0,height:0};
   const caster=new T.Raycaster(),mouse=new T.Vector2(),ndc=new T.Vector3();
@@ -336,17 +340,17 @@ export async function makeWorld(canvas){
     const lean=motion?.lean||0;
     camera.position.set(x+lean*Math.cos(yaw),y+(motion?.up||0),z+lean*Math.sin(yaw));
     camera.rotation.set(pitch,-yaw,motion?.roll||0,'YXZ');
-    current.positionSky(camera.position);
     const time=reduced.matches?0:performance.now()/1000;
-    current.garden?.(camera.position,time);
+    current.positionSky(camera.position,time);
+    current.garden?.(camera.position,time,climate.sky);
     current.life.update(time,current.name==='real',current.sun);
     renderer.render(current.scene,camera);
-    if(motion&&current.name==='real')drawBody(renderer,camera,motion,hour);
+    if(motion&&current.name==='real')drawBody(renderer,camera,motion,climate,current.sun);
   }
   function animationDelay(y){
     if(reduced.matches||y>115)return 0;
     if(software)return current.name==='real'?650:135;
     return y>40?100:lightweight?50:33;
   }
-  return {draw,free,setHour,hit,project,select,animationDelay};
+  return {draw,free,setClimate,hit,project,select,animationDelay};
 }

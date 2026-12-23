@@ -87,10 +87,25 @@ dialog::backdrop{background:#07141c80;backdrop-filter:blur(6px)}
 .toolgroup button,#timeToggle{width:40px;height:40px;border-radius:50%}
 .toolgroup [aria-pressed=true]{background:#ffdd94;color:#132d3b}
 #timeToggle{width:auto;padding:0 15px;height:44px;border-radius:24px;gap:8px;font-size:.92rem;font-weight:600;font-variant-numeric:tabular-nums}
-#times{position:absolute;top:0;right:110px;width:226px;padding:17px;font-size:.86rem}
-#times input{width:100%;display:block;margin:17px 0;accent-color:#24716c}
-#times button{padding:6px;border-radius:8px}
-#times button[aria-pressed=true]{background:#ffe0a1}
+#timeToggle small{font-size:.84em;color:#32645f;font-weight:600}
+#times{position:absolute;width:312px;max-height:calc(100dvh - 177px);overflow:auto;padding:15px;font-size:.86rem;font-variant-numeric:tabular-nums}
+#times input{width:100%;display:block;margin:14px 0 12px;accent-color:#24716c;cursor:pointer}
+#times button{padding:6px;border-radius:9px;font-weight:550}
+#times .weatherTitle strong{font:700 1.03rem var(--serif)}
+#times #follow{width:auto;font-size:12px;padding:6px 10px;background:#dfeae6;color:#165953}
+#times #follow[aria-pressed=true]{background:#175550;color:#fff}
+#forecast{background:linear-gradient(166deg,#2b526b,#758fa0 80%,#b0a28e);padding:11px 12px 8px;border-radius:13px;color:white;margin-top:10px;font-size:12px}
+#forecast[data-light=night]{background:linear-gradient(160deg,#11273f,#3c5171)}
+#forecast[data-light=gold]{background:linear-gradient(155deg,#3c4865,#975f57 90%,#e9aa73)}
+#forecast strong{font-size:1.02rem}
+#forecast svg{width:100%;height:auto;display:block;margin:4px 0 1px;color:#fff4da;stroke-width:1.3}
+#forecast #sunPoint{fill:#ffdf91;stroke:#fff3c4;filter:drop-shadow(0 0 5px #ffc969)}
+#times .presets{gap:5px;margin-top:6px}
+#times .presets button{background:#173f4e0d;flex:1;white-space:nowrap}
+#times .source{color:#50676c;font-size:11px;gap:5px;margin-top:11px}
+#times .source a{color:inherit}
+#times #retryWeather{width:auto;padding:1px 6px;height:auto;font-size:12px;background:#dde9e6;color:#0d5752}
+#times .presets button[aria-pressed=true]{background:#ffe0a1}
 #pins{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .pin{pointer-events:auto;position:absolute;left:0;top:0;white-space:nowrap;font-size:.83rem;letter-spacing:.05em;font-weight:600;border:1px solid #ffffffa6;color:#fff;background:#132d3fec;border-radius:18px;box-shadow:0 3px 10px #0f1a3255;height:31px;padding:0 13px;gap:6px;will-change:transform}
 .pin:before{content:"";position:absolute;bottom:-18px;width:1px;height:18px;background:#fff}

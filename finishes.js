@@ -77,6 +77,26 @@ const paneShader=`
   vec3 blind=vec3(.26,.235,.19)*(.89+.25*edge);
   vec3 roomColour=mix(vec3(.033,.051,.057)*(.65+id),blind,shade*.63);
   vec3 reflected=outside*vec3(.76,.93,1.)*(.34+.54*pow(1.-face,3.)+.085*id);
+  // Parallax through the flared reading-room windows. A second plane behind
+  // the mullions holds book spines at staggered heights and horizontal shelves.
+  vec2 drum=vSite.xz-vec2(-123.,131.);
+  if(abs(length(drum)-(6.78+.1375*vSite.y))<.21 && vSite.y>.48 && vSite.y<15.99){
+    float shelfU=atan(drum.y,drum.x)*8.+dot(ray.xz,normalize(vec2(-drum.y,drum.x)))*depth*3.1;
+    float shelfV=mod(vSite.y+ray.y*depth*3.1-.5,3.916);
+    vec2 books=vec2(shelfU*11.,shelfV*2.78);
+    float book=siteHash(floor(books));
+    float spine=(1.-smoothstep(.57+.35*book,.63+.35*book,fract(books.y)))*step(.09,fract(books.x));
+    vec3 wood=vec3(.21,.125,.065);
+    vec3 ink=mix(vec3(.04,.118,.138),vec3(.32,.09,.04),book)*(.55+.8*book);
+    vec3 row=mix(vec3(.048,.033,.019),ink,spine);
+    row=mix(row,wood,1.-smoothstep(.028,.093,fract(books.y)));
+    row=mix(row,vec3(.017,.046,.068),smoothstep(2.04,2.3,shelfV));
+    float legible=(1.-smoothstep(.36,1.24,fwidth(books.x)))*smoothstep(.15,.8,face);
+    roomColour=mix(roomColour,row,legible*.81);
+  }
+  // Break up the luminous rectangle at night: soft ceiling strips and blinds.
+  float luminaire=(1.-smoothstep(.018,.079,abs(rise-2.83)))*smoothstep(.1,.4,face);
+  totalEmissiveRadiance*=.72+.25*id+.85*luminaire-.18*shade;
   outgoingLight=mix(min(outgoingLight*.32,vec3(.14)),roomColour,.79)*siteDay
                 +reflected*siteDay+totalEmissiveRadiance*(1.-siteDay)*(.16+.56*id);
 `;
@@ -86,7 +106,6 @@ const floorShader=`
   float atGround=1.-smoothstep(.18,.48,vSite.y);
   float floorAO=mix(1.,baked.r,atGround);
   diffuseColor.rgb*=mix(vec3(.23,.255,.275),vec3(1.),pow(floorAO,1.36));
-  diffuseColor.rgb*=1.-siteSun*atGround*(1.-baked.g)*.50;
 `;
 const tileShader=`
   vec2 cell=floor(vSite.xz/vec2(.8,.5333333));
@@ -123,6 +142,9 @@ const nightShader=`
     vec3 gate=vec3(abs(vSite.x+15.85)-9.,p.y-6.7,p.z-140.1);
     float pool=35./(12.+dot(lamp,lamp))+43./(17.+dot(lobby,lobby))
               +27./(22.+dot(high,high))+46./(22.+dot(gate,gate));
+    vec3 library=vSite.xyz-vec3(-113.63,3.38,131.);
+    vec3 stepLight=vec3(p.x-10.22,p.y-.19-(79.-p.z)*.486,p.z-clamp(p.z,69.53,79.));
+    pool+=14./(3.5+dot(library,library))+.48/(.15+dot(stepLight,stepLight));
     outgoingLight+=diffuseColor.rgb*pool*vec3(.49,.31,.156)
                   *(1.-siteDay)*(.35+.65*vSite.w);
   }
@@ -133,11 +155,50 @@ const common=`
   uniform sampler2D campusProbe;
   uniform sampler2D campusTile;
   uniform float siteDay;
-  uniform float siteSun;
+  uniform vec2 siteWater;
   float siteHash(vec2 uv){
     vec3 a=fract(uv.xyx*vec3(.1031,.1030,.0973));
     a+=dot(a,a.yzx+33.33);
     return fract((a.x+a.y)*a.z);
+  }
+  float siteNoise(vec2 p){
+    vec2 i=floor(p),f=fract(p);
+    f=f*f*(3.-2.*f);
+    return mix(mix(siteHash(i),siteHash(i+vec2(1.,0.)),f.x),
+               mix(siteHash(i+vec2(0.,1.)),siteHash(i+1.),f.x),f.y);
+  }
+`;
+// Exposed surfaces pick up broken reflections between slab joints. Use the
+// existing probes at grazing angles rather than recolouring every material.
+const weatherShader=`
+  if(siteWater.x+siteWater.y>.0){
+    vec3 skyN=inverseTransformDirection(normal,viewMatrix);
+    float exposed=smoothstep(.58,.96,skyN.y)*smoothstep(.09,.77,vSite.w);
+    if(abs(vSite.x+15.85)<22.6 && abs(vSite.z-140.15)<4.3 && vSite.y<10.)exposed=0.;
+    if(abs(vSite.x+8.4)<33.1 && abs(vSite.z+147.44)<11.3 && vSite.y<3.8)exposed=0.;
+    if(abs(vSite.x+13.15)<10.6 && vSite.z<67.6 && vSite.z>50. && vSite.y<16.)exposed=0.;
+    if(exposed>0.){
+      vec2 g=vSite.xz;
+      float patches=siteNoise(g*.57)+.43*siteNoise(g*3.9)+.14*siteNoise(g*28.);
+      if(siteWater.x>0.){
+        float wetness=sqrt(siteWater.x)*exposed;
+        vec3 eye=normalize(vSite.xyz-cameraPosition);
+        vec3 reflection=reflect(eye,normalize(mix(vec3(0.,1.,0.),skyN,.35)));
+        float f=pow(1.-clamp(-eye.y,0.,1.),3.);
+        float probe=vSite.x< -96.?2.:vSite.z<32.?1.:0.;
+        vec2 p=vec2(.5+atan(reflection.x,-reflection.z)/6.2831853,
+           (.5-asin(clamp(reflection.y,-.998,.998))*.3183099+probe)/3.);
+        vec3 reflected=texture2D(campusProbe,p,1.6).rgb;
+        float puddle=smoothstep(.82,1.12,patches);
+        outgoingLight*=1.-.44*wetness;
+        outgoingLight+=wetness*reflected*vec3(.77,.92,1.)*(.09+.66*siteDay)
+                      *(.19+.47*puddle+.46*f);
+      }else{
+        float dust=smoothstep(.82-.58*siteWater.y,1.31-.66*siteWater.y,patches);
+        vec3 snow=vec3(.78,.88,1.)*(.07+.42*siteDay)+outgoingLight*.72;
+        outgoingLight=mix(outgoingLight,snow,exposed*dust*.89);
+      }
+    }
   }
 `;
 // Tangent direction in RG, local roughness in B. Decoding the normal and
@@ -171,7 +232,7 @@ function finish(m,bake,shared){
   const grain=name==='plaza'?tileShader:name==='concrete'?courtyardShader:
     name==='stone'&&entry?rockShader:'';
   const finishID=[isGround,isPane,!!entry].map(Number).join('')+(grain?name:'');
-  m.customProgramCacheKey=()=>'campus12-'+finishID;
+  m.customProgramCacheKey=()=>'campus17-'+finishID;
   m.onBeforeCompile=shader=>{
     Object.assign(shader.uniforms,shared);
     shader.vertexShader='attribute float siteCavity; varying vec4 vSite;\n'+shader.vertexShader
@@ -188,14 +249,14 @@ function finish(m,bake,shared){
         reflectedLight.indirectDiffuse*=visibleSky;
         reflectedLight.indirectSpecular*=visibleSky;
         reflectedLight.directDiffuse*=.77+.23*visibleSky;`)
-      .replace('#include <opaque_fragment>',(isPane?paneShader:nightShader)+'\n#include <opaque_fragment>');
+      .replace('#include <opaque_fragment>',(isPane?paneShader:nightShader+(isGround?weatherShader:''))+'\n#include <opaque_fragment>');
   };
   m.needsUpdate=true;
 }
 
-export function finishCampus(root,bake,software){
+export function finishCampus(root,bake){
   const shared={campusTile:{value:bake.granite},campusGround:{value:bake.light},campusProbe:{value:bake.reflection},
-    siteDay:{value:1},siteSun:{value:software?1:0}};
+    siteWater:{value:new T.Vector2()},siteDay:{value:1}};
   const seen=new Map(),meshes=[];
   let offset=0;
   root.traverse(o=>{
@@ -217,10 +278,8 @@ export function finishCampus(root,bake,software){
     finish(o.material,bake,shared);
   }
   partition(meshes);
-  return (hour,day)=>{
+  return (_hour,day,sky={})=>{
+    shared.siteWater.value.set(sky.rain||0,sky.snow||0);
     shared.siteDay.value=.04+.96*day;
-    // On software devices only, fade out the precomputed 14:00 sun as
-    // the live sun leaves that direction. Ambient occlusion works all day.
-    shared.siteSun.value=software?1-T.MathUtils.smoothstep(Math.abs(hour-14),.05,2):0;
   };
 }
