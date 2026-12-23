@@ -26,24 +26,32 @@
 
 实时三维需要支持 WebGL 2 的浏览器。图形加速不可用时，轻量全景模式可在固定机位环顾、缩放和切换地点。全景取自同一模型。
 
-## 大同天气和光影
+## 大同天气、四季和光影
 
 两种三维模式默认使用向阳街一带的北京时间和天气。电脑上点击右上方的时间，手机上打开右上角菜单再点时间，可以查看气温、风向、日出和日落。实景里按 Esc 可松开鼠标。点击「回到现在」会退出所有手动预览。
 
-- [主楼实况](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=teaching) · [晴天日落预览](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=teaching&light=sunset&weather=clear) · [雪中的图书馆](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=library&light=noon&weather=snow)
+- [主楼实况](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=teaching) · [晴天日落预览](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=teaching&light=sunset&weather=clear) · [雪中的图书馆](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=library&light=noon&season=winter&weather=snow)
 - 时间按 UTC+8 每分钟刷新。用向阳街附近约 40.07°N、113.29°E 的固定坐标计算太阳高度角、方位和日出日落。地形和建筑会遮挡视线，实际看到太阳的时刻会有差别。
 - 天气来自 [Open-Meteo](https://open-meteo.com/) 的区域气象模型。页面在前台时约每 15 分钟刷新一次，不申请访客定位。读取失败后每三分钟重试，最多保留 90 分钟内的观测时次并标明缓存。无有效数据时显示「天气不可用」，保留日照变化，停用降水。
 - 实景会根据云量、天气代码、降水和风改变云层、能见度、雨雪、路面和枝叶。路面积水、薄雪和夜灯为视觉模拟，积雪厚度和灯具开关时间未接入校内实测。简约模式保留沙盘风格，静态全景不随天气变化。
 - 分享时保留实时或预览的选择。`light=sunrise|noon|sunset|night` 跟随打开当天的太阳时刻，`hour=14` 等旧链接保留指定时刻。`weather=clear|cloud|rain|snow|fog` 用于预览。
+
+### 在同一条小路看四季
+
+[春季新叶](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=courtyard&v=1.62,0.04,67,-3,1.65,-32.5&hour=12.5&season=spring) · [夏季树荫](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=courtyard&v=1.62,0.04,67,-3,1.65,-32.5&hour=12.5&season=summer) · [秋季落叶](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=courtyard&v=1.62,0.04,67,-3,1.65,-32.5&hour=12.5&season=autumn) · [冬季枝干](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=courtyard&v=1.62,0.04,67,-3,1.65,-32.5&hour=12.5&season=winter) · [校门口的冬装](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=gate&v=0,-0.18,43,-18.23,1.65,159.68&hour=12.5&season=winter)
+
+- 默认按北京时间的日期换季，无需联网。四月上旬至五月中旬逐渐展叶，九月中旬后转黄，十月上旬到十一月中旬逐步落叶。松树保留树冠。草地在春季返青、入秋后逐渐枯黄。以上是大同气候下的物候估计，具体日期在 `web/seasons.js`，未接入逐树观测。
+- 时间面板里的「春、夏、秋、冬」分别预览当年 4 月 26 日、7 月 15 日、10 月 17 日和 12 月 23 日，太阳位置和日出日落按所选日期重算。预览默认晴天，可另选雨雪。「当地」回到当前日期与天气，「回到现在」同时退出手动时间。分享链接中的 `season=spring|summer|autumn|winter` 保留预览季节。
+- 简约模式的封面和地点卡片按季节选用示例日的渲染图。两种三维模式的场景逐日变化。实景地点卡片、影像档案和轻量全景仍保留固定影像。
 
 ## 两种模型与校园人物
 
 - 简约版参考了[玉林一中项目的预览](https://github.com/CJJ1025/YLYZ-Model)，用大同一中自己的建筑轮廓与树木坐标生成。入口为 `web/miniature.js`，十七个地点的预览和加载封面在 `web/simple/`。
 - 实景版按需载入 `web/campus.glb` 和材质贴图。沿[南门](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=gate)走到[主楼广场](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=teaching)，可以近看校石、石板铺装和门廊。换到[中央庭院](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=courtyard)，沿小路观察树枝和玻璃倒影。两种模型共用校园坐标与通行图，实景为三维复原。影像档案保留 Blender 模型参考图，方便与实拍照片对照。
 - 实景的材质、遮光和反射贴图合计新增约 3 MB，只在进入实景时加载。植物、窗帘、窗外倒影和夜间照明用于表现空间层次，具体样式仍待实拍校对。静态全景沿用独立输出的版本。详见[实景渲染说明](model/README.md#实景渲染与模型更新)。
-- 学生为原创虚构形象，服装参考[大同一中 2025 级高一新生报到须知中的校服款式公示（转载）](https://www.sohu.com/a/912661613_121123766)。春秋装采用深蓝白、红白两种拼色，夏装采用藏青白配色。发型、书包和活动路线经过艺术化处理。页面没有引入活动照片和个人肖像。
+- 学生为原创虚构形象，服装参考[大同一中 2025 级高一新生报到须知中的校服款式公示（转载）](https://www.sohu.com/a/912661613_121123766)。春秋装采用深蓝白、红白两种拼色，夏装采用藏青白配色。根据校友回忆，男女生冬装统一穿深蓝色外套。厚度、立领、袖口和手套为造型推定。模型暂按 11 月 1 日至次年 3 月 24 日穿冬装，6 至 8 月穿夏装，其余时间穿春秋装，实际换装日期可能有所不同。发型、书包和活动路线经过艺术化处理。页面没有引入活动照片和个人肖像。
 - 在 `web/routes.js` 中调整行走、交谈、慢跑的位置，在 `web/students.js` 调整衣着和动作。远景静止时暂停人物刷新。浏览器设置为减少动态效果时，学生保持静态。执行 `npm test` 可检查预览资源和人物路线。
-- 第一人称的加减速、跨步、起跳和落地见 `web/walk.js`。蓝白校服、腕表、手和运动鞋由 `web/body.js` 在浏览器里生成。设置减少动态效果可关闭视角摇摆和快走时的视野变化。跳跃沿用校园通行图，不能越过墙和围栏。
+- 第一人称的加减速、跨步、起跳和落地见 `web/walk.js`。随季节变化的校服、腕表、手和运动鞋由 `web/body.js` 在浏览器里生成。设置减少动态效果可关闭视角摇摆和快走时的视野变化。跳跃沿用校园通行图，不能越过墙和围栏。
 
 ## 校内设施与资料依据
 

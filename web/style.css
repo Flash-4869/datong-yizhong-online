@@ -8,6 +8,7 @@ body{background:#17212b;color:#fff;user-select:none;overscroll-behavior:none}
 #scene{cursor:grab;touch-action:none}
 #scene:active{cursor:grabbing}
 #poster{object-fit:cover;object-position:50% 48%;transition:opacity .4s}
+#poster:not([src]){visibility:hidden}
 #scene canvas{opacity:0;transition:opacity .45s}
 #scene canvas.active{opacity:1}
 #shade{pointer-events:none}
@@ -102,6 +103,7 @@ dialog::backdrop{background:#07141c80;backdrop-filter:blur(6px)}
 #forecast #sunPoint{fill:#ffdf91;stroke:#fff3c4;filter:drop-shadow(0 0 5px #ffc969)}
 #times .presets{gap:5px;margin-top:6px}
 #times .presets button{background:#173f4e0d;flex:1;white-space:nowrap}
+#times #seasonAuto{flex:1.9}
 #times .source{color:#50676c;font-size:11px;gap:5px;margin-top:11px}
 #times .source a{color:inherit}
 #times #retryWeather{width:auto;padding:1px 6px;height:auto;font-size:12px;background:#dde9e6;color:#0d5752}

@@ -9,7 +9,7 @@ import {planEvidence} from '../web/evidence.js';
 
 test('each directory location has a simplified and a detailed preview',()=>{
   for(const {id} of landmarks){
-    for(const folder of ['simple','thumb']){
+    for(const folder of ['simple','simple/spring','simple/autumn','simple/winter','thumb']){
       const asset=new URL('../web/'+folder+'/'+id+'.jpg',import.meta.url);
       assert.ok(statSync(asset).size>0);
     }

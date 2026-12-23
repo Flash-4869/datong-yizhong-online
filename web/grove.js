@@ -1,8 +1,10 @@
 // Detailed garden only. All origins come from the campus planting plan.
 // Keep a full silhouette behind the smaller sprays to retain fine twigs
 // in the distance. The near crowns have depth from either side of a path.
+import {bareWood} from './branches.js?v=19';
+import {deciduous} from './seasons.js?v=19';
 import * as T from './three.js';
-import {beds} from './layout.js?v=11';
+import {beds,paths,contains} from './layout.js?v=11';
 
 const height={tree:.69,broad:.68,poplar:.61,pine:.47,autumn:.68,red:.62,shrub:.62,grass:.45};
 const tau=Math.PI*2,up=new T.Vector3(0,1,0);
@@ -21,10 +23,41 @@ function sprayGeometry(top){
   return g;
 }
 
-function foliage(map,top,time,wind,snow){
+// Punch out irregular, leaf-sized groups in both the visible pass and
+// its shadow. Tie them to the texture so they never crawl as the eye moves.
+function seasonalMask(shader,state){
+  shader.uniforms.gardenSeason=state;
+  shader.fragmentShader=`
+    uniform vec4 gardenSeason;
+    float budHash(vec2 p){
+      vec3 q=fract(p.xyx*vec3(.1031,.103,.0973));
+      q+=dot(q,q.yzx+33.33);
+      return fract((q.x+q.y)*q.z);
+    }
+  `+shader.fragmentShader.replace('#include <alphatest_fragment>',`
+    #include <alphatest_fragment>
+    if(gardenSeason.x<.999){
+      vec2 uvLeaf=vMapUv*vec2(156.,197.);
+      vec2 tile=floor(uvLeaf),f=fract(uvLeaf);
+      float bud=mix(mix(budHash(tile),budHash(tile+vec2(1.,0.)),f.x),
+                    mix(budHash(tile+vec2(0.,1.)),budHash(tile+1.),f.x),f.y);
+      if(bud>.12+gardenSeason.x*.76)discard;
+    }
+  `);
+}
+
+function foliage(map,top,time,wind,snow,state,kind){
   const m=new T.MeshLambertMaterial({map,side:T.DoubleSide,alphaTest:top?.33:.26,toneMapped:false});
-  m.customProgramCacheKey=()=>top?'crown':'spray';
+  const leaf=deciduous(kind);
+  const species={value:new T.Vector3(leaf?1:0,kind==='grass'?1:0,kind==='autumn'?1:0)};
+  m.customProgramCacheKey=()=>'garden19-'+top+'-'+leaf;
   m.onBeforeCompile=shader=>{
+    if(leaf)seasonalMask(shader,state);
+    else{
+      shader.uniforms.gardenSeason=state;
+      shader.fragmentShader='uniform vec4 gardenSeason;\n'+shader.fragmentShader;
+    }
+    shader.uniforms.species=species;
     shader.uniforms.gardenTime=time;shader.uniforms.gardenWind=wind;shader.uniforms.gardenSnow=snow;
     shader.vertexShader='uniform float gardenTime; uniform vec2 gardenWind;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
       #include <begin_vertex>
@@ -33,9 +66,23 @@ function foliage(map,top,time,wind,snow){
       float breeze=sin(1.47*gardenTime+phase)+.34*sin(2.6*gardenTime-phase*1.7);
       transformed.xz+=gardenWind*${top?'.008':'.005*uv.y*uv.y'}*breeze*(.77+.23*uv.x);
     `);
-    shader.fragmentShader='uniform float gardenSnow;\n'+shader.fragmentShader
+    shader.fragmentShader='uniform vec3 species; uniform float gardenSnow;\n'+shader.fragmentShader
       .replace('#include <color_fragment>',`
         #include <color_fragment>
+        float brightness=dot(diffuseColor.rgb,vec3(.21,.7,.09));
+        if(species.x>.5){
+          // Re-use the fine cutout, but let even the original yellow trees
+          // come into green leaf before the autumn colour change.
+          vec3 barkColour=diffuseColor.rgb;
+          diffuseColor.rgb=mix(diffuseColor.rgb,brightness*vec3(.51,1.10,.28),species.z);
+          diffuseColor.rgb=mix(diffuseColor.rgb,brightness*vec3(1.32,1.98,.38),gardenSeason.y*.93);
+          vec3 russet=mix(vec3(2.35,1.07,.19),vec3(2.58,.49,.085),species.z);
+          diffuseColor.rgb=mix(diffuseColor.rgb,brightness*russet,gardenSeason.z);
+          diffuseColor.rgb=mix(barkColour,diffuseColor.rgb,smoothstep(.28,.52,vMapUv.y));
+        }else{
+          vec3 dry=mix(vec3(.88,.89,.54),vec3(1.87,1.23,.47),species.y);
+          diffuseColor.rgb=mix(diffuseColor.rgb,brightness*dry,gardenSeason.w*.93);
+        }
         // Use the photographed light on individual sprays as a mask. The
         // upper, outward facing leaves catch snow before their shaded undersides.
         if(gardenSnow>0.){
@@ -82,7 +129,9 @@ export async function grove(scene,trees,texture,lightweight){
   const sprays=planes[0].clone();
   const uv=sprays.attributes.uv;
   for(let i=0;i<uv.count;i++)uv.setY(i,.545+.455*uv.getY(i));
-  const aerial=[];
+  const seasonal=[],state={value:new T.Vector4(1,0,0,0)};
+  const branches=bareWood(trees,false,bark);
+  scene.add(branches.group);
   for(const [k,kind] of kinds.entries()){
     const bush=kind==='shrub'||kind==='red',low=kind==='grass';
     const narrow=kind==='pine'||kind==='poplar';
@@ -98,7 +147,7 @@ export async function grove(scene,trees,texture,lightweight){
         continue;
       }
       const radius=Math.min(.22,h*.013);
-      if(!bush)branch(x,y-.08,z,0,h*.65,0,radius*1.22);
+      if(kind==='pine')branch(x,y-.08,z,0,h*.65,0,radius*1.22);
       const count=bush?(lightweight?2:3):(lightweight?4:6);
       for(let j=0;j<count;j++){
         const a=angle+2.4*j;
@@ -106,7 +155,7 @@ export async function grove(scene,trees,texture,lightweight){
         const reach=w*(bush?.174:.195)*(narrow?1-level*.65:1-level*.18);
         const dx=Math.cos(a)*reach,dz=Math.sin(a)*reach;
         const dy=h*(bush?.49+level*.175:(narrow?.45:.573)+level*(narrow?.41:.24));
-        if(!bush)branch(x,y+.33*h,z,dx*.89,(dy-.33*h)*.88,dz*.89,radius*.34);
+        if(kind==='pine')branch(x,y+.33*h,z,dx*.89,(dy-.33*h)*.88,dz*.89,radius*.34);
         const span=w*(bush?.50:narrow?.46:.385)*(.93+random()*.18);
         const gain=brightness*(.79+level*.41);
         if(bush)place(tops,x+dx,y+dy,z+dz,span,h*.62,a+.5,(j%2?-1:1)*(.60+random()*.49),gain);
@@ -128,13 +177,20 @@ export async function grove(scene,trees,texture,lightweight){
     }
     for(const [idx,list] of [faces,tops,clusters].entries()){
       if(!list.length)continue;
-      const mesh=new T.InstancedMesh(idx===2?sprays:planes[idx],foliage(textures[k][idx%2],idx===1,time,wind,snow),list.length);
+      const mesh=new T.InstancedMesh(idx===2?sprays:planes[idx],foliage(textures[k][idx%2],idx===1,time,wind,snow,state,kind),list.length);
       list.forEach(([matrix,r,g,b],i)=>{
         mesh.setMatrixAt(i,matrix);
         mesh.setColorAt(i,color.setRGB(r,g,b));
       });
-      if(idx===1&&!bush)aerial.push(mesh);
+      mesh.name='树冠 · '+kind;
+      seasonal.push({mesh,leaf:deciduous(kind),top:idx===1&&!bush});
       mesh.castShadow=!low&&idx===0;
+      if(mesh.castShadow&&deciduous(kind)){
+        const depth=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,
+          map:mesh.material.map,alphaTest:mesh.material.alphaTest,side:T.DoubleSide});
+        depth.onBeforeCompile=shader=>seasonalMask(shader,state);
+        mesh.customDepthMaterial=depth;
+      }
       mesh.receiveShadow=true;
       scene.add(mesh);
     }
@@ -154,12 +210,63 @@ export async function grove(scene,trees,texture,lightweight){
   tufts.receiveShadow=true;
   scene.add(tufts);
   const update=shoots(scene,trees,lightweight);
-  return (camera,seconds,sky)=>{
+  const fallen=leafLitter(scene,trees,lightweight);
+  const summer=new T.Color(0x8c9040),straw=new T.Color(0xc39a50);
+  let last;
+  return (camera,seconds,sky,season)=>{
+    if(last!==season.midnight){
+      state.value.set(season.leaves,season.spring,season.autumn,season.dry);
+      tufts.material.color.copy(summer).lerp(straw,season.dry);
+      last=season.midnight;
+    }
+    branches.frost.value=sky.snow;
+    fallen(season,sky.snow);
     snow.value=sky.snow;
     wind.value.set(.4+.63*sky.dx,.63*sky.dz).clampLength(0,5);
     time.value=seconds;
-    update(camera);
-    for(const top of aerial)top.visible=camera.y>12;
+    update(camera,season);
+    for(const {mesh,leaf,top} of seasonal){
+      mesh.visible=(!top||camera.y>12)&&(!leaf||season.leaves>.01);
+    }
+  };
+}
+
+// Small curled leaves collect underneath the teaching garden trees and
+// along the edges of the paved walks. Use the same heights as landscape.js.
+function leafLitter(scene,trees,lightweight){
+  const geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute([
+    0,.014,-.52, -.29,.12,-.15, -.26,.078,.21, 0,.072,.56,
+    .28,.105,.18, .27,.095,-.2, 0,0,.05
+  ],3));
+  geo.setIndex([0,1,6,1,2,6,2,3,6,3,4,6,4,5,6,5,0,6]);
+  geo.computeVertexNormals();
+  const leaves=[],palette=[0xba6228,0xe1a744,0xc08333,0xd09047,0x935728,0xca5424];
+  const point=new T.Object3D();
+  let seed=1125;
+  const random=()=>(seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296;
+  for(const [kind,x,,z,w] of trees){
+    if(!deciduous(kind)||kind==='red'||!beds.some(b=>contains(b,x,z)))continue;
+    for(let i=0;i<(lightweight?96:185);i++){
+      const r=(.08+.92*random())*w,angle=tau*random();
+      const px=x+r*Math.cos(angle),pz=z+r*Math.sin(angle);
+      const lawn=beds.some(b=>contains(b,px,pz));
+      if(!lawn&&!paths.some(p=>contains(p,px,pz)))continue;
+      point.position.set(px,(lawn?.111:.05)+random()*.004,pz);
+      point.rotation.y=random()*tau;
+      point.scale.setScalar(.075+.12*random());
+      point.updateMatrix();
+      leaves.push({order:random(),matrix:point.matrix.clone(),color:new T.Color(palette[i%palette.length])});
+    }
+  }
+  leaves.sort((a,b)=>a.order-b.order);
+  const mesh=new T.InstancedMesh(geo,new T.MeshLambertMaterial({side:T.DoubleSide}),leaves.length);
+  leaves.forEach(({matrix,color},i)=>{mesh.setMatrixAt(i,matrix);mesh.setColorAt(i,color)});
+  mesh.receiveShadow=true;mesh.computeBoundingSphere();
+  scene.add(mesh);
+  return (season,snow)=>{
+    mesh.count=Math.floor(leaves.length*season.litter*Math.max(0,1-2*snow));
+    mesh.visible=mesh.count>0;
   };
 }
 
@@ -204,8 +311,8 @@ function shoots(scene,trees,lightweight){
   const g=sprig(),groups=new Map(),cells=[],twig=new T.Object3D();
   let state=481;
   const rand=()=>(state=Math.imul(state,1664525)+1013904223>>>0)/4294967296;
-  function shoot(x,y,z,r,c){
-    const id=Math.floor(x/24)+Math.floor(z/24)*64;
+  function shoot(x,y,z,r,c,type){
+    const id=type+':'+(Math.floor(x/24)+Math.floor(z/24)*64);
     if(!groups.has(id))groups.set(id,[]);
     twig.scale.setScalar(r);twig.position.set(x,y,z);
     twig.rotation.set(rand()-.5,rand()*tau,rand()-.5);
@@ -218,7 +325,7 @@ function shoots(scene,trees,lightweight){
     for(let j=0;j<count;j++){
       const a=j*2.4+x,rad=(.19+rand()*.23)*w;
       shoot(x+Math.sin(a)*rad,y+h*(.82+.1*rand()-.24*rad/w),z+Math.cos(a)*rad,
-        (.16+rand()*.16)*Math.min(w,1.45),kind==='red'?0x984932:j%3?0x647c37:0x839547);
+        (.16+rand()*.16)*Math.min(w,1.45),kind==='red'?0x984932:j%3?0x647c37:0x839547,kind);
     }
   }
   // Existing terracotta planters on the main stair landing.
@@ -227,20 +334,23 @@ function shoots(scene,trees,lightweight){
       const a=j*2.4,h=rand(),r=(.11+.32*h)*Math.sqrt(rand());
       const x=-13.15+.82*i+Math.cos(a)*r,z=73.96+Math.sin(a)*r;
       const y=2.94+h*.77-.19*r;
-      shoot(x,y,z,.16+rand()*.155,j%3?0x587435:0x859349);
-      if(j%3===0)shoot(x,y+.136,z,.082+rand()*.067,j%4?0xcd452a:0xf7ab56);
+      shoot(x,y,z,.16+rand()*.155,j%3?0x587435:0x859349,'pot');
+      if(j%3===0)shoot(x,y+.136,z,.082+rand()*.067,j%4?0xcd452a:0xf7ab56,'flower');
     }
   }
-  for(const entries of groups.values()){
+  for(const [key,entries] of groups){
     const obj=new T.InstancedMesh(g,material,entries.length);
     entries.forEach(([m,c],i)=>{obj.setMatrixAt(i,m);obj.setColorAt(i,c)});
     obj.receiveShadow=true;obj.computeBoundingSphere();
-    scene.add(obj);cells.push(obj);
+    scene.add(obj);cells.push({obj,type:key.split(':')[0]});
   }
-  return camera=>{
-    for(const cell of cells){
-      const b=cell.boundingSphere;
-      cell.visible=b.center.distanceTo(camera)<b.radius+(lightweight?23:39);
+  const colour=new T.Color(0xb79465);
+  return (camera,season)=>{
+    material.color.setHex(0xffffff).lerp(colour,season.dry*.74);
+    for(const {obj,type} of cells){
+      const b=obj.boundingSphere;
+      const alive=type==='shrub'||(type==='flower'?season.dry<.4:season.leaves>.12);
+      obj.visible=alive&&b.center.distanceTo(camera)<b.radius+(lightweight?23:39);
     }
   };
 }

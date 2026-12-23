@@ -70,7 +70,7 @@ const paneShader=`
   float floorID=vSite.x< -96.?2.:vSite.z<32.?1.:0.;
   vec2 observer=vec2(.5+atan(bounced.x,-bounced.z)/6.2831853,
                 (.5-asin(clamp(bounced.y,-.998,.998))*.3183099+floorID)/3.);
-  vec3 outside=texture2D(campusProbe,observer,.35).rgb;
+  vec3 outside=seasonalReflection(texture2D(campusProbe,observer,.35).rgb);
   float face=clamp(dot(-ray,wallN),.0,1.);
   float depth=.27/max(face,.24);
   float rise=vSite.y+ray.y*depth-.55-3.92*level;
@@ -173,7 +173,11 @@ const common=`
   uniform sampler2D campusGround;
   uniform sampler2D campusProbe;
   uniform sampler2D campusTile;
-  uniform float siteDay;
+  uniform float siteDay,siteDry;
+  vec3 seasonalReflection(vec3 photo){
+    float plant=smoothstep(.007,.055,photo.g-max(photo.r,photo.b));
+    return mix(photo,vec3(1.12,.89,.54)*photo.g,siteDry*plant);
+  }
   uniform vec2 siteWater,siteLight;
   float siteHash(vec2 uv){
     vec3 a=fract(uv.xyx*vec3(.1031,.1030,.0973));
@@ -207,7 +211,7 @@ const weatherShader=`
         float probe=vSite.x< -96.?2.:vSite.z<32.?1.:0.;
         vec2 p=vec2(.5+atan(reflection.x,-reflection.z)/6.2831853,
            (.5-asin(clamp(reflection.y,-.998,.998))*.3183099+probe)/3.);
-        vec3 reflected=texture2D(campusProbe,p,1.6).rgb;
+        vec3 reflected=seasonalReflection(texture2D(campusProbe,p,1.6).rgb);
         float puddle=smoothstep(.82,1.12,patches);
         outgoingLight*=1.-.44*wetness;
         outgoingLight+=wetness*reflected*vec3(.77,.92,1.)*(.09+.66*siteDay)
@@ -248,7 +252,10 @@ function finish(m,bake,shared){
   }
   if(name==='#827e76'){m.metalness=.42;m.roughness=.45}
   if(name==='#16181b'){m.color.setHex(0x36414a);m.roughness=.38}
-  const grain=name==='plaza'?tileShader:name==='concrete'?courtyardShader:
+  const grain=name==='grass'?`
+    float tuft=siteNoise(vSite.xz*vec2(5.7,9.8))*.31+siteNoise(vSite.xz*.81)*.69;
+    diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.68,.72,.57),vec3(1.35,1.19,1.07),tuft),siteDry);
+  `:name==='plaza'?tileShader:name==='concrete'?courtyardShader:
     name==='stone'&&entry?rockShader:'';
   const finishID=[isGround,isPane,!!entry].map(Number).join('')+(grain?name:'');
   m.customProgramCacheKey=()=>'campus17-'+finishID;
@@ -275,7 +282,7 @@ function finish(m,bake,shared){
 
 export function finishCampus(root,bake){
   const shared={campusTile:{value:bake.granite},campusGround:{value:bake.light},campusProbe:{value:bake.reflection},
-    siteLight:{value:new T.Vector2()},siteWater:{value:new T.Vector2()},siteDay:{value:1}};
+    siteLight:{value:new T.Vector2()},siteWater:{value:new T.Vector2()},siteDry:{value:0},siteDay:{value:1}};
   const seen=new Map(),meshes=[];
   let offset=0;
   root.traverse(o=>{
@@ -297,7 +304,8 @@ export function finishCampus(root,bake){
     finish(o.material,bake,shared);
   }
   partition(meshes);
-  return (_hour,day,sky={},warm=0)=>{
+  return (_hour,day,sky={},warm=0,dry=0)=>{
+    shared.siteDry.value=dry;
     shared.siteLight.value.set(warm,sky.clouds||0);
     shared.siteWater.value.set(sky.rain||0,sky.snow||0);
     shared.siteDay.value=.04+.96*day;
