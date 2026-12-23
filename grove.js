@@ -21,11 +21,11 @@ function sprayGeometry(top){
   return g;
 }
 
-function foliage(map,top,time,wind){
+function foliage(map,top,time,wind,snow){
   const m=new T.MeshLambertMaterial({map,side:T.DoubleSide,alphaTest:top?.33:.26,toneMapped:false});
   m.customProgramCacheKey=()=>top?'crown':'spray';
   m.onBeforeCompile=shader=>{
-    shader.uniforms.gardenTime=time;shader.uniforms.gardenWind=wind;
+    shader.uniforms.gardenTime=time;shader.uniforms.gardenWind=wind;shader.uniforms.gardenSnow=snow;
     shader.vertexShader='uniform float gardenTime; uniform vec2 gardenWind;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
       #include <begin_vertex>
       vec3 base=instanceMatrix[3].xyz;
@@ -33,7 +33,17 @@ function foliage(map,top,time,wind){
       float breeze=sin(1.47*gardenTime+phase)+.34*sin(2.6*gardenTime-phase*1.7);
       transformed.xz+=gardenWind*${top?'.008':'.005*uv.y*uv.y'}*breeze*(.77+.23*uv.x);
     `);
-    shader.fragmentShader=shader.fragmentShader
+    shader.fragmentShader='uniform float gardenSnow;\n'+shader.fragmentShader
+      .replace('#include <color_fragment>',`
+        #include <color_fragment>
+        // Use the photographed light on individual sprays as a mask. The
+        // upper, outward facing leaves catch snow before their shaded undersides.
+        if(gardenSnow>0.){
+          float edgeLight=dot(diffuseColor.rgb,vec3(.21,.7,.09));
+          float coat=smoothstep(.038,.28,edgeLight+.085*vMapUv.y)*sqrt(gardenSnow);
+          vec3 frost=mix(vec3(.32,.42,.54),vec3(.89,.94,.99),smoothstep(.05,.45,edgeLight));
+          diffuseColor.rgb=mix(diffuseColor.rgb,frost,coat*.86);
+        }`)
       .replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nnormal*=faceDirection;')
       .replace('#include <emissivemap_fragment>',`
         totalEmissiveRadiance=diffuseColor.rgb*.20*hemisphereLights[0].skyColor;
@@ -43,7 +53,7 @@ function foliage(map,top,time,wind){
 }
 
 export async function grove(scene,trees,texture,lightweight){
-  const time={value:0},wind={value:new T.Vector2()},actor=new T.Object3D(),wood=[],blades=[];
+  const time={value:0},wind={value:new T.Vector2()},snow={value:0},actor=new T.Object3D(),wood=[],blades=[];
   const planes=[sprayGeometry(false),sprayGeometry(true)];
   const kinds=Object.keys(height);
   const textures=await Promise.all(kinds.map(kind=>Promise.all(
@@ -118,7 +128,7 @@ export async function grove(scene,trees,texture,lightweight){
     }
     for(const [idx,list] of [faces,tops,clusters].entries()){
       if(!list.length)continue;
-      const mesh=new T.InstancedMesh(idx===2?sprays:planes[idx],foliage(textures[k][idx%2],idx===1,time,wind),list.length);
+      const mesh=new T.InstancedMesh(idx===2?sprays:planes[idx],foliage(textures[k][idx%2],idx===1,time,wind,snow),list.length);
       list.forEach(([matrix,r,g,b],i)=>{
         mesh.setMatrixAt(i,matrix);
         mesh.setColorAt(i,color.setRGB(r,g,b));
@@ -145,6 +155,7 @@ export async function grove(scene,trees,texture,lightweight){
   scene.add(tufts);
   const update=shoots(scene,trees,lightweight);
   return (camera,seconds,sky)=>{
+    snow.value=sky.snow;
     wind.value.set(.4+.63*sky.dx,.63*sky.dz).clampLength(0,5);
     time.value=seconds;
     update(camera);

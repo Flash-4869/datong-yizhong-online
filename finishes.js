@@ -57,7 +57,10 @@ export async function loadFinishes(lightweight){
 // direction and shade the room behind the actual frames.
 const paneShader=`
   vec3 ray=normalize(vSite.xyz-cameraPosition);
-  vec3 wallN=inverseTransformDirection(normal,viewMatrix);
+  // Flat panes have bevelled edges in the export. Interpolated edge normals
+  // otherwise repeat the entire sky across each small central pane.
+  vec3 wallN=normalize(cross(dFdx(vSite.xyz),dFdy(vSite.xyz)));
+  if(dot(wallN,ray)>0.)wallN=-wallN;
   vec3 bounced=reflect(ray,wallN);
   float lateral=abs(wallN.z)>.65?vSite.x:vSite.z;
   float level=floor((vSite.y-.55)/3.92);
@@ -77,10 +80,14 @@ const paneShader=`
   vec3 blind=vec3(.26,.235,.19)*(.89+.25*edge);
   vec3 roomColour=mix(vec3(.033,.051,.057)*(.65+id),blind,shade*.63);
   vec3 reflected=outside*vec3(.76,.93,1.)*(.34+.54*pow(1.-face,3.)+.085*id);
+  float skyPart=smoothstep(-.12,.26,bounced.y);
+  reflected=mix(reflected,vec3(dot(reflected,vec3(.24,.61,.15)))*vec3(.65,.76,.87),siteLight.y*.78);
+  reflected*=mix(vec3(1.),vec3(1.21,.65,.47),siteLight.x*skyPart);
+  vec3 interior=vec3(1.);
   // Parallax through the flared reading-room windows. A second plane behind
   // the mullions holds book spines at staggered heights and horizontal shelves.
   vec2 drum=vSite.xz-vec2(-123.,131.);
-  if(abs(length(drum)-(6.78+.1375*vSite.y))<.21 && vSite.y>.48 && vSite.y<15.99){
+  if(abs(length(drum)-(6.78+.1375*vSite.y))<.21 && vSite.y>.78 && vSite.y<15.99 && (vSite.y>4.2 || abs(drum.y)>2.86)){
     float shelfU=atan(drum.y,drum.x)*8.+dot(ray.xz,normalize(vec2(-drum.y,drum.x)))*depth*3.1;
     float shelfV=mod(vSite.y+ray.y*depth*3.1-.5,3.916);
     vec2 books=vec2(shelfU*11.,shelfV*2.78);
@@ -92,13 +99,24 @@ const paneShader=`
     row=mix(row,wood,1.-smoothstep(.028,.093,fract(books.y)));
     row=mix(row,vec3(.017,.046,.068),smoothstep(2.04,2.3,shelfV));
     float legible=(1.-smoothstep(.36,1.24,fwidth(books.x)))*smoothstep(.15,.8,face);
-    roomColour=mix(roomColour,row,legible*.81);
+    float bay=fract(shelfU*.27+.5);
+    float section=smoothstep(.1,.14,bay)*(1.-smoothstep(.77,.81,bay));
+    section*=step(.21,siteHash(vec2(floor(shelfU*.27+.5),level)));
+    float shelving=legible*section*(1.-smoothstep(1.86,2.27,shelfV));
+    roomColour=mix(roomColour,row*.75,shelving*.46);
+    interior=mix(interior,vec3(.21,.26,.30)+row*1.25,.83*shelving);
   }
   // Break up the luminous rectangle at night: soft ceiling strips and blinds.
   float luminaire=(1.-smoothstep(.018,.079,abs(rise-2.83)))*smoothstep(.1,.4,face);
-  totalEmissiveRadiance*=.72+.25*id+.85*luminaire-.18*shade;
+  float ceiling=smoothstep(1.8,3.16,rise);
+  float gather=smoothstep(.1,.87,fract((lateral+.8)/4.72));
+  float falloff=.18+.36*ceiling+.17*sin(gather*3.14159)+.12*id;
+  float casing=smoothstep(.07,.13,abs(fract((lateral+.8)/4.72)-.5));
+  float partitionShade=mix(.62,1.,casing+.13*ceiling);
+  totalEmissiveRadiance*=interior*partitionShade*(falloff+1.4*luminaire-.16*shade+.06*edge*shade);
+  totalEmissiveRadiance*=mix(vec3(.96,1.06,1.21),vec3(.74,1.27,2.11),step(.56,id));
   outgoingLight=mix(min(outgoingLight*.32,vec3(.14)),roomColour,.79)*siteDay
-                +reflected*siteDay+totalEmissiveRadiance*(1.-siteDay)*(.16+.56*id);
+                +reflected*(siteDay+.044*(1.-siteDay))+totalEmissiveRadiance*(1.-siteDay)*(.18+.62*id);
 `;
 const floorShader=`
   vec2 groundUV=vSite.xz/384.+.5;
@@ -143,7 +161,8 @@ const nightShader=`
     float pool=35./(12.+dot(lamp,lamp))+43./(17.+dot(lobby,lobby))
               +27./(22.+dot(high,high))+46./(22.+dot(gate,gate));
     vec3 library=vSite.xyz-vec3(-113.63,3.38,131.);
-    vec3 stepLight=vec3(p.x-10.22,p.y-.19-(79.-p.z)*.486,p.z-clamp(p.z,69.53,79.));
+    float stairRun=79.-p.z-clamp(74.59-p.z,0.,1.01);
+    vec3 stepLight=vec3(p.x-10.22,p.y-.19-stairRun*.486,p.z-clamp(p.z,69.16,79.));
     pool+=14./(3.5+dot(library,library))+.48/(.15+dot(stepLight,stepLight));
     outgoingLight+=diffuseColor.rgb*pool*vec3(.49,.31,.156)
                   *(1.-siteDay)*(.35+.65*vSite.w);
@@ -155,7 +174,7 @@ const common=`
   uniform sampler2D campusProbe;
   uniform sampler2D campusTile;
   uniform float siteDay;
-  uniform vec2 siteWater;
+  uniform vec2 siteWater,siteLight;
   float siteHash(vec2 uv){
     vec3 a=fract(uv.xyx*vec3(.1031,.1030,.0973));
     a+=dot(a,a.yzx+33.33);
@@ -256,7 +275,7 @@ function finish(m,bake,shared){
 
 export function finishCampus(root,bake){
   const shared={campusTile:{value:bake.granite},campusGround:{value:bake.light},campusProbe:{value:bake.reflection},
-    siteWater:{value:new T.Vector2()},siteDay:{value:1}};
+    siteLight:{value:new T.Vector2()},siteWater:{value:new T.Vector2()},siteDay:{value:1}};
   const seen=new Map(),meshes=[];
   let offset=0;
   root.traverse(o=>{
@@ -278,7 +297,8 @@ export function finishCampus(root,bake){
     finish(o.material,bake,shared);
   }
   partition(meshes);
-  return (_hour,day,sky={})=>{
+  return (_hour,day,sky={},warm=0)=>{
+    shared.siteLight.value.set(warm,sky.clouds||0);
     shared.siteWater.value.set(sky.rain||0,sky.snow||0);
     shared.siteDay.value=.04+.96*day;
   };

@@ -15,7 +15,7 @@ async function texture(path){
   return t;
 }
 async function surroundings(scene,[trees,houses],lightweight){
-  const {grove}=await import('./grove.js?v=17');
+  const {grove}=await import('./grove.js?v=18');
   const garden=await grove(scene,trees,texture,lightweight);
   // Distant residential facades follow the footprints and heights in the source.
   const canvas=document.createElement('canvas');
@@ -163,7 +163,7 @@ function daylight(scene,sky,renderer,lightweight,simple,syncSun,air){
     for(const [m,power,base] of lit)m.emissiveIntensity=base+power*lamps;
     for(const m of leaves)tint(m.color,0x41527d,0xffffff,day).lerp(new T.Color(0xffbd97),warm*.75);
     air?.update(position,conditions,day,warm);
-    syncSun?.(hour,day,conditions,lamps);
+    syncSun?.(hour,day,conditions,lamps,warm);
     renderer.shadowMap.needsUpdate=true;
   }
   function positionSky(position,time){
@@ -182,7 +182,7 @@ async function detailed(scene,data,software,lightweight,onProgress){
   });
   const texCache=new Map();
   const glb=new T.GLTFLoader().setMeshoptDecoder(T.MeshoptDecoder);
-  const {loadFinishes,finishCampus}=await import('./finishes.js?v=17');
+  const {loadFinishes,finishCampus}=await import('./finishes.js?v=18');
   const [gltf,sky,materials,garden,bake]=await Promise.all([
     glb.loadAsync('./campus.glb?v=3',e=>onProgress(Math.round(80*Math.min(1,e.loaded/(e.total||8540916))))),
     software?null:texture('./sky.jpg'),readJSON('./maps.json'),
@@ -225,10 +225,10 @@ async function detailed(scene,data,software,lightweight,onProgress){
   alignSurfaces(gltf.scene);
   addLandscape(gltf.scene);
   const finish=bake&&finishCampus(gltf.scene,bake);
-  const {addArchitecture}=await import('./architecture.js?v=17');
+  const {addArchitecture}=await import('./architecture.js?v=18');
   const lights=addArchitecture(gltf.scene);
-  function syncSun(hour,day,sky,lamps){
-    finish?.(hour,day,sky);
+  function syncSun(hour,day,sky,lamps,warm){
+    finish?.(hour,day,sky,warm);
     lights(lamps);
   }
   // Attach after the vertex bake so existing meshes retain their original UVs
@@ -289,7 +289,7 @@ export async function makeWorld(canvas){
       scene.add(model);
       const resolution=simple?null:(await import('./regions.js?v=12')).motionResolution(lightweight,software);
       const life=students(simple?undefined:(await import('./footfall.js?v=12')).footfall());
-      const air=simple?null:(await import('./atmosphere.js?v=17')).atmosphere(scene);
+      const air=simple?null:(await import('./atmosphere.js?v=18')).atmosphere(scene);
       cache.set(name,{scene,model,name,garden,resolution,life,...daylight(scene,sky,renderer,lightweight,simple,syncSun,air)});
     }
     current=cache.get(name);

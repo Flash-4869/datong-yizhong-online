@@ -92,10 +92,12 @@ function teaching({box,tube,strip}){
       for(const y of [5.66,6.37])tube(steel,.025,[x,y,57.862],[x,y,58.015]);
     }
   }
-  // Recessed step marker lights in the existing stone side cheeks.
+  // Picked from the risers in campus.glb, including the deep landing
+  // between flights. Values are the front faces of every fourth riser.
+  const risers=[79.016,77.758,76.492,75.227,72.953,71.688,70.422,69.164];
   for(const x of [-23.37,-2.93]){
-    for(let i=0;i<31;i+=4){
-      const y=.118+i*.15412,z=79.025-i*.317;
+    for(const [i,z] of risers.entries()){
+      const y=.118+i*4*.15412;
       box(shadow,x,y,z,.32,.09,.048);
       strip(x,y,z+.027,.252,.031,.018);
     }
