@@ -190,9 +190,10 @@ function gate({box,tube,strip}){
   strip(mid,10.346,144.637,5.78,.029,.048);
 }
 
-export function addArchitecture(root){
+export function addArchitecture(root,originalGate=true){
   const light=new T.MeshStandardMaterial({color:0xf5f0dc,roughness:.28,emissive:0xffc779,emissiveIntensity:0});
   for(const [name,build] of [['博学楼',teaching],['图书馆',library],['向阳街南门',gate]]){
+    if(build===gate&&!originalGate)continue;
     const group=new T.Group();
     group.name=name+' · 近景构件';
     const kit=fittings(group,light);

@@ -1,13 +1,13 @@
 import {photos,prepare} from './photos.js?v=16';
 import {glyph} from './icons.js';
-import {planEvidence,exportEvidence,currentPhoto} from './evidence.js?v=13';
-import {pilots} from './inspection.js';
+import {planEvidence,exportEvidence,currentPhoto} from './evidence.js?v=22';
+import {pilots} from './inspection.js?v=22';
 import {missionBoard,completeMission} from './missions.js?v=13';
 import {campusPlan} from './landmarks.js?v=11';
 
 const $=id=>document.getElementById(id), html=(id,value)=>$(id).innerHTML=value;
 const places=Object.fromEntries(planEvidence([]).map(x=>[x.place,x.label]));
-const reference=k=>'./'+k+'.jpg?v=11';
+const reference=k=>'./'+k+(k==='gate'?'.jpg?v=22':'.jpg?v=11');
 const referenceLabel=k=>k==='bike'?'北侧白棚 · 模型参考':'模型参考';
 const angles={front:'正面',left:'左侧',right:'右侧',back:'背面',detail:'局部细节',other:'其他角度'};
 const states={local:'本机草稿',pending:'待审核',approved:'已收录',published:'已公开',used:'已用于建模',rejected:'未收录'};
@@ -25,7 +25,7 @@ const supported=place=>Object.hasOwn(pilots,place);
 async function workbench(params={}){
   pause();
   try{
-    const {openBench}=await import('./workbench.js?v=16');
+    const {openBench}=await import('./workbench.js?v=22');
     openBench(params);
   }catch(error){message('校模工具未能加载，请刷新后重试。')}
 }

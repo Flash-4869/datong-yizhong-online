@@ -4,7 +4,7 @@ import { AlwaysDepth, BufferGeometry, DoubleSide, Vector3 } from './three.js';
 
 // Materials are shared across campus. Split off only complete triangles
 // inside each correction area without touching other buildings.
-function separate(mesh,contains){
+export function separate(mesh,contains){
   const {geometry}=mesh;
   const pos=geometry.attributes.position,point=new Vector3();
   const inside=Array.from({length:pos.count},(_,i)=>{

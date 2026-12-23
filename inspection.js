@@ -3,8 +3,8 @@
 export const W=128,H=80;
 export const views={
   gate:['gate','向阳街全景',[-16,1.65,164.5,0,.103,63]],
-  facade:['gate','门柱正面',[-21.3788,2.85,167.6736,-.048,.199,50]],
-  sign:['gate','校牌特写',[-21.3788,2.85,167.6736,-.049,.443,25]],
+  facade:['gate','门柱正面',[-15.85,1.65,168,0,.213,39]],
+  sign:['gate','校牌特写',[-15.85,1.65,166,0,.352,18]],
   plaza:['teaching','楼前广场',[-28.9567,1.65,120.9838,.24,.14,63]],
   front:['teaching','主楼入口',[-13,2.3,103,0,.22,58]],
   steps:['teaching','台阶近景',[-15,1.65,82,0,.11,65]],
@@ -14,8 +14,13 @@ export const views={
   annex:['library','侧翼连廊',[-104,2.05,139,-.705,.18,53]]
 };
 export const pilots={teaching:'主教学楼',gate:'向阳街南门',library:'图书馆'};
-export function viewPose(key){
-  const a=views[key]?.[2];
+// A saved markup belongs to the exact image and camera used when drawn.
+const previousGateViews={
+  facade:[-21.3788,2.85,167.6736,-.048,.199,50],
+  sign:[-21.3788,2.85,167.6736,-.049,.443,25]
+};
+export function viewPose(key,version){
+  const a=version===1&&Object.hasOwn(previousGateViews,key)?previousGateViews[key]:views[key]?.[2];
   if(!a)return null;
   const [x,y,z,yaw,pitch,fov]=a;
   return {x,y,z,yaw,pitch,fov};
