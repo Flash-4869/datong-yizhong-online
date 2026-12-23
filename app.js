@@ -141,9 +141,8 @@ function setLook(){
   for(const b of $('looks').children)b.setAttribute('aria-pressed',String(b.id===look));
   const seasonFolder=previews==='simple'&&seasonID!=='summer'?seasonID+'/':'';
   cards.forEach((card,i)=>{
-    const suffix=previews==='simple'?'.jpg?v=19':'.jpg?v=24';
-    card.firstChild.src=previews==='thumb'&&look==='real'&&stages[i]==='library'?'./survey/library.jpg?v=13':
-      './'+previews+'/'+seasonFolder+stages[i]+suffix;
+    const suffix=previews==='simple'?'.jpg?v=19':'.jpg?v=25';
+    card.firstChild.src='./'+previews+'/'+seasonFolder+stages[i]+suffix;
   });
   if(infoOpen)showSummary(sites[index],cards[index].firstChild.src);
 }
@@ -246,8 +245,16 @@ function identify({x,y,z}){
   if(Math.abs(x+13)<66&&z<14&&z>-103)return 4;
   return -1;
 }
+const realNotes={
+  library:{info:'面向「图书馆」金字，左侧是挑出的弧形玻璃幕墙。沿右侧石阶的任一侧走上二层平台，回头能看到院子和教学楼。',
+    note:'楼名、弧窗和外阶参考校方署名照片。台阶数、栏杆花纹和书架为示意。',source:['图书馆近照','https://q7.itc.cn/q_70/images03/20260710/f4d785bd79664ee78b12a7cc3b332cf3.png']},
+  boshi:{note:'竖排金字、白柱和玻璃雨棚参照博士楼照片。照片没有分栋编号，暂按庭院一侧入口复原。',
+    source:['博士楼近照','https://q3.itc.cn/q_70/images03/20260710/6e6a76c8725d43ff99c169ef9d963954.png']},
+  canteen:{note:'位置依据校园回忆，层数依据食堂报道。东门白柱和雨棚仍为示意，旧照的门厅与博士楼相似。'},
+  track:{note:'西侧看台有四条通道。沿扶手上到顶排后转身，可以俯视跑道。座位数量和颜色沿用模型。'}
+};
 function display(){
-  const s=sites[index],flat=engine==='pano',ground=mode==='walk';
+  const s=realWorld()?{...sites[index],...realNotes[stages[index]]}:sites[index],flat=engine==='pano',ground=mode==='walk';
   document.body.classList.toggle('tour',touring);
   document.body.classList.toggle('walking',walking());
   document.body.classList.toggle('first-person',inPerson());
@@ -396,6 +403,9 @@ function initial(i){
   return p;
 }
 function ground(i){
+  if(look==='real'&&stages[i]==='library'){
+    return {x:-93.29,y:eyeHeight,z:124.2,yaw:-1.27,pitch:.199,range:0,fov:48};
+  }
   if(look==='real'&&stages[i]==='badge'){
     return {x:-13.15,y:eyeHeight,z:92,yaw:0,pitch:.65,range:0,fov:54};
   }
@@ -925,7 +935,7 @@ async function enableWorld(restore=false){
   $('progress').lastChild.textContent='正在加载校园';
   try{
     if(!world){
-      const {makeWorld}=await import('./world.js?v=24');
+      const {makeWorld}=await import('./world.js?v=25');
       world=await makeWorld(canvas);
     }
     try{

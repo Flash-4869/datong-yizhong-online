@@ -9,11 +9,28 @@ const south={x:-127.75,z:-62.668,w:55.454,d:18.648,sign:-1};
 const north={x:-127.55,z:-136.699,w:54.59,d:17.242,sign:1};
 const dining={x:-130,z:-13.098,w:51.562,d:58.399};
 const residences=[south,north];
+export const standBanks=[-80.46,-70.6,-60.74];
+// Two shared aisles between banks and a narrower one at each end.
+export const standAisles=[[-84.845,.51],[-75.53,1.059],[-65.67,1.059],[-56.355,.51]];
+const inStands=(x,z)=>x>67.49&&x<72.59&&z> -85.53&&z< -55.67;
+const inAisle=z=>standAisles.some(([mid,half])=>Math.abs(z-mid)<half-.212);
+
+// A continuous incline through the tread centres keeps the viewer's head level
+// between steps. Saved views retain their usual eye height above the ground.
+export function floorHeight(x,z){
+  if(inStands(x,z)&&inAisle(z))return Math.min(1.797,(72.59-x)*.305/.75);
+  if(x> -119&&x< -105.3&&Math.abs(z-110.2)<5.57){
+    return Math.min(4.4,(-105.3-x)*4.4/10);
+  }
+  return 0;
+}
 
 // The baked exposure texture predates these roofs. Use the same footprints for
 // the airborne particles and the ground weather shader in the detailed scene.
 export const entranceCover=`
   bool underNewRoof(vec3 p){
+    if(p.y<9.81 && abs(p.x+13.15)<7.38 && p.z> -46.52 && p.z< -42.53)return true;
+    if(p.y<8.38 && abs(p.z-110.2)<5.7 && p.x> -119. && p.x< -114.71)return true;
     float u=p.z-51.65;
     if(p.x>67.78 && p.x<74.2 && abs(u)<10.5 && p.y<12.14-.0108*u*u)return true;
     if(p.x> -104.22 && p.x< -99.45 && abs(p.z+13.098)<5.26 && p.y<11.51)return true;
@@ -24,8 +41,10 @@ export const entranceCover=`
 `;
 const avenueTrees=[24,31.9,39.8,47.7,55.6,63.5,71.4,79.3];
 const avenueLamps=[-66,-41,-18,7,32,57,82];
+export const libraryTrees=[[-104.63,117.76],[-100.94,103.94]];
 const flowerTiers=[[72.15,2.98],[71.21,3.44],[70.26,3.90],[69.32,4.37]];
 export const extraPlants=[
+  ...libraryTrees.map(([x,z])=>['broad',x,.078,z,7.38,10.32]),
   ...avenueTrees.map((z,i)=>[i%3?'broad':'tree',-97.54,.075,z,7.66+i%3*.41,9.41+i%2*.75]),
   ...flowerTiers.flatMap(([z,y],r)=>Array.from({length:11},(_,i)=>[
     (i+r)%4?'shrub':'red',-13.15+.61*(i-5),y+.225,z,.784,.49+.11*(i%2)
@@ -38,13 +57,35 @@ export const extraPlants=[
 export function prepareFacades(root){
   const fittings=new Set(['frame','concrete','window','ivory','cladding','steelblue','blackstone',
     '#7a8587','#687780','#7e8f94','silver']);
-  let glass,road;
+  let glass,road,brick;
   root.traverse(mesh=>{
+    // The two old rectangular seat parts have materials shared by other
+    // equipment. Keep their fixings and only replace the three banks of seats.
+    if(mesh.isMesh&&['#467e95','#3f7293'].includes(mesh.material.name)){
+      separate(mesh,({x,y,z})=>x>67.7&&x<72&&z> -84.4&&z< -56.8&&y>.5&&y<2.45);
+      return;
+    }
     if(mesh.isMesh&&mesh.material.name==='road')road=mesh.material;
-    if(!mesh.isMesh||!fittings.has(mesh.material.name))return;
+    if(mesh.isMesh&&mesh.material.name==='schoolbrick')brick=mesh.material;
+    if(!mesh.isMesh||!(fittings.has(mesh.material.name)||
+      ['metal','stone','darkstone','lightstone','window2','window3'].includes(mesh.material.name)))return;
     const name=mesh.material.name;
     if(name==='window')glass=mesh.material;
     separate(mesh,({x,y,z})=>{
+      // Remove the old drum, ground-level canopy, and the east glazing of the
+      // link. Keep the original solid walls of the north and west wings.
+      if(x< -112.8&&x> -133&&z>101.77&&z<140.61&&y<16.98){
+        if(name==='silver'&&x> -116.3&&z>128&&z<134&&y<3.6)return true;
+        if(Math.hypot(x+123,z-131)<9.83)return true;
+        if(x> -125.1&&x< -118.31&&z<127.14&&y<13)return true;
+      }
+      if(!fittings.has(name))return false;
+      if(name==='silver'&&Math.abs(x+13.15)<6.79&&z> -47.73&&z< -43.35&&y<4.16)return true;
+      // The old sloping handrails cross the middle of the stair runs.
+      // Preserve only the original seat pedestals inside the three blocks.
+      if(name==='silver'&&inStands(x,z)&&y<3.01){
+        return x<67.85||!standBanks.some(mid=>Math.abs(z-mid)<3.8);
+      }
       if(x>70.35&&x<74.29&&z>32.27&&z<71.14&&y>=0&&y<12.65){
         // The tower on the NW corner and the return wall face north.
         if(name==='silver')return Math.abs(z-51.65)<5.78&&y<6;
@@ -63,33 +104,39 @@ export function prepareFacades(root){
       return name!=='concrete'||y>.51||x>-105&&hall||!hall&&Math.abs(x-south.x)<6;
     });
   });
-  return {window:glass,road};
+  return {window:glass,road,brick};
 }
 
 // One batch of outward-facing panes per building. Vertices are in campus
 // coordinates so the existing reflection, blind and night shaders still work.
-function glazingBatch(group,material){
-  const positions=[],indices=[];
+export function glazingBatch(group,material){
+  const positions=[],indices=[],uv=[];
   function quad(a,b,c,d){
     const i=positions.length/3;
     positions.push(...a,...b,...c,...d);
+    if(material.name==='schoolbrick'){
+      const w=Math.hypot(b[0]-a[0],b[2]-a[2])/3;
+      uv.push(0,-a[1]/3,w,-b[1]/3,w,-c[1]/3,0,-d[1]/3);
+    }
     indices.push(i,i+1,i+2,i,i+2,i+3);
   }
   function finish(){
     const geometry=new T.BufferGeometry();
     geometry.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+    if(uv.length)geometry.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
     geometry.setAttribute('siteCavity',new T.Uint8BufferAttribute(new Uint8Array(positions.length/3).fill(190),1,true));
     geometry.setIndex(indices);
     geometry.computeVertexNormals();
     const mesh=new T.Mesh(geometry,material);
     mesh.receiveShadow=true;
-    mesh.name=group.name+' · 玻璃';
+    mesh.name=group.name+(uv.length?' · 砖墙':' · 玻璃');
+    if(uv.length)mesh.castShadow=true;
     group.add(mesh);
   }
   return {quad,finish};
 }
 
-function skylight(group){
+export function skylight(group){
   return glazingBatch(group,new T.MeshStandardMaterial({
     color:0x94b6bd,roughness:.26,metalness:.16,side:T.DoubleSide,
     transparent:true,opacity:.32,depthWrite:false
@@ -98,7 +145,7 @@ function skylight(group){
 
 // Local coordinates are left to right as seen from outside, height and
 // projection out of the wall. Rotating these axes keeps opposite faces mirrored.
-function facade(kit,glass,x,z,angle=0){
+export function facade(kit,glass,x,z,angle=0){
   const s=Math.sin(angle),c=Math.cos(angle);
   const pt=(u,y,v)=>[x+c*u+s*v,y,z-s*u+c*v];
   const block=(colour,u,y,v,w,h,d)=>kit.box(colour,...pt(u,y,v),w,h,d,angle);
@@ -280,6 +327,20 @@ function residence(b,kit,group,materials){
 }
 
 export function facadeObstacle(x,z){
+  if(z>102&&z<120&&libraryTrees.some(([u,v])=>Math.hypot(x-u,z-v)<.52))return true;
+  if(z>102&&z<102.84&&x> -119.2&&x< -99.77)return true;
+  if(inStands(x,z))return x<68.065||!inAisle(z);
+  if(x< -104.97&&x> -119.5&&z>101.9&&z<140.5){
+    const dz=Math.abs(z-110.2);
+    if(dz<5.79)return dz>5.17||dz<1.38||x< -118.24;
+    if(x< -118.03&&z<120)return true;
+    if((x< -114.78&&z>118.63&&z<126.74)||Math.hypot(x+123,z-131)<7.62)return true;
+  }
+  if(Math.abs(x+13.15)<7.64&&z> -58.6&&z< -45.94)return true;
+  if(Math.abs(Math.abs(x+13.15)-6.56)<.65&&z> -44.43&&z< -42.48)return true;
+  // Projection of the two walls in the teaching courts, including the reveals.
+  if(Math.abs(x+13.15)<10.44&&(Math.abs(z-43.4)<7.25||Math.abs(z+71.98)<7.91))return true;
+  if(Math.abs(Math.abs(x+13.15)-6.56)<.68&&(Math.abs(z+46.15)<.76||Math.abs(z-18.24)<.76))return true;
   if(x< -89&&x> -99){
     if(Math.abs(x+97.54)<.54&&avenueTrees.some(p=>Math.abs(z-p)<.54))return true;
     if(Math.abs(x+90.48)<.46&&avenueLamps.some(p=>Math.abs(z-p)<.46))return true;

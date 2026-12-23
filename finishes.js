@@ -3,7 +3,7 @@
 import * as T from './three.js';
 import {exposureMap,snowField,snowShader} from './snow-cover.js?v=20';
 import {partition} from './regions.js?v=12';
-import {entranceCover} from './facades.js?v=24';
+import {entranceCover} from './facades.js?v=25';
 
 const loader=new T.TextureLoader();
 const surfaces={
@@ -165,7 +165,7 @@ const nightShader=`
     vec3 gate=vec3(abs(vSite.x+15.85)-9.,p.y-6.7,p.z-140.1);
     float pool=35./(12.+dot(lamp,lamp))+43./(17.+dot(lobby,lobby))
               +27./(22.+dot(high,high))+46./(22.+dot(gate,gate));
-    vec3 library=vSite.xyz-vec3(-113.63,3.38,131.);
+    vec3 library=vSite.xyz-vec3(-116.68,8.15,110.2);
     float stairRun=79.-p.z-clamp(74.59-p.z,0.,1.01);
     vec3 stepLight=vec3(p.x-10.22,p.y-.19-stairRun*.486,p.z-clamp(p.z,69.16,79.));
     pool+=14./(3.5+dot(library,library))+.48/(.15+dot(stepLight,stepLight));
