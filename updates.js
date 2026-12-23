@@ -1,0 +1,128 @@
+// Static release notes shared by Pages and Sites. No photo or reviewer API calls.
+export const categories={model:'建模',feature:'功能',interaction:'交互',environment:'环境',fix:'问题修复'};
+const source='https://github.com/Flash-4869/datong-yizhong-online';
+const dateOf=entry=>entry.at.slice(0,10);
+const dateText=day=>day.replaceAll('-',' / ');
+const safe=str=>str.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const icon=path=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+path+'"/></svg>';
+const external=icon('M7 17 17 7M7 7h10v10');
+const camera=icon('M3 7h4l2-3h6l2 3h4v13H3zM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0');
+const calendar=icon('M4 5h16v16H4zM4 10h16M8 3v4m8-4v4');
+
+export function groupUpdates(entries,filter='',day=''){
+  const groups=new Map();
+  for(const entry of entries){
+    const date=dateOf(entry);
+    if(day&&day!==date||filter&&categories[filter]!==entry.kind)continue;
+    if(!groups.has(date))groups.set(date,[]);
+    groups.get(date).push(entry);
+  }
+  return groups;
+}
+
+function item(row){
+  const kind=Object.keys(categories).find(k=>categories[k]===row.kind);
+  const link=row.commit?'<a class="log-code" href="'+source+'/commit/'+row.commit+'" target="_blank" rel="noopener noreferrer" aria-label="查看'+safe(row.title)+'的代码改动" title="在 GitHub 查看改动">'+external+'</a>':'';
+  const demo=row.demo==='studio'?' <a class="log-demo" href="./studio.html">查看试修对比 '+external+'</a>':
+    row.community?' <button class="log-demo" data-story="'+row.at+'">对比模型 '+icon('M4 12h16m-6-6 6 6-6 6')+'</button>':'';
+  return '<li><time datetime="'+row.at.replace(' ','T')+'+08:00">'+row.at.slice(11)+'</time>'+
+    '<div><h3><span class="log-kind '+kind+'">'+row.kind+'</span>'+safe(row.title)+link+'</h3>'+
+    '<p>'+safe(row.detail)+demo+'</p></div></li>';
+}
+function timeline([date,rows]){
+  const [year,month,day]=date.split('-');
+  return '<section class="log-day"><h2><small>'+year+' 年</small>'+Number(month)+' 月 '+Number(day)+' 日</h2>'+
+    '<ol>'+rows.map(item).join('')+'</ol></section>';
+}
+
+// Only pairs of model renders from the same viewpoint are packaged here.
+function comparison({community,at}){
+  const {title,text,place,views}=community;
+  const feature=document.createElement('article');
+  feature.className='log-story';
+  feature.innerHTML='<figure><div class="log-split">'+
+    '<img class="log-after" alt=""><img class="log-before" alt="">'+
+    '<span class="log-old">更新前</span><span class="log-new">更新后</span>'+
+    '<span class="log-handle">'+icon('m9 7-5 5 5 5m6-10 5 5-5 5')+'</span>'+
+    '<input type="range" min="0" max="100" value="50" aria-label="左右拖动对比更新前后"></div>'+
+    '<figcaption>拖动分隔线对比 · 两侧均为模型渲染</figcaption></figure>'+
+    '<div class="log-story-copy"><div class="log-credit">'+camera+'照片共建成果<span>'+at.slice(0,10).replaceAll('-','.')+'</span></div>'+
+    '<h2>'+safe(title)+'</h2><p>'+safe(text)+'</p>'+
+    '<div class="log-links"><a href="?mode=real&amp;start='+place+'">进入实景 '+icon('M4 12h16m-6-6 6 6-6 6')+'</a>'+
+    '<div role="group" aria-label="切换对比机位" class="log-views">'+views.map(v=>'<button>'+safe(v.name)+'</button>').join('')+'</div></div></div>';
+  const split=feature.querySelector('.log-split'),range=split.querySelector('input');
+  const oldLabel=split.querySelector('.log-old'),newLabel=split.querySelector('.log-new');
+  const tabs=feature.querySelectorAll('.log-views button');
+  function balance(){
+    const value=range.valueAsNumber;
+    split.style.setProperty('--split',value+'%');
+    oldLabel.hidden=value<22;
+    newLabel.hidden=value>78;
+    range.setAttribute('aria-valuetext','更新前 '+value+'%，更新后 '+(100-value)+'%');
+  }
+  function choose(index){
+    const view=views[index];
+    tabs.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+    for(const version of ['before','after']){
+      const image=split.querySelector('img.log-'+version);
+      image.alt=title+view.name+(version==='before'?'更新前':'更新后')+'的模型渲染';
+      image.src='./updates/'+view.image+'-'+version+'.jpg';
+    }
+    range.value=50;
+    balance();
+  }
+  tabs.forEach((b,i)=>b.onclick=()=>choose(i));
+  range.oninput=balance;
+  choose(0);
+  return feature;
+}
+
+export function showUpdates(content,entries){
+  const days=[...groupUpdates(entries).keys()];
+  const query=new URLSearchParams(location.search);
+  let filter=Object.hasOwn(categories,query.get('updates'))?query.get('updates'):'';
+  content.innerHTML='<div class="logbook">'+
+    '<div class="log-title"><h1 tabindex="-1">更新日志</h1><span role="status" class="log-count"></span>'+
+    '<label>'+calendar+'<select aria-label="按更新日期筛选"><option value="">全部日期</option>'+
+    days.map(d=>'<option value="'+d+'">'+dateText(d)+'</option>').join('')+'</select></label></div>'+
+    '<div class="log-bar"><div role="group" aria-label="按类别筛选">'+
+    Object.entries({'':'全部',...categories}).map(([key,name])=>'<button data-kind="'+key+'">'+name+'</button>').join('')+
+    '</div><span>北京时间</span></div><div class="log-results"></div>'+
+    '<div class="log-foot"><a href="'+source+'/commits/main/" target="_blank" rel="noopener noreferrer">GitHub 提交记录 '+external+'</a>'+
+    '<button>回到顶部 '+icon('M12 20V4m-7 7 7-7 7 7')+'</button></div></div>';
+  const book=content.querySelector('.logbook'),day=book.querySelector('select');
+  const list=book.querySelector('.log-results'),buttons=book.querySelectorAll('[data-kind]');
+  const top=()=>{content.parentElement.scrollTop=0};
+  if(days.includes(query.get('day')))day.value=query.get('day');
+  function render(){
+    const grouped=groupUpdates(entries,filter,day.value),rows=[...grouped.values()].flat();
+    book.querySelector('.log-count').textContent='共 '+rows.length+' 条';
+    buttons.forEach(b=>b.setAttribute('aria-pressed',String(filter===b.dataset.kind)));
+    list.innerHTML=[...grouped].map(timeline).join('');
+    const stories=rows.filter(row=>row.community);
+    if(stories.length){
+      list.prepend(comparison(stories[0]));
+      list.querySelectorAll('[data-story]').forEach((button,i)=>{
+        button.onclick=()=>{
+          list.querySelector('.log-story').replaceWith(comparison(stories[i]));
+          top();
+          list.querySelector('.log-split input').focus({preventScroll:true});
+        };
+      });
+    }
+    if(!rows.length){
+      list.innerHTML='<div class="blank"><h3>这一天没有此类更新</h3><button class="minor">清除筛选</button></div>';
+      list.querySelector('button').onclick=()=>{filter='';day.value='';change();buttons[0].focus()};
+    }
+  }
+  function change(){
+    const url='?updates'+(filter?'='+filter:'')+(day.value?'&day='+day.value:'');
+    history.replaceState(history.state,'',url);
+    render();
+    top();
+  }
+  for(const b of buttons)b.onclick=()=>{filter=b.dataset.kind;change()};
+  day.onchange=change;
+  book.querySelector('.log-foot button').onclick=()=>{top();book.querySelector('h1').focus({preventScroll:true})};
+  render();
+}
