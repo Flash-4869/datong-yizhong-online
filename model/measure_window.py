@@ -20,14 +20,14 @@ class Uncertain(ValueError):
     """Insufficient evidence for a geometry edit."""
 
 
-def decode(data):
+def decode(data, max_side=2400):
     if len(data) > 32 * 1024 * 1024:
         raise Uncertain("原图超过 32 MiB")
     with Image.open(BytesIO(data)) as image:
         if image.format not in ('JPEG','PNG','WEBP') or image.width*image.height > 40_000_000:
             raise Uncertain("需要普通 JPG、PNG 或 WebP 静态照片")
         image = ImageOps.exif_transpose(image)
-        image.thumbnail((2400,2400))
+        image.thumbnail((max_side,max_side))
         return np.asarray(image.convert("RGB"))
 
 

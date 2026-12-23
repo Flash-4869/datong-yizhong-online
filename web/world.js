@@ -3,7 +3,7 @@ import {miniature} from './miniature.js?v=20';
 import {inShelter} from './landmarks.js?v=11';
 import {addFacilities,onCourt,occupied} from './facilities.js?v=11';
 import {students} from './students.js?v=19';
-import {alignSurfaces} from './surfaces.js?v=11';
+import {alignSurfaces} from './surfaces.js?v=22';
 import {planting,removePlant,renewedGround} from './layout.js?v=11';
 import {addLandscape} from './landscape.js?v=11';
 import * as T from './three.js';
@@ -193,11 +193,13 @@ async function detailed(scene,data,software,lightweight,onProgress){
   const texCache=new Map();
   const glb=new T.GLTFLoader().setMeshoptDecoder(T.MeshoptDecoder);
   const {loadFinishes,finishCampus}=await import('./finishes.js?v=20');
-  const [gltf,sky,materials,garden,bake]=await Promise.all([
+  const [gltf,sky,materials,garden,bake,entrance]=await Promise.all([
     glb.loadAsync('./campus.glb?v=3',e=>onProgress(Math.round(80*Math.min(1,e.loaded/(e.total||8540916))))),
     software?null:texture('./sky.jpg'),readJSON('./maps.json'),
     surroundings(scene,data,lightweight),
-    loadFinishes(lightweight).catch(err=>{console.warn('Using base materials',err);return null})
+    loadFinishes(lightweight).catch(err=>{console.warn('Using base materials',err);return null}),
+    import('./gate.js?v=22').then(m=>m.loadEntrance(glb,texture))
+      .catch(err=>{console.warn('Using existing south gate',err);return null})
   ]);
   onProgress(85);
   const pending=[];
@@ -234,14 +236,17 @@ async function detailed(scene,data,software,lightweight,onProgress){
   }
   alignSurfaces(gltf.scene);
   addLandscape(gltf.scene);
+  entrance?.removeOriginal(gltf.scene);
   const finish=bake&&finishCampus(gltf.scene,bake);
-  const {addArchitecture}=await import('./architecture.js?v=18');
-  const lights=addArchitecture(gltf.scene);
+  const {addArchitecture}=await import('./architecture.js?v=22');
+  const lights=addArchitecture(gltf.scene,!entrance);
+  if(entrance)gltf.scene.add(entrance.group);
   const banks=finish&&(await import('./snowbanks.js?v=20')).snowbanks(gltf.scene,bake.exposure);
   function syncSun(hour,day,sky,lamps,warm,dry){
     finish?.(hour,day,sky,warm,dry);
     banks?.(sky);
     lights(lamps);
+    entrance?.lighting(lamps,day,sky);
   }
   // Attach after the vertex bake so existing meshes retain their original UVs
   // and baked occlusion. The review piece is completely reversible.
@@ -259,7 +264,7 @@ async function detailed(scene,data,software,lightweight,onProgress){
     bar.hidden=false;
   }
   onProgress(95);
-  return {model:gltf.scene,sky,garden,syncSun};
+  return {model:gltf.scene,sky,garden,syncSun,entrance};
 }
 
 function paperSky(){
@@ -294,7 +299,7 @@ export async function makeWorld(canvas){
       const scene=new T.Scene(),simple=name==='simple';
       scene.fog=new T.FogExp2(0xc5d0da,.00205);
       const [emblem,exposure]=simple?await Promise.all([texture('./bo-emblem.webp').catch(()=>null),exposureMap()]):[];
-      const {model,sky,garden,syncSun}=simple?{...miniature(data,lightweight,emblem,exposure),sky:paperSky()}:
+      const {model,sky,garden,syncSun,entrance}=simple?{...miniature(data,lightweight,emblem,exposure),sky:paperSky()}:
         await detailed(scene,data,software,lightweight,onProgress);
       if(!simple)drawBody=(await import('./body.js?v=19')).firstPersonBody();
       addFacilities(model,simple);
@@ -307,7 +312,7 @@ export async function makeWorld(canvas){
         return wardrobe.get(uniform);
       }
       const air=simple?null:(await import('./atmosphere.js?v=18')).atmosphere(scene);
-      cache.set(name,{scene,model,name,garden,resolution,dress,...daylight(scene,sky,renderer,lightweight,simple,syncSun,air)});
+      cache.set(name,{scene,model,name,garden,resolution,dress,entrance,...daylight(scene,sky,renderer,lightweight,simple,syncSun,air)});
     }
     current=cache.get(name);
     renderer.shadowMap.enabled=!software||name==='real';
@@ -368,6 +373,7 @@ export async function makeWorld(canvas){
     camera.rotation.set(pitch,-yaw,motion?.roll||0,'YXZ');
     const time=reduced.matches?0:performance.now()/1000;
     current.positionSky(camera.position,time);
+    current.entrance?.approach(x,z);
     current.garden?.(camera.position,time,climate.sky,climate.season);
     current.life.update(time,current.name==='real',current.sun);
     renderer.render(current.scene,camera);
@@ -378,5 +384,8 @@ export async function makeWorld(canvas){
     if(software)return current.name==='real'?650:135;
     return y>40?100:lightweight?50:33;
   }
-  return {draw,free,setClimate,hit,project,select,animationDelay};
+  function walkable(x,z){
+    return current?.entrance?.walkable(x,z)??free(x,z);
+  }
+  return {draw,free:walkable,setClimate,hit,project,select,animationDelay};
 }

@@ -1,16 +1,16 @@
 import {prepare} from './photos.js?v=16';
 import {glyph} from './icons.js';
-import {gray,appearance,recognize,fit,inspect,views,pilots,identity,clamp,bounds,W,H} from './inspection.js';
-import {checkSheet,exportSheet} from './worksheet.js';
+import {gray,appearance,recognize,fit,inspect,views,pilots,identity,clamp,bounds,W,H} from './inspection.js?v=22';
+import {checkSheet,exportSheet} from './worksheet.js?v=22';
 
 const el=id=>document.getElementById(id);
 const percent=n=>Math.round(n*100)+'%';
-const source=id=>'./survey/'+id+'.jpg?v=13';
+const source=id=>'./survey/'+id+(['gate','facade','sign','sample-gate'].includes(id)?'.jpg?v=22':'.jpg?v=13');
 const exampleView={teaching:'plaza',gate:'gate',library:'library'};
 const viewList=place=>Object.keys(views).filter(id=>views[id][0]===place);
 let weights;
 async function classify(pixels){
-  weights??=await fetch('./survey/views.json?v=13').then(res=>{
+  weights??=await fetch('./survey/views.json?v=22').then(res=>{
     if(!res.ok)throw Error('识别模型加载失败');
     return res.json();
   });
@@ -96,7 +96,7 @@ const markup=`
 export function openBench({place='teaching',image,record,sheet,onApply,review=false,fromForm=false}={}){
   if(dialog.open)return;
   if(!Object.hasOwn(pilots,place))place='teaching';
-  let uploaded=image,photo,model,aspect,p,m,transform=identity(),result,rank=[],ref='';
+  let uploaded=image,photo,model,aspect,p,m,transform=identity(),result,rank=[],ref='',version=1;
   let preview=true,mode='wipe',split=.5,alpha=.5,marking=false,draft,hover,drag,issues=[],job=0,ready=false,manualView=false;
   const fixed=!!record;
   const direct=!fixed&&!fromForm;
@@ -140,9 +140,10 @@ export function openBench({place='teaching',image,record,sheet,onApply,review=fa
     for(const id of viewList(place)){
       const b=document.createElement('button');
       b.innerHTML='<img src="'+source(id)+'" alt=""><span>'+views[id][1]+'</span>';
-      b.setAttribute('aria-pressed',String(ref===id));
+      const current=ref===id&&!(place==='gate'&&version===1);
+      b.setAttribute('aria-pressed',String(current));
       b.onclick=()=>{
-        if(ref===id){manualView=true;analyze()}
+        if(current){manualView=true;analyze()}
         else if(allowChange())changeReference(id,null,true);
       };
       row.append(b);
@@ -175,9 +176,11 @@ export function openBench({place='teaching',image,record,sheet,onApply,review=fa
     const n=++job;
     busy('正在匹配建筑轮廓…');
     ref=id;
+    version=saved?.v??(place==='gate'?2:1);
+    const previous=place==='gate'&&version===1;
     strip();
     try{
-      const view=await decode(source(id));
+      const view=await decode(source(previous?id+'-v1':id));
       if(n!==job)return;
       model=view;m=appearance(sample(view));
       manualView=chosen||!!saved;
@@ -190,15 +193,15 @@ export function openBench({place='teaching',image,record,sheet,onApply,review=fa
       hidden('benchLoading',true);
       const candidate=rank[0];
       const confident=suggestion(candidate);
-      setText('scanSource',preview?'示例机位':saved?'已存记录':confident?'AI 推荐':'手动核对');
+      setText('scanSource',preview?'示例机位':previous?'旧版机位':saved?'已存记录':confident?'AI 推荐':'手动核对');
       setText('recommend',preview?pilots[place]+' · '+views[exampleView[place]][1]:confident?
         pilots[views[candidate.id][0]]+' · '+views[candidate.id][1]:
         rank.length?'没有可靠匹配，请手选相近的模型机位。':'识别模型暂不可用，请手选机位。');
       hidden('studyLink',!preview||place!=='teaching');
-      setText('leftTag',preview?'旧版模型示例':record?'投稿照片':'本机照片');
+      setText('leftTag',preview?'模型示例':record?'投稿照片':'本机照片');
       setText('applySheet',preview?'用自己的照片':review?'带回审核':fromForm?'附到表单':'带标记投稿');
       hidden('applySheet',!onApply&&!preview);
-      setText('benchPrivacy',preview?'示例使用两版模型渲染图。选取本机照片可试校，不会自动上传。':
+      setText('benchPrivacy',preview?'示例使用模型渲染图。选取本机照片可试校，不会自动上传。':
         review?'带回后需保存审核结果。校模记录仅供审核和建模。':
         fixed?'报告只含标记与机位，不含原图。请妥善保存。':'只有在投稿表单确认提交后才会上传。请先遮挡人脸、车牌等信息。');
       analyze();setMode('wipe');
@@ -429,7 +432,7 @@ export function openBench({place='teaching',image,record,sheet,onApply,review=fa
     if(!ready)return;
     if(draft){message('请先保存标记或取消框选。');el('issueText').focus();return}
     const {correlation,coverage}=result;
-    const checked=checkSheet({v:1,view:ref,transform,issues,coverage,correlation:clamp(correlation,-1,1)},place);
+    const checked=checkSheet({v:version,view:ref,transform,issues,coverage,correlation:clamp(correlation,-1,1)},place);
     if(!checked)message('请检查参考机位和标记。');
     return checked;
   }

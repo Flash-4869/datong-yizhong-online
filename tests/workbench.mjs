@@ -60,6 +60,21 @@ test('reviewed annotations take priority, only a trusted pose is exported',()=>{
   assert.equal(out.source,'review');
   assert.deepEqual(out.modelPose,viewPose('annex'));
 });
+test('gate markups keep the camera and render used at review time',()=>{
+  for(const [view,oldFov,newFov] of [['gate',63,63],['facade',50,39],['sign',25,18]]){
+    const base={view,transform:identity(),coverage:1,correlation:.45,issues:[],modelPose:{x:999}};
+    for(const [v,fov] of [[1,oldFov],[2,newFov]]){
+      const out=exportSheet({place:'gate',reviewSheet:{...base,v}});
+      assert.equal(out.v,v);
+      assert.equal(out.modelPose.fov,fov);
+      assert.notEqual(out.modelPose.x,999);
+      const file=view+(v===1?'-v1':'')+'.jpg';
+      assert.equal(readFileSync(new URL('../web/survey/'+file,import.meta.url)).readUInt16BE(0),0xffd8);
+    }
+    assert.equal(checkSheet({...base,v:3},'gate'),null);
+    assert.equal(checkSheet({...base,v:2,view:'door'},'library'),null);
+  }
+});
 test('real mode reroutes every aerial stop and rejects airborne or obstructed camera poses',()=>{
   const names=landmarks.map(l=>l.id);
   for(const id of names){

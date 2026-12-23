@@ -140,8 +140,8 @@ function setLook(){
   const previews=engine==='pano'||look==='real'?'thumb':'simple';
   for(const b of $('looks').children)b.setAttribute('aria-pressed',String(b.id===look));
   const seasonFolder=previews==='simple'&&seasonID!=='summer'?seasonID+'/':'';
-  const suffix=previews==='simple'?'.jpg?v=19':'.jpg?v=12';
   cards.forEach((card,i)=>{
+    const suffix=previews==='simple'?'.jpg?v=19':stages[i]==='gate'?'.jpg?v=22':'.jpg?v=12';
     card.firstChild.src=previews==='thumb'&&look==='real'&&stages[i]==='library'?'./survey/library.jpg?v=13':
       './'+previews+'/'+seasonFolder+stages[i]+suffix;
   });
@@ -891,10 +891,11 @@ act('switch',()=>{$('guide').close();if(engine==='pano')enableWorld();else enabl
 for(const dialog of document.querySelectorAll('.viewer-dialog'))dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
 async function fetchPano(i){
   const token=++seq;
-  poster.src='./'+stages[i]+'.jpg?v=11';poster.alt=sites[i].name+'渲染图';
+  const suffix=stages[i]==='gate'?'.jpg?v=22':'.jpg?v=11';
+  poster.src='./'+stages[i]+suffix;poster.alt=sites[i].name+'渲染图';
   show(poster);pano?.dispose();pano=null;
   try{
-    const img=await loadPanorama(pc,'./pano-'+stages[i]+'.jpg?v=11');
+    const img=await loadPanorama(pc,'./pano-'+stages[i]+suffix);
     if(seq!==token||engine!=='pano'){img.dispose();return}
     pano=img;paint();show(pc);
   }catch{if(seq===token)say('全景加载失败，已显示该视角的渲染图')}
@@ -924,7 +925,7 @@ async function enableWorld(restore=false){
   $('progress').lastChild.textContent='正在加载校园';
   try{
     if(!world){
-      const {makeWorld}=await import('./world.js?v=20');
+      const {makeWorld}=await import('./world.js?v=22');
       world=await makeWorld(canvas);
     }
     try{

@@ -1,4 +1,4 @@
-import {exportSheet} from './worksheet.js';
+import {exportSheet} from './worksheet.js?v=22';
 // Private review workspace. Public display consent and modeling consent are separate.
 import {canonicalPlace} from './landmarks.js?v=11';
 
