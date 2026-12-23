@@ -1,0 +1,67 @@
+// Single public log for both hosting targets. All dates are local to Datong.
+import {existsSync,readFileSync,writeFileSync} from 'node:fs';
+import {fileURLToPath} from 'node:url';
+import {categories} from '../web/updates.js';
+
+const file=new URL('../web/updates.json',import.meta.url);
+export const readUpdates=()=>JSON.parse(readFileSync(file,'utf8'));
+export const localMinute=ms=>new Date(ms+8*3600000).toISOString().slice(0,16).replace('T',' ');
+const text=s=>typeof s==='string'&&s.trim().length>0;
+const slug=s=>typeof s==='string'&&/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s);
+function only(obj,fields){
+  if(!obj||typeof obj!=='object'||Object.keys(obj).some(k=>!fields.includes(k)))
+    throw Error('更新日志含未定义字段，请只保留公开说明和模型对比配置。');
+}
+
+export function validateUpdates(rows){
+  if(!Array.isArray(rows)||!rows.length)throw Error('更新日志不能为空。');
+  const seen=new Set();
+  for(const [i,r] of rows.entries()){
+    only(r,['at','kind','title','detail','commit','community','demo']);
+    const {at,kind,title,detail,commit,community,demo}=r;
+    const time=typeof at==='string'?Date.parse(at.replace(' ','T')+':00+08:00'):NaN;
+    if(!Number.isFinite(time)||localMinute(time)!==at||i>0&&at>rows[i-1].at)
+      throw Error('更新日志第 '+(i+1)+' 条的时间无效，请按北京时间从新到旧排列。');
+    if(!Object.values(categories).includes(kind)||!text(title)||!text(detail))
+      throw Error('请填写更新分类、标题和说明。分类可选 '+Object.values(categories).join('、'));
+    if(seen.has(at+title))throw Error('更新日志存在重复记录。');
+    seen.add(at+title);
+    if(commit!==undefined&&!(typeof commit==='string'&&/^[0-9a-f]{40}$/.test(commit)))throw Error('请使用完整的公开提交编号。');
+    if(demo!==undefined&&demo!=='studio')throw Error('未知的试修演示。');
+    if(community===undefined)continue;
+    only(community,['title','place','text','views']);
+    if(!text(community.title)||!text(community.text)||!slug(community.place)||!Array.isArray(community.views)||!community.views.length)
+      throw Error('请完善照片共建说明、地点和机位。');
+    for(const v of community.views){
+      only(v,['name','image']);
+      if(!text(v.name)||!slug(v.image))throw Error('对比机位名称或文件名无效。');
+      for(const version of ['before','after']){
+        const asset='updates/'+v.image+'-'+version+'.jpg';
+        if(!existsSync(new URL(asset,file)))throw Error('缺少对比渲染图 '+asset);
+      }
+    }
+  }
+}
+
+// One release can cover several commits. Keep existing dates even on copy edits.
+export function checkRelease(rows,previous,changed){
+  const times=new Map();
+  for(const {at} of rows)times.set(at,(times.get(at)||0)+1);
+  for(const {at} of previous){
+    if(!times.get(at))throw Error('请保留已发布的更新记录 '+at);
+    times.set(at,times.get(at)-1);
+  }
+  const product=changed.some(path=>/^(web|server|drizzle|model)\//.test(path)&&
+    !/\.md$|\.test\.mjs$|^model\/test_|^web\/updates\.json$/.test(path));
+  if(product&&previous.length&&(rows.length===previous.length||rows[0].at<=previous[0].at))
+    throw Error('本次迭代缺少新日志。请运行 npm run record -- 分类 "更新标题" "面向访客的说明"，并一并提交 web/updates.json。');
+}
+
+if(process.argv[1]===fileURLToPath(import.meta.url)){
+  const [kind,title,detail]=process.argv.slice(2);
+  if(process.argv.length!==5)throw Error('用法 npm run record -- 分类 "更新标题" "面向访客的说明"');
+  const rows=[{at:localMinute(Date.now()),kind,title,detail},...readUpdates()];
+  validateUpdates(rows);
+  writeFileSync(file,JSON.stringify(rows,null,2)+'\n');
+  console.log('已添加更新日志',rows[0].at,title);
+}

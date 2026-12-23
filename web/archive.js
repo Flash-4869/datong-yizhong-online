@@ -66,18 +66,36 @@ function clearPhotos(){
   for(const url of galleryURLs)URL.revokeObjectURL(url);
   galleryURLs.clear();
 }
-function navigate(to){
+function navigate(to,fromHistory=false){
+  // Keep direct links to the log shareable without losing a saved tour view.
+  if(!fromHistory&&to!==page&&(to==='updates'||page==='updates')){
+    const url=new URL(location.href);
+    if(to==='updates'){
+      for(const key of ['plan','review','workbench','upload'])url.searchParams.delete(key);
+      history.replaceState({...history.state,campusPage:page},'');
+      history.pushState({campusPage:'updates',tourUrl:url.search},'','?updates');
+    }else if(url.searchParams.has('updates')){
+      const saved=to==='tour'?history.state?.tourUrl:'';
+      history.replaceState({campusPage:to},'',to==='plan'?'?plan':url.pathname+(saved||''));
+    }
+  }
   ++seq;page=to;clearPhotos();
   document.body.classList.toggle('reading',to!=='tour');
   library.hidden=to==='tour';
+  library.setAttribute('aria-label',to==='updates'?'更新日志':'照片与共建');
   for(const el of document.querySelectorAll('[data-page]')){
     if(el.dataset.page===to)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current');
   }
   for(const id of ['scene','dock','tools'])$(id).inert=to!=='tour';
   if(to!=='tour'){
-    pause();library.scrollTop=0;refresh();
+    pause();if(to==='updates')$('toast').hidden=true;
+    library.scrollTop=0;refresh();
   }else{content.replaceChildren();window.campus?.draw()}
 }
+window.addEventListener('popstate',e=>{
+  if(new URLSearchParams(location.search).has('updates'))navigate('updates',true);
+  else if(page==='updates')navigate(e.state?.campusPage||'tour',true);
+});
 $('brand').onclick=()=>navigate('tour');
 for(const b of document.querySelectorAll('[data-page]'))b.onclick=()=>navigate(b.dataset.page);
 $('upload').onclick=()=>openForm();
@@ -213,6 +231,20 @@ function heading(title,sub){
 async function refresh(){
   const job=++seq;
   clearPhotos();records=[];
+  if(page==='updates'){
+    content.innerHTML='<div class="waiting" role="status">正在读取更新日志…</div>';
+    try{
+      const [{showUpdates},response]=await Promise.all([
+        import('./updates.js?v=23'),fetch('./updates.json',{cache:'no-cache'})
+      ]);
+      if(!response.ok)throw Error();
+      const entries=await response.json();
+      if(job===seq)showUpdates(content,entries);
+    }catch{
+      if(job===seq)content.innerHTML='<div class="blank" role="alert"><h3>更新日志暂时无法加载</h3>'+btn('reload','重新加载')+'</div>';
+    }
+    return;
+  }
   content.innerHTML='<div class="waiting" role="status">正在翻阅影像档案…</div>';
   try{
     await photos.connect();if(job!==seq)return;
@@ -409,3 +441,4 @@ if(route.has('review')){tab='review';navigate('album')}
 else if(route.has('upload'))openForm();
 else if(route.has('workbench'))launchBench(route.get('workbench'));
 else if(route.has('plan'))navigate('plan');
+else if(route.has('updates'))navigate('updates',true);

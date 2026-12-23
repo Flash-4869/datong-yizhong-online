@@ -1,5 +1,7 @@
 # 大同一中 · 校园影像志
 
+[更新日志](https://flash-4869.github.io/datong-yizhong-online/?updates) · [正门建模对比](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-23)
+
 [简约鸟瞰](https://flash-4869.github.io/datong-yizhong-online/) · [实景漫游 · 向阳街南门](https://flash-4869.github.io/datong-yizhong-online/?mode=real&walk=1&start=gate) · [跑道边](https://flash-4869.github.io/datong-yizhong-online/?mode=real&walk=1&start=track) · [Blender 试修对照](https://flash-4869.github.io/datong-yizhong-online/studio.html) · [照片校模](https://flash-4869.github.io/datong-yizhong-online/?workbench=teaching) · [补拍地图](https://flash-4869.github.io/datong-yizhong-online/?plan) · [浏览全景](https://flash-4869.github.io/datong-yizhong-online/?mode=pano)
 
 从空中看向阳街校本部，选一栋楼，走到它的门前。手里有同一角度的老照片？把它和模型并排看，标出当年的窗框、校牌或连廊有哪些不同。
@@ -137,6 +139,8 @@ npm run dev -- --owner
 `npm test` 运行接口、投稿与校对包测试。`npm run preflight` 仅列出拟公开的文件，不连接 GitHub。
 
 ## 部署与维护
+
+每次迭代都要在 [更新日志](web/updates.json) 中增加面向访客的中文说明，并与改动一同提交。两处站点共用这份文件。可运行 `npm run record -- 分类 "更新标题" "更新说明"` 自动填写北京时间。发布前执行 `npm run preflight`，详见[日志维护与发布检查](docs/GitHub-Pages.md#维护更新日志)。
 
 | 部分 | 源码与职责 |
 | --- | --- |

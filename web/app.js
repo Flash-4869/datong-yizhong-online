@@ -959,14 +959,20 @@ canvas.addEventListener('webglcontextlost',e=>{
 function pause(){
   resetInput();if(playing)togglePlay();$('hint').classList.add('fade');
 }
+let startup;
+function startViewer(){
+  return startup??=loadViewer();
+}
 window.campus={
   spot(){
     const camera=flight?.b??pose;
     return {place:stages[index],pose:engine==='3d'&&camera?{...camera}:null};
   },
-  pause,say,draw,
+  pause,say,
+  draw(){if(startup)draw();else startViewer()},
   async visit(place,view=null){
     const i=stages.indexOf(canonicalPlace(place));if(i<0)return;
+    if(engine==='loading')await startViewer();
     if(view&&engine==='pano')await enableWorld();
     visit(i,view);
   }
@@ -974,11 +980,15 @@ window.campus={
 setupPhone(()=>{
   showMap(false);directory(!small());display();
 });
-freeze(true);directory(!small()||args.get('zone')==='facilities');display();
-try{
-  tour=await (await fetch('./tour.json')).json();
-  if(args.get('mode')==='pano')enablePanorama(true);
-  else await enableWorld(true);
-}catch(error){
-  console.error(error);$('progress').hidden=true;say('校园数据未能加载，请刷新页面重试',12000);
+async function loadViewer(){
+  try{
+    tour=await (await fetch('./tour.json')).json();
+    if(args.get('mode')==='pano')enablePanorama(true);
+    else await enableWorld(true);
+  }catch(error){
+    console.error(error);$('progress').hidden=true;say('校园数据未能加载，请刷新页面重试',12000);
+  }
 }
+freeze(true);directory(!small()||args.get('zone')==='facilities');display();
+// A direct visit to the log should not download a 3D world behind the article.
+if(!args.has('updates'))await startViewer();

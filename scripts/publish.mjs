@@ -4,6 +4,7 @@ import {execFileSync} from 'node:child_process';
 import {readdirSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {readUpdates,validateUpdates,checkRelease} from './updates.mjs';
 
 
 process.chdir(fileURLToPath(new URL('../', import.meta.url)));
@@ -33,9 +34,26 @@ function run(cmd,args,optional=false){
 }
 const git=(...args)=>run('git',args);
 
+function checkLog(rows,publishing){
+  // Dry runs compare the working copy with local tracking refs, without fetching.
+  const main=run('git',['rev-parse','--verify','refs/remotes/origin/main'],!publishing);
+  if(!main)return;
+  const paths=['web','server','model','drizzle'];
+  const changed=git('diff','--name-only',main,'--',...paths).split('\n');
+  if(!publishing)changed.push(...git('ls-files','--others','--exclude-standard','--',...paths).split('\n'));
+  const before=(ref,path)=>git('ls-tree',ref,'--',path)?JSON.parse(git('show',ref+':'+path)):[];
+  checkRelease(rows,before(main,'web/updates.json'),changed);
+  if(publishing){
+    // Also catch changes already pushed to main but not yet published on Pages.
+    const pages='refs/remotes/origin/gh-pages';
+    const files=git('diff','--name-only',pages,'HEAD:web').split('\n').filter(Boolean);
+    checkRelease(rows,before(pages,'updates.json'),files.map(f=>'web/'+f));
+  }
+}
+
 const repo='Flash-4869/datong-yizhong-online';
 const remote='https://github.com/'+repo+'.git';
-function publish(files){
+function publish(files,rows){
   if(resolve(git('rev-parse','--show-toplevel'))!==process.cwd()||
       git('branch','--show-current')!=='main'||git('remote','get-url','--push','--all','origin')!==remote||
       git('remote','get-url','origin')!==remote) fail('请使用项目原仓库与 main 分支。');
@@ -43,8 +61,9 @@ function publish(files){
   if(tracked.some(f=>!approved(f))||files.some(f=>!tracked.includes(f))||git('status','--porcelain'))
     fail('请核对项目文件并提交更改，避免误传私有数据。');
   if(git('ls-files','-s').split('\n').some(line=>!/^100(644|755) /.test(line)))fail('拒绝上传符号链接与子模块。');
-  git('fetch','origin','gh-pages');
-  const base=git('rev-parse','FETCH_HEAD');
+  git('fetch','origin','gh-pages','main');
+  checkLog(rows,true);
+  const base=git('rev-parse','refs/remotes/origin/gh-pages');
   const tree=git('rev-parse','HEAD:web');
   const args=['push','--atomic','origin','HEAD:refs/heads/main'];
   if(tree!==git('rev-parse',base+'^{tree}')){
@@ -58,8 +77,13 @@ try{
   const files=collect();
   for(const f of ['web/index.html','web/config.js','web/campus.glb','web/.nojekyll','web/README.md'])
     if(!files.includes(f)) fail('缺少必需文件 '+f);
-  if(process.argv.length===3&&process.argv[2]==='--publish')publish(files);
-  else console.log('仅检查，未联网，也未改动仓库。拟公开 '+files.length+' 个文件于 '+repo+'\n'+files.join('\n'));
+  const rows=readUpdates();
+  validateUpdates(rows);
+  if(process.argv.length===3&&process.argv[2]==='--publish')publish(files,rows);
+  else{
+    checkLog(rows,false);
+    console.log('仅检查，未联网，也未改动仓库。更新日志 '+rows.length+' 条。拟公开 '+files.length+' 个文件于 '+repo+'\n'+files.join('\n'));
+  }
 }catch(e){
   console.error(e.message);process.exitCode=1;
 }

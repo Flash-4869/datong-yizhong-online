@@ -9,6 +9,14 @@
 3. 使用有推送权限的 GitHub 账户并设置 Git 提交身份。运行 `node scripts/publish.mjs --publish`。该命令只支持原项目 HTTPS 远程地址，不强推。它把 `main` 的源码及 `web/` 对应的静态网页一起推送。若远端主分支已变化，请先拉取核对并合并。
 4. 在 [Actions](https://github.com/Flash-4869/datong-yizhong-online/actions) 核对 Pages 构建，确认线上首页、模型、全景及照片接口均正常。若仅改了服务端文件，需单独部署服务端。
 
+## 维护更新日志
+
+每次涉及校园页面、建模、服务或数据结构的迭代都要补充日志。先执行 `npm run record -- 建模 "更新标题" "访客在哪能看到什么变化"`，或直接在 `web/updates.json` 开头增加记录。分类可选建模、功能、交互、环境或问题修复。按北京时间从新到旧排列，保留旧记录和时间。补录历史时可选填已经公开的完整 Git 提交编号。一次发布中的多个改动可以分条记录。
+
+共建成果可参照向阳街南门条目的 `community`，填写地点、公开说明和对比机位。每个机位在 `web/updates/` 添加同一镜头的 `名称-before.jpg` 与 `名称-after.jpg` 两张模型渲染图。不得写入私有原图、投稿标识、个人信息或审核备注。
+
+在本地查看 `?updates`，测试按日期和分类筛选、拖动对比与返回漫游。将日志和本次代码一起提交。`npm run preflight` 使用本地跟踪分支检查记录，正式发布脚本还会获取远端主分支和 Pages 分支，检查新增记录、历史留存和对比资源。纯文档或测试维护无需新增记录。同步 Sites 时复制同一份 `web/` 到 `dist/client/`，两个站点都要核对 `?updates`。
+
 ## 照片服务
 
 使用支持静态资源与 Cloudflare Worker 的 Sites。打包 `server/worker.js` 为 ESM，放入 `dist/server/index.js`，将 `web/` 复制到 `dist/client/`。归档根保留 `drizzle/` 迁移和站点自己的 `.openai/hosting.json`。存储绑定为 D1 的 `DB` 和 R2 的 `BUCKET`。已应用的 SQL 文件应保留，新的表结构调整追加迁移。

@@ -7,11 +7,12 @@
 <meta name="description" content="向阳街校本部的互动三维校园。自由漫游、查看影像档案，为校园模型补充你镜头里的细节。">
 <meta name="theme-color" content="#142234">
 <link rel="icon" href="./mark.svg">
-<link rel="stylesheet" href="./style.css?v=20">
+<link rel="stylesheet" href="./style.css?v=23">
 <link rel="stylesheet" href="./archive.css?v=16">
-<link id="phoneStyles" rel="stylesheet" href="./phone.css?v=17" media="(max-width:600px), (any-pointer:coarse) and (max-width:1000px) and (max-height:555px) and (orientation:landscape)">
+<link id="phoneStyles" rel="stylesheet" href="./phone.css?v=23" media="(max-width:600px), (any-pointer:coarse) and (max-width:1000px) and (max-height:555px) and (orientation:landscape)">
 <link rel="stylesheet" href="./walk.css?v=13">
-<link rel="stylesheet" href="./workbench.css?v=14">
+<link rel="stylesheet" href="./workbench.css?v=23">
+<link rel="stylesheet" href="./updates.css?v=23">
 </head>
 <body class="aerial">
 <main id="viewer">
@@ -30,6 +31,7 @@
       <button data-page="album"><i data-icon="images"></i>影像档案</button>
       <button id="openWorkbench" aria-haspopup="dialog"><i data-icon="camera"></i>照片校模</button>
       <button data-page="plan"><i data-icon="box"></i>共建计划</button>
+      <button data-page="updates"><i data-icon="clock"></i>更新日志</button>
     </nav>
     <button class="upload" id="upload"><i data-icon="up"></i>上传照片</button>
     <button id="more" hidden aria-label="打开菜单" aria-haspopup="dialog" aria-controls="phoneMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
@@ -204,7 +206,7 @@
   <audio id="ambience" src="./ambience.mp3" loop preload="none"></audio>
   <noscript>请开启 JavaScript 浏览校园。</noscript>
 </main>
-<script type="module" src="./app.js?v=22"></script>
-<script type="module" src="./archive.js?v=22"></script>
+<script type="module" src="./app.js?v=23"></script>
+<script type="module" src="./archive.js?v=23"></script>
 </body>
 </html>

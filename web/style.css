@@ -195,6 +195,20 @@ dialog::backdrop{background:#07141c80;backdrop-filter:blur(6px)}
  #hint{bottom:65px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* The same five destinations move into the phone menu at the mobile breakpoint. */
+header .brand{white-space:nowrap}
+@media(max-width:1150px){header .nav button{padding-inline:10px}}
+@media(min-width:971px) and (max-width:1030px){
+ .brand{gap:8px}.brand img{width:42px}.brand strong{font-size:1.24rem}.brand small{letter-spacing:.3em}
+}
+@media(max-width:925px) and (orientation:landscape),(min-width:826px) and (max-width:925px){
+ header .nav svg{display:none}
+}
+@media(max-width:770px) and (orientation:landscape){
+ header .nav button{padding-inline:6px;font-size:.83rem}
+ header:has(.nav) .brand img,header .upload svg{display:none}
+ header .upload{padding-inline:11px}
+}
 #lighting{display:flex;align-items:center;gap:10px;pointer-events:none}
 #lighting>*{pointer-events:auto}
 #looks{display:flex;gap:2px;padding:4px;background:var(--panel);border-radius:25px;box-shadow:var(--float);color:var(--ink);backdrop-filter:blur(17px)}
