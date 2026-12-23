@@ -209,7 +209,7 @@ export async function grove(scene,trees,texture,lightweight){
   });
   tufts.receiveShadow=true;
   scene.add(tufts);
-  const update=shoots(scene,trees,lightweight);
+  const update=shoots(scene,trees,lightweight,snow);
   const fallen=leafLitter(scene,trees,lightweight);
   const summer=new T.Color(0x8c9040),straw=new T.Color(0xc39a50);
   let last;
@@ -219,9 +219,8 @@ export async function grove(scene,trees,texture,lightweight){
       tufts.material.color.copy(summer).lerp(straw,season.dry);
       last=season.midnight;
     }
-    branches.frost.value=sky.snow;
-    fallen(season,sky.snow);
-    snow.value=sky.snow;
+    branches.frost.value=snow.value=sky.cover?.canopy||0;
+    fallen(season,sky.cover?.grass||0);
     wind.value.set(.4+.63*sky.dx,.63*sky.dz).clampLength(0,5);
     time.value=seconds;
     update(camera,season);
@@ -306,8 +305,17 @@ function sprig(){
   return g;
 }
 
-function shoots(scene,trees,lightweight){
+function shoots(scene,trees,lightweight,snow){
   const material=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
+  material.onBeforeCompile=shader=>{
+    shader.uniforms.shootSnow=snow;
+    shader.fragmentShader='uniform float shootSnow;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
+      #include <color_fragment>
+      float upward=inverseTransformDirection(normalize(vNormal),viewMatrix).y;
+      float frost=smoothstep(.18,.86,abs(upward))*sqrt(shootSnow);
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.83,.92,.99),frost);
+    `);
+  };
   const g=sprig(),groups=new Map(),cells=[],twig=new T.Object3D();
   let state=481;
   const rand=()=>(state=Math.imul(state,1664525)+1013904223>>>0)/4294967296;

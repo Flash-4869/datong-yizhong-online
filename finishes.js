@@ -1,6 +1,7 @@
 // Real mode only. Units and the order of the baked vertex stream match
 // campus.glb after the existing surface corrections and landscape strips.
 import * as T from './three.js';
+import {exposureMap,snowField,snowShader} from './snow-cover.js?v=20';
 import {partition} from './regions.js?v=12';
 
 const loader=new T.TextureLoader();
@@ -42,14 +43,14 @@ export async function loadFinishes(lightweight){
     return t;
   }
   const maps={};
-  const [vertices,light,reflection,granite]=await Promise.all([
-    vertexStream(),texture('ground-light.webp'),texture('reflections.webp',true),texture('granite.webp',true),
+  const [vertices,light,reflection,granite,exposure]=await Promise.all([
+    vertexStream(),texture('ground-light.webp'),texture('reflections.webp',true),texture('granite.webp',true),exposureMap(),
     ...['granite','pave','stone','brick','facade'].map(async k=>{
       maps[k]=await texture(k+'-finish.webp');
     })
   ]);
   light.wrapS=light.wrapT=T.ClampToEdgeWrapping;
-  return {vertices,light,reflection,granite,maps};
+  return {vertices,light,reflection,granite,exposure,maps};
 }
 
 // Three 360-degree probes captured on site in the model. The distant
@@ -178,7 +179,7 @@ const common=`
     float plant=smoothstep(.007,.055,photo.g-max(photo.r,photo.b));
     return mix(photo,vec3(1.12,.89,.54)*photo.g,siteDry*plant);
   }
-  uniform vec2 siteWater,siteLight;
+  uniform vec2 siteLight;
   float siteHash(vec2 uv){
     vec3 a=fract(uv.xyx*vec3(.1031,.1030,.0973));
     a+=dot(a,a.yzx+33.33);
@@ -194,17 +195,13 @@ const common=`
 // Exposed surfaces pick up broken reflections between slab joints. Use the
 // existing probes at grazing angles rather than recolouring every material.
 const weatherShader=`
-  if(siteWater.x+siteWater.y>.0){
+  if(snowEnabled>.5){
     vec3 skyN=inverseTransformDirection(normal,viewMatrix);
-    float exposed=smoothstep(.58,.96,skyN.y)*smoothstep(.09,.77,vSite.w);
-    if(abs(vSite.x+15.85)<22.6 && abs(vSite.z-140.15)<4.3 && vSite.y<10.)exposed=0.;
-    if(abs(vSite.x+8.4)<33.1 && abs(vSite.z+147.44)<11.3 && vSite.y<3.8)exposed=0.;
-    if(abs(vSite.x+13.15)<10.6 && vSite.z<67.6 && vSite.z>50. && vSite.y<16.)exposed=0.;
+    float exposed=smoothstep(.58,.96,skyN.y)*smoothstep(.07,.71,vSite.w);
     if(exposed>0.){
-      vec2 g=vSite.xz;
-      float patches=siteNoise(g*.57)+.43*siteNoise(g*3.9)+.14*siteNoise(g*28.);
-      if(siteWater.x>0.){
-        float wetness=sqrt(siteWater.x)*exposed;
+      vec3 layer=snowAt(vSite.xyz);
+      float wetness=layer.y*exposed;
+      if(wetness>.002){
         vec3 eye=normalize(vSite.xyz-cameraPosition);
         vec3 reflection=reflect(eye,normalize(mix(vec3(0.,1.,0.),skyN,.35)));
         float f=pow(1.-clamp(-eye.y,0.,1.),3.);
@@ -212,14 +209,20 @@ const weatherShader=`
         vec2 p=vec2(.5+atan(reflection.x,-reflection.z)/6.2831853,
            (.5-asin(clamp(reflection.y,-.998,.998))*.3183099+probe)/3.);
         vec3 reflected=seasonalReflection(texture2D(campusProbe,p,1.6).rgb);
-        float puddle=smoothstep(.82,1.12,patches);
+        float puddle=smoothstep(.52,.88,layer.y);
         outgoingLight*=1.-.44*wetness;
         outgoingLight+=wetness*reflected*vec3(.77,.92,1.)*(.09+.66*siteDay)
                       *(.19+.47*puddle+.46*f);
-      }else{
-        float dust=smoothstep(.82-.58*siteWater.y,1.31-.66*siteWater.y,patches);
-        vec3 snow=vec3(.78,.88,1.)*(.07+.42*siteDay)+outgoingLight*.72;
-        outgoingLight=mix(outgoingLight,snow,exposed*dust*.89);
+      }
+      if(layer.x>0.){
+        float grain=.962+.076*layer.z;
+        // Tile seams read through thin slush, not through a fresh blanket.
+        float light=dot(outgoingLight,vec3(.23,.66,.11));
+        float blanket=layer.x*smoothstep(.61,.94,snowRoad.x);
+        light=mix(light,.32*siteDay+.025,.60*blanket);
+        vec3 snow=mix(vec3(.65,.78,.97),vec3(.97,.99,1.),smoothstep(.06,.48,light));
+        snow*=grain*(.035+.29*siteDay+.99*sqrt(max(0.,light)));
+        outgoingLight=mix(outgoingLight,snow,layer.x*exposed*(.956+.04*blanket));
       }
     }
   }
@@ -258,13 +261,13 @@ function finish(m,bake,shared){
   `:name==='plaza'?tileShader:name==='concrete'?courtyardShader:
     name==='stone'&&entry?rockShader:'';
   const finishID=[isGround,isPane,!!entry].map(Number).join('')+(grain?name:'');
-  m.customProgramCacheKey=()=>'campus17-'+finishID;
+  m.customProgramCacheKey=()=>'campus20-'+finishID;
   m.onBeforeCompile=shader=>{
     Object.assign(shader.uniforms,shared);
     shader.vertexShader='attribute float siteCavity; varying vec4 vSite;\n'+shader.vertexShader
       .replace('#include <begin_vertex>',`#include <begin_vertex>
       vSite=vec4((modelMatrix*vec4(transformed,1.)).xyz,siteCavity);`);
-    shader.fragmentShader=common+shader.fragmentShader
+    shader.fragmentShader=common+(isGround?snowShader:'')+shader.fragmentShader
       .replace('#include <color_fragment>','#include <color_fragment>\n'+(isGround?floorShader:'')+grain)
       .replace('#include <normal_fragment_maps>',entry?slopeShader:'#include <normal_fragment_maps>')
       .replace('#include <aomap_fragment>',`#include <aomap_fragment>
@@ -281,8 +284,9 @@ function finish(m,bake,shared){
 }
 
 export function finishCampus(root,bake){
-  const shared={campusTile:{value:bake.granite},campusGround:{value:bake.light},campusProbe:{value:bake.reflection},
-    siteLight:{value:new T.Vector2()},siteWater:{value:new T.Vector2()},siteDry:{value:0},siteDay:{value:1}};
+  const field=snowField(bake.exposure);
+  const shared={...field.uniforms,campusTile:{value:bake.granite},campusGround:{value:bake.light},campusProbe:{value:bake.reflection},
+    siteLight:{value:new T.Vector2()},siteDry:{value:0},siteDay:{value:1}};
   const seen=new Map(),meshes=[];
   let offset=0;
   root.traverse(o=>{
@@ -307,7 +311,7 @@ export function finishCampus(root,bake){
   return (_hour,day,sky={},warm=0,dry=0)=>{
     shared.siteDry.value=dry;
     shared.siteLight.value.set(warm,sky.clouds||0);
-    shared.siteWater.value.set(sky.rain||0,sky.snow||0);
+    field.update(sky);
     shared.siteDay.value=.04+.96*day;
   };
 }

@@ -243,3 +243,28 @@ dialog::backdrop{background:#07141c80;backdrop-filter:blur(6px)}
 @media(max-height:500px){
  #directory #places{min-height:65px}
 }
+
+/* Keep the time panel compact. The scrubber sits over the scene so a
+   phone user can close the menu and still see the changing ground. */
+#snowReading{margin-top:10px;padding-top:9px;border-top:1px solid #1847581a;gap:5px}
+#snowReading small,#snowReading strong{display:block;font-size:11px;color:#526e79;font-weight:500}
+#snowReading strong{font-size:12px;color:#173b4a;font-weight:600;margin-top:1px}
+#times #trySnow{width:auto;height:auto;padding:7px 9px;color:#17524f;background:#dceae6;white-space:nowrap;font-size:12px}
+#snowPanel{position:absolute;top:var(--head);left:50%;transform:translateX(-50%);z-index:2;
+  width:min(312px,100% - 28px);padding:7px 12px 11px;border-radius:18px;
+  background:#102e40ed;color:#f8fcff;box-shadow:0 6px 25px #132b4533;
+  font-size:13px;font-variant-numeric:tabular-nums;backdrop-filter:blur(12px)}
+#snowPanel>div{display:flex;align-items:center;gap:8px}
+#snowPanel strong{font-size:14px;white-space:nowrap}
+#snowTime{color:#cee1ec;font-size:12px;white-space:nowrap}
+#snowExit{margin-left:auto;margin-right:-4px;width:30px;height:30px;border-radius:50%}
+#snowExit svg{width:17px}
+#snowPanel input{min-width:0;flex:1;height:30px;cursor:pointer;accent-color:var(--gold)}
+#snowPlay{width:30px;height:30px;border-radius:50%;color:var(--ink);background:var(--gold)}
+#snowPlay svg{width:16px;height:16px}
+#snowPanel .snowSteps{gap:5px;margin-top:6px}
+.snowSteps button{padding:5px 0;flex:1;border-radius:9px;color:#e0eff6;background:#ffffff13}
+.snowSteps button[aria-pressed=true]{color:var(--gold);background:#ffd79528;font-weight:650}
+.mouse-look #snowPanel,.browsing #snowPanel,#tourUI:has(#times:not([hidden])) #snowPanel,.tour #snowPanel,#viewer:has(#world:not(.active)) #snowPanel{display:none}
+@media(min-width:601px) and (max-width:1120px){#snowPanel{top:calc(var(--head) + 54px)}}
+@media(max-height:555px){#snowPanel{top:calc(var(--head) + 5px);padding:4px 11px 7px}}

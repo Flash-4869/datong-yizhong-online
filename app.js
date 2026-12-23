@@ -1,4 +1,4 @@
-import {weatherControls} from './weather.js?v=19';
+import {weatherControls} from './weather.js?v=20';
 import {seasonAt} from './seasons.js?v=19';
 import {glyph} from './icons.js';
 import {loadPanorama} from './panorama.js';
@@ -780,6 +780,7 @@ addEventListener('keydown',e=>{
     if(k==='escape')$('fold').click();
     return;
   }
+  if(k===' '&&e.target.closest?.('#snowPanel button'))return;
   if(walking()&&k===' '){
     e.preventDefault();if(!e.repeat)jump();return;
   }
@@ -881,7 +882,7 @@ act('help',()=>{
   rows.push(['校园名录','选择地点或点按平面图']);
   if(!realWorld())rows.push(['自动巡游',coarse?'点画面暂停或继续':'空格暂停，方向键左右换站']);
   label('tips',rows.map(([k,v])=>'<p><b>'+k+'</b><span>'+v+'</span></p>').join(''));
-  $('intro').textContent=real?'大同一中向阳街校本部的非官方三维复原，供浏览与回忆。简约模式可鸟瞰校园并自动巡游。实景模式只提供第一人称漫游。时间面板可预览四季。学生春秋装、夏装参考 2025 级报到须知，冬装按校友回忆复原。':'当前为轻量全景模式，提供'+sites.length+'个固定机位。支持 WebGL 2 的设备可切换到三维校园。';
+  $('intro').textContent=real?'大同一中向阳街校本部的非官方三维复原，供浏览与回忆。简约模式可鸟瞰校园并自动巡游。实景模式只提供第一人称漫游。时间面板可预览四季和雪后融化过程。学生春秋装、夏装参考 2025 级报到须知，冬装按校友回忆复原。':'当前为轻量全景模式，提供'+sites.length+'个固定机位。支持 WebGL 2 的设备可切换到三维校园。';
   $('switch').hidden=realWorld();
   $('switch').textContent=real?'切换至 360° 全景':'返回 3D 校园';
   $('guide').showModal();
@@ -923,7 +924,7 @@ async function enableWorld(restore=false){
   $('progress').lastChild.textContent='正在加载校园';
   try{
     if(!world){
-      const {makeWorld}=await import('./world.js?v=19');
+      const {makeWorld}=await import('./world.js?v=20');
       world=await makeWorld(canvas);
     }
     try{

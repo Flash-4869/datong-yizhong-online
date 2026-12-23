@@ -1,6 +1,7 @@
 // Simplified campus. All lengths use the same metre grid as the Blender export.
 // One printed ground plane keeps paint, paths and contact shadows coplanar.
 import * as T from './three.js';
+import {snowField,snowOnPaper} from './snow-cover.js?v=20';
 import {bareWood} from './branches.js?v=19';
 import {deciduous} from './seasons.js?v=19';
 import {footprint,roofs,teachingBays,shelter,tennisCourts} from './landmarks.js?v=11';
@@ -458,12 +459,13 @@ function grounds({box,column,remote},houses){
 }
 // Keep the paper cut-out look. Only the printed lawns and plant instances
 // change on a new local date. Buildings and the stone monument stay fixed.
-function plantLayer(root,trees){
+function plantLayer(root,trees,snow){
   const plants=trees.filter(([kind,x,,z],i)=>Math.max(Math.abs(x),Math.abs(z))<=198&&
     kind!=='grass'&&(!['red','shrub'].includes(kind)||i%3===0));
   const branches=bareWood(trees,true);
   const roundBed=new T.Mesh(new T.CylinderGeometry(5.725,5.725,.13,24),new T.MeshLambertMaterial());
   roundBed.position.set(-129,.4,-102);
+  snowOnPaper(roundBed.material,snow);
   roundBed.receiveShadow=true;root.add(roundBed);
   const crowns=new T.InstancedMesh(new T.DodecahedronGeometry(.55),
     new T.MeshLambertMaterial({name:'季节树冠'}),plants.length*2);
@@ -499,7 +501,8 @@ function plantLayer(root,trees){
     crowns.computeBoundingSphere();
   };
 }
-export function miniature([trees,houses],lightweight,emblem){
+export function miniature([trees,houses],lightweight,emblem,exposure){
+  const snow=snowField(exposure);
   const root=new T.Group(), shapes=parts(root);
   const size=lightweight?2048:3072,c=sheet(size,size);
   architecture(root,shapes,emblem);
@@ -509,7 +512,7 @@ export function miniature([trees,houses],lightweight,emblem){
       shapes.column(x,y+h*.28,z,.25,h*.56,.25,0x907055);
   }
   shapes.finish();
-  const applyPlants=plantLayer(root,trees);
+  const applyPlants=plantLayer(root,trees,snow);
   const floor=new T.Mesh(new T.PlaneGeometry(400,400),new T.MeshLambertMaterial({map:picture(c)}));
   floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;root.add(floor);
   const field=sheet(lightweight?1024:1536,lightweight?3072:4096);
@@ -517,10 +520,14 @@ export function miniature([trees,houses],lightweight,emblem){
     new T.MeshLambertMaterial({map:picture(field),alphaTest:.5,polygonOffset:true,polygonOffsetUnits:-2}));
   surface.position.set(119,.004,-17);surface.rotation.x=-Math.PI/2;surface.receiveShadow=true;
   root.add(surface);
+  snowOnPaper(floor.material,snow);snowOnPaper(surface.material,snow);
   const base=new T.Mesh(new T.PlaneGeometry(3200,3200),new T.MeshLambertMaterial({color:0xe1e2d8}));
   base.position.y=-.52;base.rotation.x=-Math.PI/2;root.add(base);
-  let last;
+  let last,cover,rain;
   function garden(camera,time,sky,season){
+    if(cover!==sky.cover||rain!==sky.rain){
+      cover=sky.cover;rain=sky.rain;snow.update(sky);
+    }
     if(last===season.midnight)return;
     last=season.midnight;
     applyPlants(season,terrain(c,season.dry));

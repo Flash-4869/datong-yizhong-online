@@ -4,6 +4,8 @@
 
 校园按大同的日期、日照和天气自动变化。打开时间面板可预览四季，点「回到现在」恢复实况。[冬季中央庭院](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=courtyard&v=1.62,0.04,67,-3,1.65,-32.5&hour=12.5&season=winter) · [南门冬装](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=gate&v=0,-0.18,43,-18.23,1.65,159.68&hour=12.5&season=winter)
 
+[雪后融化推演](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=courtyard&v=1.62,-0.075,67,-3,1.65,-32.5&hour=12.5&season=winter&snowHour=-4) 可按小时查看积雪、余雪和融水。实际天气下的地面积雪来自大同近期气象数据的估算。
+
 此分支由主分支的 `web/` 目录生成，供 GitHub Pages 发布。请在 [main](https://github.com/Flash-4869/datong-yizhong-online/tree/main) 分支修改源文件。
 
 ![大同一中向阳街校本部三维校园](simple/poster.jpg)
