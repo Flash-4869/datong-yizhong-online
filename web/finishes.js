@@ -3,6 +3,7 @@
 import * as T from './three.js';
 import {exposureMap,snowField,snowShader} from './snow-cover.js?v=20';
 import {partition} from './regions.js?v=12';
+import {entranceCover} from './facades.js?v=24';
 
 const loader=new T.TextureLoader();
 const surfaces={
@@ -64,7 +65,10 @@ const paneShader=`
   if(dot(wallN,ray)>0.)wallN=-wallN;
   vec3 bounced=reflect(ray,wallN);
   float lateral=abs(wallN.z)>.65?vSite.x:vSite.z;
-  float level=floor((vSite.y-.55)/3.92);
+  bool dining=vSite.x< -103. && vSite.z> -43. && vSite.z<17.;
+  bool flats=vSite.x< -99. && vSite.z< -52.;
+  float pitch=dining?5.77:(flats?3.6:3.92);
+  float level=floor((vSite.y-((dining||flats) ? .3 : .55))/pitch);
   vec2 room=vec2(floor((lateral+.8)/4.72),level);
   float id=siteHash(room);
   bounced.y+=.004*sin(lateral*2.96+level)+.002*cos(vSite.y*4.2+id);
@@ -74,9 +78,9 @@ const paneShader=`
   vec3 outside=seasonalReflection(texture2D(campusProbe,observer,.35).rgb);
   float face=clamp(dot(-ray,wallN),.0,1.);
   float depth=.27/max(face,.24);
-  float rise=vSite.y+ray.y*depth-.55-3.92*level;
+  float rise=(vSite.y+ray.y*depth-.55-pitch*level)*3.92/pitch;
   float slats=1.-smoothstep(.027,.13,fwidth(rise));
-  float shade=smoothstep(2.12+.99*id,2.16+.99*id,rise)*step(.4,id);
+  float shade=dining?0.:smoothstep(2.12+.99*id,2.16+.99*id,rise)*step(.4,id);
   float edge=sin(73.*rise)*slats;
   vec3 blind=vec3(.26,.235,.19)*(.89+.25*edge);
   vec3 roomColour=mix(vec3(.033,.051,.057)*(.65+id),blind,shade*.63);
@@ -195,7 +199,7 @@ const common=`
 // Exposed surfaces pick up broken reflections between slab joints. Use the
 // existing probes at grazing angles rather than recolouring every material.
 const weatherShader=`
-  if(snowEnabled>.5){
+  if(snowEnabled>.5&&!underNewRoof(vSite.xyz)){
     vec3 skyN=inverseTransformDirection(normal,viewMatrix);
     float exposed=smoothstep(.58,.96,skyN.y)*smoothstep(.07,.71,vSite.w);
     if(exposed>0.){
@@ -267,7 +271,7 @@ function finish(m,bake,shared){
     shader.vertexShader='attribute float siteCavity; varying vec4 vSite;\n'+shader.vertexShader
       .replace('#include <begin_vertex>',`#include <begin_vertex>
       vSite=vec4((modelMatrix*vec4(transformed,1.)).xyz,siteCavity);`);
-    shader.fragmentShader=common+(isGround?snowShader:'')+shader.fragmentShader
+    shader.fragmentShader=common+(isGround?snowShader+entranceCover:'')+shader.fragmentShader
       .replace('#include <color_fragment>','#include <color_fragment>\n'+(isGround?floorShader:'')+grain)
       .replace('#include <normal_fragment_maps>',entry?slopeShader:'#include <normal_fragment_maps>')
       .replace('#include <aomap_fragment>',`#include <aomap_fragment>

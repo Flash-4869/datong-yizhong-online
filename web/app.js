@@ -32,7 +32,7 @@ function button(id,name,label){
 for(const name of ['share','help','home','full'])button(name,name);
 for(const name of ['close','exit','closeCopy'])button(name,'close');
 button('sound','mute');
-import {landmarks as sites,campusPlan,westBuildingAt,canonicalPlace,inShelter} from './landmarks.js?v=11';
+import {landmarks as sites,campusPlan,westBuildingAt,canonicalPlace,inShelter} from './landmarks.js?v=24';
 Object.assign(icon,{
   map:'<path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2zm6-2v16m6-14v16"/>',
   list:'<path d="M9 6h12M9 12h12M9 18h12M3 6h1m-1 6h1m-1 6h1"/>',
@@ -141,7 +141,7 @@ function setLook(){
   for(const b of $('looks').children)b.setAttribute('aria-pressed',String(b.id===look));
   const seasonFolder=previews==='simple'&&seasonID!=='summer'?seasonID+'/':'';
   cards.forEach((card,i)=>{
-    const suffix=previews==='simple'?'.jpg?v=19':stages[i]==='gate'?'.jpg?v=22':'.jpg?v=12';
+    const suffix=previews==='simple'?'.jpg?v=19':'.jpg?v=24';
     card.firstChild.src=previews==='thumb'&&look==='real'&&stages[i]==='library'?'./survey/library.jpg?v=13':
       './'+previews+'/'+seasonFolder+stages[i]+suffix;
   });
@@ -925,7 +925,7 @@ async function enableWorld(restore=false){
   $('progress').lastChild.textContent='正在加载校园';
   try{
     if(!world){
-      const {makeWorld}=await import('./world.js?v=22');
+      const {makeWorld}=await import('./world.js?v=24');
       world=await makeWorld(canvas);
     }
     try{

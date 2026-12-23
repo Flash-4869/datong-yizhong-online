@@ -2,6 +2,7 @@
 // fittings, separate from the original mesh, the AO stream and the photo overlay.
 import * as T from './three.js';
 import {teachingBays} from './landmarks.js?v=11';
+import {facadeBuilders} from './facades.js?v=24';
 
 const steel=0x59636a,aluminium=0xbec6c7,shadow=0x28353a,stone=0xc5c0b1,brass=0xcda667;
 const up=new T.Vector3(0,1,0);
@@ -46,6 +47,19 @@ function teaching({box,tube,strip}){
     for(let floor=0;floor<5;floor++){
       const y=floor===0?1.28:1.4+3.9*floor;
       const h=floor===0||floor===4?2.36:2.12;
+      // The three middle storeys have three casements on each side of a
+      // rust-red spandrel. Match the thin bronze sightlines in the side view.
+      if(floor>0&&floor<4){
+        for(const side of [-1,1]){
+          const center=x+side*2.144;
+          for(const j of [-1.5,-.5,.5,1.5]){
+            box(0x704638,center+j*1.067,y+h/2,z+.088,.043,h-.065,.044);
+          }
+          for(const dh of [.491,1.592])box(0x72483a,center,y+dh,z+.089,3.178,.051,.038);
+          // Small latch plates sit between the fixed light and the opening leaf.
+          for(const dx of [-1,1])box(0xab9988,center+dx*.592,y+1.013,z+.122,.036,.154,.045);
+        }
+      }
       // Drip cap, shadow line and separate stone pieces beneath each window.
       box(shadow,x,y-.167,z+.224,7.93,.045,.19);
       box(aluminium,x,y-.089,z+.287,7.95,.03,.106);
@@ -190,14 +204,17 @@ function gate({box,tube,strip}){
   strip(mid,10.346,144.637,5.78,.029,.048);
 }
 
-export function addArchitecture(root,originalGate=true){
+export function addArchitecture(root,originalGate=true,facadeMaterials){
   const light=new T.MeshStandardMaterial({color:0xf5f0dc,roughness:.28,emissive:0xffc779,emissiveIntensity:0});
-  for(const [name,build] of [['博学楼',teaching],['图书馆',library],['向阳街南门',gate]]){
-    if(build===gate&&!originalGate)continue;
+  const builders=[['博学楼',teaching],['图书馆',library]];
+  if(originalGate)builders.push(['向阳街南门',gate]);
+  // Build the new fronts only on a campus prepared by prepareFacades.
+  if(facadeMaterials)builders.push(...facadeBuilders);
+  for(const [name,build] of builders){
     const group=new T.Group();
     group.name=name+' · 近景构件';
     const kit=fittings(group,light);
-    build(kit);
+    build(kit,group,facadeMaterials);
     kit.finish();
     root.add(group);
   }

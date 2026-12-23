@@ -1,6 +1,6 @@
 # 大同一中 · 校园影像志
 
-[更新日志](https://flash-4869.github.io/datong-yizhong-online/?updates) · [正门建模对比](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-23)
+[更新日志](https://flash-4869.github.io/datong-yizhong-online/?updates) · [实景建模调研与图文出处](docs/fieldwork.md) · [建模前后对比](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-23)
 
 [简约鸟瞰](https://flash-4869.github.io/datong-yizhong-online/) · [实景漫游 · 向阳街南门](https://flash-4869.github.io/datong-yizhong-online/?mode=real&walk=1&start=gate) · [跑道边](https://flash-4869.github.io/datong-yizhong-online/?mode=real&walk=1&start=track) · [Blender 试修对照](https://flash-4869.github.io/datong-yizhong-online/studio.html) · [照片校模](https://flash-4869.github.io/datong-yizhong-online/?workbench=teaching) · [补拍地图](https://flash-4869.github.io/datong-yizhong-online/?plan) · [浏览全景](https://flash-4869.github.io/datong-yizhong-online/?mode=pano)
 
@@ -73,10 +73,10 @@
 | 地点 | 可以核对的内容 | 资料及复原范围 |
 | --- | --- | --- |
 | 图书馆 | 向阳街校本部西南角。复原圆厅、连廊和面向院内的入口。 | 楼址依据对校园的直接回忆。轮廓与[高中部平面示意图](https://q3.itc.cn/q_70/images03/20260710/95018c529ede448393801f531bfcecd5.png)及原模型相符。导览牌是网页增设的标识，未复原室内。 |
-| 学生食堂 | 图书馆以北、两栋宿舍以南的方形楼。 | 楼址依据校园回忆，外观沿用模型。按 [2022 年食堂服务纪实](https://daydaynews.cc/zh-cn/hotcomm/3156581.html)记载，食堂上下两层，面积 6,000 多平方米，当时可容纳 2,500 多人就餐。 |
-| 学生宿舍 | 食堂以北的两栋长楼，围绕有圆形花坛的院子相对而立。 | 用途依据校园回忆。南楼、北楼表示两楼的相对方位，正式楼名、楼号和住宿分配未核实。 |
+| 学生食堂 | 图书馆以北、两栋宿舍以南的方形楼。 | 楼址依据校园回忆。实景使用两层高窗，白柱与格架雨棚按未标楼名的旧照拟建。按 [2022 年食堂服务纪实](https://daydaynews.cc/zh-cn/hotcomm/3156581.html)记载，食堂上下两层，面积 6,000 多平方米，当时可容纳 2,500 多人就餐。 |
+| 学生宿舍 | 食堂以北的两栋长楼，围绕有圆形花坛的院子相对而立。 | 用途依据校园回忆。实景入口采用学生公寓旧照中的挑檐、蓝字和方孔墙。南楼、北楼表示两楼的相对方位，正式楼名、楼号和住宿分配未核实。 |
 | 自行车棚 | 博士楼以北、网球场西侧，沿柳航里排列的白色拱顶棚。 | 位置和用途依据校园回忆，白棚轮廓可与高中部平面示意图对照。棚下车架排列、车辆数量和导览牌为示意。 |
-| 演运中心 | 田径场南侧、篮球场西侧。南门内向东，再沿教学楼东侧北行。 | [2026 年高一新生报到指南转载及附图](https://www.sohu.com/a/1048315728_121123766)标注了报到地点和入校路线。 |
+| 演运中心 | 田径场南侧、篮球场西侧。南门内向东，再沿教学楼东侧北行。 | [2026 年高一新生报到指南转载及附图](https://www.sohu.com/a/1048315728_121123766)标注了报到地点和入校路线。西门弧形雨棚、方窗和转角玻璃参照校园组图，门面归属还需实拍校正。 |
 | 博学楼与博士楼 | 南侧两栋为博学楼（1）、（2），中央庭院北侧两栋为博士楼（1）、（2）。 | [大同一中考场路线照片](https://www.douyin.com/video/7512813312600132924)中的楼名与相对位置。 |
 | 网球场 | 两片蓝色网球场位于自行车棚与田径场之间。 | 报到图与考点路线图能核对场地轮廓。 |
 

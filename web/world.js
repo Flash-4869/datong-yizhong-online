@@ -192,11 +192,12 @@ async function detailed(scene,data,software,lightweight,onProgress){
   });
   const texCache=new Map();
   const glb=new T.GLTFLoader().setMeshoptDecoder(T.MeshoptDecoder);
-  const {loadFinishes,finishCampus}=await import('./finishes.js?v=20');
+  const {loadFinishes,finishCampus}=await import('./finishes.js?v=24');
+  const {prepareFacades,facadeObstacle,extraPlants}=await import('./facades.js?v=24');
   const [gltf,sky,materials,garden,bake,entrance]=await Promise.all([
     glb.loadAsync('./campus.glb?v=3',e=>onProgress(Math.round(80*Math.min(1,e.loaded/(e.total||8540916))))),
     software?null:texture('./sky.jpg'),readJSON('./maps.json'),
-    surroundings(scene,data,lightweight),
+    surroundings(scene,[data[0].concat(extraPlants),data[1]],lightweight),
     loadFinishes(lightweight).catch(err=>{console.warn('Using base materials',err);return null}),
     import('./gate.js?v=22').then(m=>m.loadEntrance(glb,texture))
       .catch(err=>{console.warn('Using existing south gate',err);return null})
@@ -214,7 +215,13 @@ async function detailed(scene,data,software,lightweight,onProgress){
         t.flipY=false;t.wrapS=t.wrapT=T.RepeatWrapping;
         t.anisotropy=lightweight?2:4;return t;
       }));
-      pending.push(texCache.get(file).then(t=>{m.map=t;m.color.fromArray(color);m.needsUpdate=true;}));
+      pending.push(texCache.get(file).then(t=>{
+        m.map=t;
+        m.color.fromArray(color);
+        // Lift the grey brick out of the deep brown shadows below the sills.
+        if(key==='schoolbrick')m.color.multiply(new T.Color(1.24,1.39,1.52));
+        m.needsUpdate=true;
+      }));
     }
     if(key.startsWith('window')||key==='glass'||key.startsWith('awning')){
       m.metalness=.46;m.roughness=.23;m.envMapIntensity=.58;
@@ -237,9 +244,10 @@ async function detailed(scene,data,software,lightweight,onProgress){
   alignSurfaces(gltf.scene);
   addLandscape(gltf.scene);
   entrance?.removeOriginal(gltf.scene);
+  const facadeMaterials=prepareFacades(gltf.scene);
   const finish=bake&&finishCampus(gltf.scene,bake);
-  const {addArchitecture}=await import('./architecture.js?v=22');
-  const lights=addArchitecture(gltf.scene,!entrance);
+  const {addArchitecture}=await import('./architecture.js?v=24');
+  const lights=addArchitecture(gltf.scene,!entrance,facadeMaterials);
   if(entrance)gltf.scene.add(entrance.group);
   const banks=finish&&(await import('./snowbanks.js?v=20')).snowbanks(gltf.scene,bake.exposure);
   function syncSun(hour,day,sky,lamps,warm,dry){
@@ -264,7 +272,7 @@ async function detailed(scene,data,software,lightweight,onProgress){
     bar.hidden=false;
   }
   onProgress(95);
-  return {model:gltf.scene,sky,garden,syncSun,entrance};
+  return {model:gltf.scene,sky,garden,syncSun,entrance,facadeObstacle};
 }
 
 function paperSky(){
@@ -299,7 +307,7 @@ export async function makeWorld(canvas){
       const scene=new T.Scene(),simple=name==='simple';
       scene.fog=new T.FogExp2(0xc5d0da,.00205);
       const [emblem,exposure]=simple?await Promise.all([texture('./bo-emblem.webp').catch(()=>null),exposureMap()]):[];
-      const {model,sky,garden,syncSun,entrance}=simple?{...miniature(data,lightweight,emblem,exposure),sky:paperSky()}:
+      const {model,sky,garden,syncSun,entrance,facadeObstacle}=simple?{...miniature(data,lightweight,emblem,exposure),sky:paperSky()}:
         await detailed(scene,data,software,lightweight,onProgress);
       if(!simple)drawBody=(await import('./body.js?v=19')).firstPersonBody();
       addFacilities(model,simple);
@@ -311,8 +319,8 @@ export async function makeWorld(canvas){
         if(!wardrobe.has(uniform))wardrobe.set(uniform,students(shadowPass?.(),uniform));
         return wardrobe.get(uniform);
       }
-      const air=simple?null:(await import('./atmosphere.js?v=18')).atmosphere(scene);
-      cache.set(name,{scene,model,name,garden,resolution,dress,entrance,...daylight(scene,sky,renderer,lightweight,simple,syncSun,air)});
+      const air=simple?null:(await import('./atmosphere.js?v=24')).atmosphere(scene);
+      cache.set(name,{scene,model,name,garden,resolution,dress,entrance,facadeObstacle,...daylight(scene,sky,renderer,lightweight,simple,syncSun,air)});
     }
     current=cache.get(name);
     renderer.shadowMap.enabled=!software||name==='real';
@@ -385,6 +393,7 @@ export async function makeWorld(canvas){
     return y>40?100:lightweight?50:33;
   }
   function walkable(x,z){
+    if(current?.facadeObstacle?.(x,z))return false;
     return current?.entrance?.walkable(x,z)??free(x,z);
   }
   return {draw,free:walkable,setClimate,hit,project,select,animationDelay};

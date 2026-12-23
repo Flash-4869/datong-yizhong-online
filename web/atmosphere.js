@@ -2,6 +2,7 @@
 // environment reflections has a baked sun, so it must not be a visible second sun.
 import * as T from './three.js';
 import {shelter} from './landmarks.js?v=11';
+import {entranceCover} from './facades.js?v=24';
 
 const skyVertex=`
   varying vec3 ray;
@@ -88,6 +89,7 @@ function precipitation(shared){
   const material=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,
     uniforms:{...shared,roof:{value:new T.Vector4(shelter.x,shelter.z,shelter.w/2,shelter.d/2)}},
     vertexShader:`
+      ${entranceCover}
       attribute vec4 seed;
       uniform float seconds, flake;
       uniform vec2 breeze;
@@ -102,7 +104,7 @@ function precipitation(shared){
         pos.xz=mod(pos.xz-cameraPosition.xz+19.,38.)-19.+cameraPosition.xz;
         pos.y=mod(pos.y,16.);
         vec2 q=abs(pos.xz-roof.xy);
-        bool covered=(q.x<roof.z&&q.y<roof.w&&pos.y<4.2)
+        bool covered=underNewRoof(pos)||(q.x<roof.z&&q.y<roof.w&&pos.y<4.2)
           ||(abs(pos.x+15.85)<22.6&&abs(pos.z-140.15)<4.3&&pos.y<11.)
           ||(abs(pos.x+13.15)<10.6&&pos.z<67.6&&pos.z>50.&&pos.y<16.);
         float distanceXZ=length(pos.xz-cameraPosition.xz);

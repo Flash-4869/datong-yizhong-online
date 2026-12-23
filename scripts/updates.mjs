@@ -17,8 +17,8 @@ export function validateUpdates(rows){
   if(!Array.isArray(rows)||!rows.length)throw Error('更新日志不能为空。');
   const seen=new Set();
   for(const [i,r] of rows.entries()){
-    only(r,['at','kind','title','detail','commit','community','demo']);
-    const {at,kind,title,detail,commit,community,demo}=r;
+    only(r,['at','kind','title','detail','commit','community','fieldwork','demo']);
+    const {at,kind,title,detail,commit,community,fieldwork,demo}=r;
     const time=typeof at==='string'?Date.parse(at.replace(' ','T')+':00+08:00'):NaN;
     if(!Number.isFinite(time)||localMinute(time)!==at||i>0&&at>rows[i-1].at)
       throw Error('更新日志第 '+(i+1)+' 条的时间无效，请按北京时间从新到旧排列。');
@@ -28,13 +28,18 @@ export function validateUpdates(rows){
     seen.add(at+title);
     if(commit!==undefined&&!(typeof commit==='string'&&/^[0-9a-f]{40}$/.test(commit)))throw Error('请使用完整的公开提交编号。');
     if(demo!==undefined&&demo!=='studio')throw Error('未知的试修演示。');
-    if(community===undefined)continue;
-    only(community,['title','place','text','views']);
-    if(!text(community.title)||!text(community.text)||!slug(community.place)||!Array.isArray(community.views)||!community.views.length)
-      throw Error('请完善照片共建说明、地点和机位。');
-    for(const v of community.views){
-      only(v,['name','image']);
+    if(community===undefined&&fieldwork===undefined)continue;
+    if(community!==undefined&&fieldwork!==undefined)throw Error('每条日志只选一个建模来源。');
+    const story=fieldwork??community;
+    only(story,fieldwork?['title','views']:['title','place','text','views']);
+    if(!text(story.title)||!Array.isArray(story.views)||!story.views.length||
+      (!fieldwork&&(!text(story.text)||!slug(story.place))))
+      throw Error('请完善建模说明、地点和机位。');
+    for(const v of story.views){
+      only(v,fieldwork?['name','image','place','text','camera']:['name','image']);
       if(!text(v.name)||!slug(v.image))throw Error('对比机位名称或文件名无效。');
+      if(fieldwork&&(!text(v.text)||!slug(v.place)||!Array.isArray(v.camera)||
+        v.camera.length!==6||!v.camera.every(Number.isFinite)))throw Error('请填写实景地点、说明和机位参数。');
       for(const version of ['before','after']){
         const asset='updates/'+v.image+'-'+version+'.jpg';
         if(!existsSync(new URL(asset,file)))throw Error('缺少对比渲染图 '+asset);
