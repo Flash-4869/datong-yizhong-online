@@ -44,6 +44,11 @@
 .log-views{padding:3px;gap:2px;background:#0d2435a1;border-radius:24px;border:1px solid #a3c6c844}
 .log-views button{font-size:.84rem;color:#e3f1ee;padding:6px 16px;border-radius:20px}
 .log-views [aria-pressed=true]{background:#fffcf4;color:#153747;font-weight:650}
+.log-fieldwork .log-links{display:grid;grid-template-columns:1fr auto;gap:9px}
+.log-fieldwork .log-views{grid-column:1/-1;grid-row:1;width:100%}
+.log-fieldwork .log-views button{flex:1;padding:8px 1px;white-space:nowrap}
+.log-fieldwork .log-story-copy{min-width:0}
+.log-fieldwork .log-links a:last-of-type{color:#c8dfde}
 .log-day{display:grid;grid-template-columns:clamp(130px,16vw,190px) 1fr;gap:16px;position:relative;padding-top:34px}
 .log-day+.log-day{border-top:1px solid var(--rule)}
 .log-day h2{font:600 1.4rem/1.45 var(--serif);letter-spacing:.02em}
