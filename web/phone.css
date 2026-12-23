@@ -59,7 +59,13 @@ header{display:flex;gap:9px;padding-inline:var(--gutter)}
 #menuTools :is(#help,#sound,#share,#full):after{content:attr(aria-label)}
 #timeToggle{box-shadow:none;border:none;font-variant-numeric:tabular-nums}
 #menuTools #lighting{flex-direction:row}
-#times{position:static;width:100%;padding:12px;box-shadow:none;background:#edf2ee}
+#times{position:static;width:100%;min-width:0;max-height:none;padding:10px;box-shadow:none;background:#edf2ee}
+#menuTools #forecast svg{width:100%;height:auto}
+#timeToggle{gap:5px;font-size:13px}
+#times #follow{height:32px}
+#times .presets button{padding:0 2px}
+#times .source{flex-wrap:wrap}
+@media(max-width:360px){#wind,#timeToggle small{display:none}#forecast{padding:8px}}
 #times input{margin:14px 0}
 #times button{height:40px;font-size:13px}
 #times button[aria-pressed=true]{background:#ffdf9c}

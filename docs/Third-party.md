@@ -7,6 +7,10 @@
 | Three.js | [r176 / npm 0.176.0](https://github.com/mrdoob/three.js/tree/r176) · [MIT 许可](https://github.com/mrdoob/three.js/blob/r176/LICENSE) | WebGL 场景渲染和 glTF 加载。打包内容包括 GLTFLoader、OrbitControls、Sky、RoomEnvironment 和 mergeGeometries。 |
 | meshoptimizer | [0.18](https://github.com/zeux/meshoptimizer/tree/v0.18) · [Three.js 分发的解码器源码](https://github.com/mrdoob/three.js/blob/r176/examples/jsm/libs/meshopt_decoder.module.js) | MeshoptDecoder 通过 WebAssembly 解码已压缩的模型数据。 |
 
+## 天气与日照
+
+天气数据由 [Open-Meteo](https://open-meteo.com/) 提供，采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。网页将天气代码、云量、风、降水等数据转换为中文标注和三维视觉效果。本站使用非商业公共接口，部署前请查看[服务条款](https://open-meteo.com/en/terms)。太阳位置与日出日落计算参考 [NOAA 太阳计算说明](https://gml.noaa.gov/grad/solcalc/calcdetails.html)。
+
 ## 随附模块中的许可原文
 
 ```text

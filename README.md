@@ -26,6 +26,16 @@
 
 实时三维需要支持 WebGL 2 的浏览器。图形加速不可用时，轻量全景模式可在固定机位环顾、缩放和切换地点。全景取自同一模型。
 
+## 大同天气和光影
+
+两种三维模式默认使用向阳街一带的北京时间和天气。电脑上点击右上方的时间，手机上打开右上角菜单再点时间，可以查看气温、风向、日出和日落。实景里按 Esc 可松开鼠标。点击「回到现在」会退出所有手动预览。
+
+- [主楼实况](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=teaching) · [晴天日落预览](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=teaching&light=sunset&weather=clear) · [雪中的图书馆](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=library&light=noon&weather=snow)
+- 时间按 UTC+8 每分钟刷新。用向阳街附近约 40.07°N、113.29°E 的固定坐标计算太阳高度角、方位和日出日落。地形和建筑会遮挡视线，实际看到太阳的时刻会有差别。
+- 天气来自 [Open-Meteo](https://open-meteo.com/) 的区域气象模型。页面在前台时约每 15 分钟刷新一次，不申请访客定位。读取失败后每三分钟重试，最多保留 90 分钟内的观测时次并标明缓存。无有效数据时显示「天气不可用」，保留日照变化，停用降水。
+- 实景会根据云量、天气代码、降水和风改变云层、能见度、雨雪、路面和枝叶。路面积水、薄雪和夜灯为视觉模拟，积雪厚度和灯具开关时间未接入校内实测。简约模式保留沙盘风格，静态全景不随天气变化。
+- 分享时保留实时或预览的选择。`light=sunrise|noon|sunset|night` 跟随打开当天的太阳时刻，`hour=14` 等旧链接保留指定时刻。`weather=clear|cloud|rain|snow|fog` 用于预览。
+
 ## 两种模型与校园人物
 
 - 简约版参考了[玉林一中项目的预览](https://github.com/CJJ1025/YLYZ-Model)，用大同一中自己的建筑轮廓与树木坐标生成。入口为 `web/miniature.js`，十七个地点的预览和加载封面在 `web/simple/`。
