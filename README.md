@@ -36,6 +36,17 @@
 - 实景会根据云量、天气代码、降水和风改变云层、能见度、雨雪、路面和枝叶。路面积水、薄雪和夜灯为视觉模拟，积雪厚度和灯具开关时间未接入校内实测。简约模式保留沙盘风格，静态全景不随天气变化。
 - 分享时保留实时或预览的选择。`light=sunrise|noon|sunset|night` 跟随打开当天的太阳时刻，`hour=14` 等旧链接保留指定时刻。`weather=clear|cloud|rain|snow|fog` 用于预览。
 
+### 雪停以后
+
+[开始降雪](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=courtyard&v=1.62,-0.075,67,-3,1.65,-32.5&hour=12.5&season=winter&snowHour=-4) · [雪刚停](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=courtyard&v=1.62,-0.075,67,-3,1.65,-32.5&hour=12.5&season=winter&snowHour=0) · [回暖后的小路](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=courtyard&v=1.62,-0.075,67,-3,1.65,-32.5&hour=12.5&season=winter&snowHour=10) · [积雪消退](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=courtyard&v=1.62,-0.075,67,-3,1.65,-32.5&hour=12.5&season=winter&snowHour=20)
+
+在时间面板点「预览融雪」，可以播放、暂停或拖动进度，比较同一个机位的雪景。也可先选「雪」再选「晴」，观察雪花停止后地面如何留雪。「雪停」是推演的第 0 小时。上面的链接把光照固定在冬季 12 点半，方便对比。点推演面板右上角的 × 或「回到现在」恢复当地实况。
+
+- **当地实况**使用 [Open-Meteo 逐小时数据](https://open-meteo.com/en/docs) 的气温、降雪量、雨量、短波辐射和区域雪深。每次取过去七天及当天的数据，只计算已经结束的时段。雪深用于估计起始存雪。当前的短时降雪先计入，整点数据到齐后替换对应记录，避免重复计雪。
+- **地面变化**由 `web/snow.js` 逐小时计算。路面、草地、背阴处和枝叶的留雪速度各不相同。升温、日晒和暖雨会消耗存雪，融水会暂时打湿路面。简约与实景三维模式共用同一份结果。静态照片与全景不参与模拟。
+- **断网和预览**期间，本机为积雪功能保存积雪计算结果、跨日状态和未合并的短时数据。天气中断后，最多保留 18 小时的积雪估算，并在面板标记缓存。没有可用资料时不虚构积雪。独立推演用一场约 4.2 厘米的示例降雪和随后的升温，分享链接用 `snowHour=-4…24` 保留进度，推演结果不会写入当地实况。
+- **精度**受区域气象数据和地表参数影响。积雪分布、融雪速度与路面湿度均为视觉估算，未接入校内雪深实测、人工清雪或撒盐记录。
+
 ### 在同一条小路看四季
 
 [春季新叶](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=courtyard&v=1.62,0.04,67,-3,1.65,-32.5&hour=12.5&season=spring) · [夏季树荫](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=courtyard&v=1.62,0.04,67,-3,1.65,-32.5&hour=12.5&season=summer) · [秋季落叶](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=courtyard&v=1.62,0.04,67,-3,1.65,-32.5&hour=12.5&season=autumn) · [冬季枝干](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=courtyard&v=1.62,0.04,67,-3,1.65,-32.5&hour=12.5&season=winter) · [校门口的冬装](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=gate&v=0,-0.18,43,-18.23,1.65,159.68&hour=12.5&season=winter)

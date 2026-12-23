@@ -1,8 +1,10 @@
+import {coverage,recentRecord,snowExample,snowLabel,snowRecord} from './snow.js?v=20';
 import {seasonAt,isSeason} from './seasons.js?v=19';
 import {clock,conditions,hhmm,previews,sunPath,weatherAt,weatherURL} from './climate.js?v=17';
 
 const $=id=>document.getElementById(id);
-const key='datong.weather.v1',minute=60000;
+const key='datong.weather.v1',groundKey='datong.snow.v1',minute=60000;
+const snowURL=weatherURL+'&past_days=7&hourly=temperature_2m,snowfall,rain,shortwave_radiation,snow_depth';
 const degrees=temp=>Math.round(temp)+'°';
 const windNames=['北','东北','东','东南','南','西南','西','西北'];
 const timeButtons=()=>document.querySelectorAll('[data-hour]');
@@ -13,24 +15,34 @@ export function weatherControls(args,svg,apply){
   let manual=args.get('hour')?.trim()&&Number.isFinite(+args.get('hour'))?
     Math.max(0,Math.min(24,+args.get('hour'))):null;
   let preview=Object.hasOwn(previews,args.get('weather'))?args.get('weather'):'auto';
+  let savedSnow,playback;
+  const linked=args.get('snowHour');
+  let step=linked&&Number.isInteger(+linked)&&+linked>=-4&&+linked<=24?+linked:preview==='snow'?-2:null;
+  if(preview==='snow')preview='clear';
   let seasonPick=isSeason(args.get('season'))?args.get('season'):'auto';
   let preset=['sunrise','noon','sunset','night'].find(v=>v===args.get('light'));
   try{report=conditions(JSON.parse(localStorage.getItem(key)));cache=!!report}catch{}
+  try{savedSnow=recentRecord(JSON.parse(localStorage.getItem(groundKey)),Date.now())}catch{}
   function render(){
     const now=Date.now(),local=clock(now);
     const season=seasonAt(now,seasonPick);
     // A summer preview uses a summer sun. Don't present today's temperature
     // or precipitation as a forecast for the selected date.
-    const skyPick=season.preview&&preview==='auto'?'clear':preview;
+    const demo=step!==null,history=recentRecord(savedSnow,now);
+    const afterSky=preview==='auto'?'clear':preview;
+    const skyPick=demo?(step<0?'snow':afterSky):season.preview?afterSky:preview;
     const events={...sunPath(season.midnight,local.hour),night:21};
     const hour=events[preset]??manual??local.hour;
     const sun=hour===local.hour?events:sunPath(season.midnight,hour),sky=weatherAt(report,now,skyPick);
-    const follows=!season.preview&&!preset&&manual===null&&preview==='auto';
+    const example=demo?snowExample(step,afterSky):null;
+    if(demo)sky.cover=example.cover;
+    else if(!season.preview&&history)sky.cover=coverage(history.pack);
+    const follows=!demo&&!season.preview&&!preset&&manual===null&&preview==='auto';
     const unknown=sky.source==='unknown',sample=sky.source==='preview';
     const stale=sky.source==='stale'||cache||failed;
     const day=hour>=sun.sunrise&&hour<=sun.sunset;
     const icon=sky.snow?'snow':sky.rain?'rain':sky.fog?'fog':sky.clouds>.46?'cloud':day?'sun':'night';
-    const weather=unknown?'天气待更新':sky.name+(sample?'':' '+degrees(sky.temp)+'C');
+    const weather=unknown?'天气待更新':sky.name+(demo?' '+degrees(example.temp)+'C':sample?'':' '+degrees(sky.temp)+'C');
     const info=follows?unknown?'大同':stale?'缓存':degrees(sky.temp):'预览';
     const text=hhmm(hour);
     $('timeToggle').innerHTML=svg(icon)+text+'<small>'+info+'</small>';
@@ -54,7 +66,25 @@ export function weatherControls(args,svg,apply){
     $('sunPoint').setAttribute('cy',37-126*p*(1-p));
     $('freshness').textContent=sample?'模拟天气 · 仅供预览':unknown?(busy?'同步中':'天气不可用 · 保留季节和日照'):
       (stale?'缓存 ':'天气 ')+hhmm(clock(sky.at).hour)+' · 北京时间';
-    $('retryWeather').hidden=sample||busy||(!unknown&&!stale);
+    const oldGround=history&&(now-history.at>90*minute||cache||failed);
+    $('snowOrigin').textContent=demo?'积雪推演 · 模拟天气':season.preview?'季节预览':
+      history?(oldGround?'缓存 · ':'')+(history.count>=168?'近七日积雪估算':'近期积雪估算'):'积雪估算';
+    $('snowReading').title=history&&!demo&&!season.preview?
+      '近七天新增降雪约 '+history.total.toFixed(1)+' 厘米，积雪还受此前雪深和融化过程影响。':'';
+    $('snowStatus').textContent=season.preview&&!demo?'未叠加当日积雪':!sky.cover&&busy?'同步中':snowLabel(sky.cover);
+    $('trySnow').textContent=demo?'查看进度':'预览融雪';
+    $('snowPanel').hidden=!demo;
+    if(demo){
+      const elapsed=step<0?'降雪第 '+(step+5)+' 小时':step===0?'雪刚停':'雪停后 '+step+' 小时';
+      $('snowTime').textContent=elapsed+' · '+degrees(example.temp)+'C';
+      $('snowHour').value=step;
+      $('snowHour').setAttribute('aria-valuetext',$('snowTime').textContent);
+      $('snowPlay').innerHTML=svg(playback?'pause':'play');
+      $('snowPlay').setAttribute('aria-label',playback?'暂停推演':'播放融雪过程');
+      const stage=step<0?-3:step<5?0:step<18?10:20;
+      for(const b of document.querySelectorAll('[data-snow]'))b.setAttribute('aria-pressed',String(+b.dataset.snow===stage));
+    }
+    $('retryWeather').hidden=sample||busy||(!unknown&&!stale&&history&&!oldGround);
     for(const b of timeButtons())b.setAttribute('aria-pressed',String(b.dataset.hour===preset));
     for(const b of skyButtons())b.setAttribute('aria-pressed',String(b.dataset.sky===skyPick));
     apply({hour,sun,sky,season});
@@ -62,38 +92,92 @@ export function weatherControls(args,svg,apply){
   async function refresh(){
     if(busy)return;
     busy=true;render();
-    const controller=new AbortController();
-    const timeout=setTimeout(()=>controller.abort(),8500);
+    async function get(url){
+      const controller=new AbortController();
+      const timeout=setTimeout(()=>controller.abort(),8500);
+      try{
+        const res=await fetch(url,{signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store'});
+        if(!res.ok)throw Error('weather unavailable');
+        const payload=await res.json();
+        const data=conditions(payload.current);
+        if(weatherAt(data,Date.now()).source!=='current')throw Error('weather expired');
+        return {payload,data};
+      }finally{clearTimeout(timeout)}
+    }
     try{
-      const res=await fetch(weatherURL,{signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store'});
-      if(!res.ok)throw Error('weather unavailable');
-      const {current}=await res.json(),data=conditions(current);
-      if(weatherAt(data,Date.now()).source!=='current')throw Error('weather expired');
-      report=data;cache=failed=false;next=Math.min(Date.now()+15*minute,data.at+30*minute-1000);
-      try{localStorage.setItem(key,JSON.stringify(current))}catch{}
+      // Keep current conditions usable if the historical endpoint is down.
+      const {payload,data}=await get(snowURL).catch(()=>get(weatherURL));
+      const now=Date.now();
+      report=data;cache=failed=false;
+      savedSnow=snowRecord(payload,now,savedSnow);
+      next=Math.min(now+15*minute,data.at+30*minute-1000);
+      try{
+        localStorage.setItem(key,JSON.stringify(payload.current));
+        if(savedSnow)localStorage.setItem(groundKey,JSON.stringify(savedSnow));
+      }catch{}
     }catch{
       failed=true;next=Date.now()+3*minute;
-    }finally{clearTimeout(timeout);busy=false;render()}
+    }finally{busy=false;render()}
   }
   function tick(){
     clearTimeout(timer);
-    if(document.hidden)return;
+    if(document.hidden){stop();return}
     if(Date.now()>=next&&!busy)refresh();
     else render();
     timer=setTimeout(tick,minute-Date.now()%minute+40);
   }
   $('hour').oninput=e=>{preset=null;manual=+e.target.value/60;render()};
   for(const b of timeButtons())b.onclick=()=>{preset=b.dataset.hour;manual=null;render()};
-  for(const b of skyButtons())b.onclick=()=>{
-    preview=b.dataset.sky;
-    if(preview==='auto')seasonPick='auto';
+  function stop(){
+    clearInterval(playback);playback=null;
+  }
+  function scrub(value){
+    stop();step=value;render();
+  }
+  $('snowHour').oninput=e=>scrub(+e.target.value);
+  for(const b of document.querySelectorAll('[data-snow]'))b.onclick=()=>scrub(+b.dataset.snow);
+  $('snowPlay').onclick=()=>{
+    if(playback)stop();
+    else{
+      if(step===24)step=-4;
+      playback=setInterval(()=>{
+        step++;
+        if(step===24)stop();
+        render();
+      },850);
+    }
     render();
+  };
+  $('trySnow').onclick=()=>{
+    $('times').hidden=true;
+    if($('phoneMenu').open)$('phoneMenu').close();
+    if(step===null){
+      seasonPick='winter';
+      preview='clear';
+      if(manual===null&&!preset)preset='noon';
+      scrub(-4);
+    }
+    $('snowPlay').focus({preventScroll:true});
+  };
+  for(const b of skyButtons())b.onclick=()=>{
+    const pick=b.dataset.sky;
+    // Selecting clear after snow stops the flakes but keeps the pack.
+    if(pick==='snow'){preview='clear';scrub(-2)}
+    else if(pick!=='auto'&&step!==null){preview=pick;scrub(Math.max(0,step))}
+    else{
+      stop();step=null;preview=pick;
+      if(preview==='auto')seasonPick='auto';
+      render();
+    }
   };
   for(const b of document.querySelectorAll('[data-season]'))b.onclick=()=>{
-    seasonPick=b.dataset.season;
+    if(step!==null)preview='auto';
+    stop();step=null;seasonPick=b.dataset.season;
     render();
   };
-  $('follow').onclick=()=>{preset=null;manual=null;preview='auto';seasonPick='auto';tick()};
+  $('snowExit').onclick=$('follow').onclick=()=>{
+    stop();step=null;preset=null;manual=null;preview='auto';seasonPick='auto';tick();
+  };
   $('retryWeather').onclick=refresh;
   document.addEventListener('visibilitychange',tick);
   window.addEventListener('online',()=>{if(failed||!report){next=0;tick()}});
@@ -102,6 +186,9 @@ export function weatherControls(args,svg,apply){
     if(preset)params.set('light',preset);
     else if(manual!==null)params.set('hour',manual);
     if(seasonPick!=='auto')params.set('season',seasonPick);
-    if(preview!=='auto')params.set('weather',preview);
+    if(step!==null){
+      params.set('weather',step<0&&preview==='clear'?'snow':preview==='auto'?'clear':preview);
+      params.set('snowHour',step);
+    }else if(preview!=='auto')params.set('weather',preview);
   }};
 }

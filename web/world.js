@@ -1,4 +1,5 @@
-import {miniature} from './miniature.js?v=19';
+import {exposureMap} from './snow-cover.js?v=20';
+import {miniature} from './miniature.js?v=20';
 import {inShelter} from './landmarks.js?v=11';
 import {addFacilities,onCourt,occupied} from './facilities.js?v=11';
 import {students} from './students.js?v=19';
@@ -15,7 +16,7 @@ async function texture(path){
   return t;
 }
 async function surroundings(scene,[trees,houses],lightweight){
-  const {grove}=await import('./grove.js?v=19');
+  const {grove}=await import('./grove.js?v=20');
   const garden=await grove(scene,trees,texture,lightweight);
   // Distant residential facades follow the footprints and heights in the source.
   const canvas=document.createElement('canvas');
@@ -191,7 +192,7 @@ async function detailed(scene,data,software,lightweight,onProgress){
   });
   const texCache=new Map();
   const glb=new T.GLTFLoader().setMeshoptDecoder(T.MeshoptDecoder);
-  const {loadFinishes,finishCampus}=await import('./finishes.js?v=19');
+  const {loadFinishes,finishCampus}=await import('./finishes.js?v=20');
   const [gltf,sky,materials,garden,bake]=await Promise.all([
     glb.loadAsync('./campus.glb?v=3',e=>onProgress(Math.round(80*Math.min(1,e.loaded/(e.total||8540916))))),
     software?null:texture('./sky.jpg'),readJSON('./maps.json'),
@@ -236,8 +237,10 @@ async function detailed(scene,data,software,lightweight,onProgress){
   const finish=bake&&finishCampus(gltf.scene,bake);
   const {addArchitecture}=await import('./architecture.js?v=18');
   const lights=addArchitecture(gltf.scene);
+  const banks=finish&&(await import('./snowbanks.js?v=20')).snowbanks(gltf.scene,bake.exposure);
   function syncSun(hour,day,sky,lamps,warm,dry){
     finish?.(hour,day,sky,warm,dry);
+    banks?.(sky);
     lights(lamps);
   }
   // Attach after the vertex bake so existing meshes retain their original UVs
@@ -290,8 +293,8 @@ export async function makeWorld(canvas){
     if(!cache.has(name)){
       const scene=new T.Scene(),simple=name==='simple';
       scene.fog=new T.FogExp2(0xc5d0da,.00205);
-      const emblem=simple?await texture('./bo-emblem.webp').catch(()=>null):null;
-      const {model,sky,garden,syncSun}=simple?{...miniature(data,lightweight,emblem),sky:paperSky()}:
+      const [emblem,exposure]=simple?await Promise.all([texture('./bo-emblem.webp').catch(()=>null),exposureMap()]):[];
+      const {model,sky,garden,syncSun}=simple?{...miniature(data,lightweight,emblem,exposure),sky:paperSky()}:
         await detailed(scene,data,software,lightweight,onProgress);
       if(!simple)drawBody=(await import('./body.js?v=19')).firstPersonBody();
       addFacilities(model,simple);
