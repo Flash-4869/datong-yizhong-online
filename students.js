@@ -20,9 +20,13 @@ function uniformPanel(){
   }
   geo.computeVertexNormals();return geo;
 }
-function pupil(add,id,route,shadows){
-  const pony=id%2===1,summer=id>=15;
-  const color=summer?0x192e51:pony?red:navy;
+// Lathed profiles keep the padded channels continuous around the torso.
+function insulated(rows){
+  return new T.LatheGeometry(rows.map(([y,r])=>new T.Vector2(r,y)),20);
+}
+function pupil(add,id,route,shadows,uniform){
+  const pony=id%2===1,summer=uniform==='summer',winter=uniform==='winter';
+  const color=winter?0x183561:summer?0x192e51:pony?red:navy;
   const hair=id%3?0x29212a:0x413039,skin=id%3?0xf4bc91:0xf8cba5;
   const actor=new T.Object3D(),hips=node(actor,0,.84,0);
   const body=node(hips,0,0,0),head=node(body,0,.57,0);
@@ -41,13 +45,28 @@ function pupil(add,id,route,shadows){
   const ball=(parent,...args)=>part(parent,'ball',...args);
   const box=(parent,...args)=>part(parent,'box',...args);
   const band=(parent,...args)=>part(parent,'band',...args);
-  band(body,summer?white:color,0,.232,0,.407,.558,.286);
-  if(!summer){
+  if(winter){
+    part(body,'parka',color,0,0,0,1,1,.746);
+    band(body,0x112849,0,-.086,0,.464,.038,.324);
+    ball(body,0x142e54,0,.445,-.131,.431,.201,.255);
+    band(body,color,0,.508,0,.295,.114,.237);
+    band(body,0x112849,0,.556,0,.298,.019,.241);
+    box(body,0x112847,0,.18,.173,.026,.552,.019);
+    box(body,0x537199,0,.189,.183,.004,.532,.004);
+    box(body,0xb0becc,0,.432,.18,.011,.037,.013);
+    for(const s of [-1,1]){
+      const pocket=box(body,0x10294b,s*.134,.066,.147,.014,.116,.013);
+      pocket.rotation.set(-.25,-s*.48,-s*.54);
+    }
+  }else{
+    band(body,summer?white:color,0,.232,0,.407,.558,.286);
+  }
+  if(!summer&&!winter){
     part(body,'yoke',white,0,.429,0,.435,.18,.304);
     box(body,white,0,.22,.146,.014,.52,.009);
     band(body,color,0,.526,0,.25,.065,.21);
     box(body,color,.102,.426,.14,.052,.054,.009);
-  }else{
+  }else if(summer){
     band(body,color,0,.497,0,.238,.055,.192);
     box(body,color,.095,.407,.129,.045,.047,.018);
   }
@@ -71,23 +90,33 @@ function pupil(add,id,route,shadows){
     ball(head,hair,0,.214,-.19,.147,.17,.14);
     ball(head,hair,0,.077,-.236,.16,.34,.123).rotation.x=.32;
   }
-  if(!summer&&id%4!==3){
+  if(!summer&&route(0).speed<=2&&id%4!==3){
     const bag=[0x35415b,0xd19743,0x346363][id%3];
     box(body,bag,0,.261,-.188,.332,.388,.164);
     box(body,bag,0,.189,-.275,.278,.161,.067);
     box(body,0xe8ce9d,0,.302,-.275,.088,.037,.012);
-    for(const s of [-1,1])box(body,bag,s*.149,.39,.089,.034,.268,.049).rotation.z=s*.15;
+    for(const s of [-1,1])box(body,bag,s*.149,.39,winter?.129:.089,.034,.268,.049).rotation.z=s*.15;
   }
   const limbs=[-1,1].map(s=>{
-    const shoulder=node(body,(shadows?.212:.237)*s,.435,0),elbow=node(shoulder,0,-.262,0);
+    const shoulder=node(body,(winter?.244:shadows?.212:.237)*s,.435,0),elbow=node(shoulder,0,-.262,0);
     const thigh=node(hips,s*.102,0,0),knee=node(thigh,0,-.393,0),ankle=node(knee,0,-.393,0);
-    ball(shoulder,summer?color:white,0,0,0,.154,.151,.173);
-    band(shoulder,summer?color:white,0,-.057,0,.159,.15,.161);
-    band(shoulder,summer?skin:color,0,-.196,0,.138,.153,.142);
-    band(shoulder,summer?white:color,0,-.128,0,.161,.028,.168);
-    band(elbow,summer?skin:color,0,-.108,0,.119,.259,.128);
-    ball(elbow,summer?skin:color,0,0,0,.132,.127,.128);
-    ball(elbow,skin,0,-.261,0,.093,.126,.106);
+    if(winter){
+      ball(shoulder,color,0,-.012,0,.187,.181,.209);
+      part(shoulder,'sleeve',color,0,0,0,1,1.09,1.08);
+      ball(elbow,color,0,0,0,.174,.157,.177);
+      part(elbow,'sleeve',color,0,0,0,.9,.87,.97);
+      band(elbow,0x102546,0,-.214,0,.126,.056,.138);
+      ball(elbow,ink,0,-.266,0,.099,.136,.112);
+      ball(elbow,ink,-s*.036,-.256,.035,.054,.076,.055);
+    }else{
+      ball(shoulder,summer?color:white,0,0,0,.154,.151,.173);
+      band(shoulder,summer?color:white,0,-.057,0,.159,.15,.161);
+      band(shoulder,summer?skin:color,0,-.196,0,.138,.153,.142);
+      band(shoulder,summer?white:color,0,-.128,0,.161,.028,.168);
+      band(elbow,summer?skin:color,0,-.108,0,.119,.259,.128);
+      ball(elbow,summer?skin:color,0,0,0,.132,.127,.128);
+      ball(elbow,skin,0,-.261,0,.093,.126,.106);
+    }
     band(thigh,color,0,-.17,0,.177,.467,.199);
     ball(knee,color,0,0,0,.167,.17,.18);
     band(knee,color,0,-.188,0,.161,.396,.167);
@@ -95,11 +124,11 @@ function pupil(add,id,route,shadows){
     box(ankle,0xb4bcbd,0,-.075,.05,.155,.027,.261);
     box(ankle,ink,0,-.015,.074,.152,.031,.047);
     if(shadows){
-      const trim=summer?0xb9c9cf:0xe6edf1;
+      const trim=winter?0x526886:summer?0xb9c9cf:0xe6edf1;
       box(thigh,trim,s*.088,-.203,0,.006,.39,.018);
       box(knee,trim,s*.079,-.19,0,.006,.361,.018);
       band(knee,color,0,-.359,0,.165,.049,.172);
-      if(!summer){
+      if(!summer&&!winter){
         band(elbow,color,0,-.228,0,.129,.041,.138);
         box(elbow,trim,s*.058,-.111,0,.006,.18,.012);
       }
@@ -114,7 +143,8 @@ function pupil(add,id,route,shadows){
     const {x,y,z,yaw,speed}=route(t);
     actor.position.set(x,detail?y:0,z);actor.rotation.y=yaw;
     const running=speed>2,move=Math.min(1,speed);
-    const phase=t*(running?1.48:summer?1.09:.94)+stride;
+    const cadence=running?1.48:.98;
+    const phase=t*cadence+stride;
     const swing=Math.cos(phase*tau)*move;
     hips.position.y=.874-move*(running?.073:.045)+(running?.034:.028)*move*Math.cos(2*tau*(phase-.25));
     body.rotation.y=.103*swing;
@@ -130,7 +160,7 @@ function pupil(add,id,route,shadows){
       const u=(phase+(s>0?0:.5))%1;
       const contact=running?.34:.54;
       const a=Math.max(0,(u-contact)/(1-contact));
-      const reach=Math.min(.316,speed*contact/(2*(running?1.48:summer?1.09:.94)));
+      const reach=Math.min(.316,speed*contact/(2*cadence));
       const forward=reach*(u<contact?1-2*u/contact:-Math.cos(a*Math.PI));
       const down=hips.position.y-.089-Math.sin(a*Math.PI)*(running?.267:.108)*move;
       const bend=Math.acos(Math.min(1,Math.hypot(down,forward)/.786));
@@ -156,12 +186,19 @@ function roundedBox(){
   return g;
 }
 
-export function students(shadows){
+export function students(shadows,uniform='tracksuit'){
   const group=new T.Group(),batches={};
   const geometry={box:shadows?roundedBox():new T.BoxGeometry(),ball:new T.SphereGeometry(.5,9,7),
     band:new T.CylinderGeometry(.5,.47,1,9),yoke:uniformPanel(),shadow:new T.PlaneGeometry().rotateX(-Math.PI/2)};
   function add(kind,joint,color){(batches[kind]??=[]).push({joint,color})}
-  const walkers=routes.map((route,i)=>pupil(add,i,route,shadows));
+  if(uniform==='winter'){
+    geometry.parka=insulated([[-.097,.21],[-.079,.234],[-.028,.248],[.052,.24],[.06,.232],
+      [.072,.242],[.162,.245],[.186,.228],[.205,.241],[.297,.239],[.308,.229],
+      [.325,.236],[.409,.233],[.466,.218],[.503,.157],[.517,.102]]);
+    geometry.sleeve=insulated([[-.244,.063],[-.224,.081],[-.183,.088],[-.141,.085],
+      [-.132,.079],[-.12,.088],[-.055,.096],[-.013,.095],[.006,.089]]);
+  }
+  const walkers=routes.map((route,i)=>pupil(add,i,route,shadows,uniform));
   const c=document.createElement('canvas');c.width=c.height=64;
   const ctx=c.getContext('2d'),fade=ctx.createRadialGradient(32,32,5,32,32,32);
   fade.addColorStop(0,'rgba(23,31,37,.49)');fade.addColorStop(1,'rgba(23,31,37,0)');

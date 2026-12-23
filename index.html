@@ -7,7 +7,7 @@
 <meta name="description" content="向阳街校本部的互动三维校园。自由漫游、查看影像档案，为校园模型补充你镜头里的细节。">
 <meta name="theme-color" content="#142234">
 <link rel="icon" href="./mark.svg">
-<link rel="stylesheet" href="./style.css?v=17">
+<link rel="stylesheet" href="./style.css?v=19">
 <link rel="stylesheet" href="./archive.css?v=16">
 <link id="phoneStyles" rel="stylesheet" href="./phone.css?v=17" media="(max-width:600px), (any-pointer:coarse) and (max-width:1000px) and (max-height:555px) and (orientation:landscape)">
 <link rel="stylesheet" href="./walk.css?v=13">
@@ -17,7 +17,7 @@
 <main id="viewer">
   <div id="scene">
     <script>if(new URLSearchParams(location.search).get('mode')==='real')document.body.classList.add('street-loading')</script>
-    <img id="poster" alt="校园鸟瞰三维渲染图" src="./simple/poster.jpg?v=11" fetchpriority="high" draggable="false">
+    <img id="poster" alt="校园鸟瞰三维渲染图" fetchpriority="high" draggable="false">
     <canvas id="world" aria-label="三维校园"></canvas>
     <canvas id="panorama" aria-label="校园全景"></canvas>
   </div>
@@ -74,6 +74,7 @@
         <input id="hour" type="range" min="0" max="1440" step="1" value="720" aria-label="校园时间（分钟）">
         <div class="presets"><button data-hour="sunrise">日出</button><button data-hour="noon">正午</button><button data-hour="sunset">日落</button><button data-hour="night">夜色</button></div>
         <div class="presets"><button data-sky="auto">当地</button><button data-sky="clear">晴</button><button data-sky="cloud">阴</button><button data-sky="rain">雨</button><button data-sky="snow">雪</button><button data-sky="fog">雾</button></div>
+        <div class="presets" role="group" aria-label="校园季节"><button id="seasonAuto" data-season="auto">当季</button><button data-season="spring">春</button><button data-season="summer">夏</button><button data-season="autumn">秋</button><button data-season="winter">冬</button></div>
         <div class="source"><a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo ↗</a><span id="freshness"></span><button id="retryWeather" hidden>重试</button></div>
       </div>
       <div class="toolgroup">
@@ -190,7 +191,7 @@
   <audio id="ambience" src="./ambience.mp3" loop preload="none"></audio>
   <noscript>请开启 JavaScript 浏览校园。</noscript>
 </main>
-<script type="module" src="./app.js?v=18"></script>
+<script type="module" src="./app.js?v=19"></script>
 <script type="module" src="./archive.js?v=16"></script>
 </body>
 </html>

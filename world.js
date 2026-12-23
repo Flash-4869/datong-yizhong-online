@@ -1,7 +1,7 @@
-import {miniature} from './miniature.js?v=11';
+import {miniature} from './miniature.js?v=19';
 import {inShelter} from './landmarks.js?v=11';
 import {addFacilities,onCourt,occupied} from './facilities.js?v=11';
-import {students} from './students.js?v=12';
+import {students} from './students.js?v=19';
 import {alignSurfaces} from './surfaces.js?v=11';
 import {planting,removePlant,renewedGround} from './layout.js?v=11';
 import {addLandscape} from './landscape.js?v=11';
@@ -15,7 +15,7 @@ async function texture(path){
   return t;
 }
 async function surroundings(scene,[trees,houses],lightweight){
-  const {grove}=await import('./grove.js?v=18');
+  const {grove}=await import('./grove.js?v=19');
   const garden=await grove(scene,trees,texture,lightweight);
   // Distant residential facades follow the footprints and heights in the source.
   const canvas=document.createElement('canvas');
@@ -120,10 +120,18 @@ function daylight(scene,sky,renderer,lightweight,simple,syncSun,air){
   // Keep each pane's original material split to vary brightness room by room.
   const panes={window:.46,window2:.04,window3:.72,glass:.23,
     '#7a8587':.035,'#687780':.31,'#7e8f94':.14,'#8099b5':.24};
-  const lit=[],leaves=[];
+  const lit=[],leaves=[],lawns=new Map();
+  // grass.jpg is a neutral linear texture. Keep its grain, field stripes and
+  // painted lines, and change only the underlying plant colour.
+  const winter={grass:new T.Color(2.05,1.32,.47),
+    turf:new T.Color(1.24,1.08,.41),turf2:new T.Color(1.74,1.51,.61)};
   scene.traverse(obj=>{
     if(!obj.isMesh)return;
     const m=obj.material;
+    if(Object.hasOwn(winter,m.name)){
+      const green=m.name==='grass'?new T.Color(.52,1.03,.26):m.color.clone();
+      lawns.set(m,[green,winter[m.name]]);
+    }
     if(obj.isInstancedMesh&&m.isMeshBasicMaterial)leaves.push(m);
     if(Object.hasOwn(panes,m.name)){
       m.emissive.setHex(m.name==='window3'?0xffd49b:0xffb970);
@@ -138,7 +146,7 @@ function daylight(scene,sky,renderer,lightweight,simple,syncSun,air){
   const tint=(color,first,second,k)=>color.setHex(first).lerp(new T.Color(second),k);
   let groundHaze;
   const smooth=T.MathUtils.smoothstep;
-  function setClimate({hour,sun:position,sky:conditions}){
+  function setClimate({hour,sun:position,sky:conditions,season}){
     const {elevation,east,up,south}=position;
     const {clouds,rain,snow,fog}=conditions;
     const day=smooth(elevation,-8,7);
@@ -162,8 +170,9 @@ function daylight(scene,sky,renderer,lightweight,simple,syncSun,air){
       .multiplyScalar(1-.27*overcast);
     for(const [m,power,base] of lit)m.emissiveIntensity=base+power*lamps;
     for(const m of leaves)tint(m.color,0x41527d,0xffffff,day).lerp(new T.Color(0xffbd97),warm*.75);
+    for(const [m,[green,straw]] of lawns)m.color.copy(green).lerp(straw,season.dry);
     air?.update(position,conditions,day,warm);
-    syncSun?.(hour,day,conditions,lamps,warm);
+    syncSun?.(hour,day,conditions,lamps,warm,season.dry);
     renderer.shadowMap.needsUpdate=true;
   }
   function positionSky(position,time){
@@ -182,7 +191,7 @@ async function detailed(scene,data,software,lightweight,onProgress){
   });
   const texCache=new Map();
   const glb=new T.GLTFLoader().setMeshoptDecoder(T.MeshoptDecoder);
-  const {loadFinishes,finishCampus}=await import('./finishes.js?v=18');
+  const {loadFinishes,finishCampus}=await import('./finishes.js?v=19');
   const [gltf,sky,materials,garden,bake]=await Promise.all([
     glb.loadAsync('./campus.glb?v=3',e=>onProgress(Math.round(80*Math.min(1,e.loaded/(e.total||8540916))))),
     software?null:texture('./sky.jpg'),readJSON('./maps.json'),
@@ -227,8 +236,8 @@ async function detailed(scene,data,software,lightweight,onProgress){
   const finish=bake&&finishCampus(gltf.scene,bake);
   const {addArchitecture}=await import('./architecture.js?v=18');
   const lights=addArchitecture(gltf.scene);
-  function syncSun(hour,day,sky,lamps,warm){
-    finish?.(hour,day,sky,warm);
+  function syncSun(hour,day,sky,lamps,warm,dry){
+    finish?.(hour,day,sky,warm,dry);
     lights(lamps);
   }
   // Attach after the vertex bake so existing meshes retain their original UVs
@@ -282,25 +291,39 @@ export async function makeWorld(canvas){
       const scene=new T.Scene(),simple=name==='simple';
       scene.fog=new T.FogExp2(0xc5d0da,.00205);
       const emblem=simple?await texture('./bo-emblem.webp').catch(()=>null):null;
-      const {model,sky,garden,syncSun}=simple?{model:miniature(data,lightweight,emblem),sky:paperSky()}:
+      const {model,sky,garden,syncSun}=simple?{...miniature(data,lightweight,emblem),sky:paperSky()}:
         await detailed(scene,data,software,lightweight,onProgress);
-      if(!simple)drawBody=(await import('./body.js?v=17')).firstPersonBody();
+      if(!simple)drawBody=(await import('./body.js?v=19')).firstPersonBody();
       addFacilities(model,simple);
       scene.add(model);
       const resolution=simple?null:(await import('./regions.js?v=12')).motionResolution(lightweight,software);
-      const life=students(simple?undefined:(await import('./footfall.js?v=12')).footfall());
+      const shadowPass=simple?null:(await import('./footfall.js?v=12')).footfall;
+      const wardrobe=new Map();
+      function dress(uniform){
+        if(!wardrobe.has(uniform))wardrobe.set(uniform,students(shadowPass?.(),uniform));
+        return wardrobe.get(uniform);
+      }
       const air=simple?null:(await import('./atmosphere.js?v=18')).atmosphere(scene);
-      cache.set(name,{scene,model,name,garden,resolution,life,...daylight(scene,sky,renderer,lightweight,simple,syncSun,air)});
+      cache.set(name,{scene,model,name,garden,resolution,dress,...daylight(scene,sky,renderer,lightweight,simple,syncSun,air)});
     }
     current=cache.get(name);
     renderer.shadowMap.enabled=!software||name==='real';
     renderer.toneMapping=name==='real'?T.NeutralToneMapping:T.NoToneMapping;
     renderer.toneMappingExposure=name==='real'?1.14:1;
-    current.scene.add(current.life.group);
-    if(climate)current.setClimate(climate);
+    if(climate)setClimate(climate);
     renderer.shadowMap.needsUpdate=true;
   }
-  function setClimate(state){climate=state;current?.setClimate(state)}
+  function setClimate(state){
+    climate=state;
+    if(!current)return;
+    const life=current.dress(state.season.uniform);
+    if(current.life!==life){
+      current.life?.group.removeFromParent();
+      current.life=life;
+      current.scene.add(life.group);
+    }
+    current.setClimate(state);
+  }
   let lastW=0,lastH=0;
   const bounds={x:0,y:0,width:0,height:0};
   const caster=new T.Raycaster(),mouse=new T.Vector2(),ndc=new T.Vector3();
@@ -342,7 +365,7 @@ export async function makeWorld(canvas){
     camera.rotation.set(pitch,-yaw,motion?.roll||0,'YXZ');
     const time=reduced.matches?0:performance.now()/1000;
     current.positionSky(camera.position,time);
-    current.garden?.(camera.position,time,climate.sky);
+    current.garden?.(camera.position,time,climate.sky,climate.season);
     current.life.update(time,current.name==='real',current.sun);
     renderer.render(current.scene,camera);
     if(motion&&current.name==='real')drawBody(renderer,camera,motion,climate,current.sun);

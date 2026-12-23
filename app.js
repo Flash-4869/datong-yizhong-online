@@ -1,4 +1,5 @@
-import {weatherControls} from './weather.js?v=17';
+import {weatherControls} from './weather.js?v=19';
+import {seasonAt} from './seasons.js?v=19';
 import {glyph} from './icons.js';
 import {loadPanorama} from './panorama.js';
 import {phone,setupPhone,setExpanded,showSummary} from './phone.js?v=17';
@@ -66,6 +67,8 @@ let mode=args.has('walk')?'walk':'orbit',pose,flight,zone='总览',pinOn=true,fr
 if(args.get('zone')==='facilities'||sites[index].zone==='设施')zone='设施';
 let tourOrigin,idleTimer,changing=false;
 let look=args.get('mode')==='real'?'real':'simple';
+let seasonID=seasonAt(Date.now(),args.get('season')).id;
+if(look==='simple')poster.src='./simple/poster'+(seasonID==='summer'?'':'-'+seasonID)+'.jpg?v=19';
 let touring=false,playing=false,elapsed=0,infoOpen=index!==8;
 const touches=new Map(),keys=new Set();
 let joystick=null,axes=[0,0],pinch=null;
@@ -136,10 +139,11 @@ const cards=[],pins=[];
 function setLook(){
   const previews=engine==='pano'||look==='real'?'thumb':'simple';
   for(const b of $('looks').children)b.setAttribute('aria-pressed',String(b.id===look));
-  const suffix=previews==='simple'?'.jpg?v=11':'.jpg?v=12';
+  const seasonFolder=previews==='simple'&&seasonID!=='summer'?seasonID+'/':'';
+  const suffix=previews==='simple'?'.jpg?v=19':'.jpg?v=12';
   cards.forEach((card,i)=>{
     card.firstChild.src=previews==='thumb'&&look==='real'&&stages[i]==='library'?'./survey/library.jpg?v=13':
-      './'+previews+'/'+stages[i]+suffix;
+      './'+previews+'/'+seasonFolder+stages[i]+suffix;
   });
   if(infoOpen)showSummary(sites[index],cards[index].firstChild.src);
 }
@@ -820,6 +824,10 @@ document.addEventListener('visibilitychange',()=>{
   if(!document.hidden)draw();
 });
 const weather=weatherControls(args,svg,state=>{
+  if(seasonID!==state.season.id){
+    seasonID=state.season.id;
+    if(look==='simple'&&engine!=='pano')setLook();
+  }
   world?.setClimate(state);
   if(engine==='3d')draw();
 });
@@ -873,7 +881,7 @@ act('help',()=>{
   rows.push(['校园名录','选择地点或点按平面图']);
   if(!realWorld())rows.push(['自动巡游',coarse?'点画面暂停或继续':'空格暂停，方向键左右换站']);
   label('tips',rows.map(([k,v])=>'<p><b>'+k+'</b><span>'+v+'</span></p>').join(''));
-  $('intro').textContent=real?'大同一中向阳街校本部的非官方三维复原，供浏览与回忆。简约模式可鸟瞰校园并自动巡游。实景模式只提供第一人称漫游。学生形象参考 2025 级新生报到须知中的校服款式。':'当前为轻量全景模式，提供'+sites.length+'个固定机位。支持 WebGL 2 的设备可切换到三维校园。';
+  $('intro').textContent=real?'大同一中向阳街校本部的非官方三维复原，供浏览与回忆。简约模式可鸟瞰校园并自动巡游。实景模式只提供第一人称漫游。时间面板可预览四季。学生春秋装、夏装参考 2025 级报到须知，冬装按校友回忆复原。':'当前为轻量全景模式，提供'+sites.length+'个固定机位。支持 WebGL 2 的设备可切换到三维校园。';
   $('switch').hidden=realWorld();
   $('switch').textContent=real?'切换至 360° 全景':'返回 3D 校园';
   $('guide').showModal();
@@ -915,7 +923,7 @@ async function enableWorld(restore=false){
   $('progress').lastChild.textContent='正在加载校园';
   try{
     if(!world){
-      const {makeWorld}=await import('./world.js?v=18');
+      const {makeWorld}=await import('./world.js?v=19');
       world=await makeWorld(canvas);
     }
     try{

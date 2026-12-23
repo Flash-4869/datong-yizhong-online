@@ -66,7 +66,7 @@ function mesh(parent,...pieces){
   return part;
 }
 
-function hand(parent){
+function hand(parent,winter){
   const palm=profile([
     [-.021,.021,.017],[-.009,.028,.022],[.008,.031,.024],[.034,.04,.025,0,-.002],
     [.064,.044,.023,0,-.001],[.084,.043,.021],[.094,.035,.016],[.10,.023,.011]
@@ -97,6 +97,15 @@ function hand(parent){
   ],skin,18);
   const nail=oval(0xf1c4a9,0,0,0,.006,.0016,.008).rotateZ(.72).rotateY(-.29).translate(-.056,.003,-.097);
   const hand=mesh(parent,palm,thumb,nail,...fingers);
+  if(winter){
+    const c=hand.geometry.attributes.color;
+    const yarn=new T.Color(0x242e41);
+    for(let i=0;i<c.count;i++){
+      const shade=.73+c.getX(i)*.34;
+      c.setXYZ(i,yarn.r*shade,yarn.g*shade,yarn.b*shade);
+    }
+    hand.scale.set(1.08,1.12,1.025);
+  }
   for(const g of extended)g.deleteAttribute('uv');
   const open=T.mergeGeometries([palm,thumb,nail,...extended]);
   for(const key of ['position','normal'])hand.geometry.morphAttributes[key]=[open.attributes[key]];
@@ -104,9 +113,21 @@ function hand(parent){
   return hand;
 }
 
-// The navy jacket has ivory inserts and a gathered knit cuff. The watch face
-// on the left sleeve shows the same hour as the sun over the school.
-function sleeve(parent,left){
+// The watch and wrist stay anchored when switching thickness and sleeve length.
+function sleeveParts(uniform){
+  if(uniform==='summer')return [profile([
+    [-.37,.061,.062],[-.315,.069,.065],[-.252,.067,.061],[-.158,.053,.05],
+    [-.077,.042,.038],[-.042,.041,.037],[.002,.032,.026]
+  ],skin)];
+  if(uniform==='winter')return [
+    profile([[-.383,.087,.089],[-.289,.092,.09],[-.253,.089,.087],[-.244,.083,.081],
+      [-.232,.088,.086],[-.19,.086,.083],[-.165,.078,.074],[-.159,.073,.069],
+      [-.151,.079,.075],[-.118,.078,.074],[-.094,.074,.071],[-.084,.065,.063],
+      [-.076,.069,.065],[-.062,.058,.057],[-.059,.047,.044]
+    ],(u,v,i)=>i===3||i===7||i===11?0x132c53:0x183561,36),
+    profile([[-.067,.051,.048],[-.061,.052,.048],[-.032,.044,.039],[-.026,.038,.035]],
+      (u,v)=>Math.cos(36*Math.atan2(v,u))>0?0x102346:0x183159,72)
+  ];
   const fabric=profile([
     [-.39,.078,.079],[-.29,.078,.075],[-.265,.083,.08],[-.25,.081,.078],
     [-.206,.07,.067],[-.176,.077,.07,.003],[-.158,.068,.065],
@@ -115,7 +136,10 @@ function sleeve(parent,left){
   ],(u,v,i)=>u<-.25&&u>-.65&&v>0?white:u<-.68&&v>0?blue:i===6||i===9?0x173362:navy,36);
   const cuff=profile([[-.077,.049,.045],[-.069,.048,.044],[-.033,.041,.036],[-.029,.037,.034]],ink);
   const trims=[.046,.052].map(d=>profile([[-d-.002,.045,.041],[-d,.045,.041]],white));
-  const arm=mesh(parent,fabric,cuff,...trims);
+  return [fabric,cuff,...trims];
+}
+function sleeve(parent,left,uniform){
+  const arm=mesh(parent,...sleeveParts(uniform));
   if(left){
     const strap=profile([[-.044,.047,.042],[-.042,.047,.042],[-.016,.04,.036],[-.012,.039,.033]],0x182334);
     const dial=new T.Group();arm.add(dial);
@@ -145,8 +169,8 @@ function shoe(parent){
     oval(0x9aabb9,0,.04,-.078,.029,.011,.055).rotateX(-.09),...laces,
     box(navy,0,.036,-.128,.031,.004,.009),box(gold,0,.039,-.128,.016,.003,.003));
 }
-function leg(parent){
-  const stripe=(u,v,i)=>u>.94?white:u>.83?blue:i===3?0x153260:navy;
+function leg(parent,winter){
+  const stripe=(u,v,i)=>winter?(u>.975?0x526886:0x183561):u>.94?white:u>.83?blue:i===3?0x153260:navy;
   const thigh=mesh(parent,profile([
     [-.055,.034,.036],[.006,.093,.101],[.1,.103,.109],[.28,.09,.095],[.33,.084,.088],[.36,.09,.094],[.482,.079,.079]
   ],stripe,32).rotateX(PI/2));
@@ -183,12 +207,16 @@ function leg(parent){
   };
 }
 
-function arm(parent,left){
+function arm(parent,left,uniform){
   const pivot=new T.Group();
   parent.add(pivot);
-  const forearm=sleeve(pivot,left),palm=hand(pivot);
-  const shoulder=mesh(pivot,profile([[-.015,.078,.08],[.14,.081,.083],[.32,.079,.079]],
-    (u,v,i)=>i===0||u>.62?white:navy).rotateX(PI/2));
+  const winter=uniform==='winter',summer=uniform==='summer';
+  const forearm=sleeve(pivot,left,uniform),palm=hand(pivot,winter);
+  const shoulder=mesh(pivot,profile(summer?
+    [[-.015,.078,.08],[.14,.081,.083],[.17,.083,.082],[.176,.069,.067],[.32,.067,.064]]:
+    [[-.015,.078,.08],[.14,.081,.083],[.32,.079,.079]],
+    (u,v,i)=>winter?0x183561:summer?(i>2?skin:i===2?navy:white):i===0||u>.62?white:navy).rotateX(PI/2));
+  if(winter)shoulder.scale.x=shoulder.scale.z=1.19;
   const elbow=new T.Vector3(),axis=new T.Vector3();
   return (s,m,pitch,aspect,fov,hour)=>{
     const pose=armPose(s,m),reach=pose.reach;
@@ -219,7 +247,8 @@ function arm(parent,left){
   };
 }
 
-export function firstPersonBody(){
+function outfit(uniform){
+  const winter=uniform==='winter';
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(62,1,.045,4);
   const fill=new T.HemisphereLight(0xf0f5ff,0xd8c4b4,1.9);
   const sun=new T.DirectionalLight(0xfff1df,1.58);
@@ -237,10 +266,11 @@ export function firstPersonBody(){
     const side=new T.Group();
     side.scale.x=s;
     scene.add(side);
-    return {s,arm:arm(side,s===-1),leg:leg(side)};
+    return {s,arm:arm(side,s===-1,uniform),leg:leg(side,winter)};
   });
   const coat=mesh(scene,profile([[0,.191,.134],[.058,.198,.144],[.19,.216,.15],[.40,.221,.171]],
-    (u,v,i)=>Math.abs(v)>.99&&u<.01?white:i===0?ink:navy,48).rotateX(PI/2));
+    (u,v,i)=>winter?0x183561:uniform==='summer'||Math.abs(v)>.99&&u<.01?white:i===0?ink:navy,48).rotateX(PI/2));
+  if(winter)coat.scale.set(1.08,1,1.11);
   return function draw(renderer,view,m,{hour,sun:solar},key){
     const day=smoothstep(solar.elevation,-8,7);
     fill.intensity=.58+1.35*day;
@@ -265,5 +295,14 @@ export function firstPersonBody(){
     renderer.clearDepth();
     renderer.render(scene,camera);
     renderer.autoClear=true;
+  };
+}
+
+export function firstPersonBody(){
+  const looks=new Map();
+  return (renderer,view,m,climate,key)=>{
+    const {uniform}=climate.season;
+    if(!looks.has(uniform))looks.set(uniform,outfit(uniform));
+    looks.get(uniform)(renderer,view,m,climate,key);
   };
 }

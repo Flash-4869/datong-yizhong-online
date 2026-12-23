@@ -1,6 +1,8 @@
 // Simplified campus. All lengths use the same metre grid as the Blender export.
 // One printed ground plane keeps paint, paths and contact shadows coplanar.
 import * as T from './three.js';
+import {bareWood} from './branches.js?v=19';
+import {deciduous} from './seasons.js?v=19';
 import {footprint,roofs,teachingBays,shelter,tennisCourts} from './landmarks.js?v=11';
 import {beds,paths,outline} from './layout.js?v=11';
 
@@ -17,7 +19,10 @@ function picture(ctx){
   return tex;
 }
 
-function athletics(c){
+function blend(a,b,amount){
+  return '#'+new T.Color(a).lerp(new T.Color(b),amount).getHexString();
+}
+function athletics(c,dry){
   c.save();
   c.translate(120.8,-70.6);
   c.fillStyle='#67a297';c.fillRect(-51.3,-88.6,97.7,178);
@@ -31,7 +36,7 @@ function athletics(c){
   c.strokeStyle='#fff3d8';c.lineWidth=.18;
   for(let i=0;i<=8;i++){stadium(36+1.24*i);c.stroke()}
   for(let i=0;i<9;i++){
-    c.fillStyle=i%2?'#87be83':'#76b47e';c.fillRect(-35.3,-54.5+i*12.1,70.6,12.2);
+    c.fillStyle=i%2?blend(0x87be83,0xc5b978,dry):blend(0x76b47e,0xb4ad6c,dry);c.fillRect(-35.3,-54.5+i*12.1,70.6,12.2);
   }
   const ring=(x,z,r)=>{c.beginPath();c.arc(x,z,r,0,tau);c.stroke()};
   c.lineWidth=.35;c.strokeStyle='#f9ffe5';c.strokeRect(-31.6,-52,63.2,104);
@@ -60,14 +65,14 @@ function athletics(c){
   }
 
 }
-function terrain(size){
-  const c=sheet(size,size);
+function terrain(c,dry){
+  const size=c.canvas.width;c.resetTransform();
   c.scale(size/400,size/400);c.translate(200,200);
   function slab(x,z,w,d,color){
     c.fillStyle=color;c.fillRect(x-w/2,z-d/2,w,d);
   }
   c.fillStyle='#e2e2d7';c.fillRect(-200,-200,400,400);
-  const grass='#adcc8c',walk='#f6ebd6',stone='#e3dac7';
+  const grass=blend(0xadcc8c,0xddbc7c,dry),walk='#f6ebd6',stone='#e3dac7';
   for(const x of [-184,186])slab(x,0,21,400,'#a6b3b0');
   for(const z of [-175,171])slab(0,z,400,19,'#97aaa9');
   for(let x=-197;x<200;x+=8)for(const z of [-175,171])slab(x,z,4,.35,'#fff9e5');
@@ -115,7 +120,7 @@ function terrain(size){
       c.closePath();c.fill();c.stroke();
     }
   }
-  athletics(c);
+  athletics(c,dry);
   slab(shelter.x,shelter.z,shelter.w,shelter.d,'#649589');
   for(const x of tennisCourts){
     const z=-141;
@@ -131,7 +136,7 @@ function terrain(size){
     g.addColorStop(0,'rgba(22,62,52,.32)');g.addColorStop(1,'rgba(22,62,52,0)');
     slab(0,0,1.66,1.66,g);c.restore();
   }
-  return {c,shade};
+  return shade;
 }
 
 // Combine repeated shapes per material, including thousands of window bays.
@@ -253,7 +258,6 @@ function architecture(root,{box,glass,shade,column,crown},emblem){
     box(x,20.75,z,w-.4,.42,d-.6,0x657581);
   }
   column(-129,.18,-102,12,.36,12,ivory);
-  column(-129,.4,-102,11.45,.13,11.45,0x8eb56c);
   building(footprint[11],3,0xb1896c);
   for(const x of [-155.98,-104.02]){
     for(let f=0;f<3;f++)for(let j=-5;j<=5;j++){
@@ -377,7 +381,7 @@ function architecture(root,{box,glass,shade,column,crown},emblem){
   sign(picture(flag),-13,19.43,125.59,3,2);
 }
 
-function grounds({box,column,crown,remote},[trees,houses],shade){
+function grounds({box,column,remote},houses){
   for(const x of tennisCourts){
     for(const s of [-1,1]){
       for(const offset of [5.485,4.115])box(x+s*offset,.016,-141,.084,.029,23.8,ivory);
@@ -445,20 +449,6 @@ function grounds({box,column,crown,remote},[trees,houses],shade){
     box(x,.48,z,2.62,.19,.72,0xaa7250);
     for(const s of [-1,1])box(x+s,.22,z,.19,.44,.44,slate);
   }
-  // Reduce tiny shrubs and remote blocks to silhouettes. Keep the original tree positions.
-  const greens=[0x78ae78,0x96bf76,0x639d79,0x78b488,0x5f9b75];
-  for(const [i,[kind,x,y,z,w,h]] of trees.entries()){
-    if(Math.max(Math.abs(x),Math.abs(z))>198||kind==='grass')continue;
-    const shrub=kind==='red'||kind==='shrub';
-    if(shrub&&i%3!==0)continue;
-    const color=kind==='autumn'?[0xe8ae54,0xe48a54,0xecbe65][i%3]:
-      kind==='red'?0xd37256:kind==='pine'?0x477f67:greens[i%greens.length];
-    const width=w*(shrub?1.14:.87);
-    shade(x,z,width);
-    if(!shrub)column(x,h*.28,z,.25,h*.56,.25,0x907055);
-    crown(x,y+h*(shrub?.48:.66),z,width,h*(shrub?1:.75),width,color,0,i);
-    if(kind==='broad'&&i%2===0)crown(x+w*.23,y+h*.58,z-w*.15,w*.59,h*.46,w*.57,greens[(i+2)%5],0,i);
-  }
   for(const [x,,z,w,h,d] of houses){
     if(Math.max(Math.abs(x),Math.abs(z))>372||Math.abs(x)<175&&Math.abs(z)<182)continue;
     const height=Math.min(34,h);
@@ -466,22 +456,80 @@ function grounds({box,column,crown,remote},[trees,houses],shade){
     for(let y=3;y<height-2;y+=4)remote(x,y,z,w*.86,1.64,d+.14,0xa3b1b0);
   }
 }
-export function miniature(data,lightweight,emblem){
+// Keep the paper cut-out look. Only the printed lawns and plant instances
+// change on a new local date. Buildings and the stone monument stay fixed.
+function plantLayer(root,trees){
+  const plants=trees.filter(([kind,x,,z],i)=>Math.max(Math.abs(x),Math.abs(z))<=198&&
+    kind!=='grass'&&(!['red','shrub'].includes(kind)||i%3===0));
+  const branches=bareWood(trees,true);
+  const roundBed=new T.Mesh(new T.CylinderGeometry(5.725,5.725,.13,24),new T.MeshLambertMaterial());
+  roundBed.position.set(-129,.4,-102);
+  roundBed.receiveShadow=true;root.add(roundBed);
+  const crowns=new T.InstancedMesh(new T.DodecahedronGeometry(.55),
+    new T.MeshLambertMaterial({name:'季节树冠'}),plants.length*2);
+  crowns.castShadow=crowns.receiveShadow=true;
+  root.add(branches.group,crowns);
+  const greens=[0x78ae78,0x96bf76,0x639d79,0x78b488,0x5f9b75];
+  const warm=[0xe8ae54,0xd97849,0xeabc62,0xc56137];
+  const node=new T.Object3D(),tint=new T.Color();
+  return (season,shade)=>{
+    roundBed.material.color.setHex(0x8eb56c).lerp(new T.Color(0xd4ae68),season.dry);
+    let index=0;
+    function crown(x,y,z,w,h,a){
+      node.position.set(x,y,z);node.scale.set(w,h,w);node.rotation.y=a;node.updateMatrix();
+      crowns.setMatrixAt(index,node.matrix);crowns.setColorAt(index++,tint);
+    }
+    plants.forEach(([kind,x,y,z,w,h],i)=>{
+      const shrub=kind==='red'||kind==='shrub',leaf=deciduous(kind);
+      const width=w*(shrub?1.14:.87);
+      const scale=leaf?Math.sqrt(season.leaves):1;
+      shade(x,z,width*(.4+.6*scale));
+      if(scale<.09)return;
+      tint.setHex(kind==='red'?0xd37256:kind==='pine'?0x477f67:greens[i%greens.length]);
+      if(leaf){
+        tint.lerp(new T.Color(0xc3db79),season.spring*.61);
+        tint.lerp(new T.Color(warm[i%warm.length]),season.autumn);
+      }else tint.lerp(new T.Color(kind==='pine'?0x395f54:0x868c56),season.dry*.83);
+      crown(x,y+h*(shrub?.48:.66),z,width*scale,h*(shrub?1:.75)*scale,i);
+      if(kind==='broad'&&i%2===0)crown(x+w*.23,y+h*.58,z-w*.15,w*.59*scale,h*.46*scale,i);
+    });
+    crowns.count=index;crowns.visible=index>0;
+    crowns.instanceMatrix.needsUpdate=true;
+    if(crowns.instanceColor)crowns.instanceColor.needsUpdate=true;
+    crowns.computeBoundingSphere();
+  };
+}
+export function miniature([trees,houses],lightweight,emblem){
   const root=new T.Group(), shapes=parts(root);
-  const {c,shade}=terrain(lightweight?2048:3072);
+  const size=lightweight?2048:3072,c=sheet(size,size);
   architecture(root,shapes,emblem);
-  grounds(shapes,data,shade);
+  grounds(shapes,houses);
+  for(const [kind,x,y,z,,h] of trees){
+    if(kind==='pine'&&Math.max(Math.abs(x),Math.abs(z))<=198)
+      shapes.column(x,y+h*.28,z,.25,h*.56,.25,0x907055);
+  }
   shapes.finish();
+  const applyPlants=plantLayer(root,trees);
   const floor=new T.Mesh(new T.PlaneGeometry(400,400),new T.MeshLambertMaterial({map:picture(c)}));
   floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;root.add(floor);
   const field=sheet(lightweight?1024:1536,lightweight?3072:4096);
-  field.scale(field.canvas.width/100,field.canvas.height/286);
-  field.translate(-69,160);athletics(field);
   const surface=new T.Mesh(new T.PlaneGeometry(100,286),
     new T.MeshLambertMaterial({map:picture(field),alphaTest:.5,polygonOffset:true,polygonOffsetUnits:-2}));
   surface.position.set(119,.004,-17);surface.rotation.x=-Math.PI/2;surface.receiveShadow=true;
   root.add(surface);
   const base=new T.Mesh(new T.PlaneGeometry(3200,3200),new T.MeshLambertMaterial({color:0xe1e2d8}));
   base.position.y=-.52;base.rotation.x=-Math.PI/2;root.add(base);
-  return root;
+  let last;
+  function garden(camera,time,sky,season){
+    if(last===season.midnight)return;
+    last=season.midnight;
+    applyPlants(season,terrain(c,season.dry));
+    floor.material.map.needsUpdate=true;
+    field.resetTransform();
+    field.clearRect(0,0,field.canvas.width,field.canvas.height);
+    field.scale(field.canvas.width/100,field.canvas.height/286);
+    field.translate(-69,160);athletics(field,season.dry);
+    surface.material.map.needsUpdate=true;
+  }
+  return {model:root,garden};
 }

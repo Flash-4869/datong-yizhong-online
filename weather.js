@@ -1,3 +1,4 @@
+import {seasonAt,isSeason} from './seasons.js?v=19';
 import {clock,conditions,hhmm,previews,sunPath,weatherAt,weatherURL} from './climate.js?v=17';
 
 const $=id=>document.getElementById(id);
@@ -12,14 +13,19 @@ export function weatherControls(args,svg,apply){
   let manual=args.get('hour')?.trim()&&Number.isFinite(+args.get('hour'))?
     Math.max(0,Math.min(24,+args.get('hour'))):null;
   let preview=Object.hasOwn(previews,args.get('weather'))?args.get('weather'):'auto';
+  let seasonPick=isSeason(args.get('season'))?args.get('season'):'auto';
   let preset=['sunrise','noon','sunset','night'].find(v=>v===args.get('light'));
   try{report=conditions(JSON.parse(localStorage.getItem(key)));cache=!!report}catch{}
   function render(){
     const now=Date.now(),local=clock(now);
-    const events={...sunPath(local.midnight,local.hour),night:21};
+    const season=seasonAt(now,seasonPick);
+    // A summer preview uses a summer sun. Don't present today's temperature
+    // or precipitation as a forecast for the selected date.
+    const skyPick=season.preview&&preview==='auto'?'clear':preview;
+    const events={...sunPath(season.midnight,local.hour),night:21};
     const hour=events[preset]??manual??local.hour;
-    const sun=hour===local.hour?events:sunPath(local.midnight,hour),sky=weatherAt(report,now,preview);
-    const follows=!preset&&manual===null&&preview==='auto';
+    const sun=hour===local.hour?events:sunPath(season.midnight,hour),sky=weatherAt(report,now,skyPick);
+    const follows=!season.preview&&!preset&&manual===null&&preview==='auto';
     const unknown=sky.source==='unknown',sample=sky.source==='preview';
     const stale=sky.source==='stale'||cache||failed;
     const day=hour>=sun.sunrise&&hour<=sun.sunset;
@@ -33,7 +39,9 @@ export function weatherControls(args,svg,apply){
     $('hour').setAttribute('aria-valuetext',text);
     $('follow').setAttribute('aria-pressed',String(follows));
     $('follow').textContent=follows?'跟随大同':'回到现在';
-    $('when').textContent=(follows?local.date:'预览')+' · '+text;
+    $('when').textContent=(follows?'':'预览 ')+clock(season.midnight).date+' · '+text;
+    $('seasonAuto').textContent='当季 · '+seasonAt(now).name;
+    for(const b of document.querySelectorAll('[data-season]'))b.setAttribute('aria-pressed',String(b.dataset.season===seasonPick));
     $('conditions').textContent=unknown&&busy?'天气获取中':weather;
     $('dawn').textContent='日出 '+hhmm(sun.sunrise);
     $('dusk').textContent='日落 '+hhmm(sun.sunset);
@@ -44,12 +52,12 @@ export function weatherControls(args,svg,apply){
     $('sunPoint').style.display=day?'':'none';
     $('sunPoint').setAttribute('cx',21+218*p);
     $('sunPoint').setAttribute('cy',37-126*p*(1-p));
-    $('freshness').textContent=sample?'模拟天气 · 仅供预览':unknown?(busy?'同步中':'天气不可用 · 仅同步日照'):
+    $('freshness').textContent=sample?'模拟天气 · 仅供预览':unknown?(busy?'同步中':'天气不可用 · 保留季节和日照'):
       (stale?'缓存 ':'天气 ')+hhmm(clock(sky.at).hour)+' · 北京时间';
     $('retryWeather').hidden=sample||busy||(!unknown&&!stale);
     for(const b of timeButtons())b.setAttribute('aria-pressed',String(b.dataset.hour===preset));
-    for(const b of skyButtons())b.setAttribute('aria-pressed',String(b.dataset.sky===preview));
-    apply({hour,sun,sky});
+    for(const b of skyButtons())b.setAttribute('aria-pressed',String(b.dataset.sky===skyPick));
+    apply({hour,sun,sky,season});
   }
   async function refresh(){
     if(busy)return;
@@ -76,8 +84,16 @@ export function weatherControls(args,svg,apply){
   }
   $('hour').oninput=e=>{preset=null;manual=+e.target.value/60;render()};
   for(const b of timeButtons())b.onclick=()=>{preset=b.dataset.hour;manual=null;render()};
-  for(const b of skyButtons())b.onclick=()=>{preview=b.dataset.sky;render()};
-  $('follow').onclick=()=>{preset=null;manual=null;preview='auto';tick()};
+  for(const b of skyButtons())b.onclick=()=>{
+    preview=b.dataset.sky;
+    if(preview==='auto')seasonPick='auto';
+    render();
+  };
+  for(const b of document.querySelectorAll('[data-season]'))b.onclick=()=>{
+    seasonPick=b.dataset.season;
+    render();
+  };
+  $('follow').onclick=()=>{preset=null;manual=null;preview='auto';seasonPick='auto';tick()};
   $('retryWeather').onclick=refresh;
   document.addEventListener('visibilitychange',tick);
   window.addEventListener('online',()=>{if(failed||!report){next=0;tick()}});
@@ -85,6 +101,7 @@ export function weatherControls(args,svg,apply){
   return {render,share(params){
     if(preset)params.set('light',preset);
     else if(manual!==null)params.set('hour',manual);
+    if(seasonPick!=='auto')params.set('season',seasonPick);
     if(preview!=='auto')params.set('weather',preview);
   }};
 }
