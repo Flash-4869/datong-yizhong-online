@@ -47,10 +47,12 @@ const skyFragment=`
     vec3 sky=mix(zenith,middle,pow(1.-h,1.7));
     sky=mix(sky,vec3(.21,.12,.23)+vec3(.75,.24,.09)*towards,gold*rim*.82);
     sky=mix(sky,haze,.59*rim);
+    vec3 twilight=mix(vec3(.98,.39,.16),vec3(.33,.19,.31),smoothstep(.03,.55,h));
+    sky=mix(sky,twilight,gold*(.48+.27*towards)*(1.-smoothstep(.24,.85,h)));
     vec2 stars=d.xz/(.42+h)*270.;
     float s=hash(floor(stars));
     sky+=vec3(.46,.58,.82)*smoothstep(.992,1.,s)*(1.-smoothstep(.03,.23,length(fract(stars)-.5)))
-        *smoothstep(.12,.36,h)*(1.-daylight)*thin;
+        *smoothstep(.12,.36,h)*(1.-smoothstep(.01,.14,daylight))*thin;
     vec3 solarTint=mix(vec3(1.,.95,.8),vec3(1.,.43,.14),gold);
     sky+=solarTint*(.24*pow(towards,8.)+.36*pow(towards,52.)+1.1*pow(towards,660.))*thin*(daylight+.5*gold);
     float disk=1.-smoothstep(.0044,.0057+fwidth(dist),dist);
@@ -62,6 +64,7 @@ const skyFragment=`
     float edge=.825-.58*cloud;
     float mist=smoothstep(edge-.08,edge+.14,n+.12*(cirrus-.5));
     float cover=clamp(mist+.57*smoothstep(.56,.76,cirrus)*sqrt(cloud)+.63*smoothstep(.82,1.,cloud),0.,1.);
+    cover=max(cover,.92*smoothstep(.76,.94,cloud));
     float light=clamp(.94-1.12*(n-edge)+.11*cirrus,.16,1.);
     vec3 deck=mix(vec3(.25,.32,.41),vec3(.98,.98,.97),light)*(.76+.24*thin);
     deck=mix(vec3(.017,.03,.067)*(.6+light*.6),deck,daylight);
