@@ -1,0 +1,262 @@
+// The two signed entrances in the 2026 registration album. See docs/fieldwork.md.
+// Projecting letters and handrails are solids. No photography is used as a map.
+import * as T from './three.js';
+import {facade,glazingBatch,skylight,libraryTrees} from './facades.js?v=25';
+import {letters} from './letters.js?v=25';
+
+const chalk=0xe2e0da, stone=0xcebfaa, trim=0xb6bbb8, dark=0x373b3c;
+const bronze=0x756051, iron=0x414346, shadow=0x262628, brick=0x474548;
+
+function plaque(root,text,x,y,z,angle,size,spacing){
+  const gold=new T.MeshStandardMaterial({color:0xeabb67,metalness:.32,roughness:.33,emissive:0x4a2904});
+  for(const [i,char] of [...text].entries()){
+    const path=new T.ShapePath();
+    for(const [a,b,...strokes] of letters[char]){
+      path.moveTo(a,b);
+      for(const p of strokes){
+        if(p.length===2)path.lineTo(...p);
+        else path.bezierCurveTo(...p);
+      }
+      path.currentPath.closePath();
+    }
+    const geometry=new T.ExtrudeGeometry(path.toShapes(true),{
+      depth:62,bevelThickness:5,bevelSize:4,bevelSegments:1,curveSegments:4
+    });
+    geometry.center();
+    geometry.scale(size/1000,size/1000,size/1000);
+    const letter=new T.Mesh(geometry,gold);
+    letter.position.set(x,y+(1-i)*spacing,z);
+    letter.name=text+' · '+char;
+    letter.rotation.y=angle;
+    letter.receiveShadow=letter.castShadow=true;
+    root.add(letter);
+  }
+}
+
+function entrance(w,level,width,n,high,blue=false){
+  const pair=width/n;
+  w.grid(0,level,level+high,.04,width,2*n,[level+.132,level+2.58],trim,.071);
+  for(let j=0;j<n;j++){
+    const x=(j-(n-1)/2)*pair;
+    w.block(iron,x,level+1.34,.135,.025,2.47,.04);
+    if(blue)w.block(0x247ace,x,level+1.137,.145,pair-.093,.102,.017);
+    for(const s of [-1,1]){
+      const u=x+s*.119;
+      w.rod(trim,.024,[u,level+.82,.284],[u,level+1.88,.284]);
+      for(const y of [.87,1.81])w.rod(iron,.021,[u,level+y,.094],[u,level+y,.285]);
+    }
+  }
+  w.block(trim,0,level+.058,.12,width,.118,.138);
+}
+
+export function boshi(kit,group,materials){
+  const glass=glazingBatch(group,materials.window),wall=glazingBatch(group,materials.brick);
+  const roof=skylight(group);
+  const x=-13.15,z=-46.52;
+  const w=facade(kit,glass,x,z),masonry=facade(kit,wall,x,z);
+  const {block,strip,rod,pt}=w;
+  block(shadow,0,8.33,-.37,14.87,16.25,.48);
+  entrance(w,.49,10.22,5,3.27,true);
+  block(chalk,0,4.028,.093,10.62,.52,.58);
+  block(trim,0,4.325,.13,10.64,.081,.686);
+  w.grid(0,4.37,16.23,.12,10.56,12,[5.75,7.13,8.51,9.89,11.27,12.65,14.03,15.41],bronze,.069);
+  for(const s of [-1,1]){
+    block(brick,s*6.446,8.343,.18,2.398,16.248,.919);
+    masonry.pane(s*6.44,.456,16.454,.647,2.422);
+    block(iron,s*6.44,.246,.267,2.43,.443,.838);
+    for(const y of [.67,.902,1.134])block(iron,s*6.44,y,.659,2.403,.026,.048);
+    // Paired white piers carry the longitudinal steel beams.
+    for(const v of [2.79,3.647]){
+      block(chalk,s*6.56,4.918,v,.48,9.53,.47);
+      block(stone,s*6.56,.163,v,.546,.302,.537);
+      block(dark,s*6.56,9.542,v,.55,.25,.555);
+    }
+    block(iron,s*6.56,9.74,2.221,.227,.362,3.532);
+  }
+  plaque(group,'博士楼',x+6.432,5.03,z+.745,0,.825,1.678);
+  // Top glazing, secondary bronze bars, cable bracing and a front gutter.
+  for(let j=-6;j<=6;j++){
+    const u=j*1.182;
+    block(iron,u,9.776,2.096,.132,.255,3.88);
+    if(j%2===0)strip(u,9.634,2.096,.06,.029,2.66);
+    if(j===6)continue;
+    for(const v of [.42,2.168]){
+      rod(trim,.012,[u,9.918,v],[u+1.18,9.918,v+1.746]);
+      rod(trim,.012,[u+1.18,9.918,v],[u,9.918,v+1.746]);
+    }
+  }
+  for(let j=0;j<=4;j++)block(bronze,0,9.948,.408+j*.874,14.38,.106,.08);
+  block(iron,0,9.658,3.715,14.6,.323,.244);
+  block(dark,0,9.936,4,14.619,.178,.128);
+  roof.quad(pt(-7.257,9.998,.272),pt(-7.257,9.998,4.02),pt(7.257,9.998,4.02),pt(7.257,9.998,.272));
+  for(let j=0;j<3;j++)block(trim,0,.185+j*.155,1.114-j*.39,13.48,.016,.049);
+  wall.finish();glass.finish();roof.finish();
+}
+
+// East side of the library. The round reading room projects above a solid
+// plinth. Floor edges, railings and mullions follow the same tapered chords.
+function drum(kit,wall,glass){
+  const {box,tube,strip}=kit;
+  const da=Math.PI/20;
+  const r=y=>7.36+.1375*(y-4.236);
+  const pt=(a,y,extra=0)=>[-123+Math.cos(a)*(r(y)+extra),y,131+Math.sin(a)*(r(y)+extra)];
+  for(let i=-20;i<20;i++){
+    const a=i*da,b=a+da,t=(a+b)/2,turn=Math.PI/2-t;
+    const band=(color,y,h,d,extra)=>{
+      const radius=r(y)+extra;
+      box(color,...pt(t,y,radius*Math.cos(da/2)-r(y)),2*radius*Math.sin(da/2)-.006,h,d,turn);
+    };
+    const base=(a,y)=>[-123+6.974*Math.cos(a),y,131+6.974*Math.sin(a)];
+    wall.quad(base(b,.005),base(a,.005),base(a,4.39),base(b,4.39));
+    for(const y of [.18,.411,.642,.873]){
+      const p=base(t,y);
+      box(0x494644,...p,1.107,.218,.097,turn);
+    }
+    glass.quad(pt(b,4.472),pt(a,4.472),pt(a,13.424),pt(b,13.424));
+    for(const y of [4.278,13.55]){
+      band(chalk,y,.503,.476,.13);
+      band(trim,y+.234,.061,.484,.18);
+    }
+    for(const y of [5.603,6.74,7.872,8.982,10.1,11.214,12.342]){
+      band(iron,y,.057,.139,.032);
+    }
+    for(const y of [4.54,9.04]){
+      band(0x8e948f,y+.058,.217,.098,.036);
+      for(let j=0;j<8;j++){
+        const ang=a+j*da/8;
+        tube(trim,.011,pt(ang,y+.154,.053),pt(ang,y+1.07,.057));
+      }
+      tube(trim,.031,pt(a,y+1.07,.073),pt(b,y+1.07,.073));
+      if(i%2===0)strip(...pt(t,y+.189,.036),.975,.026,.044,turn);
+    }
+    tube(dark,.044,pt(a,4.43,.058),pt(a,13.501,.058));
+  }
+  tube(dark,7.428,[-123,4.046,131],[-123,4.19,131]);
+  tube(trim,8.81,[-123,13.49,131],[-123,13.804,131]);
+}
+
+// Two flights flank a sloping centre panel. Ten metres of run leaves a level
+// landing in front of the upper entrance. The relief itself is not legible.
+function staircase({box,tube},z){
+  const first=-105.3,last=-115.3,steps=28,rise=4.4/steps,tread=10/steps;
+  const slope=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,0,1),-Math.atan(.44));
+  for(let i=0;i<steps;i++){
+    const x=first-tread*(i+.5),y=(i+1)*rise;
+    const slab=Math.min(y,.449);
+    box(0xab9b89,x,y-slab/2,z,tread+.004,slab,11.04);
+    box(stone,x,y-.042,z,tread+.023,.088,11.094);
+    for(const s of [-1,1])box(0x887b70,x+.138,y+.003,z+3.23*s,.034,.012,4.12);
+  }
+  box(0xdac6aa,-110.3,2.352,z,10.913,.222,2.038,slope);
+  for(let j=-5;j<=5;j++)box(0xc8b79e,-110.3,2.47,z+j*.169,10.96,.032,.034,slope);
+  for(const s of [-1,1])for(const offset of [1.112,5.407]){
+    const u=z+offset*s;
+    for(const [h,d] of [[.193,.233],[.419,.122],[.906,.144],[1.149,.21]]){
+      box(0xe4d4bb,-110.3,2.2+h,u,11.024,d,.205,slope);
+    }
+    for(let j=0;j<=7;j++){
+      const x=first-10*j/7,y=4.4*j/7+.074;
+      box(stone,x,y+.601,u,.259,1.246,.252);
+      box(0xe7d7be,x,y+1.237,u,.31,.162,.298);
+      tube(stone,.104,[x,y+1.308,u],[x,y+1.473,u]);
+      if(j===7)continue;
+      for(let k=1;k<=3;k++){
+        const a=j+k/4;
+        box(chalk,first-10*a/7,4.4*a/7+.652,u,.085,.531,.117);
+      }
+    }
+  }
+  box(stone,-117.146,4.26,z,3.715,.28,11.214);
+  for(const s of [-1,1]){
+    const u=z+5.402*s;
+    for(const x of [-111.29,-115.42]){
+      const h=(first-x)*.44-.226;
+      box(chalk,x,h*.5,u-s*.509,.355,h,.352);
+    }
+    box(stone,-110.61,2.254,u,10.296,.473,.282,slope);
+    for(const y of [4.63,5.243,5.547])box(chalk,-117.136,y,u,3.72,.147,.199);
+    for(let j=0;j<=10;j++)box(stone,-115.35-j*.342,4.961,u,.142,1.078,.158);
+  }
+}
+
+export function readingRoom(kit,group,materials){
+  const {box,tube,strip}=kit,angle=Math.PI/2;
+  const glass=glazingBatch(group,materials.window),wall=glazingBatch(group,materials.brick);
+  const roof=skylight(group);
+  drum(kit,wall,glass);
+  // Fold the east face back to the bridge. The gold name is on the flat
+  // brick pier to the right of the curved glass in the photograph.
+  box(brick,-121.052,6.87,122.61,11.603,13.723,7.085);
+  const pier=facade(kit,wall,-115.208,122.61,angle);
+  pier.pane(0,.019,13.735,0,7.139);
+  facade(kit,wall,-120.99,119.031,Math.PI).pane(0,.018,13.713,0,11.684);
+  for(const y of [.116,.339,.562,.785,1.008])pier.block(iron,0,y,0,7.14,.207,.118);
+  pier.block(trim,0,13.813,-.114,7.14,.145,.494);
+  plaque(group,'图书馆',-115.11,8.197,121.91,angle,1.034,1.987);
+  const z=110.2;
+  // South face of the north wing, seen on the right of the library photograph.
+  const face=facade(kit,glass,-109.456,102.36);
+  facade(kit,wall,-109.456,102.332).pane(0,.012,16.129,0,19.356);
+  face.block(brick,0,8.015,-.348,19.34,16.02,.626);
+  face.block(trim,0,16.198,-.098,19.453,.186,.604);
+  face.block(iron,0,.283,.024,19.367,.549,.209);
+  for(let row=0;row<4;row++){
+    const y=1.29+3.896*row;
+    for(const u of [-7.13,-4.23,-1.32,2.87,6.89]){
+      face.grid(u,y,y+2.23,.016,2.041,3,[y+1.72],dark,.054);
+      face.block(trim,u,y-.169,.069,2.1,.34,.148);
+      face.block(chalk,u,y+2.313,.069,2.14,.136,.195);
+      if(row)face.rod(iron,.03,[u-1.04,y+.718,.193],[u+1.04,y+.718,.193]);
+    }
+  }
+  face.block(chalk,5.018,.523,.401,1.119,.792,.607);
+  face.rod(iron,.31,[4.923,.54,.683],[4.923,.54,.732]);
+  for(let j=-3;j<=3;j++)face.block(trim,4.923,.54+j*.073,.748,.598,.019,.029);
+  for(const [x,v] of libraryTrees){
+    box(0x635a46,x,.057,v,1.71,.06,1.71);
+    for(const s of [-1,1]){
+      box(stone,x+.87*s,.116,v,.133,.172,1.844);
+      box(stone,x,.116,v+.87*s,1.647,.17,.134);
+    }
+  }
+  staircase(kit,z);
+  // A recessed door below the terrace, a high gallery with open stonework,
+  // and the glazed doors at the head of the stairs.
+  box(brick,-122.6,2.13,110.525,7.44,4.26,17.297);
+  const w=facade(kit,glass,-118.834,z,angle);
+  facade(kit,wall,-118.865,110.525,angle).pane(0,.01,4.292,0,17.32);
+  const side=facade(kit,glass,-118.813,117.455,angle);
+  entrance(side,.516,2.32,1,3.085);
+  for(let i=0;i<3;i++)box(stone,-117.78-.378*i,.086*(i+1),117.455,.404,.172*(i+1),2.71);
+  for(const s of [-1,1]){
+    const u=117.455+s*1.277;
+    tube(iron,.033,[-117.64,1.013,u],[-118.8,1.526,u]);
+    for(let j=0;j<=3;j++)tube(iron,.022,[-117.68-.343*j,.16,u],[-117.68-.343*j,1.048+.151*j,u]);
+  }
+  w.grid(-.22,4.576,12.197,-1.72,16.87,16,[5.93,7.14,8.45,9.73,10.94],bronze,.072);
+  for(const y of [4.254,8.529,12.438]){
+    w.block(chalk,-.196,y,-.38,17.41,.363,3.721);
+    w.block(trim,-.196,y+.198,1.41,17.454,.08,.248);
+  }
+  for(let i=-2;i<=2;i++){
+    const u=i*4.098;
+    w.block(chalk,u,8.49,1.12,.286,8.157,.332);
+    if(Math.abs(i)===2)w.block(chalk,u,2.053,1.12,.402,4.124,.416);
+  }
+  w.block(iron,0,6.433,-.082,8.012,4.077,.134);
+  entrance(w,4.401,7.457,4,3.503);
+  for(const s of [-1,1]){
+    w.block(iron,s*3.842,6.394,.055,.22,4.03,.355);
+    for(const y of [4.535,4.927,5.312])w.block(stone,s*6.595,y,1.296,3.501,.126,.189);
+    for(let j=0;j<=8;j++)w.block(stone,s*(4.89+.437*j),4.877,1.292,.104,.931,.134);
+  }
+  for(let j=-5;j<=5;j++){
+    w.block(iron,j*1.044,8.313,2.027,.104,.153,4.26);
+    if(j%2===0)strip(-116.939,8.216,z+j*1.044,2.969,.02,.044);
+  }
+  for(const d of [.42,1.617,2.814,4.022])w.block(trim,0,8.416,d,11.126,.102,.094);
+  w.block(dark,0,8.295,4.116,11.187,.196,.142);
+  for(const s of [-1,1])w.rod(trim,.038,[s*4.142,9.837,1.1],[s*4.142,8.319,4.072]);
+  roof.quad(w.pt(-5.534,8.456,0),w.pt(-5.534,8.456,4.164),w.pt(5.534,8.456,4.164),w.pt(5.534,8.456,0));
+  wall.finish();glass.finish();roof.finish();
+}

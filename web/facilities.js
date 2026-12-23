@@ -17,7 +17,7 @@ const signs=[
 export function onCourt(x,z){
   return Math.abs(z+141)<16&&tennisCourts.some(mid=>Math.abs(x-mid)<7.9);
 }
-export function occupied(x,z){
+export function occupied(x,z,simple=true){
   if(gardenObstacle(x,z))return true;
   if(Math.abs(z+141)<.37&&tennisCourts.some(mid=>Math.abs(x-mid)<6.57))return true;
   if(inShelter(x,z)){
@@ -29,7 +29,8 @@ export function occupied(x,z){
     if(dx<w/2&&post>span/2-2.62&&rows.some(offset=>Math.abs(z-cz-offset)<1.3))return true;
   }
   if(Math.hypot(x+129,z+102)<6.26)return true;
-  for(const [,sx,sz,yaw] of signs){
+  for(const [name,sx,sz,yaw] of signs){
+    if(!simple&&name==='图书馆')continue;
     const dx=x-sx,dz=z-sz;
     if(Math.abs(dx)>2||Math.abs(dz)>2)continue;
     const s=Math.sin(yaw),c=Math.cos(yaw);
@@ -130,6 +131,7 @@ export function addFacilities(root,simple){
   }
   // Short rows of painted bays on the east side of the canteen and library.
   for(const [left,z,count] of [[-102.7,-39,7],[-102.7,-3,7],[-115.6,105,6],[-103.2,105,10]]){
+    if(!simple&&left===-115.6)continue;
     const paint=(x,y,w,d)=>part(0xfff9e4,x,.03,y,w,.019,d);
     for(let i=0;i<=count;i++)paint(left+2.44,z+2.5*i,4.88,.12);
     paint(left,z+1.25*count,.12,2.5*count);
@@ -152,6 +154,6 @@ export function addFacilities(root,simple){
       }
     }
   }
-  for(const sign of signs)wayfinding(root,part,...sign);
+  for(const sign of signs)if(simple||sign[0]!=='图书馆')wayfinding(root,part,...sign);
   finish();
 }

@@ -2,7 +2,8 @@
 // fittings, separate from the original mesh, the AO stream and the photo overlay.
 import * as T from './three.js';
 import {teachingBays} from './landmarks.js?v=11';
-import {facadeBuilders} from './facades.js?v=24';
+import {facadeBuilders} from './facades.js?v=25';
+import {precinctBuilders} from './precincts.js?v=25';
 
 const steel=0x59636a,aluminium=0xbec6c7,shadow=0x28353a,stone=0xc5c0b1,brass=0xcda667;
 const up=new T.Vector3(0,1,0);
@@ -206,10 +207,11 @@ function gate({box,tube,strip}){
 
 export function addArchitecture(root,originalGate=true,facadeMaterials){
   const light=new T.MeshStandardMaterial({color:0xf5f0dc,roughness:.28,emissive:0xffc779,emissiveIntensity:0});
-  const builders=[['博学楼',teaching],['图书馆',library]];
+  const builders=[['博学楼',teaching]];
+  if(!facadeMaterials)builders.push(['图书馆',library]);
   if(originalGate)builders.push(['向阳街南门',gate]);
   // Build the new fronts only on a campus prepared by prepareFacades.
-  if(facadeMaterials)builders.push(...facadeBuilders);
+  if(facadeMaterials)builders.push(...facadeBuilders,...precinctBuilders);
   for(const [name,build] of builders){
     const group=new T.Group();
     group.name=name+' · 近景构件';

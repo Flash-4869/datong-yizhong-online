@@ -6,7 +6,7 @@ import {alignSurfaces} from '../web/surfaces.js';
 import {addLandscape} from '../web/landscape.js';
 import {finishCampus} from '../web/finishes.js';
 import {addArchitecture} from '../web/architecture.js';
-import {prepareFacades,facadeObstacle,extraPlants} from '../web/facades.js';
+import {prepareFacades,facadeObstacle,extraPlants,floorHeight,standAisles,standBanks} from '../web/facades.js';
 import {landmarks} from '../web/landmarks.js';
 import {readUpdates,validateUpdates} from '../scripts/updates.mjs';
 const load=name=>readFileSync(new URL('../web/'+name,import.meta.url));
@@ -17,14 +17,30 @@ test('replacing west facades preserves the original AO stream, roofs and stairs'
   addLandscape(scene);
   const meshes=[];
   scene.traverse(m=>{if(m.isMesh)meshes.push(m)});
-  const before=meshes.map(m=>[m.geometry.attributes.position,m.geometry.index?.count]);
+  const before=meshes.map(m=>[m.geometry.attributes.position,m.geometry.index?.count,m.geometry.index?.array]);
   const glazing=prepareFacades(scene);
   const keys=meshes.map(m=>m.material.name);
   for(const [i,m] of meshes.entries()){
     assert.equal(m.geometry.attributes.position,before[i][0]);
-    if(['schoolbrick','stone','darkstone','gold','road','paving','grass'].includes(keys[i])){
+    if(['schoolbrick','gold','road','paving','grass'].includes(keys[i])){
       assert.equal(m.geometry.index?.count,before[i][1]);
     }
+    if(['stone','darkstone','lightstone'].includes(keys[i])&&before[i][1]!==m.geometry.index?.count){
+      // Only the obsolete library entrance may lose existing stonework.
+      const prev=before[i][2],kept=m.geometry.index.array,pt=new T.Vector3();
+      let cursor=0;
+      for(let j=0;j<prev.length;j+=3){
+        if(kept[cursor]===prev[j]&&kept[cursor+1]===prev[j+1]&&kept[cursor+2]===prev[j+2]){
+          cursor+=3;continue;
+        }
+        for(let k=0;k<3;k++){
+          pt.fromBufferAttribute(before[i][0],prev[j+k]).applyMatrix4(m.matrixWorld);
+          assert.ok(pt.x> -133&&pt.x< -112.8&&pt.z>101.77&&pt.z<140.61);
+        }
+      }
+      assert.equal(cursor,kept.length);
+    }
+    if(['#467e95','#3f7293'].includes(keys[i]))assert.equal(before[i][1]-m.geometry.index.count,270*36);
   }
   assert.equal(glazing.window.name,'window');
   assert.equal(glazing.road.name,'road');
@@ -36,7 +52,7 @@ test('replacing west facades preserves the original AO stream, roofs and stairs'
   const light=addArchitecture(scene,false,glazing);
   light(1);
   const find=name=>scene.getObjectByName(name+' · 近景构件');
-  for(const name of ['食堂','宿舍南楼','宿舍北楼','演运中心']){
+  for(const name of ['食堂','宿舍南楼','宿舍北楼','演运中心','图书馆圆厅','博士楼','庭院门厅','教学连廊']){
     const g=find(name);
     const windows=g.children.find(m=>m.material===glazing.window);
     assert.ok(windows);
@@ -58,6 +74,43 @@ test('replacing west facades preserves the original AO stream, roofs and stairs'
     }
   }
   assert.equal(find('西侧校道').children.find(m=>m.material===glazing.road).geometry.attributes.siteCavity.count,58);
+  for(const name of ['图书馆','博士楼']){
+    const chars=[...name].map(c=>scene.getObjectByName(name+' · '+c));
+    assert.ok(chars[0].position.y>chars[1].position.y&&chars[1].position.y>chars[2].position.y);
+    assert.ok(chars.every(c=>c.geometry.attributes.position.count>100&&c.geometry.attributes.position.array.every(Number.isFinite)));
+  }
+  const seats=find('操场看台').getObjectByName('田径场 · 座椅');
+  assert.equal(seats.count,270);
+  assert.ok(seats.instanceMatrix.array.every(Number.isFinite));
+  const links=find('教学连廊').children.find(m=>m.material===glazing.window).geometry.attributes.position;
+  for(const sign of [-1,1])for(const side of [-1,1]){
+    let count=0;
+    for(let i=0;i<links.count;i++)if(links.getZ(i)*sign>30&&(links.getX(i)+13.15)*side>9)count++;
+    assert.equal(count,5*4*4);
+  }
+});
+
+test('the two library flights and four stand aisles are clear, with a continuous rise and solid sides',()=>{
+  for(const [z,start,end,height] of [
+    ...standAisles.map(([z])=>[z,72.6,68.1,1.797]),
+    [106.95,-105.28,-118.15,4.4],[113.45,-105.28,-118.15,4.4]
+  ]){
+    let last=0;
+    for(let i=0;i<=200;i++){
+      const x=start+(end-start)*i/200;
+      assert.equal(facadeObstacle(x,z),false);
+      const y=floorHeight(x,z);
+      assert.ok(y>=last&&y-last<.04);
+      last=y;
+    }
+    assert.equal(last,height);
+    assert.ok(facadeObstacle(end-.3,z));
+  }
+  for(const z of standBanks)assert.ok(facadeObstacle(70,z));
+  assert.ok(facadeObstacle(-110,110.2));
+  assert.ok(facadeObstacle(-13.15,-46.3));
+  assert.equal(floorHeight(74,-70.6),0);
+  assert.equal(floorHeight(-100,111),0);
 });
 
 test('visitors can walk down the west road and approach the doors without entering the new posts',()=>{
