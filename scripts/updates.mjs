@@ -27,7 +27,7 @@ export function validateUpdates(rows){
     if(seen.has(at+title))throw Error('更新日志存在重复记录。');
     seen.add(at+title);
     if(commit!==undefined&&!(typeof commit==='string'&&/^[0-9a-f]{40}$/.test(commit)))throw Error('请使用完整的公开提交编号。');
-    if(demo!==undefined&&!['studio','classroom'].includes(demo))throw Error('未知的试修演示。');
+    if(demo!==undefined&&!['studio','classroom','floors'].includes(demo))throw Error('未知的试修演示。');
     const count=[community,fieldwork,lighting].filter(value=>value!==undefined).length;
     if(!count)continue;
     if(count!==1)throw Error('每条日志只选一个建模来源。');

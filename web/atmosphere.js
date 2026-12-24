@@ -96,6 +96,14 @@ function precipitation(shared){
     uniforms:{...shared,roof:{value:new T.Vector4(shelter.x,shelter.z,shelter.w/2,shelter.d/2)}},
     vertexShader:`
       ${entranceCover}
+      bool underTeachingRoof(vec3 p){
+        float u=abs(p.x+13.15);
+        if(p.y>=20.||u>62.76)return false;
+        if(u<14.15)return p.z>50.57&&p.z<67.27;
+        if(u>51.79)return p.z>57.88&&p.z<75.45;
+        float v=p.z-1.91*floor((u-14.15)/9.41);
+        return v>52.48&&v<68.94;
+      }
       attribute vec4 seed;
       uniform float seconds, flake;
       uniform vec2 breeze;
@@ -112,7 +120,7 @@ function precipitation(shared){
         vec2 q=abs(pos.xz-roof.xy);
         bool covered=underNewRoof(pos)||(q.x<roof.z&&q.y<roof.w&&pos.y<4.2)
           ||(abs(pos.x+15.85)<22.6&&abs(pos.z-140.15)<4.3&&pos.y<11.)
-          ||(pos.x> -3.2&&pos.x<10.41&&pos.z>52.5&&pos.z<68.93&&pos.y<20.)
+          ||underTeachingRoof(pos)
           ||(abs(pos.x+13.15)<10.6&&pos.z<67.6&&pos.z>50.&&pos.y<16.);
         float distanceXZ=length(pos.xz-cameraPosition.xz);
         fade=covered?0.:smoothstep(.55,1.9,distanceXZ)*(1.-smoothstep(12.,18.8,distanceXZ))*(.57+seed.w*.43);

@@ -1,21 +1,22 @@
-// A walk-in study of one teaching bay. The room and corridor are illustrative,
-// not a surveyed floor plan. See docs/classroom.md for evidence and assumptions.
+// Walkable teaching block. For the source of the bay spacing, staircase locations
+// and the limits of this reconstruction see docs/classroom.md.
 import * as T from './three.js';
-import {roomKit,surface} from './classroom-kit.js?v=27';
-import {chalkboard,exhibit,sign,tiles} from './classroom-art.js?v=27';
-import {furnish} from './classroom-furniture.js?v=27';
-import {openClassroom} from './classroom-openings.js?v=27';
-import {landing,frontDoor,classDoors,schoolFloor,schoolPath} from './classroom-layout.js?v=27';
+import {roomKit,surface} from './classroom-kit.js?v=28';
+import {chalkboard,exhibit,sign,tiles} from './classroom-art.js?v=28';
+import {furnish} from './classroom-furniture.js?v=28';
+import {openClassroom} from './classroom-openings.js?v=28';
+import {classrooms,classDoors,desks,elevation,schoolFloor,schoolPath,nextLevel} from './classroom-layout.js?v=28';
+import {buildHalls} from './school-halls.js?v=28';
 
 const half=Math.PI/2,ivory=0xf1ede1,cream=0xf1eee4,sage=0xc1d1c4,trim=0x789990;
 const base=0x56564f,frame=0x684334,black=0x293538,silver=0xa9afad;
 
-function chalkWall({box,panel,rod},art){
+function chalkWall({box,panel,rod},art,lesson){
   for(const s of [-1,1]){
     const z=64.5+1.121*s;
     box(black,1.239,1.674,z,.118,1.408,2.241);
     box(silver,1.302,1.674,z,.029,1.384,2.223);
-    panel(chalkboard(s<0),1.319,1.674,z,2.187,1.346,half);
+    panel(chalkboard(s<0,lesson),1.319,1.674,z,2.187,1.346,half);
     box(black,1.316,2.506,64.5+2.788*s,.226,.354,.235);
     for(let j=0;j<10;j++)box(0x4a5555,1.432,2.41+j*.019,64.5+2.788*s,.008,.009,.207);
   }
@@ -65,16 +66,16 @@ function clock(kit,group){
   return hour=>hands.forEach((hand,i)=>hand.rotation.x=(i?-2:-1/6)*Math.PI*hour);
 }
 
-function windows({box,rod,glass,sphere}){
+function windows({box,rod,glass,sphere},tall){
   // The original two banks of three opening lights overlook the actual plaza.
   box(ivory,5.705,.27,68.55,9.12,.54,.22);
   box(cream,5.705,.536,68.608,9.05,.068,.616);
   box(ivory,5.705,2.992,68.55,9.12,.859,.22);
   for(const x of [1.552,5.705,9.856]){
-    box(ivory,x,1.569,68.576,x===5.705?1.127:.794,2.095,.287);
+    box(ivory,x,1.569,68.576,x===5.705?(tall?.454:1.127):.794,2.095,.287);
   }
   for(const mid of [3.56,7.85]){
-    glass(mid,1.564,68.871,3.185,2.071,.009);
+    glass(mid,1.564,68.871,tall?3.89:3.185,2.071,.009);
     box(0xa29b88,mid,.306,68.228,2.689,.348,.092);
     for(let j=-17;j<=17;j++){
       box(0xe3dccc,mid+j*.077,.305,68.183,.064,.372,.114);
@@ -104,7 +105,7 @@ function interior({box,glass,panel,light,rod},art){
   function floor(x,z,w,d,room=false){
     box(0xaba69b,x,-.062,z,w,.12,d);
     panel(tiles(w,d,room),x,0,z,w,d,0,-half);
-    box(cream,x,3.275,z,w,.16,d);
+    box(cream,x,3.145,z,w,.16,d);
   }
   function wall(x,z,length,alongX=true){
     const part=(tint,y,h,depth)=>box(tint,x,y,z,alongX?length:depth,h,alongX?depth:length);
@@ -123,10 +124,10 @@ function interior({box,glass,panel,light,rod},art){
     for(const s of [-1,1])light(x+Math.cos(ry)*s*.052,2.964,z-Math.sin(ry)*s*.052,.06,.029,length-.058,0,ry);
   }
   floor(5.705,64.5,9.11,8,true);
-  wall(1.106,64.5,8,false);wall(10.304,61.4,14.28,false);
+  wall(1.106,64.5,8,false);wall(10.304,64.5,8,false);
   for(const x of [3.08,5.86,8.64]){
     for(const z of [62.22,64.5,66.78])fixture(x,z,1.389);
-    box(cream,x,3.184,64.5,.182,.131,7.764);
+    box(cream,x,3.058,64.5,.182,.085,7.764);
   }
   for(const z of [63.49,65.51])fixture(1.957,z,1.76);
   // Two open classroom doors. The high transoms share a single head line.
@@ -140,7 +141,7 @@ function interior({box,glass,panel,light,rod},art){
     box(black,edge-dir*.035,1.829,59.924,.021,.678,.825);
     box(0x8dacae,edge-dir*.048,1.829,59.924,.01,.599,.752);
     rod(silver,.023,[edge-dir*.097,1.102,59.48],[edge-dir*.097,1.102,59.638]);
-    panel(sign('示 意 教 室'),x,2.987,60.451,1.147,.229,Math.PI);
+
   }
   for(const [x,w] of [[1.258,.311],[5.73,6.05],[10.156,.29]])wall(x,60.54,w);
   box(ivory,5.71,3.085,60.54,9.11,.588,.149);
@@ -156,43 +157,85 @@ function interior({box,glass,panel,light,rod},art){
     box(frame,4.014+j*1.703,1.657,60.625,1.103,.804,.044);
     panel(art[j],4.014+j*1.703,1.657,60.651,1.045,.749);
   }
-  floor(.006,55.777,20.51,2.998);
-  floor(5.705,58.887,9.11,3.223);
-  wall(-.002,54.246,20.609);wall(-10.32,55.771,3.17,false);
-  wall(-9.872,57.283,.906);wall(-3.429,57.283,9.047);wall(1.106,58.89,3.27,false);
-  box(cream,frontDoor,3.032,57.379,1.485,.652,.388);
-  for(const s of [-1,1]){
-    const x=frontDoor+s*.706;
-    box(silver,x,1.345,57.724,.071,2.691,.779);
-    for(const z of [57.856,58.518])box(silver,x,1.338,z,.046,2.671,.058);
-    for(const y of [.11,2.578])box(silver,x,y,58.191,.044,.206,.695);
-    glass(x,1.348,58.191,.012,2.363,.619);
-    rod(silver,.026,[x-s*.112,.771,58.431],[x-s*.112,1.621,58.431]);
-    for(const y of [.846,1.556])rod(silver,.019,[x-s*.112,y,58.431],[x,y,58.431]);
+}
+
+// The neighbouring rooms share buffers and painted surfaces. The detailed
+// desk hardware is brought in near a doorway, keeping views from outside
+// populated without drawing 1,440 sets of individual fasteners.
+function copyMeshes(template,parent){
+  for(const src of template.children){
+    const obj=new T.InstancedMesh(src.geometry,src.material,0);
+    obj.count=src.count;
+    obj.instanceMatrix=src.instanceMatrix;
+    obj.instanceColor=src.instanceColor;
+    obj.castShadow=src.castShadow;
+    obj.receiveShadow=src.receiveShadow;
+    if(!src.boundingSphere)src.computeBoundingSphere();
+    obj.boundingSphere=src.boundingSphere;
+    parent.add(obj);
   }
-  for(const x of [-8.69,-5.22,-1.75,1.72,5.19,8.66])fixture(x,55.81,1.355,half);
-  for(const x of classDoors)fixture(x+.5,58.65,1.3,half);
-  for(const [i,x] of [-5.62,-2.8,.02,2.84,5.66,8.48].entries()){
-    box(frame,x,1.846,54.332,1.544,1.1,.055);
-    panel(art[i%3],x,1.846,54.364,1.47,1.044);
-  }
-  const arrow=sign('示意教室   →');
-  panel(arrow,frontDoor,1.71,54.34,2.151,.448);
-  panel(sign('广场出口   →'),1.209,2.46,58.834,1.691,.349,half);
-  panel(sign('广场出口   →'),-.449,1.851,57.196,1.952,.409,Math.PI);
-  panel(sign('示意教室   ↑'),frontDoor,2.735,57.977,1.394,.172);
-  panel(sign('博 学 楼  ·  习 作 展'),5.687,1.747,60.437,2.86,.576,Math.PI);
 }
 
 export function addClassroom(root){
   openClassroom(root);
-  const room=new T.Group();
-  room.name='博学楼（1） · 示意教室与东翼走廊';
-  room.position.y=landing;root.add(room);
-  const kit=roomKit(room),art=[0,1,2].map(exhibit);
-  interior(kit,art);windows(kit);chalkWall(kit,art);furnish(kit);
-  const time=clock(kit,room),lighting=kit.build();
-  return {path:schoolPath,floor:schoolFloor,update(hour,day,sky){
-    time(hour);lighting(hour,day,sky);
+  const building=new T.Group(),updates=[],rooms=[];
+  building.name='博学楼（1） · 五层教学区';root.add(building);
+  const art=[0,1,2].map(exhibit);
+  function template(make){
+    const group=new T.Group(),kit=roomKit(group);
+    make(kit);
+    updates.push(kit.build());
+    return group;
+  }
+  const shell=template(kit=>interior(kit,art));
+  const sashes=[false,true].map(tall=>template(kit=>windows(kit,tall)));
+  const lessons=[0,1,2].map(n=>template(kit=>chalkWall(kit,art,n)));
+  const places=[0,1,2].map(n=>template(kit=>furnish(kit,n)));
+  const distant=template(({box})=>{
+    for(const {x,z} of desks){
+      box(0xe4be87,x,.734,z,.45,.052,.6);
+      box(0x8fa09e,x,.47,z,.27,.48,.53);
+      box(0xd4ab77,x+.546,.71,z,.044,.215,.388);
+    }
+    box(0x925f43,2.16,.524,64.5,.63,.927,1.65);
+    box(0x855840,9.99,.45,64.5,.412,.856,4);
+  });
+  // Clock hands are the only moving parts shared by the room templates.
+  const hands=new T.Group();
+  const dial=template(kit=>updates.push(clock(kit,hands)));
+  for(const room of classrooms){
+    const {dx,dz,level,number,east,code}=room;
+    const variant=(level-2+number-1+(east?0:1)+3)%3;
+    const group=new T.Group(),near=new T.Group(),far=new T.Group();
+    group.name='教室 '+code;
+    group.position.set(dx,elevation(level),dz);
+    group.add(near,far);
+    copyMeshes(shell,group);
+    copyMeshes(sashes[Number(level===1||level===5)],group);
+    copyMeshes(lessons[variant],near);
+    copyMeshes(dial,near);
+    copyMeshes(places[variant],near);
+    const needles=hands.clone();
+    updates.push(()=>hands.children.forEach((hand,i)=>needles.children[i].rotation.copy(hand.rotation)));
+    near.add(needles);
+    copyMeshes(distant,far);
+    building.add(group);
+    rooms.push({room,near,far});
+  }
+  const halls=buildHalls(building,art);
+  function focus(x,z,level=2){
+    let changed=false;
+    for(const {room,near,far} of rooms){
+      const close=level===room.level&&Math.abs(x-room.x)<13.8&&Math.abs(z-room.dz-64.5)<12;
+      if(near.visible!==close||far.visible===close)changed=true;
+      near.visible=close;
+      far.visible=!close;
+    }
+    return changed;
+  }
+  focus(0,140);
+  return {path:schoolPath,floor:schoolFloor,nextLevel,focus,update(hour,day,sky){
+    for(const update of updates)update(hour,day,sky);
+    halls(hour,day,sky);
   }};
 }

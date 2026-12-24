@@ -58,24 +58,65 @@
 .street-loading #tourUI :is(#directory,#dock,#tools,#quick,#menuTools,#listButton)[inert]{visibility:hidden}
 
 /* Contextual first-person action stays above the toolbar and between the thumbs. */
-#roomAction{
-  min-width:112px;min-height:42px;padding:8px 18px;border-radius:24px;align-self:center;
-  color:#fffdf7;font-size:15px;font-weight:600;letter-spacing:.06em;
-  background:#123d40ed;border:1px solid #fff9;box-shadow:0 4px 18px #081d3030
+#interiorTools{display:flex;gap:8px;align-self:center}
+#interiorTools button{
+  min-height:43px;padding:8px 16px;gap:9px;border-radius:24px;font-size:15px;font-weight:600;
+  letter-spacing:.025em;border:1px solid #fff9;box-shadow:0 4px 18px #081d3030
 }
-#roomAction kbd{font:500 13px/20px system-ui;border:1px solid #ffe5a89c;padding:0 6px;color:var(--gold);border-radius:5px}
+#floorButton{color:#142f3f;background:#fffdf7f5}
+#floorButton svg{width:18px;height:18px}
+#floorButton:hover{background:#fcdf9f}
+#roomAction{color:#fffdf7;background:#123d40f2}
 #roomAction:hover{background:#155956}
-#tourUI:has(#roomAction:not([hidden])) #hint,
-#tourUI:has(#directory:not([hidden])) #roomAction{display:none}
-.mouse-look #dock:has(#roomAction:not([hidden])){
-  display:flex;bottom:9%;pointer-events:none
-}
+#interiorTools kbd{font:500 13px/20px system-ui;border:1px solid #19384e50;padding:0 6px;border-radius:5px}
+#roomAction kbd{color:var(--gold);border-color:#ffe5a89c}
+#tourUI:has(#interiorTools:not([hidden])) #hint,
+#tourUI:has(#directory:not([hidden])) #interiorTools{display:none}
+.mouse-look #dock:has(#interiorTools:not([hidden])){display:flex;bottom:9%;pointer-events:none}
 .mouse-look #dock #actions{display:none}
-.mouse-look #dock #roomAction{pointer-events:none;opacity:.83}
-@media (pointer:coarse){
-  #roomAction kbd{display:none}
-  #roomAction{min-width:101px;padding:9px 17px}
+.mouse-look #dock #interiorTools{pointer-events:none;opacity:.83}
+#floorGuide{
+  background:#fffdf7;color:var(--ink);color-scheme:light;width:min(610px,93vw);
+  padding:clamp(17px,4.2vw,28px);font-size:15px;border:0;max-height:92dvh
+}
+#floorGuide .head h2{font:700 1.47rem var(--serif);margin:0;letter-spacing:.06em}
+#floorGuide .head button{width:36px;height:36px;background:#1633480b}
+#floorGuide p{margin:0;color:#52646d;font-size:14px;line-height:1.65}
+#floorGuide button{color:inherit;min-height:40px}
+#floorGuide button:focus-visible{outline:2px solid var(--tone);outline-offset:2px}
+#chooseFloor,#chooseStairs,.wingMap,.wingMap section div{display:grid;gap:6px}
+#chooseFloor{grid-template-columns:repeat(5,1fr);margin:20px 0 12px;padding:4px;background:#edf0eb;border-radius:14px}
+#chooseFloor button{font:650 17px system-ui;border-radius:10px}
+#chooseFloor button[aria-pressed=true]{color:#fff;background:var(--tone);box-shadow:0 2px 4px #142a3f24}
+#chooseStairs{grid-template-columns:repeat(3,1fr);border-bottom:2px solid var(--tone);padding-bottom:12px}
+#chooseStairs button,.wingMap button,#plazaDoor{border-radius:10px;font-weight:600}
+#chooseStairs button{color:var(--tone);gap:6px;background:color-mix(in srgb,var(--tone) 9%,transparent)}
+#chooseStairs svg{width:17px;height:17px}
+.wingMap{grid-template-columns:1fr 1fr;gap:18px;margin:16px 0 22px}
+.wingMap h3{color:#50636c;font-size:13px;margin:0 0 7px;letter-spacing:.1em}
+.wingMap section div{grid-template-columns:repeat(4,1fr)}
+.wingMap button{border:1px solid #132b3e30;min-height:50px;background:white}
+.wingMap button[aria-current=true]{border-color:var(--tone);box-shadow:inset 0 -4px var(--tone);color:var(--tone)}
+#floorGuide button:hover:not([aria-pressed=true]){background:#ffe6b1}
+.guide-foot{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#plazaDoor{flex:none;padding:0 14px;background:#e4edea}
+@media (pointer:coarse),(max-width:600px){
+  #interiorTools kbd{display:none}
+  #interiorTools button{font-size:14px;padding:9px 14px;gap:6px}
+}
+@media (max-width:520px){
+  #floorGuide p{font-size:13px}
+  #chooseStairs button{font-size:14px;gap:4px}
+  .wingMap{grid-template-columns:1fr;gap:14px;margin:12px 0 18px}
+  .guide-foot{flex-wrap:wrap}
+  #plazaDoor{width:100%}
 }
 @media (max-height:440px) and (orientation:landscape){
-  #roomAction{position:fixed;right:calc(50% - 51px);bottom:60px}
+  #interiorTools{position:absolute;bottom:60px}
+  #floorGuide{padding:10px 20px;max-height:96dvh}
+  #floorGuide .guide-subtitle{display:none}
+  #chooseFloor{margin:5px 0 6px}
+  #chooseStairs{padding-bottom:6px}
+  .wingMap{margin:6px 0 10px}
+  .wingMap h3{margin-bottom:3px}
 }

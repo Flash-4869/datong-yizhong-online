@@ -25,6 +25,7 @@ function item(row){
   const kind=Object.keys(categories).find(k=>categories[k]===row.kind);
   const link=row.commit?'<a class="log-code" href="'+source+'/commit/'+row.commit+'" target="_blank" rel="noopener noreferrer" aria-label="查看'+safe(row.title)+'的代码改动" title="在 GitHub 查看改动">'+external+'</a>':'';
   const demo=row.demo==='studio'?' <a class="log-demo" href="./studio.html">查看试修对比 '+external+'</a>':
+    row.demo==='floors'?' <a class="log-demo" href="./?mode=real&amp;start=classroom&amp;floor=2&amp;stairs=center">从中央楼梯出发 '+external+'</a>':
     row.demo==='classroom'?' <a class="log-demo" href="./?mode=real&amp;start=classroom">走进教室 '+external+'</a>':
     hasComparison(row)?' <button class="log-demo" data-story="'+row.at+'">对比模型 '+icon('M4 12h16m-6-6 6 6-6 6')+'</button>':'';
   return '<li><time datetime="'+row.at.replace(' ','T')+'+08:00">'+row.at.slice(11)+'</time>'+

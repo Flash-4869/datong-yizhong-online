@@ -233,3 +233,12 @@ test('photo annotations stay private, survive review and disappear on withdrawal
   assert.deepEqual(await list('review',moderator),[]);
   assert.equal((await write(reviewSheet)).status,409);
 });
+
+test('indoor references keep valid floors but discard non-integral or unknown levels',async()=>{
+  for(const level of [1,5,0,6,2.5,'3']){
+    const {send}=fixture();
+    const body={...pose,level};
+    const {item}=await (await send(jpeg,{place:'teaching',pose:JSON.stringify(body)})).json();
+    assert.deepEqual(item.pose,level===1||level===5?body:pose);
+  }
+});

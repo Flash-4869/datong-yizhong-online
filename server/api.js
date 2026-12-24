@@ -120,6 +120,7 @@ function parsePose(raw) {
   const names = ['x','y','z','yaw','pitch','fov'];
   if (!pose || names.some(name => !Number.isFinite(pose[name]) || Math.abs(pose[name]) > 1e5) ||
       pose.fov <= 0 || pose.fov >= 180) fail(400,'视角信息无效。');
+  if (Number.isInteger(pose.level) && pose.level >= 1 && pose.level <= 5) names.push('level');
   return JSON.stringify(Object.fromEntries(names.map(name => [name,pose[name]])));
 }
 

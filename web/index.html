@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="./style.css?v=23">
 <link rel="stylesheet" href="./archive.css?v=16">
 <link id="phoneStyles" rel="stylesheet" href="./phone.css?v=23" media="(max-width:600px), (any-pointer:coarse) and (max-width:1000px) and (max-height:555px) and (orientation:landscape)">
-<link rel="stylesheet" href="./walk.css?v=27">
+<link rel="stylesheet" href="./walk.css?v=28">
 <link rel="stylesheet" href="./workbench.css?v=23">
 <link rel="stylesheet" href="./updates.css?v=26">
 </head>
@@ -47,7 +47,7 @@
     <aside id="directory" class="sheet">
       <div class="head"><strong>校园名录</strong><button id="fold" aria-label="收起校园名录"></button></div>
       <div id="zones"></div>
-      <div id="places"><button id="roomCard" class="card" hidden><img alt="">示意教室</button></div>
+      <div id="places"><button id="roomCard" class="card" hidden><img alt="">主楼导览</button></div>
       <button id="mapButton">校园平面图</button>
       <div id="mini" hidden></div>
     </aside>
@@ -123,7 +123,10 @@
         <p id="story"></p><div id="segments"></div>
         <div id="transport"><button id="previous" aria-label="上一站"></button><button id="pause" aria-label="暂停"></button><button id="next" aria-label="下一站"></button><span id="clock"></span></div>
       </section>
-      <button id="roomAction" hidden><span></span><kbd>E</kbd></button>
+      <div id="interiorTools" hidden>
+        <button id="floorButton" aria-haspopup="dialog" title="打开主楼导览（F）"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 7 9-4 9 4-9 4zM3 12l9 4 9-4M3 17l9 4 9-4"/></svg><span>主楼导览</span><kbd>F</kbd></button>
+        <button id="roomAction" hidden><span></span><kbd>E</kbd></button>
+      </div>
       <div class="actions" id="actions">
         <button id="play" title="自动巡游">自动巡游</button>
         <button id="enter">地面漫游</button>
@@ -150,6 +153,20 @@
   </div>
   <div id="toast" role="status" hidden></div>
   <section id="library" hidden aria-label="照片与共建"><div id="content"></div></section>
+  <dialog id="floorGuide" aria-labelledby="floorTitle">
+    <div class="head"><h2 id="floorTitle">博学楼（1）</h2><form method="dialog"><button aria-label="关闭主楼导览" autofocus><svg viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></svg></button></form></div>
+    <p class="guide-subtitle">主楼导览 · 选择楼层，再点教室或楼梯前往</p>
+    <div id="chooseFloor" role="group" aria-label="选择楼层"></div>
+    <div id="chooseStairs" role="group" aria-label="楼梯口"></div>
+    <div class="wingMap">
+      <section><h3>西翼</h3><div id="westRooms"></div></section>
+      <section><h3>东翼</h3><div id="eastRooms"></div></section>
+    </div>
+    <div class="guide-foot">
+      <p>门牌为示意编号，按离中央楼梯由近到远排列。</p>
+      <button id="plazaDoor">前往二层门厅</button>
+    </div>
+  </dialog>
   <dialog id="guide" class="viewer-dialog">
     <form method="dialog"><button id="close" aria-label="关闭说明"></button></form>
     <p class="kicker">大同一中　/　向阳街校本部</p>
@@ -207,7 +224,7 @@
   <audio id="ambience" src="./ambience.mp3" loop preload="none"></audio>
   <noscript>请开启 JavaScript 浏览校园。</noscript>
 </main>
-<script type="module" src="./app.js?v=27"></script>
-<script type="module" src="./archive.js?v=27"></script>
+<script type="module" src="./app.js?v=28"></script>
+<script type="module" src="./archive.js?v=28"></script>
 </body>
 </html>

@@ -3,21 +3,27 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import * as T from '../web/three.js';
 import {openClassroom} from '../web/classroom-openings.js';
-import {desks,frontDoor,roomStart,schoolPath,schoolFloor,landing,seatedAt,nearbySeat,savedSeat} from '../web/classroom-layout.js';
+import {classrooms,classDoors,levels,wings,stairs,run,axis,elevation,nextLevel,roomView,stairView,currentRoom,
+  desks,frontDoor,roomStart,schoolPath,schoolFloor,landing,seatedAt,nearbySeat,savedSeat} from '../web/classroom-layout.js';
 
-function walk(...points){
-  let y=schoolFloor(...points[0]);
+function walk(...points){return walkLevel(2,...points)}
+function walkLevel(level,...points){
+  const pose={x:points[0][0],z:points[0][1],level};
+  let y=schoolFloor(...points[0],level);
   for(let n=1;n<points.length;n++){
     const [x,z]=points[n-1],[u,v]=points[n];
-    const count=Math.ceil(Math.hypot(u-x,v-z)/.034);
+    const count=Math.max(1,Math.ceil(Math.hypot(u-x,v-z)/.034));
     for(let i=0;i<=count;i++){
       const p=[x+(u-x)*i/count,z+(v-z)*i/count];
-      assert.equal(schoolPath(...p),true,'blocked '+p);
-      const h=schoolFloor(...p);
+      pose.level=nextLevel(pose,...p);
+      [pose.x,pose.z]=p;
+      assert.equal(schoolPath(...p,pose.level),true,'blocked '+p+' on '+pose.level);
+      const h=schoolFloor(...p,pose.level);
       assert.ok(Math.abs(h-y)<.14,'floor jump '+p);
       y=h;
     }
   }
+  return pose.level;
 }
 test('both flights reach the eastern portal, both doors and the two inner aisles',()=>{
   for(const x of [-19.5,-7.25]){
@@ -65,4 +71,71 @@ test('the GLB admits light through the chosen windows and keeps adjacent walls i
   assert.ok(hit(3.46,5,67,0,1,3));
   assert.ok(hit(3.46,8,67,0,1,3));
   assert.ok(hit(-10.4,6.4,60,0,-1,5));
+  for(const level of levels){
+    const y=elevation(level);
+    assert.equal(hit(axis-17,y+1.65,55.71,1,0,34),false);
+    for(const side of [-1,1]){
+      // The old end window and its projecting sill were separate meshes.
+      const end=wings.find(b=>b.number===4&&b.east===(side>0));
+      for(const h of [.39,1.6])assert.equal(hit(end.x,y+h,64.55,side,0,9),false);
+    }
+  }
+});
+
+test('all three staircases support continuous ascent, reversal and descent, with closed ends',()=>{
+  for(const {x,z,id} of stairs){
+    const route=[[x+1.11,z+.88],[x+1.11,z-run-.65],[x-1.11,z-run-.65],[x-1.11,z+.88]];
+    for(const n of levels){
+      const entry=stairView(n,id);
+      assert.equal(schoolPath(entry.x,entry.z,n),true);
+      assert.equal(schoolPath(x,z-1,n),false);
+      assert.equal(schoolPath(x+1.11,z-1,n),n<5);
+      assert.equal(schoolPath(x-1.11,z-1,n),n>1);
+      if(n===5)continue;
+      assert.equal(walkLevel(n,...route),n+1);
+      assert.equal(walkLevel(n+1,...route.toReversed()),n);
+      assert.equal(walkLevel(n,...route.slice(0,3),...route.toReversed().slice(2)),n);
+    }
+  }
+});
+
+test('each floor connects both ends to the central landing and all eight front and rear doors',()=>{
+  for(const n of levels){
+    assert.equal(schoolPath(frontDoor,57.6,n),n===2);
+    for(const east of [false,true]){
+      const end=east?stairs[2]:stairs[0];
+      const road=[[axis,56.24]];
+      for(const b of wings.filter(b=>b.east===east)){
+        const z=b.dz+58.17;
+        road.push([b.x,road.at(-1)[1]],[b.x,z]);
+        for(const d of classDoors){
+          assert.equal(walkLevel(n,[b.x,z],[b.dx+d,z],[b.dx+d,b.dz+61.3],
+            [b.dx+9.43,b.dz+61.3],[b.dx+9.43,b.dz+61.45]),n);
+        }
+      }
+      road.push([road.at(-1)[0],64.50],[end.x,64.50]);
+      assert.equal(walkLevel(n,...road),n);
+    }
+  }
+});
+
+test('40 unique rooms and 1,440 distinct seated views restore to an open aisle on their own floor',()=>{
+  assert.equal(new Set(classrooms.map(b=>b.code)).size,40);
+  const all=new Set();
+  for(const room of classrooms){
+    const v=roomView(room.level,room.id);
+    assert.equal(currentRoom(v.x,v.z).id,room.id);
+    assert.equal(schoolPath(v.x,v.z,v.level),true);
+    assert.equal(schoolFloor(v.x,v.z,v.level),elevation(room.level));
+    for(const i of desks.keys()){
+      const seat=seatedAt(i,room);
+      const view={x:+seat.x.toFixed(4),y:seat.y,z:+seat.z.toFixed(4),level:v.level};
+      all.add(JSON.stringify(view));
+      const aisle=savedSeat(view);
+      assert.equal(schoolPath(aisle.x,aisle.z,v.level),true);
+      assert.equal(nearbySeat(aisle.x,aisle.z),i);
+      assert.equal(schoolFloor(aisle.x,aisle.z,v.level),elevation(room.level));
+    }
+  }
+  assert.equal(all.size,1440);
 });
