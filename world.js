@@ -267,7 +267,7 @@ async function detailed(scene,data,software,lightweight,onProgress){
   const water=optics.mirrorState();
   const finish=bake&&finishCampus(gltf.scene,bake,water);
   const {addArchitecture}=await import('./architecture.js?v=27');
-  const {addClassroom}=await import('./classroom.js?v=28');
+  const {addClassroom}=await import('./classroom.js?v=29');
   const school=addClassroom(gltf.scene);
   const halos=(await import('./lamplight.js?v=26')).lamps(scene);
   const lights=addArchitecture(gltf.scene,!entrance,facadeMaterials);
@@ -347,7 +347,7 @@ export async function makeWorld(canvas){
         if(!wardrobe.has(uniform))wardrobe.set(uniform,students(shadowPass?.(),uniform));
         return wardrobe.get(uniform);
       }
-      const air=simple?null:(await import('./atmosphere.js?v=28')).atmosphere(scene);
+      const air=simple?null:(await import('./atmosphere.js?v=29')).atmosphere(scene);
       const compose=optics?.cameraPass(renderer,lightweight,water);
       cache.set(name,{compose,scene,model,name,garden,resolution,dress,entrance,facadeObstacle,school,floorHeight,...daylight(scene,sky,renderer,lightweight,simple,syncSun,air)});
     }

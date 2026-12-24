@@ -2,11 +2,11 @@
 // and the limits of this reconstruction see docs/classroom.md.
 import * as T from './three.js';
 import {roomKit,surface} from './classroom-kit.js?v=28';
-import {chalkboard,exhibit,sign,tiles} from './classroom-art.js?v=28';
-import {furnish} from './classroom-furniture.js?v=28';
-import {openClassroom} from './classroom-openings.js?v=28';
-import {classrooms,classDoors,desks,elevation,schoolFloor,schoolPath,nextLevel} from './classroom-layout.js?v=28';
-import {buildHalls} from './school-halls.js?v=28';
+import {chalkboard,exhibit,sign,tiles} from './classroom-art.js?v=29';
+import {furnish} from './classroom-furniture.js?v=29';
+import {openClassroom} from './classroom-openings.js?v=29';
+import {classrooms,classDoors,desks,elevation,schoolFloor,schoolPath,nextLevel} from './classroom-layout.js?v=29';
+import {buildHalls} from './school-halls.js?v=29';
 
 const half=Math.PI/2,ivory=0xf1ede1,cream=0xf1eee4,sage=0xc1d1c4,trim=0x789990;
 const base=0x56564f,frame=0x684334,black=0x293538,silver=0xa9afad;

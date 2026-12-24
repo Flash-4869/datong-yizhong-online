@@ -1,6 +1,6 @@
-import {desks} from './classroom-layout.js?v=28';
+import {desks} from './classroom-layout.js?v=29';
 import {randomStream} from './classroom-kit.js?v=28';
-import {exercise,subjects,sign,textbooks} from './classroom-art.js?v=28';
+import {exercise,subjects,sign,textbooks} from './classroom-art.js?v=29';
 
 const graphite=0x344448,steel=0x7d9195,cream=0xe6ded1;
 const spines=[0x364d67,0xaccacc,0x397c77,0xb95b3e,0xc8924f,0xf3dcad,0x699ca6];

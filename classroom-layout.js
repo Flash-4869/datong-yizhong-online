@@ -5,6 +5,24 @@ import {teachingBays} from './landmarks.js?v=11';
 export const levels=[1,2,3,4,5],landing=4.819,rise=3.9,axis=-13.15;
 export const elevation=level=>landing+(level-2)*rise;
 export const frontDoor=-8.692;
+// The exterior stair and the covered walk share the same XZ footprint.
+// Enter from either flank at ground height, then use one door on the axis.
+export const lower={edge:11.24,door:67.39,back:72.43,ground:.069,
+  bottom:64.89,top:62.85,steps:6,half:2.68};
+export const soffit=z=>4.43-.465*(z-68.5);
+export const entryView=upper=>({x:upper?frontDoor:axis,y:1.65,z:upper?61.91:71.62,
+  yaw:0,pitch:upper?.02:.006,fov:upper?63:71,level:upper?2:1});
+const plazaSide=(u,z)=>u>=lower.edge&&u<13.72&&z>=67.83;
+const flank=z=>z>=68.18&&z<=lower.back-.69;
+export const belowStairs=(x,z,level)=>level===1&&Math.abs(x-axis)<lower.edge&&
+  z>57.01&&z<=lower.back;
+function lowerPath(u,z){
+  if(u>=lower.edge)return false;
+  if(flank(z))return true;
+  if(u<10.19&&z>=67.99&&z<=lower.back-.36)return true;
+  if(z>=lower.door-1.39)return z<67.99&&u<.78;
+  return u<(z<57.67?1.91:lower.half-.44);
+}
 export const classDoors=[2.08,9.38];
 export const roomStart={x:9.43,y:1.65,z:61.45,yaw:-2.02,pitch:-.171,fov:67};
 export const wings=teachingBays.map(([x,z,w],i)=>{
@@ -34,7 +52,8 @@ export function currentRoom(x,z){
 }
 export const inRoom=(x,z)=>!!currentRoom(x,z);
 export const staircase=(x,z)=>stairs.find(s=>Math.abs(x-s.x)<=halfWidth&&z<s.z&&z>=s.z-run-turn);
-export function inHall(x,z){
+export function inHall(x,z,level=2){
+  if(belowStairs(x,z,level))return true;
   if(staircase(x,z))return true;
   const b=section(x);
   if(b)return z>=54.22+b.dz&&z<=60.55+b.dz;
@@ -92,15 +111,20 @@ function stairsOpen(s,x,z,level){
 export function nextLevel(pose,x,z){
   const level=pose.level??2;
   if(pose.x===x)return level;
+  if(flank(z)){
+    const inside=Math.abs(x-axis)<lower.edge,wasInside=Math.abs(pose.x-axis)<lower.edge;
+    if(level===2&&inside&&!wasInside)return 1;
+    if(level===1&&!inside&&wasInside)return 2;
+  }
   const s=staircase(x,z);
   if(!s||s.z-z<run+.24)return level;
   return level+Number(x<s.x)-Number(pose.x<s.x);
 }
 
 // Return undefined outside the building so the campus ground mask still owns
-// those points. Only the second-floor vestibule has a door onto the plaza.
+// those points. The plaza also wraps around both sides of the steps.
 export function schoolPath(x,z,level=2){
-  if(z<50.5||z>79.64||x< -76||x>49.7)return;
+  if(z<50.5||z>79.86||x< -76||x>49.7)return;
   if(!levels.includes(level))return false;
   const s=staircase(x,z);
   if(s)return stairsOpen(s,x,z,level);
@@ -128,7 +152,14 @@ export function schoolPath(x,z,level=2){
     }
     return true;
   }
+  const u=Math.abs(x-axis);
+  if(level===1)return lowerPath(u,z);
   if(level!==2)return false;
+  if(plazaSide(u,z)){
+    // The two lamppost bases at the foot of the steps remain solid.
+    return Math.hypot(u-13.15,z-78.8)>.64;
+  }
+  if(u>=10.39&&u<lower.edge&&z>=67.77&&z<=79.36)return false;
   if(Math.abs(x-frontDoor)<.435&&z<=58.25)return true;
   if(z<67.55)return z>58.21&&x> -20.02&&x< -6.3;
   if(x< -24.34||x> -1.95)return;
@@ -145,6 +176,11 @@ export function schoolFloor(x,z,level=2){
   const s=staircase(x,z);
   if(s)return elevation(level)+(x<s.x?-1:1)*Math.min(1,(s.z-z)/run)*rise/2;
   if(schoolPath(x,z,level)!==true)return;
+  if(belowStairs(x,z,level)){
+    const fraction=Math.max(0,Math.min(1,(lower.bottom-z)/(lower.bottom-lower.top)));
+    return lower.ground+(elevation(1)-lower.ground)*fraction;
+  }
+  if(plazaSide(Math.abs(x-axis),z))return 0;
   if(z>67.55&&x>=-24.34&&x< -1.95){
     if(z>=74.54)return Math.min(2.38,Math.max(0,(79.24-z)*2.38/4.70));
     return Math.min(landing,2.38+Math.max(0,73.43-z)*(landing-2.38)/5.03);
