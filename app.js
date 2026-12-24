@@ -4,6 +4,7 @@ import {glyph} from './icons.js';
 import {loadPanorama} from './panorama.js';
 import {phone,setupPhone,setExpanded,showSummary} from './phone.js?v=17';
 import {aerialStop,streetStop,firstPersonPose} from './ground.js?v=13';
+import {roomStart,inRoom,inHall,nearbySeat,seatedAt,savedSeat} from './classroom-layout.js?v=27';
 import {Walker,eyeHeight} from './walk.js?v=9';
 
 const $=id=>document.getElementById(id);
@@ -61,7 +62,9 @@ const matches=(site,group=zone)=>group==='总览'||site.zone===group||group==='�
 const coarse=matchMedia('(pointer:coarse)').matches,small=()=>innerWidth<985||innerHeight<610;
 const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const scene=$('scene'),canvas=$('world'),pc=$('panorama'),poster=$('poster'),ambience=$('ambience');
-let world,pano,tour,engine='loading',index=stages.indexOf(canonicalPlace(args.get('start')));
+const classroomLink=args.get('start')==='classroom'&&args.get('mode')==='real';
+let world,pano,tour,engine='loading',index=stages.indexOf(classroomLink?'teaching':canonicalPlace(args.get('start')));
+let standAt;
 if(index<0)index=8;
 let mode=args.has('walk')?'walk':'orbit',pose,flight,zone='总览',pinOn=true,frame=0,last=0,seq=0,alertTimer,settle;
 if(args.get('zone')==='facilities'||sites[index].zone==='设施')zone='设施';
@@ -101,6 +104,11 @@ showMap(false);
 let filter;
 function filterCards(group){
   filter=group;
+  const room=$('roomCard'),inside=!!(inPerson()&&pose&&inRoom(pose.x,pose.z));
+  room.hidden=!realWorld()||!['总览','教学'].includes(group);
+  if(!room.hidden&&!room.firstChild.src)room.firstChild.src='./thumb/classroom.jpg?v=27';
+  room.setAttribute('aria-current',String(inside));
+  cards[teaching].setAttribute('aria-current',String(index===teaching&&!inside));
   for(const b of $('zones').children)b.setAttribute('aria-pressed',String(group===b.textContent));
   cards.forEach((card,i)=>card.hidden=!matches(sites[i],group)||(realWorld()&&aerialStop(stages[i])));
 }
@@ -193,6 +201,10 @@ sites.forEach((s,i)=>{
   const pin=document.createElement('button');pin.className='pin';pin.textContent=s.name;
   pin.hidden=true;pin.onclick=()=>visit(i);pins[i]=pin;$('pins').append(pin);
 });
+const teaching=stages.indexOf('teaching');
+cards[teaching].after($('roomCard'));
+$('roomCard').insertAdjacentHTML('beforeend',svg('next'));
+act('roomCard',()=>visit(teaching,roomStart));
 setLook();
 for(const name of ['总览','教学','运动','设施','风物']){
   const b=document.createElement('button');b.textContent=name;
@@ -258,6 +270,7 @@ function display(){
   document.body.classList.toggle('tour',touring);
   document.body.classList.toggle('walking',walking());
   document.body.classList.toggle('first-person',inPerson());
+  if(!inPerson())$('roomAction').hidden=true;
   $('moveControls').hidden=!walking();
   $('mouseLook').hidden=!canLock;
   document.body.classList.toggle('selected',infoOpen&&!touring);
@@ -275,7 +288,7 @@ function display(){
   }
   $('times').hidden=true;
   $('enter').setAttribute('aria-pressed',String(ground||flat));
-  label('enter',realWorld()?svg('home')+'视角复位':flat?svg('cube')+'尝试 3D':ground?svg('cube')+'返回鸟瞰':glyph('walk')+'地面漫游');
+  label('enter',realWorld()?svg('home')+(document.body.classList.contains('indoors')?'回到广场':'视角复位'):flat?svg('cube')+'尝试 3D':ground?svg('cube')+'返回鸟瞰':glyph('walk')+'地面漫游');
   label('topview',svg('focus')+(mode==='top'?'透视':'俯瞰'));
   $('where').textContent=s.name;$('describe').textContent=s.info;
   $('basis').hidden=!s.note;$('basis').textContent=s.note||'';
@@ -287,11 +300,11 @@ function display(){
   $('hint').hidden=touring||infoOpen||engine==='loading';
   $('hint').textContent=flat?'拖动环顾 · 在校园名录切换全景':ground?groundHint():
     coarse?'单指旋转 · 双指缩放 · 点按建筑':'拖动旋转 · 滚轮缩放 · 右键平移 · 点选建筑';
-  filterCards((phone.matches||inPerson())&&!$('directory').hidden?filter:zone);
   cards.forEach((c,i)=>{
     c.setAttribute('aria-current',String(i===index));
     pins[i]?.setAttribute('aria-current',String(i===index));
   });
+  filterCards((phone.matches||inPerson())&&!$('directory').hidden?filter:zone);
   if(infoOpen&&!$('directory').hidden&&!cards[index].hidden){
     cards[index].scrollIntoView({block:'nearest'});
   }
@@ -436,6 +449,7 @@ function transition(next,duration=960){
 }
 function visit(i,view=null,walk=false,keepZone=false){
   if(!tour||engine==='loading')return;
+  standAt=undefined;
   if(realWorld()){walk=true;i=groundStop(i)}
   resetInput({keepMouse:walk&&look==='real'});touring=playing=false;
   $('hint').classList.remove('fade');
@@ -445,7 +459,13 @@ function visit(i,view=null,walk=false,keepZone=false){
   mode=walk?'walk':'orbit';
   if(walk||small()&&!keepZone)directory(false);
   if(realWorld()){
-    transition(firstPersonPose(ground(i),view,world.free),0);
+    const aisle=i===teaching&&savedSeat(view);
+    const start=firstPersonPose(ground(i),aisle?{...view,...aisle}:view,world.free);
+    if(aisle&&start.x===aisle.x&&start.z===aisle.z){
+      standAt=aisle;
+      Object.assign(start,{x:view.x,y:view.y,z:view.z});
+    }
+    transition(start,0);
   }else if(engine==='pano'){
     mode='pano';pose=initial(i);fetchPano(i);
   }else if(view&&['x','y','z','yaw','pitch','fov'].every(k=>Number.isFinite(view[k]))&&view.y>0&&view.y<=1200&&Math.abs(view.x)<1200&&Math.abs(view.z)<1200&&Math.abs(view.pitch)<1.58&&view.fov>=16&&view.fov<110){
@@ -487,8 +507,49 @@ act('enter',e=>{
   enterGround();
   if(inPerson())requestLook(e);
 });
+function roomAction(){
+  if(!inPerson()||!pose)return '';
+  if(standAt)return '起身';
+  if(inRoom(pose.x,pose.z))return nearbySeat(pose.x,pose.z)!==undefined?'入座':'';
+  if(index===teaching||inHall(pose.x,pose.z))return '进入教室';
+  return '';
+}
+function updateRoom(){
+  const action=roomAction(),button=$('roomAction');
+  if(button.hidden===Boolean(action))button.hidden=!action;
+  if(button.dataset.action!==action){
+    button.dataset.action=action;
+    button.firstElementChild.textContent=action;
+  }
+  const inside=inPerson()&&(inRoom(pose.x,pose.z)||inHall(pose.x,pose.z));
+  if(inside!==document.body.classList.contains('indoors')){
+    document.body.classList.toggle('indoors',inside);
+    if(inPerson())label('enter',svg('home')+(inside?'回到广场':'视角复位'));
+  }
+}
+function stand(){
+  if(!standAt)return;
+  Object.assign(pose,standAt,{y:eyeHeight});
+  standAt=undefined;
+  walker.reset();
+  draw();
+}
+function useRoom(){
+  const action=roomAction();
+  if(!action)return;
+  if(standAt)return stand();
+  if(action==='进入教室')return visit(teaching,roomStart);
+  const seat=nearbySeat(pose.x,pose.z);
+  resetInput({keepMouse:true});
+  standAt={x:pose.x,z:pose.z};
+  const eye=seatedAt(seat);
+  Object.assign(pose,eye,{yaw:Math.atan2(1.28-eye.x,eye.z-64.5),pitch:-.107,fov:64});
+  draw();
+}
+act('roomAction',useRoom);
 function drawWorld(active){
-  const motion=walking()?walker.sample(performance.now(),reduced):null;
+  updateRoom();
+  const motion=walking()&&!standAt?walker.sample(performance.now(),reduced):null;
   world.draw(pose,viewFov(),active,motion);
 }
 function paint(active=false){
@@ -606,10 +667,11 @@ function clearControls(){
 function resetInput({keepMouse=false}={}){
   clearControls();
   if(!keepMouse&&locked())document.exitPointerLock();
-  if(walking()&&pose)pose.y=eyeHeight;
+  if(walking()&&pose&&!standAt)pose.y=eyeHeight;
   walker.reset();
 }
 function jump(){
+  if(standAt)return stand();
   if(!walking()||!walker.jump())return;
   $('hint').classList.add('fade');draw();
 }
@@ -674,7 +736,7 @@ function interrupt(){
   $('times').hidden=true;
 }
 function turn(dx,dy){
-  if(walking())walker.look(dx,dy);
+  if(walking()&&!standAt)walker.look(dx,dy);
   if(mode==='top'){mode='orbit';display()}
   if(pose.range&&engine==='3d'){
     pose=orbit(...center(pose),pose.range,pose.yaw+dx,clamp(pose.pitch-dy,-1.553,-.12),pose.fov);
@@ -709,6 +771,10 @@ function move(dt){
     pose.x=clamp(pose.x+speed*(Math.sin(pose.yaw)*ahead+Math.cos(pose.yaw)*side),-960,960);
     pose.z=clamp(pose.z+speed*(-Math.cos(pose.yaw)*ahead+Math.sin(pose.yaw)*side),-960,960);
     return;
+  }
+  if(standAt){
+    if(!ahead&&!side)return;
+    stand();
   }
   walker.advance(dt,pose,side,ahead,brisk||keys.has('shift'),world.free);
   if(!walker.speed)return;
@@ -788,6 +854,10 @@ addEventListener('keydown',e=>{
   const k=e.key.toLowerCase();
   if(phone.matches&&!$('directory').hidden){
     if(k==='escape')$('fold').click();
+    return;
+  }
+  if(k==='e'&&inPerson()&&$('directory').hidden){
+    if(!e.repeat)useRoom();
     return;
   }
   if(k===' '&&e.target.closest?.('#snowPanel button'))return;
@@ -888,6 +958,8 @@ act('help',()=>{
   const real=engine!=='pano';
   const rows=real?(coarse?[['单指拖动','绕校园旋转'],['双指捏合、拖动','缩放、平移'],['地面漫游','左手移动，右手环顾']]:[['左键 / 右键拖动','旋转 / 平移'],['滚轮 / L 键','缩放 / 切换标注'],['地面漫游','W A S D 行走，拖动环顾']]):[['拖动画面','左右环顾、上下俯仰'],['滚轮或双指捏合','缩放画面']];
   if(realWorld())rows.splice(0,rows.length,...(coarse?[['移动和转向','左侧滑动行走，右侧拖动环顾']]:[['W A S D','行走，滚轮调整视野']]),['视角复位','回到所在地点的地面机位'],['简约模式','切换至简约后可查看鸟瞰和自动巡游']);
+  if(realWorld())rows.push(['示意教室','从博学楼台阶上楼，进最右侧的门后右转。也可在校园名录直达。'],
+    ['课桌旁',coarse?'点入座或起身，也可移动离座':'按 E 入座或起身，也可移动离座']);
   if(real)rows.push(['实景漫游',coarse?'点快走切换速度，点跳跃起跳':'按住 Shift 快走，空格跳跃'],['第一人称',coarse?'上滑画面低头看脚步':canLock?'Esc 释放鼠标，点击画面继续环视':'拖动画面环顾，向上拖动低头']);
   rows.push(['校园名录','选择地点或点按平面图']);
   if(!realWorld())rows.push(['自动巡游',coarse?'点画面暂停或继续':'空格暂停，方向键左右换站']);
@@ -921,7 +993,7 @@ function savedPose(){
 }
 function enablePanorama(restore=false){
   if(look==='real')index=groundStop(index);
-  resetInput();engine='pano';flight=null;touring=playing=false;mode='pano';
+  standAt=undefined;resetInput();engine='pano';flight=null;touring=playing=false;mode='pano';
   $('progress').hidden=true;pose=initial(index);
   const saved=restore&&savedPose();
   if(saved)Object.assign(pose,{yaw:saved.yaw,pitch:saved.pitch,fov:saved.fov});
@@ -935,7 +1007,7 @@ async function enableWorld(restore=false){
   $('progress').lastChild.textContent='正在加载校园';
   try{
     if(!world){
-      const {makeWorld}=await import('./world.js?v=26');
+      const {makeWorld}=await import('./world.js?v=27');
       world=await makeWorld(canvas);
     }
     try{
@@ -956,6 +1028,7 @@ async function enableWorld(restore=false){
     if(mode==='walk'){infoOpen=false;directory(false)}
     weather.render();
     if(saved)visit(index,saved);
+    else if(restore&&classroomLink&&realWorld())visit(teaching,roomStart);
     display();paint();show(canvas);pano?.dispose();pano=null;
   }catch(error){
     console.warn('3D rendering unavailable',error);

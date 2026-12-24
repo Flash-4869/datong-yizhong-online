@@ -56,3 +56,26 @@
 .street-loading #scene{background:#192f40 url("./thumb/gate.jpg?v=12") center/cover no-repeat}
 .street-loading #poster[src*="simple/poster"]{visibility:hidden}
 .street-loading #tourUI :is(#directory,#dock,#tools,#quick,#menuTools,#listButton)[inert]{visibility:hidden}
+
+/* Contextual first-person action stays above the toolbar and between the thumbs. */
+#roomAction{
+  min-width:112px;min-height:42px;padding:8px 18px;border-radius:24px;align-self:center;
+  color:#fffdf7;font-size:15px;font-weight:600;letter-spacing:.06em;
+  background:#123d40ed;border:1px solid #fff9;box-shadow:0 4px 18px #081d3030
+}
+#roomAction kbd{font:500 13px/20px system-ui;border:1px solid #ffe5a89c;padding:0 6px;color:var(--gold);border-radius:5px}
+#roomAction:hover{background:#155956}
+#tourUI:has(#roomAction:not([hidden])) #hint,
+#tourUI:has(#directory:not([hidden])) #roomAction{display:none}
+.mouse-look #dock:has(#roomAction:not([hidden])){
+  display:flex;bottom:9%;pointer-events:none
+}
+.mouse-look #dock #actions{display:none}
+.mouse-look #dock #roomAction{pointer-events:none;opacity:.83}
+@media (pointer:coarse){
+  #roomAction kbd{display:none}
+  #roomAction{min-width:101px;padding:9px 17px}
+}
+@media (max-height:440px) and (orientation:landscape){
+  #roomAction{position:fixed;right:calc(50% - 51px);bottom:60px}
+}

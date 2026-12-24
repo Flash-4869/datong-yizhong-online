@@ -266,7 +266,9 @@ async function detailed(scene,data,software,lightweight,onProgress){
   const optics=await import('./optics.js?v=26');
   const water=optics.mirrorState();
   const finish=bake&&finishCampus(gltf.scene,bake,water);
-  const {addArchitecture}=await import('./architecture.js?v=25');
+  const {addArchitecture}=await import('./architecture.js?v=27');
+  const {addClassroom}=await import('./classroom.js?v=27');
+  const school=addClassroom(gltf.scene);
   const halos=(await import('./lamplight.js?v=26')).lamps(scene);
   const lights=addArchitecture(gltf.scene,!entrance,facadeMaterials);
   const fittings=(await import('./patina.js?v=26')).fitWeather(gltf.scene);
@@ -277,6 +279,7 @@ async function detailed(scene,data,software,lightweight,onProgress){
     banks?.(sky);
     fittings(sky);
     lights(lamps);
+    school.update(hour,day,sky);
     halos(lamps,sky);
     entrance?.lighting(lamps,day,sky);
   }
@@ -297,7 +300,7 @@ async function detailed(scene,data,software,lightweight,onProgress){
   }
   onProgress(95);
   function animateGarden(...args){garden(...args);fadeGrass(...args)}
-  return {optics,water,model:gltf.scene,sky,garden:animateGarden,syncSun,entrance,facadeObstacle,floorHeight};
+  return {optics,water,model:gltf.scene,sky,garden:animateGarden,syncSun,entrance,facadeObstacle,school,floorHeight};
 }
 
 function paperSky(){
@@ -332,7 +335,7 @@ export async function makeWorld(canvas){
       const scene=new T.Scene(),simple=name==='simple';
       scene.fog=new T.FogExp2(0xc5d0da,.00205);
       const [emblem,exposure]=simple?await Promise.all([texture('./bo-emblem.webp').catch(()=>null),exposureMap()]):[];
-      const {optics,water,model,sky,garden,syncSun,entrance,facadeObstacle,floorHeight}=simple?{...miniature(data,lightweight,emblem,exposure),sky:paperSky()}:
+      const {optics,water,model,sky,garden,syncSun,entrance,facadeObstacle,school,floorHeight}=simple?{...miniature(data,lightweight,emblem,exposure),sky:paperSky()}:
         await detailed(scene,data,software,lightweight,onProgress);
       if(!simple)drawBody=(await import('./body.js?v=19')).firstPersonBody();
       addFacilities(model,simple);
@@ -344,9 +347,9 @@ export async function makeWorld(canvas){
         if(!wardrobe.has(uniform))wardrobe.set(uniform,students(shadowPass?.(),uniform));
         return wardrobe.get(uniform);
       }
-      const air=simple?null:(await import('./atmosphere.js?v=26')).atmosphere(scene);
+      const air=simple?null:(await import('./atmosphere.js?v=27')).atmosphere(scene);
       const compose=optics?.cameraPass(renderer,lightweight,water);
-      cache.set(name,{compose,scene,model,name,garden,resolution,dress,entrance,facadeObstacle,floorHeight,...daylight(scene,sky,renderer,lightweight,simple,syncSun,air)});
+      cache.set(name,{compose,scene,model,name,garden,resolution,dress,entrance,facadeObstacle,school,floorHeight,...daylight(scene,sky,renderer,lightweight,simple,syncSun,air)});
     }
     current=cache.get(name);
     renderer.shadowMap.type=name==='simple'&&lightweight?T.PCFShadowMap:T.PCFSoftShadowMap;
@@ -404,7 +407,7 @@ export async function makeWorld(canvas){
     }
     camera.fov=fov+(motion?.fov||0);camera.aspect=w/h;camera.near=Math.max(.16,Math.min(220,(y-34)*.42));camera.updateProjectionMatrix();
     const lean=motion?.lean||0;
-    const floor=current.floorHeight?.(x,z)??0;
+    const floor=current.school?.floor(x,z)??current.floorHeight?.(x,z)??0;
     camera.position.set(x+lean*Math.cos(yaw),floor+y+(motion?.up||0),z+lean*Math.sin(yaw));
     camera.rotation.set(pitch,-yaw,motion?.roll||0,'YXZ');
     const time=reduced.matches?0:performance.now()/1000;
@@ -422,6 +425,8 @@ export async function makeWorld(canvas){
     return y>40?100:lightweight?50:33;
   }
   function walkable(x,z){
+    const path=current?.school?.path(x,z);
+    if(path!==undefined)return path;
     if(current?.facadeObstacle?.(x,z))return false;
     return current?.entrance?.walkable(x,z)??free(x,z,current?.name!=='real');
   }
