@@ -1,5 +1,154 @@
 [
   {
+    "at": "2026-12-24 11:08",
+    "kind": "环境",
+    "title": "实景里的日照、窗光和雨雪",
+    "detail": "细化砖墙、玻璃、石板和沥青，补上树梢、草叶和秋日落叶。灯光会照亮路面，积水会随视角映出眼前的建筑和树木。提供八组同机位对比。",
+    "lighting": {
+      "title": "校园的光与四季",
+      "views": [
+        {
+          "name": "雨夜",
+          "place": "teaching",
+          "image": "light-dusk",
+          "text": "博学楼前，夏夜 20:14。看台阶下的积水，亮窗、灯柱和门厅都映在里面。",
+          "camera": [
+            -0.015,
+            0.114,
+            64,
+            -13.15,
+            1.65,
+            103
+          ],
+          "season": "summer",
+          "hour": 20.233333,
+          "weather": "rain"
+        },
+        {
+          "name": "馆前",
+          "place": "library",
+          "image": "light-library",
+          "text": "图书馆前，夏日 10:30。留意弧窗后方的层次、砖墙深浅和石阶接缝，再看看树梢的轮廓。",
+          "camera": [
+            -1.27,
+            0.199,
+            48,
+            -93.29,
+            1.65,
+            124.2
+          ],
+          "season": "summer",
+          "hour": 10.5,
+          "weather": "clear"
+        },
+        {
+          "name": "秋色",
+          "place": "canteen",
+          "image": "light-grate",
+          "text": "西侧校道，秋日 15:36。树梢透过阳光，路缘积着落叶。近处能看到沥青颗粒和井盖。",
+          "camera": [
+            0,
+            -0.088,
+            61,
+            -93,
+            1.65,
+            74
+          ],
+          "season": "autumn",
+          "hour": 15.6,
+          "weather": "clear"
+        },
+        {
+          "name": "夕照",
+          "place": "track",
+          "image": "light-glint",
+          "text": "田径场，秋日 16:53。朝看台望去，楼顶和树梢遮住低处的阳光，长影投到草坪上。",
+          "camera": [
+            -1.98,
+            0.11,
+            58,
+            120,
+            1.65,
+            -79
+          ],
+          "season": "autumn",
+          "hour": 16.883333,
+          "weather": "clear"
+        },
+        {
+          "name": "南门",
+          "place": "gate",
+          "image": "light-gate",
+          "text": "向阳街南门，冬日 11:30。看门前石板的颗粒和接缝，也可以透过钢架看天空的层次。",
+          "camera": [
+            0,
+            0.103,
+            56,
+            -16,
+            1.65,
+            164.5
+          ],
+          "season": "winter",
+          "hour": 11.5,
+          "weather": "clear"
+        },
+        {
+          "name": "暮灯",
+          "place": "canteen",
+          "image": "light-blue",
+          "text": "西侧校道，冬日 17:18。日落后，成对的路灯沿校道亮起，暖光落在树下的路面上。",
+          "camera": [
+            0,
+            0.05,
+            62,
+            -93,
+            1.65,
+            50
+          ],
+          "season": "winter",
+          "hour": 17.3,
+          "weather": "clear"
+        },
+        {
+          "name": "新雪",
+          "place": "canteen",
+          "image": "light-snow",
+          "text": "西侧校道，冬日 14:18，模拟雪停后 1 小时。路面有浅浅的压痕，枝头和窗沿还留着雪。",
+          "camera": [
+            0,
+            0.04,
+            62,
+            -93,
+            1.65,
+            74
+          ],
+          "season": "winter",
+          "hour": 14.3,
+          "weather": "clear",
+          "snowHour": 1
+        },
+        {
+          "name": "融雪",
+          "place": "canteen",
+          "image": "light-melt",
+          "text": "同一机位和日照，模拟雪停后 9 小时。路面先化开，低处的水映出树枝和天空，草坪还有积雪。",
+          "camera": [
+            0,
+            0.04,
+            62,
+            -93,
+            1.65,
+            74
+          ],
+          "season": "winter",
+          "hour": 14.3,
+          "weather": "clear",
+          "snowHour": 9
+        }
+      ]
+    }
+  },
+  {
     "at": "2026-12-23 19:23",
     "kind": "建模",
     "title": "重建图书馆外阶和博士楼门厅",
@@ -78,7 +227,8 @@
           ]
         }
       ]
-    }
+    },
+    "commit": "a5c099d94b59c737272a32bd7bebbd5b72455020"
   },
   {
     "at": "2026-12-23 18:13",

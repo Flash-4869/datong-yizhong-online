@@ -20,11 +20,12 @@ export function groupUpdates(entries,filter='',day=''){
   return groups;
 }
 
+const hasComparison=row=>row.community||row.fieldwork||row.lighting;
 function item(row){
   const kind=Object.keys(categories).find(k=>categories[k]===row.kind);
   const link=row.commit?'<a class="log-code" href="'+source+'/commit/'+row.commit+'" target="_blank" rel="noopener noreferrer" aria-label="查看'+safe(row.title)+'的代码改动" title="在 GitHub 查看改动">'+external+'</a>':'';
   const demo=row.demo==='studio'?' <a class="log-demo" href="./studio.html">查看试修对比 '+external+'</a>':
-    row.community||row.fieldwork?' <button class="log-demo" data-story="'+row.at+'">对比模型 '+icon('M4 12h16m-6-6 6 6-6 6')+'</button>':'';
+    hasComparison(row)?' <button class="log-demo" data-story="'+row.at+'">对比模型 '+icon('M4 12h16m-6-6 6 6-6 6')+'</button>':'';
   return '<li><time datetime="'+row.at.replace(' ','T')+'+08:00">'+row.at.slice(11)+'</time>'+
     '<div><h3><span class="log-kind '+kind+'">'+row.kind+'</span>'+safe(row.title)+link+'</h3>'+
     '<p>'+safe(row.detail)+demo+'</p></div></li>';
@@ -35,13 +36,24 @@ function timeline([date,rows]){
     '<ol>'+rows.map(item).join('')+'</ol></section>';
 }
 
+// Keep the campus clock live on normal visits. Only a replay link includes
+// the fixed light, location and snow state used for the pair.
+export function replay(view){
+  const {place,camera,season,hour,weather,snowHour}=view;
+  const base='?mode=real&start='+place+'&v='+camera.join(',');
+  if(!season)return base;
+  const sky=new URLSearchParams({season,hour,weather});
+  if(snowHour!==undefined)sky.set('snowHour',snowHour);
+  return base+'&'+sky;
+}
+
 // Only pairs of model renders from the same viewpoint are packaged here.
-function comparison({community,fieldwork,at}){
-  const {title,views}=fieldwork??community;
+function comparison({community,fieldwork,lighting,at}){
+  const {title,views}=lighting??fieldwork??community;
   const feature=document.createElement('article');
-  feature.className=fieldwork?'log-story log-fieldwork':'log-story';
-  const credit=fieldwork?'公开影像考证':'照片共建成果';
-  const notes=fieldwork?'<a href="'+source+'/blob/main/docs/fieldwork.md" target="_blank" rel="noopener noreferrer">调研出处 '+external+'</a>':'';
+  feature.className=lighting?'log-story log-fieldwork log-light':fieldwork?'log-story log-fieldwork':'log-story';
+  const credit=lighting?'实景模式 · 同机位对比':fieldwork?'公开影像考证':'照片共建成果';
+  const notes=lighting?'<button class="log-zoom" aria-haspopup="dialog">'+icon('M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5')+'放大对比</button>':fieldwork?'<a href="'+source+'/blob/main/docs/fieldwork.md" target="_blank" rel="noopener noreferrer">调研出处 '+external+'</a>':'';
   feature.innerHTML='<figure><div class="log-split">'+
     '<img class="log-after" alt=""><img class="log-before" alt="">'+
     '<span class="log-old">更新前</span><span class="log-new">更新后</span>'+
@@ -64,9 +76,8 @@ function comparison({community,fieldwork,at}){
   }
   function choose(index){
     const view=views[index];
-    feature.querySelector('p').textContent=fieldwork?view.text:community.text;
-    feature.querySelector('.log-start').href=fieldwork?
-      '?mode=real&start='+view.place+'&v='+view.camera.join(','):'?mode=real&start='+community.place;
+    feature.querySelector('p').textContent=community?community.text:view.text;
+    feature.querySelector('.log-start').href=community?'?mode=real&start='+community.place:replay(view);
     tabs.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
     for(const version of ['before','after']){
       const image=split.querySelector('img.log-'+version);
@@ -76,9 +87,33 @@ function comparison({community,fieldwork,at}){
     range.value=50;
     balance();
   }
-  tabs.forEach((b,i)=>b.onclick=()=>choose(i));
+  if(lighting){
+    const figure=feature.querySelector('figure');
+    const dialog=document.createElement('dialog');
+    dialog.className='log-loupe';
+    dialog.setAttribute('aria-label','放大查看同机位对比');
+    dialog.innerHTML='<button aria-label="关闭放大对比">'+icon('M6 6l12 12M6 18 18 6')+'</button>';
+    feature.append(dialog);
+    feature.querySelector('.log-zoom').onclick=()=>{
+      dialog.prepend(figure);
+      dialog.showModal();
+      range.focus({preventScroll:true});
+    };
+    dialog.querySelector('button').onclick=()=>dialog.close();
+    dialog.onclose=()=>feature.prepend(figure);
+    dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
+  }
+  tabs.forEach((b,i)=>b.onclick=()=>{
+    choose(i);
+    if(lighting){
+      const url=new URL(location.href);
+      url.searchParams.set('view',views[i].image);
+      history.replaceState(history.state,'',url);
+    }
+  });
   range.oninput=balance;
-  choose(0);
+  const preset=new URLSearchParams(location.search).get('view');
+  choose(lighting?Math.max(0,views.findIndex(v=>v.image===preset)):0);
   return feature;
 }
 
@@ -104,7 +139,7 @@ export function showUpdates(content,entries){
     book.querySelector('.log-count').textContent='共 '+rows.length+' 条';
     buttons.forEach(b=>b.setAttribute('aria-pressed',String(filter===b.dataset.kind)));
     list.innerHTML=[...grouped].map(timeline).join('');
-    const stories=rows.filter(row=>row.community||row.fieldwork);
+    const stories=rows.filter(hasComparison);
     if(stories.length){
       list.prepend(comparison(stories[0]));
       list.querySelectorAll('[data-story]').forEach((button,i)=>{
