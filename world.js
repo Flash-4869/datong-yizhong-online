@@ -267,7 +267,7 @@ async function detailed(scene,data,software,lightweight,onProgress){
   const water=optics.mirrorState();
   const finish=bake&&finishCampus(gltf.scene,bake,water);
   const {addArchitecture}=await import('./architecture.js?v=27');
-  const {addClassroom}=await import('./classroom.js?v=27');
+  const {addClassroom}=await import('./classroom.js?v=28');
   const school=addClassroom(gltf.scene);
   const halos=(await import('./lamplight.js?v=26')).lamps(scene);
   const lights=addArchitecture(gltf.scene,!entrance,facadeMaterials);
@@ -347,7 +347,7 @@ export async function makeWorld(canvas){
         if(!wardrobe.has(uniform))wardrobe.set(uniform,students(shadowPass?.(),uniform));
         return wardrobe.get(uniform);
       }
-      const air=simple?null:(await import('./atmosphere.js?v=27')).atmosphere(scene);
+      const air=simple?null:(await import('./atmosphere.js?v=28')).atmosphere(scene);
       const compose=optics?.cameraPass(renderer,lightweight,water);
       cache.set(name,{compose,scene,model,name,garden,resolution,dress,entrance,facadeObstacle,school,floorHeight,...daylight(scene,sky,renderer,lightweight,simple,syncSun,air)});
     }
@@ -392,7 +392,7 @@ export async function makeWorld(canvas){
       visible:bounds.width>0&&Math.abs(ndc.z)<=1&&Math.abs(ndc.x)<=1&&Math.abs(ndc.y)<=1
     };
   }
-  function draw({x,y,z,yaw,pitch},fov,active,motion){
+  function draw({x,y,z,yaw,pitch,level=2},fov,active,motion){
     const w=canvas.clientWidth,h=canvas.clientHeight;
     if(!w||!h)return;
     const rect=canvas.getBoundingClientRect();
@@ -407,7 +407,8 @@ export async function makeWorld(canvas){
     }
     camera.fov=fov+(motion?.fov||0);camera.aspect=w/h;camera.near=Math.max(.16,Math.min(220,(y-34)*.42));camera.updateProjectionMatrix();
     const lean=motion?.lean||0;
-    const floor=current.school?.floor(x,z)??current.floorHeight?.(x,z)??0;
+    if(current.school?.focus(x,z,level))renderer.shadowMap.needsUpdate=true;
+    const floor=current.school?.floor(x,z,level)??current.floorHeight?.(x,z)??0;
     camera.position.set(x+lean*Math.cos(yaw),floor+y+(motion?.up||0),z+lean*Math.sin(yaw));
     camera.rotation.set(pitch,-yaw,motion?.roll||0,'YXZ');
     const time=reduced.matches?0:performance.now()/1000;
@@ -424,11 +425,19 @@ export async function makeWorld(canvas){
     if(software)return current.name==='real'?650:135;
     return y>40?100:lightweight?50:33;
   }
-  function walkable(x,z){
-    const path=current?.school?.path(x,z);
+  function walkable(x,z,level=2){
+    const path=current?.school?.path(x,z,level);
     if(path!==undefined)return path;
     if(current?.facadeObstacle?.(x,z))return false;
     return current?.entrance?.walkable(x,z)??free(x,z,current?.name!=='real');
   }
-  return {draw,free:walkable,setClimate,hit,project,select,animationDelay};
+  function advance(pose,x,z){
+    if(!current?.school)return walkable(x,z);
+    const level=current.school.nextLevel(pose,x,z);
+    if(!walkable(x,z,level))return false;
+    if(level!==2)pose.level=level;
+    else if(pose.level)delete pose.level;
+    return true;
+  }
+  return {draw,free:walkable,advance,setClimate,hit,project,select,animationDelay};
 }

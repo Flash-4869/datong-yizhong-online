@@ -1,5 +1,5 @@
-import {surface,randomStream} from './classroom-kit.js?v=27';
-import {desks} from './classroom-layout.js?v=27';
+import {surface,randomStream} from './classroom-kit.js?v=28';
+import {desks} from './classroom-layout.js?v=28';
 
 function text(c,str,x,y,size,color,align='left',face='"Noto Serif CJK SC", "Songti SC", serif'){
   c.font='600 '+size+'px '+face;c.fillStyle=color;
@@ -21,7 +21,7 @@ export function sign(title,bg='#164942',ink='#fff7da'){
   });
 }
 
-export function chalkboard(right){
+export function chalkboard(right,lesson=0){
   return surface(1024,640,(c,w,h)=>{
     const next=randomStream(right?455:314);
     const cream='#f9f7df',yellow='#ffdd82',blue='#a1e3ea';
@@ -35,7 +35,29 @@ export function chalkboard(right){
       text(c,v,0,0,size,ink,'left','"Kaiti SC", KaiTi, "Noto Serif CJK SC", serif');
       c.restore();
     };
-    if(!right){
+    if(lesson===1){
+      if(!right){
+        chalk('物理    /    匀变速直线运动',59,83,52);
+        path(c,yellow,4,[[57,132],[735,129]]);
+        chalk('加速度不变，速度随时间均匀变化。',65,217);
+        chalk('速度关系      v = v₀ + at',67,314,46,blue);
+        chalk('位移关系      x = v₀t + at²/2',69,408,46,blue);
+        chalk('思考    图线的斜率表示什么？',68,526,42,yellow);
+      }else{
+        chalk('速度与时间的关系',68,86,51);
+        path(c,cream,4,[[178,154],[178,505],[849,505]]);
+        path(c,yellow,6,[[178,413],[759,174]]);
+        path(c,blue,3,[[178,413],[759,413],[759,174]]);
+        chalk('v',134,150);chalk('t',867,505);chalk('v₀',119,411);chalk('O',130,525);
+        chalk('Δv',782,282,42,blue);chalk('Δt',420,454,41,blue);
+        chalk('a = Δv / Δt',432,565,44,yellow);
+      }
+    }else if(lesson===2){
+      const lines=right?['从诗句看边塞的空间','近处   /   孤烟与落日','远处   /   大漠与长河','直    烟柱的纵向线条','圆    暮色中的太阳轮廓','试着用几笔画出这幅图景。']:
+        ['古诗研读    /    使至塞上','王维    唐','单车欲问边，属国过居延。','征蓬出汉塞，归雁入胡天。','大漠孤烟直，长河落日圆。','萧关逢候骑，都护在燕然。'];
+      lines.forEach((v,i)=>chalk(v,77,76+i*91,i?45:53,i===4?yellow:i===1?blue:cream));
+      path(c,yellow,3,[[76,122],[705,120]]);
+    }else if(!right){
       chalk('§ 2.3    抛物线的标准方程',56,80,53);
       path(c,yellow,4,[[52,129],[333,125],[688,130]]);
       chalk('平面内到定点 F 与定直线 l 距离相等的点',61,192,39);
@@ -66,18 +88,37 @@ export function chalkboard(right){
   });
 }
 
-export function exercise(){
+export const subjects=['数 学','物 理','语 文'];
+export function exercise(lesson=0){
   return surface(512,640,(c,w,h)=>{
     rect(c,'#fffbee',0,0,w,h);
-    text(c,'数 学  /  课堂练习',36,53,22,'#355775');
+    text(c,subjects[lesson]+'  /  课堂练习',36,53,22,'#355775');
     for(let i=0;i<17;i++)rect(c,'#98b5c6',35,87+30*i,442,1);
-    for(const [i,v] of ['一、曲线与方程','P (x, y)     F (1, 0)','| PF |  =  x + 1','(x − 1)² + y²  =  (x + 1)²','∴  y²  =  4x'].entries()){
+    const notes=[
+      ['一、曲线与方程','P (x, y)     F (1, 0)','| PF |  =  x + 1','(x − 1)² + y²  =  (x + 1)²','∴  y²  =  4x'],
+      ['一、匀加速直线运动','v₀ = 2 m/s     a = 3 m/s²','t = 4 s','v = v₀ + at = 14 m/s','x = v₀t + at²/2 = 32 m'],
+      ['《使至塞上》    王维','大漠孤烟直，长河落日圆。','近景    孤烟落日','远景    大漠长河','直与圆    线条和形状']
+    ];
+    for(const [i,v] of notes[lesson].entries()){
       text(c,v,54,132+i*60,23,'#374462');
+    }
+    rect(c,'#c7baa4',0,0,5,h);
+    if(lesson===2){
+      path(c,'#b46746',3,[[55,203],[240,203]]);
+      path(c,'#34477a',2,[[67,485],[178,462],[328,483],[439,478]]);
+      path(c,'#34477a',2,[[158,466],[158,399]]);
+      c.beginPath();c.arc(348,446,34,0,Math.PI*2);c.stroke();
+      return;
+    }
+    if(lesson===1){
+      path(c,'#34477a',2,[[158,392],[158,532],[382,532]]);
+      path(c,'#34477a',3,[[158,513],[366,398]]);
+      text(c,'v',135,403,20,'#374462');text(c,'t',396,531,20,'#374462');
+      return;
     }
     path(c,'#34477a',2,[[239,518],[239,392],[232,400]]);
     path(c,'#34477a',2,[[152,454],[382,454],[372,448]]);
     path(c,'#34477a',3,Array.from({length:60},(_,i)=>[239+(i-30)**2/11,394+i*2]));
-    rect(c,'#c7baa4',0,0,5,h);
   });
 }
 

@@ -1,0 +1,235 @@
+import * as T from './three.js';
+import {roomKit,surface} from './classroom-kit.js?v=28';
+import {tiles} from './classroom-art.js?v=28';
+import {wings,levels,stairs,steps,run,turn,halfWidth,rise,elevation,axis,colors,
+  frontDoor,classDoors} from './classroom-layout.js?v=28';
+
+const ivory=0xf1ede1,cream=0xede8db,base=0x514f48,steel=0x9aa6a7,walnut=0x73462d;
+const half=Math.PI/2;
+
+// Each landing is part of the corridor floor. The two runs are separated
+// by a handrail and meet at the far edge on a shared half landing.
+function flight(kit,s,n,plaque){
+  const {box,rod,light,panel}=kit;
+  const {x,z}=s,y=elevation(n),h=rise/2,w=halfWidth,dy=h/steps,dz=run/steps;
+  const edge=z-run;
+  box(0xd4ccba,x,y+h-.102,edge-turn/2,w*2,.204,turn);
+  box(0x908571,x,y+h-.011,edge-.052,w*2,.021,.078);
+  box(0xc4ccc7,x,y+h+2.96,edge-.58,1.474,.076,.217);
+  light(x,y+h+2.91,edge-.58,1.356,.03,.134);
+  panel(plaque,x,y+h+1.58,edge-turn+.103,1.88,.551);
+  for(const dir of [-1,1]){
+    const mid=x+dir*w/2;
+    const foot=dir>0?y:y+rise;
+    const at=t=>foot+dir*t*h;
+    for(let i=0;i<steps;i++){
+      const cy=at((i+(dir>0?1:0))/steps),cz=z-(i+.5)*dz;
+      box(i%2?0xded8cc:0xd6d0c4,mid,cy-dy*.755,cz,w-.011,dy*1.51,dz+.003);
+      const nose=cz+dir*(dz/2-.027);
+      box(0x685f53,mid,cy+.001,nose,w-.053,.005,.034);
+      box(0xd9a660,mid,cy+.002,nose-dir*.039,w-.071,.006,.017);
+    }
+    box(0xc8c8be,mid,at(.5)-.214,z-run/2,w-.014,.141,Math.hypot(h,run),
+      Math.atan2(dir*h,run));
+    for(const off of [.106,w-.122]){
+      const u=x+dir*off;
+      const point=(t,l)=>[u,at(t)+l,z-run*t];
+      for(let j=0;j<=12;j++){
+        const t=j/12;
+        rod(steel,j%3?.012:.022,point(t,-.071),point(t,.961));
+      }
+      rod(walnut,.041,point(0,.964),point(1,.964));
+      rod(steel,.016,point(0,.277),point(1,.277));
+      if(off>.5)rod(walnut,.04,point(1,.964),[u,y+h+.964,edge-turn+.1]);
+    }
+  }
+  rod(walnut,.04,[x-w+.12,y+h+.964,edge-turn+.13],[x+w-.12,y+h+.964,edge-turn+.13]);
+  rod(walnut,.042,[x-.106,y+h+.964,edge],[x+.106,y+h+.964,edge]);
+}
+
+function stairTower(kit,s,sign){
+  const {box,panel,light}=kit;
+  const {x,z}=s,w=halfWidth,back=z-run-turn,top=elevation(5)+3.04,low=elevation(1);
+  const h=top-low;
+  for(const dir of [-1,1])box(ivory,x+dir*w,low+h/2,(z+back)/2,.139,h,z-back+.17);
+  box(ivory,x,low+h/2,back,w*2,h,.154);
+  box(cream,x,top,back+(z-back)/2,w*2,.138,z-back);
+  for(const n of levels){
+    const y=elevation(n),color=colors[n-1];
+    if(n<5)flight(kit,s,n,sign(n+' F    ↗    '+(n+1)+' F',color));
+    for(const dir of [-1,1]){
+      const stopped=dir===1?n===5:n===1;
+      const u=x+dir*w*.5;
+      box(cream,u,y+3.491,z,w,.965,.21);
+      box(color,u,y+2.806,z,w,.426,.17);
+      const mark=stopped?(dir===1?'顶层':'首层'):(dir===1?'↑ 上楼  '+(n+1)+'F':'↓ 下楼  '+(n-1)+'F');
+      panel(sign(mark,color),u,y+2.808,z+.091,1.362,.367);
+      if(stopped){
+        box(0xd0d8cf,u,y+1.315,z-.013,w,2.63,.158);
+        box(base,u,y+.078,z+.07,w,.15,.03);
+        panel(sign(s.name+'  ·  '+n+'F',color),u,y+1.575,z+.103,1.51,.438);
+      }
+      box(color,x+dir*(w-.086),y+1.62,z-.713,.038,.786,1.121);
+      panel(sign(n+' F',color),x+dir*(w-.112),y+1.603,z-.713,1.11,.391,-dir*half);
+    }
+    if(n===5)light(x-w*.5,y+2.92,z-1.38,.21,.035,1.13);
+  }
+}
+
+function entry(kit,sign){
+  const {box,glass,rod,panel}=kit;
+  const y=elevation(2);
+  box(cream,frontDoor,y+3.032,57.379,1.485,.652,.388);
+  for(const s of [-1,1]){
+    const x=frontDoor+s*.706;
+    box(steel,x,y+1.345,57.724,.071,2.691,.779);
+    for(const z of [57.856,58.518])box(steel,x,y+1.338,z,.046,2.671,.058);
+    for(const dy of [.11,2.578])box(steel,x,y+dy,58.191,.044,.206,.695);
+    glass(x,y+1.348,58.191,.012,2.363,.619);
+    rod(steel,.026,[x-s*.112,y+.771,58.431],[x-s*.112,y+1.621,58.431]);
+    for(const dy of [.846,1.556])rod(steel,.019,[x-s*.112,y+dy,58.431],[x,y+dy,58.431]);
+  }
+  panel(sign('博学楼  ·  入口'),frontDoor,y+2.735,57.982,1.394,.197);
+  panel(sign('广场出口'),frontDoor,y+2.799,57.147,1.363,.338,Math.PI);
+}
+
+function endLobby(kit,s,n,wall,deck,fixture,sign,art){
+  const y=elevation(n),dir=Math.sign(s.x-axis),x=s.x,color=colors[n-1];
+  const {box,rod,glass,panel}=kit;
+  deck(x,69.25,10.974,11.4);
+  for(const a of [-1,1]){
+    const u=x+a*3.864;
+    wall(u,s.z,3.24);
+    const width=a===dir?11.4:8.752;
+    wall(x+a*5.35,74.95-width/2,width,false);
+  }
+  for(const u of [x-2.56,x,x+2.56])for(const v of [65.19,68.53,72.22])fixture(u,v);
+  // Reveal the existing south-facing pair of lights instead of adding an
+  // invented door to the exterior of the stair tower.
+  const windowX=x+dir*2.46;
+  wall(x-dir*2.052,74.953,6.908);
+  wall(x+dir*4.506,74.953,1.955);
+  box(0xc3d0c2,windowX,y+.304,75.096,2.231,.608,.365);
+  box(ivory,windowX,y+2.898,75.096,2.231,.787,.365);
+  box(cream,windowX,y+.595,75.094,2.281,.062,.524);
+  for(const a of [-1,1])box(cream,windowX+a*1.07,y+1.555,75.173,.081,1.971,.57);
+  glass(windowX,y+1.544,75.411,2.13,1.902,.009);
+  const c=x-dir*1.94;
+  box(color,c,y+1.784,74.841,4.873,1.704,.104);
+  panel(sign(s.name+'   /   '+n+' F',color),c,y+1.999,74.779,3.362,.817,Math.PI);
+  panel(sign((dir===1?'东翼':'西翼')+'   4   ·   3   ·   2   ·   1',color),c,y+1.352,74.779,2.418,.429,Math.PI);
+  // Framed student work opposite the bench.
+  const display=x-dir*5.239;
+  box(walnut,display,y+1.698,70.212,.072,1.512,5.202);
+  box(0xfff4d8,display+dir*.041,y+1.698,70.212,.018,1.411,5.098);
+  for(let i=0;i<3;i++)panel(art[(n+i)%3],display+dir*.054,y+1.698,68.568+i*1.644,1.52,1.11,dir*half);
+  // Timber benches and a recessed fire equipment cabinet clear the path.
+  for(const z of [68.41,71.016]){
+    for(let j=0;j<5;j++)box(j%2?0xb17b52:0x996141,x+dir*(4.614+.123*j),y+.468,z,.113,.059,2.38);
+    for(const dz of [-.95,.95]){
+      box(steel,x+dir*4.862,y+.231,z+dz,.515,.464,.065);
+      rod(steel,.026,[x+dir*5.133,y+.411,z+dz],[x+dir*5.139,y+1.064,z+dz]);
+    }
+    for(let j=0;j<3;j++)box(0xa67955,x+dir*5.097,y+.719+.121*j,z,.056,.107,2.36);
+  }
+  box(0x9c3426,x+dir*5.182,y+1.279,65.531,.173,1.345,.923);
+  panel(sign('消 火 栓',0x9c3426),x+dir*5.086,y+1.285,65.531,.757,.234,-dir*half);
+}
+
+export function buildHalls(root,art){
+  const group=new T.Group(),cache=new Map();
+  group.name='三座楼梯 · 东西走廊和门厅';
+  root.add(group);
+  const kit=roomKit(group,false);
+  const {box,light,panel}=kit;
+  function sign(label,bg=0x18514c){
+    const key=label+bg;
+    if(!cache.has(key))cache.set(key,surface(416,112,c=>{
+      c.fillStyle='#'+bg.toString(16).padStart(6,'0');c.fillRect(0,0,416,112);
+      c.fillStyle='#fffbed';c.textBaseline='middle';c.textAlign='center';
+      c.font='bold 62px "Noto Sans CJK SC", sans-serif';c.fillText(label,208,54,385);
+    }));
+    return cache.get(key);
+  }
+  entry(kit,sign);
+  for(const s of stairs)stairTower(kit,s,sign);
+  for(const n of levels){
+    const y=elevation(n),color=colors[n-1];
+    function deck(x,z,w,d){
+      const name=w+'x'+d;
+      if(!cache.has(name))cache.set(name,tiles(w,d));
+      box(0xaca798,x,y-.106,z,w,.206,d);
+      panel(cache.get(name),x,y,z,w,d,0,-half);
+      box(cream,x,y+3.182,z,w,.232,d);
+    }
+    function wall(x,z,l,alongX=true){
+      const piece=(c,dy,h,dep)=>box(c,x,y+dy,z,alongX?l:dep,h,alongX?dep:l);
+      piece(ivory,2.182,2.26,.146);
+      piece(0xc3d2c8,.538,1.082,.151);
+      piece(color,1.079,.045,.169);
+      piece(base,.056,.112,.174);
+      piece(cream,3.065,.27,.221);
+    }
+    function fixture(x,z){
+      box(0xc9c9c1,x,y+3.038,z,1.423,.074,.296);
+      light(x,y+2.993,z,1.315,.024,.187);
+    }
+    // Corridor widens into a stair lobby at each end. The central stair
+    // projects slightly south, leaving the door to the plaza on its east.
+    deck(axis,56.14,28.3,2.32);
+    for(const direction of [-1,1]){
+      const mid=axis+direction*8.2;
+      deck(mid,54.61,11.9,.74);
+      wall(mid,54.24,11.9);
+    }
+    if(n===2){
+      wall((-27.3+frontDoor-.74)/2,57.277,frontDoor-.74+27.3);
+      wall((1+frontDoor+.74)/2,57.277,1-frontDoor-.74);
+    }else wall(axis,57.277,28.3);
+    for(let i=-4;i<=4;i++)fixture(axis+3.123*i,56.13);
+    for(const dir of [-1,1]){
+      const x=axis+dir*4.514;
+      const arrow=dir===1?'东翼  1 – 4   →':'←   西翼  4 – 1';
+      panel(sign(arrow,color),x,y+1.775,54.333,2.868,.697);
+      panel(sign(n===2?(dir===1?'←    广场出口':'广场出口    →'):'中央楼梯',color),axis-8*dir,y+1.763,57.189,2.613,.622,Math.PI);
+      for(let j=0;j<3;j++){
+        const u=axis+dir*(7.506+j*2.509);
+        box(walnut,u,y+1.832,54.336,1.54,1.1,.058);
+        panel(art[(j+n)%3],u,y+1.832,54.369,1.47,1.044);
+      }
+    }
+    box(color,axis,y+1.711,57.171,3.871,1.21,.095);
+    panel(sign('博 学 楼   /   '+n+' F',color),axis,y+1.703,57.113,3.423,.914,Math.PI);
+    for(const bay of wings){
+      const {x,dz,east,number}=bay,dir=east?1:-1;
+      deck(x,57.37+dz,9.41,6.26);
+      wall(x,54.24+dz,9.41);
+      const edge=x+dir*4.705;
+      if(number<4){
+        wall(edge,55.195+dz,1.91,false);
+        wall(edge,61.455+dz,1.91,false);
+      }else wall(edge,61.76,3.614,false);
+      if(number===1)wall(x-dir*4.705,58.9,3.22,false);
+      for(const pos of [-2.726,0,2.726]){
+        for(const offset of [55.891,58.981])fixture(x+pos,offset+dz);
+      }
+      // Continuous floor stripe and a legible floor/wing code over both doors.
+      box(color,x,y+.0025,54.65+dz,9.41,.005,.058);
+      box(color,x,y+.0025,60.04+dz,9.41,.005,.058);
+      const label=sign(n+' F   ·   '+(east?'东':'西')+' '+number,color);
+      for(const door of classDoors){
+        const u=door+bay.dx;
+        box(color,u,y+2.891,60.431+dz,1.394,.305,.057);
+        panel(label,u,y+2.891,60.394+dz,1.364,.302,Math.PI);
+      }
+      const legend=sign((east?'东':'西')+'翼   /   '+n+' F',color);
+      panel(legend,x,y+1.763,54.346+dz,2.603,.706);
+      box(walnut,x,y+1.738,60.435+dz,3.45,1.112,.061);
+      for(let i=0;i<3;i++)panel(art[(number+i+n)%3],x+(1-i)*1.091,y+1.736,60.397+dz,1.044,.804,Math.PI);
+      const direction=east?'← 中央楼梯     东楼梯 →':'← 西楼梯     中央楼梯 →';
+      panel(sign(direction,color),x,y+2.542,54.357+dz,3.073,.473);
+    }
+    for(const s of stairs)if(s.id!=='center')endLobby(kit,s,n,wall,deck,fixture,sign,art);
+  }
+  return kit.build();
+}

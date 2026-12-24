@@ -4,7 +4,8 @@ import {glyph} from './icons.js';
 import {loadPanorama} from './panorama.js';
 import {phone,setupPhone,setExpanded,showSummary} from './phone.js?v=17';
 import {aerialStop,streetStop,firstPersonPose} from './ground.js?v=13';
-import {roomStart,inRoom,inHall,nearbySeat,seatedAt,savedSeat} from './classroom-layout.js?v=27';
+import {levels,colors,wings,stairs,frontDoor,roomView,stairView,currentRoom,staircase,
+  inRoom,inHall,nearbySeat,seatedAt,savedSeat} from './classroom-layout.js?v=28';
 import {Walker,eyeHeight} from './walk.js?v=9';
 
 const $=id=>document.getElementById(id);
@@ -62,6 +63,7 @@ const matches=(site,group=zone)=>group==='总览'||site.zone===group||group==='�
 const coarse=matchMedia('(pointer:coarse)').matches,small=()=>innerWidth<985||innerHeight<610;
 const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const scene=$('scene'),canvas=$('world'),pc=$('panorama'),poster=$('poster'),ambience=$('ambience');
+const linkedLevel=levels.includes(+args.get('floor'))?+args.get('floor'):2;
 const classroomLink=args.get('start')==='classroom'&&args.get('mode')==='real';
 let world,pano,tour,engine='loading',index=stages.indexOf(classroomLink?'teaching':canonicalPlace(args.get('start')));
 let standAt;
@@ -104,7 +106,7 @@ showMap(false);
 let filter;
 function filterCards(group){
   filter=group;
-  const room=$('roomCard'),inside=!!(inPerson()&&pose&&inRoom(pose.x,pose.z));
+  const room=$('roomCard'),inside=insideSchool();
   room.hidden=!realWorld()||!['总览','教学'].includes(group);
   if(!room.hidden&&!room.firstChild.src)room.firstChild.src='./thumb/classroom.jpg?v=27';
   room.setAttribute('aria-current',String(inside));
@@ -204,7 +206,8 @@ sites.forEach((s,i)=>{
 const teaching=stages.indexOf('teaching');
 cards[teaching].after($('roomCard'));
 $('roomCard').insertAdjacentHTML('beforeend',svg('next'));
-act('roomCard',()=>visit(teaching,roomStart));
+act('roomCard',openFloors);
+act('floorButton',openFloors);
 setLook();
 for(const name of ['总览','教学','运动','设施','风物']){
   const b=document.createElement('button');b.textContent=name;
@@ -270,7 +273,7 @@ function display(){
   document.body.classList.toggle('tour',touring);
   document.body.classList.toggle('walking',walking());
   document.body.classList.toggle('first-person',inPerson());
-  if(!inPerson())$('roomAction').hidden=true;
+  if(!inPerson())$('interiorTools').hidden=true;
   $('moveControls').hidden=!walking();
   $('mouseLook').hidden=!canLock;
   document.body.classList.toggle('selected',infoOpen&&!touring);
@@ -460,11 +463,15 @@ function visit(i,view=null,walk=false,keepZone=false){
   if(walk||small()&&!keepZone)directory(false);
   if(realWorld()){
     const aisle=i===teaching&&savedSeat(view);
-    const start=firstPersonPose(ground(i),aisle?{...view,...aisle}:view,world.free);
+    const interior=view&&i===teaching&&(inRoom(view.x,view.z)||inHall(view.x,view.z));
+    const level=interior&&levels.includes(view.level)?view.level:2;
+    const start=firstPersonPose(ground(i),aisle?{...view,...aisle}:view,(x,z)=>world.free(x,z,level));
     if(aisle&&start.x===aisle.x&&start.z===aisle.z){
       standAt=aisle;
       Object.assign(start,{x:view.x,y:view.y,z:view.z});
     }
+    // The collision check uses the aisle. Restore the seat before comparing positions.
+    if(level!==2&&start.x===view.x&&start.z===view.z)start.level=level;
     transition(start,0);
   }else if(engine==='pano'){
     mode='pano';pose=initial(i);fetchPano(i);
@@ -507,11 +514,54 @@ act('enter',e=>{
   enterGround();
   if(inPerson())requestLook(e);
 });
+function insideSchool(){
+  return !!(inPerson()&&pose&&(inRoom(pose.x,pose.z)||inHall(pose.x,pose.z)));
+}
+function openFloors(){
+  if(!inPerson())return;
+  resetInput();directory(false);$('times').hidden=true;
+  const dialog=$('floorGuide'),here=insideSchool()?pose.level??2:null;
+  const room=here&&currentRoom(pose.x,pose.z);
+  let selected=here??2;
+  function option(parent,text,choose){
+    const b=document.createElement('button');
+    b.textContent=text;b.onclick=choose;
+    $(parent).append(b);
+    return b;
+  }
+  function select(n){
+    selected=n;
+    dialog.style.setProperty('--tone','#'+colors[n-1].toString(16));
+    for(const b of $('chooseFloor').children)b.setAttribute('aria-pressed',String(+b.dataset.floor===n));
+    for(const b of dialog.querySelectorAll('[data-room]')){
+      b.setAttribute('aria-current',String(n===here&&room?.id===b.dataset.room));
+    }
+  }
+  function go(view){
+    dialog.close();
+    visit(teaching,view);
+  }
+  for(const id of ['chooseFloor','chooseStairs','westRooms','eastRooms'])$(id).replaceChildren();
+  for(const n of levels)option('chooseFloor',n+'F',()=>select(n)).dataset.floor=n;
+  for(const s of stairs){
+    const b=option('chooseStairs',s.name,()=>go(stairView(selected,s.id)));
+    b.dataset.stairs=s.id;
+    b.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h5v-5h5v-5h5V5h4M3 11l7-7H5m5 0v5"/></svg>');
+  }
+  for(const b of [...wings].sort((a,b)=>a.x-b.x)){
+    const button=option(b.east?'eastRooms':'westRooms',b.label,()=>go(roomView(selected,b.id)));
+    button.dataset.room=b.id;
+  }
+  $('plazaDoor').onclick=()=>go({x:frontDoor,y:eyeHeight,z:61.91,yaw:0,pitch:.02,fov:63,level:2});
+  select(selected);
+  dialog.showModal();
+}
 function roomAction(){
   if(!inPerson()||!pose)return '';
   if(standAt)return '起身';
   if(inRoom(pose.x,pose.z))return nearbySeat(pose.x,pose.z)!==undefined?'入座':'';
-  if(index===teaching||inHall(pose.x,pose.z))return '进入教室';
+  if(inHall(pose.x,pose.z))return '';
+  if(index===teaching)return '进入教室';
   return '';
 }
 function updateRoom(){
@@ -521,7 +571,16 @@ function updateRoom(){
     button.dataset.action=action;
     button.firstElementChild.textContent=action;
   }
-  const inside=inPerson()&&(inRoom(pose.x,pose.z)||inHall(pose.x,pose.z));
+  const inside=insideSchool();
+  const show=inPerson()&&(index===teaching||inside);
+  const row=$('interiorTools');
+  if(show===row.hidden)row.hidden=!show;
+  if(show){
+    const bay=currentRoom(pose.x,pose.z),stairsHere=staircase(pose.x,pose.z);
+    const location=inside?(pose.level??2)+'F · '+(bay?.label||stairsHere?.name||'走廊'):'主楼导览';
+    const span=$('floorButton').querySelector('span');
+    if(span.textContent!==location)span.textContent=location;
+  }
   if(inside!==document.body.classList.contains('indoors')){
     document.body.classList.toggle('indoors',inside);
     if(inPerson())label('enter',svg('home')+(inside?'回到广场':'视角复位'));
@@ -538,12 +597,12 @@ function useRoom(){
   const action=roomAction();
   if(!action)return;
   if(standAt)return stand();
-  if(action==='进入教室')return visit(teaching,roomStart);
+  if(action==='进入教室')return visit(teaching,roomView());
   const seat=nearbySeat(pose.x,pose.z);
   resetInput({keepMouse:true});
   standAt={x:pose.x,z:pose.z};
-  const eye=seatedAt(seat);
-  Object.assign(pose,eye,{yaw:Math.atan2(1.28-eye.x,eye.z-64.5),pitch:-.107,fov:64});
+  const bay=currentRoom(pose.x,pose.z),eye=seatedAt(seat,bay);
+  Object.assign(pose,eye,{yaw:Math.atan2(bay.dx+1.28-eye.x,eye.z-bay.dz-64.5),pitch:-.107,fov:64});
   draw();
 }
 act('roomAction',useRoom);
@@ -776,8 +835,12 @@ function move(dt){
     if(!ahead&&!side)return;
     stand();
   }
-  walker.advance(dt,pose,side,ahead,brisk||keys.has('shift'),world.free);
+  walker.advance(dt,pose,side,ahead,brisk||keys.has('shift'),(x,z)=>world.advance(pose,x,z));
   if(!walker.speed)return;
+  if(insideSchool()){
+    if(index!==teaching){index=teaching;display()}
+    return;
+  }
   const near=nearest(pose.x,pose.z),i=realWorld()?groundStop(near):near;
   if(i!==index&&Math.hypot(pose.x-sites[i].x,pose.z-sites[i].z)<40){index=i;display()}
 }
@@ -854,6 +917,10 @@ addEventListener('keydown',e=>{
   const k=e.key.toLowerCase();
   if(phone.matches&&!$('directory').hidden){
     if(k==='escape')$('fold').click();
+    return;
+  }
+  if(k==='f'&&inPerson()&&(index===teaching||insideSchool())){
+    if(!e.repeat)openFloors();
     return;
   }
   if(k==='e'&&inPerson()&&$('directory').hidden){
@@ -935,6 +1002,7 @@ $('share').onclick=async()=>{
     if(engine==='pano')link.searchParams.set('mode','pano');
     else if(look==='real'){
       link.searchParams.set('mode','real');
+      if(insideSchool())link.searchParams.set('floor',pose.level??2);
       if(['study','base'].includes(args.get('panel')))link.searchParams.set('panel',args.get('panel'));
     }
   }
@@ -958,7 +1026,7 @@ act('help',()=>{
   const real=engine!=='pano';
   const rows=real?(coarse?[['单指拖动','绕校园旋转'],['双指捏合、拖动','缩放、平移'],['地面漫游','左手移动，右手环顾']]:[['左键 / 右键拖动','旋转 / 平移'],['滚轮 / L 键','缩放 / 切换标注'],['地面漫游','W A S D 行走，拖动环顾']]):[['拖动画面','左右环顾、上下俯仰'],['滚轮或双指捏合','缩放画面']];
   if(realWorld())rows.splice(0,rows.length,...(coarse?[['移动和转向','左侧滑动行走，右侧拖动环顾']]:[['W A S D','行走，滚轮调整视野']]),['视角复位','回到所在地点的地面机位'],['简约模式','切换至简约后可查看鸟瞰和自动巡游']);
-  if(realWorld())rows.push(['示意教室','从博学楼台阶上楼，进最右侧的门后右转。也可在校园名录直达。'],
+  if(realWorld())rows.push(['主楼导览','在校园名录选择主楼导览。每层东西各四间教室，中央与两端楼梯右上左下。'],
     ['课桌旁',coarse?'点入座或起身，也可移动离座':'按 E 入座或起身，也可移动离座']);
   if(real)rows.push(['实景漫游',coarse?'点快走切换速度，点跳跃起跳':'按住 Shift 快走，空格跳跃'],['第一人称',coarse?'上滑画面低头看脚步':canLock?'Esc 释放鼠标，点击画面继续环视':'拖动画面环顾，向上拖动低头']);
   rows.push(['校园名录','选择地点或点按平面图']);
@@ -989,7 +1057,9 @@ function savedPose(){
   const [yaw,pitch,fov,x,y,z]=a;
   if(Math.abs(pitch)>1.58||fov<16||fov>110||Math.abs(yaw)>1e5)return;
   if(y<=0||y>1200||Math.abs(x)>=1200||Math.abs(z)>=1200)return;
-  return {x,y,z,yaw,pitch,fov};
+  const view={x,y,z,yaw,pitch,fov};
+  if(realWorld()&&index===teaching)view.level=linkedLevel;
+  return view;
 }
 function enablePanorama(restore=false){
   if(look==='real')index=groundStop(index);
@@ -1007,7 +1077,7 @@ async function enableWorld(restore=false){
   $('progress').lastChild.textContent='正在加载校园';
   try{
     if(!world){
-      const {makeWorld}=await import('./world.js?v=27');
+      const {makeWorld}=await import('./world.js?v=28');
       world=await makeWorld(canvas);
     }
     try{
@@ -1028,7 +1098,10 @@ async function enableWorld(restore=false){
     if(mode==='walk'){infoOpen=false;directory(false)}
     weather.render();
     if(saved)visit(index,saved);
-    else if(restore&&classroomLink&&realWorld())visit(teaching,roomStart);
+    else if(restore&&classroomLink&&realWorld()){
+      const stair=stairs.find(s=>s.id===args.get('stairs'));
+      visit(teaching,stair?stairView(linkedLevel,stair.id):roomView(linkedLevel,args.get('room')?.toUpperCase()));
+    }
     display();paint();show(canvas);pano?.dispose();pano=null;
   }catch(error){
     console.warn('3D rendering unavailable',error);
@@ -1049,7 +1122,9 @@ function startViewer(){
 window.campus={
   spot(){
     const camera=flight?.b??pose;
-    return {place:stages[index],pose:engine==='3d'&&camera?{...camera}:null};
+    const view=engine==='3d'&&camera?{...camera}:null;
+    if(view&&insideSchool())view.level??=2;
+    return {place:stages[index],pose:view};
   },
   pause,say,
   draw(){if(startup)draw();else startViewer()},
@@ -1057,6 +1132,7 @@ window.campus={
     const i=stages.indexOf(canonicalPlace(place));if(i<0)return;
     if(engine==='loading')await startViewer();
     if(view&&engine==='pano')await enableWorld();
+    if(i===teaching&&levels.includes(view?.level)&&!realWorld())await changeLook('real');
     visit(i,view);
   }
 };

@@ -1,37 +1,58 @@
-// World coordinates in metres. The east bay of 博学楼（1） shares the
-// landing elevation. No saved view needs a special absolute Y coordinate.
-export const landing=4.819;
+import {teachingBays} from './landmarks.js?v=11';
+
+// Campus coordinates in metres. The plaza stair lands on the second floor.
+// XZ alone cannot identify a walkable point in a multi-storey building.
+export const levels=[1,2,3,4,5],landing=4.819,rise=3.9,axis=-13.15;
+export const elevation=level=>landing+(level-2)*rise;
 export const frontDoor=-8.692;
 export const classDoors=[2.08,9.38];
 export const roomStart={x:9.43,y:1.65,z:61.45,yaw:-2.02,pitch:-.171,fov:67};
+export const wings=teachingBays.map(([x,z,w],i)=>{
+  const east=x>axis,number=i%4+1;
+  // Use identical coordinates on a shared boundary, including after link rounding.
+  const edge=value=>Number(value.toFixed(4));
+  return {x,left:edge(x-w/2),right:edge(x+w/2),dx:x-5.705,dz:z-60.78,number,east,
+    id:(east?'E':'W')+number,label:(east?'东':'西')+number};
+});
+export const classrooms=levels.flatMap(level=>wings.map(bay=>({...bay,level,code:level+bay.id})));
+export const baseBay=wings.find(b=>b.id==='E1');
 export const desks=Array.from({length:36},(_,i)=>{
   const row=Math.floor(i/6),col=i%6;
   return {x:3.52+row*.95,z:64.5+(Math.floor(col/2)-1)*2.28+(col%2-.5)*.65};
 });
-export const inRoom=(x,z)=>x>1.1&&x<10.34&&z>60.55&&z<68.5;
-export const inHall=(x,z)=>x> -10.65&&x<10.34&&z>54.1&&z<=60.55&&(x>1.1||z<57.91);
+export const stairs=[
+  {x:-70.425,z:63.55,name:'西楼梯',id:'west'},
+  {x:axis,z:54.98,name:'中央楼梯',id:'center'},
+  {x:44.125,z:63.55,name:'东楼梯',id:'east'}
+];
+export const steps=11,run=3.025,turn=1.225,halfWidth=2.25;
+export const colors=[0x3f7b70,0x316780,0x995738,0x53673a,0x704e76];
+const section=x=>wings.find(b=>x>=b.left&&x<b.right);
+export function currentRoom(x,z){
+  const b=section(x);
+  return b&&z>b.dz+60.55&&z<b.dz+68.5?b:undefined;
+}
+export const inRoom=(x,z)=>!!currentRoom(x,z);
+export const staircase=(x,z)=>stairs.find(s=>Math.abs(x-s.x)<=halfWidth&&z<s.z&&z>=s.z-run-turn);
+export function inHall(x,z){
+  if(staircase(x,z))return true;
+  const b=section(x);
+  if(b)return z>=54.22+b.dz&&z<=60.55+b.dz;
+  if(x>=-27.3&&x<=1)return z>=54.24&&z<57.91;
+  return stairs.some(s=>s.id!=='center'&&Math.abs(x-s.x)<5.49&&z>=s.z&&z<75);
+}
 
-// Walking space is eroded by the camera radius. Return undefined beyond
-// the building to delegate to the original ground mask.
-export function schoolPath(x,z){
-  if(z<53.8||z>79.64||x< -24.34||x>10.5)return;
-  if(z>79.36)return x< -1.95?true:undefined;
-  if(z>=67.55&&x< -1.95){
-    if(z<67.78)return x> -20.21&&x< -6.29&&
-      (z<67.68||Math.abs(x+8.87)>.42&&Math.abs(x+17.43)>.42);
-    if(z<68.02)return x> -23.53&&x< -2.75&&Math.abs(x+8.87)>.42&&Math.abs(x+17.43)>.42;
-    if(x<=-23.54||x>=-2.75||Math.abs(x+8.87)<.42||Math.abs(x+17.43)<.42)return false;
-    return z>74.9||Math.abs(x+13.15)>3.89;
-  }
-  if(z>69.46)return;
-  if(x< -20.46)return;
-  if(x< -10.65)return z>58.21&&z<67.55&&x> -20.02;
-  if(z>58.21&&z<67.55&&x< -6.3)return true;
-  if(Math.abs(x-frontDoor)<.435&&z>=56.99&&z<=58.25)return true;
-  if(x< -10.24||x>9.99||z<54.59)return false;
-  if(z<=57.01)return true;
-  if(x<1.5)return false;
-  if(z<60.18)return z<59.11||x>1.735&&x<9.702;
+export function roomView(level=2,id='E1'){
+  const b=wings.find(b=>b.id===id)??baseBay;
+  return {...roomStart,x:roomStart.x+b.dx,z:roomStart.z+b.dz,level};
+}
+export function stairView(level=2,id='center'){
+  const s=stairs.find(s=>s.id===id)??stairs[1];
+  return {level,x:s.x+(level===5?-1.15:1.15),y:1.65,z:s.z+1.91,yaw:0,pitch:level===5?-.4:.09,fov:74};
+}
+
+function classroomPath(x,z){
+  if(x<1.5||x>9.99)return false;
   if(z<60.91)return classDoors.some(door=>Math.abs(x-door)<.38);
   if(z>67.95)return false;
   if(z>61.66&&z<67.35&&x<1.575)return false;
@@ -41,40 +62,116 @@ export function schoolPath(x,z){
   return !desks.some(d=>x>d.x-.4&&x<d.x+.81&&Math.abs(z-d.z)<.495);
 }
 
-export function schoolFloor(x,z){
-  if(!inRoom(x,z)&&schoolPath(x,z)!==true)return;
-  if(z>67.55&&x< -1.95){
-    // 15 + 16 risers, with a deeper tread at the mid landing.
+function corridorPath(x,z,b){
+  if(z<54.59+b.dz||z>60.18+b.dz)return false;
+  // On either side of a jog the walking circle must clear both returns.
+  for(const edge of [b.left,b.right]){
+    if(Math.abs(x-edge)>.31)continue;
+    const other=section(edge+(edge<b.x?-.45:.45));
+    if(other){
+      if(z<54.59+other.dz||z>60.18+other.dz)return false;
+    }else if(b.number===1){
+      if(z>57.01)return false;
+    }else if(z<63.9)return false;
+  }
+  const u=x-b.dx;
+  if(z>59.11+b.dz&&(Math.abs(u-1.5)<.22||Math.abs(u-9.96)<.22))return false;
+  return true;
+}
+
+function stairsOpen(s,x,z,level){
+  const dx=x-s.x,d=s.z-z;
+  if(Math.abs(dx)>1.94||d>run+turn-.245)return false;
+  if((dx<0&&level===1)||(dx>=0&&level===5))return false;
+  return d>=run+.24||Math.abs(dx)>.27;
+}
+
+// A U-turn changes the floor number only as the camera crosses the middle
+// of the half landing. Both representations give exactly the same height.
+// Backing up and reversing direction at any point use the same transition.
+export function nextLevel(pose,x,z){
+  const level=pose.level??2;
+  if(pose.x===x)return level;
+  const s=staircase(x,z);
+  if(!s||s.z-z<run+.24)return level;
+  return level+Number(x<s.x)-Number(pose.x<s.x);
+}
+
+// Return undefined outside the building so the campus ground mask still owns
+// those points. Only the second-floor vestibule has a door onto the plaza.
+export function schoolPath(x,z,level=2){
+  if(z<50.5||z>79.64||x< -76||x>49.7)return;
+  if(!levels.includes(level))return false;
+  const s=staircase(x,z);
+  if(s)return stairsOpen(s,x,z,level);
+  const b=section(x);
+  if(b){
+    const v=z-b.dz;
+    if(v<52.5||v>69.46)return;
+    if(v>=60.18)return classroomPath(x-b.dx,v);
+    return corridorPath(x,z,b);
+  }
+  if(x< -64||x>38){
+    if(z<57.86||z>75.55)return;
+    const end=x<axis?stairs[0]:stairs[2],u=(x-end.x)*Math.sign(end.x-axis);
+    if(z<end.z||z>74.42||u>4.76)return false;
+    if(u< -5.11&&(z<63.9||z>65.91))return false;
+    if(z<end.z+.25&&Math.abs(u)<2.5&&(Math.abs(u)>1.94||Math.abs(u)<.27))return false;
+    if(u>4.21&&z>66.8&&z<72.45)return false;
+    return true;
+  }
+  if(z<54.59)return false;
+  if(z<=57.01){
+    if(z<55.23&&Math.abs(x-axis)<2.49){
+      const d=Math.abs(x-axis);
+      if(d>1.94||d<.27)return false;
+    }
+    return true;
+  }
+  if(level!==2)return false;
+  if(Math.abs(x-frontDoor)<.435&&z<=58.25)return true;
+  if(z<67.55)return z>58.21&&x> -20.02&&x< -6.3;
+  if(x< -24.34||x> -1.95)return;
+  if(z>79.36)return true;
+  if(z<67.78)return x> -20.21&&x< -6.29&&
+    (z<67.68||Math.abs(x+8.87)>.42&&Math.abs(x+17.43)>.42);
+  if(x<=-23.54||x>=-2.75||Math.abs(x+8.87)<.42||Math.abs(x+17.43)<.42)return false;
+  return z>74.9||Math.abs(x+13.15)>3.89;
+}
+
+export function schoolFloor(x,z,level=2){
+  const bay=currentRoom(x,z);
+  if(bay)return elevation(level)+(x-bay.dx<2.8&&Math.abs(z-bay.dz-64.5)<2.77?.135:0);
+  const s=staircase(x,z);
+  if(s)return elevation(level)+(x<s.x?-1:1)*Math.min(1,(s.z-z)/run)*rise/2;
+  if(schoolPath(x,z,level)!==true)return;
+  if(z>67.55&&x>=-24.34&&x< -1.95){
     if(z>=74.54)return Math.min(2.38,Math.max(0,(79.24-z)*2.38/4.70));
     return Math.min(landing,2.38+Math.max(0,73.43-z)*(landing-2.38)/5.03);
   }
-  return landing+(inRoom(x,z)&&x<2.8&&Math.abs(z-64.5)<2.77?.135:0);
+  return elevation(level);
 }
 
-// Either side of every pair is accessible. The ray of sight is independent
-// of the seat choice so a touch user can also sit while facing the board.
 export function nearbySeat(x,z){
-  if(!inRoom(x,z))return;
+  const bay=currentRoom(x,z);
+  if(!bay)return;
   let best=.985,seat;
   desks.forEach((d,i)=>{
-    const distance=Math.hypot(x-d.x-.39,z-d.z);
+    const distance=Math.hypot(x-bay.dx-d.x-.39,z-bay.dz-d.z);
     if(distance<best){best=distance;seat=i}
   });
   return seat;
 }
-
-// Share an occupied seat through the normal camera format. Only these exact
-// eye positions are restorable inside furniture. Standing always uses an aisle.
-export function seatedAt(i){
+export function seatedAt(i,bay=baseBay){
   const {x,z}=desks[i];
-  return {x:x+.38,y:1.19,z};
+  return {x:x+.38+bay.dx,y:1.19,z:z+bay.dz};
 }
 
 export function savedSeat(view){
   if(!view||Math.abs(view.y-1.19)>.001)return;
   const i=nearbySeat(view.x,view.z);
   if(i===undefined)return;
-  const {x,z}=seatedAt(i);
+  const {x,z}=seatedAt(i,currentRoom(view.x,view.z));
   if(Math.hypot(view.x-x,view.z-z)>.001)return;
   return {x,z:z+(i%2?.65:-.65)};
 }

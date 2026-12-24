@@ -1,15 +1,15 @@
-import {desks} from './classroom-layout.js?v=27';
-import {randomStream} from './classroom-kit.js?v=27';
-import {exercise,sign,textbooks} from './classroom-art.js?v=27';
+import {desks} from './classroom-layout.js?v=28';
+import {randomStream} from './classroom-kit.js?v=28';
+import {exercise,subjects,sign,textbooks} from './classroom-art.js?v=28';
 
 const graphite=0x344448,steel=0x7d9195,cream=0xe6ded1;
 const spines=[0x364d67,0xaccacc,0x397c77,0xb95b3e,0xc8924f,0xf3dcad,0x699ca6];
 const bags=[0x23334d,0x33453e,0x923c36,0x2e4659,0x443846,0x716158];
 const half=Math.PI/2;
 
-export function furnish(kit){
+export function furnish(kit,variant=0){
   const {box,round,board,rod,panel,sphere}=kit;
-  const next=randomStream(3956),page=exercise(),books=textbooks(),title=sign('数 学','#447778');
+  const next=randomStream(3956+variant*793),page=exercise(variant),books=textbooks(),title=sign(subjects[variant],'#447778');
   const pick=xs=>xs[Math.floor(next()*xs.length)];
 
   function stack(x,y,z,n){

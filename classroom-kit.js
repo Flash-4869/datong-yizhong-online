@@ -41,12 +41,13 @@ function woodgrain(){
   });
 }
 
-export function roomKit(group){
+export function roomKit(group,teaching=true){
   // Ceiling bounce is local to this room. Leave the outdoor lights,
   // sun shadows and exposure of the rest of campus alone.
   const light={value:new T.Vector2()};
   function finish(map=null,roughness=.72){
     const m=new T.MeshStandardMaterial({map,roughness,envMapIntensity:.15});
+    if(!teaching)m.defines={...m.defines,PASSAGE:1};
     m.onBeforeCompile=shader=>{
       shader.uniforms.roomLight=light;
       shader.vertexShader='varying vec3 vRoom;\n'+shader.vertexShader.replace('#include <project_vertex>',`
@@ -54,8 +55,11 @@ export function roomKit(group){
         #ifdef USE_INSTANCING
           pRoom=instanceMatrix*pRoom;
         #endif
-        pRoom=modelMatrix*pRoom;
-        vRoom=vec3(pRoom.x,pRoom.y-4.819,pRoom.z);
+        vRoom=pRoom.xyz;
+        #ifdef PASSAGE
+          vRoom.z=58.;
+          vRoom.y=mod(vRoom.y-.919+.05,3.9)-.05;
+        #endif
         #include <project_vertex>`);
       shader.fragmentShader='uniform vec2 roomLight; varying vec3 vRoom;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
         float edge=min(min(vRoom.x-1.14,10.26-vRoom.x),min(vRoom.z-60.54,68.46-vRoom.z));
@@ -67,6 +71,10 @@ export function roomKit(group){
         float bounce=.65+.28*upRoom+.16*smoothstep(.2,2.2,vRoom.y);
         float streak=.5+.5*cos(2.793*(vRoom.z-64.5));
         float lamp=.88+.12*streak+.18*smoothstep(2.2,3.35,vRoom.y)*streak;
+        #ifdef PASSAGE
+          foot=mix(.68,1.,smoothstep(.04,.62,vRoom.y));
+          if (upRoom>.96) foot=1.;
+        #endif
         vec3 fill=vec3(1.,.928,.803)*bounce*lamp*roomLight.y+vec3(.18,.232,.292)*sky;
         outgoingLight=(outgoingLight+diffuseColor.rgb*fill)*corner*foot;
         #include <opaque_fragment>`);
@@ -114,7 +122,7 @@ export function roomKit(group){
     }
     batches.clear();
     return (_hour,day,sky)=>{
-      light.value.set(day,.64-day*(.51-.19*sky.clouds));
+      light.value.set(day,teaching?.64-day*(.51-.19*sky.clouds):.54-day*.18);
       glow.color.setRGB(3.6,3.56,3.26).multiplyScalar(1-.64*day);
     };
   }

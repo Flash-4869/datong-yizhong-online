@@ -1,4 +1,5 @@
 import * as T from './three.js';
+import {wings,stairs,run,turn,halfWidth} from './classroom-layout.js?v=28';
 
 // The GLB is batched by material. Clip the original triangles against each
 // opening after the AO bake. Keep the same holes for rendering, picking and
@@ -6,12 +7,36 @@ import * as T from './three.js';
 const openings=[
   // One pair of doors and both layers of curtain wall at the landing.
   {box:[-9.427,-7.958,4.815,7.47,57.28,57.98],materials:['window','window2','window3','silver','metal']},
-  // Cross the solid partitions between the portal and the east wing.
-  {box:[-7.52,1.18,4.77,8.2,54.16,57.31],materials:['darkstone','schoolbrick','brick']},
-  // Remove the opaque back wall and placeholder panes. Keep the exported
-  // opening lights, reveals, red centre panel and exterior mullions.
-  {box:[1.9,9.5,5.29,7.43,68.45,69.24],materials:['brick','shadow','window','window3','#756f66']}
+  {box:[-27.48,1.18,.895,19.53,54.14,57.32],materials:['darkstone','schoolbrick','brick']},
 ];
+const panes=['window','window2','window3','glass','shadow','#756f66','#756e5d','#494443','#71695b','#9e9584',
+  '#7b7367','#81766b','#736d63'];
+for(const bay of wings){
+  const {dx,dz,east,number}=bay;
+  openings.push({box:[dx+1.9,dx+9.5,1.26,19.26,dz+68.45,dz+69.24],materials:['brick',...panes]});
+  // Overlap between successive stepped bays. The fourth joint opens into
+  // the larger stair lobby, where the old end wall had an extra window.
+  const edge=east?bay.right:bay.left;
+  const north=number===4?59.96:56.08+dz;
+  openings.push({box:[edge-.53,edge+.53,.88,19.58,north,60.59+dz]});
+}
+for(const {x,z,id} of stairs){
+  if(id==='center'){
+    openings.push({box:[x-halfWidth-.05,x+halfWidth+.05,.895,19.54,z-run-turn-.035,z+.08],
+      materials:['stone','concrete','darkstone','schoolbrick']});
+  }else{
+    // The end tower has glazing modelled over a solid brick backing.
+    const dir=id==='east'?1:-1,u=x+dir*2.46;
+    // The baked shadow planes of the side windows used to extend through
+    // the new inside wall above the bench. Trim only the interior overhang.
+    const edge=x+dir*5.22;
+    openings.push({box:[edge-.055,edge+.055,.895,19.54,67.1,73.15],materials:['shadow']});
+    for(let i=0;i<5;i++){
+      openings.push({box:[u-1.11,u+1.11,1.46+i*3.9,3.48+i*3.9,75.21,75.59],
+        materials:['schoolbrick',...panes]});
+    }
+  }
+}
 
 function subtract(triangle,box,keep){
   let inside=triangle;
@@ -34,13 +59,13 @@ function subtract(triangle,box,keep){
   }
 }
 
-function clip(mesh,box){
+function clip(mesh){
   const g=mesh.geometry,index=g.index.array,attrs=Object.entries(g.attributes);
   const point=new T.Vector3(),position=g.attributes.position;
-  const [x0,x1,y0,y1,z0,z1]=box;
-  const bounds=new T.Box3(new T.Vector3(x0,y0,z0),new T.Vector3(x1,y1,z1));
   if(!g.boundingBox)g.computeBoundingBox();
-  if(!bounds.intersectsBox(g.boundingBox.clone().applyMatrix4(mesh.matrixWorld)))return;
+  const extentMesh=g.boundingBox.clone().applyMatrix4(mesh.matrixWorld);
+  const cuts=openings.filter(o=>(!o.materials||o.materials.includes(mesh.material.name))&&extentMesh.intersectsBox(o.bounds));
+  if(!cuts.length)return;
   const p=[new T.Vector3(),new T.Vector3(),new T.Vector3()],extent=new T.Box3();
   const fragments=[],skip=[];
   for(let i=0;i<index.length;i+=3){
@@ -49,15 +74,22 @@ function clip(mesh,box){
       point.fromBufferAttribute(position,index[i+k]).applyMatrix4(mesh.matrixWorld);
       extent.expandByPoint(p[k].copy(point));
     }
-    if(!bounds.intersectsBox(extent))continue;
+    if(!cuts.some(c=>c.bounds.intersectsBox(extent)))continue;
     skip.push(i);
-    if(bounds.containsBox(extent))continue;
+    if(cuts.some(c=>c.bounds.containsBox(extent)))continue;
     const tri=p.map((world,k)=>{
       const v=world.toArray();
       for(const [,attr] of attrs)for(let j=0;j<attr.itemSize;j++)v.push(attr.getComponent(index[i+k],j));
       return v;
     });
-    subtract(tri,box,fragments);
+    let parts=tri;
+    for(const {bounds,box} of cuts){
+      if(!bounds.intersectsBox(extent))continue;
+      const next=[];
+      for(let k=0;k<parts.length;k+=3)subtract(parts.slice(k,k+3),box,next);
+      parts=next;
+    }
+    fragments.push(...parts);
   }
   if(!skip.length)return;
   const remaining=[];
@@ -84,11 +116,13 @@ function clip(mesh,box){
   mesh.add(part);
 }
 
+for(const opening of openings){
+  const [x0,x1,y0,y1,z0,z1]=opening.box;
+  opening.bounds=new T.Box3(new T.Vector3(x0,y0,z0),new T.Vector3(x1,y1,z1));
+}
 export function openClassroom(root){
   root.updateMatrixWorld(true);
   const walls=[];
   root.traverse(o=>{if(o.isMesh&&o.geometry.index)walls.push(o)});
-  for(const {box,materials} of openings){
-    for(const wall of walls)if(materials.includes(wall.material.name))clip(wall,box);
-  }
+  for(const wall of walls)clip(wall);
 }
