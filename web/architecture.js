@@ -99,8 +99,8 @@ function teaching({box,tube,strip}){
       strip(x,15.696,z,1.26,.032,.14);
     }
   }
-  // Seven pairs of stainless handles on the door leaves behind the stairs.
-  for(let pair=-3;pair<=3;pair++){
+  // The eastern pair is open. Its handles move with the two leaves.
+  for(let pair=-3;pair<3;pair++){
     for(const s of [-1,1]){
       const x=-13.15+pair*1.486+s*.105;
       tube(aluminium,.026,[x,5.58,58.015],[x,6.45,58.015]);
