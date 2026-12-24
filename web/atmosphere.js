@@ -99,6 +99,7 @@ function precipitation(shared){
       bool underTeachingRoof(vec3 p){
         float u=abs(p.x+13.15);
         if(p.y>=20.||u>62.76)return false;
+        if(u<11.1&&p.z>=67.27&&p.z<72.5&&p.y<min(4.43,4.43-.465*(p.z-68.5)))return true;
         if(u<14.15)return p.z>50.57&&p.z<67.27;
         if(u>51.79)return p.z>57.88&&p.z<75.45;
         float v=p.z-1.91*floor((u-14.15)/9.41);

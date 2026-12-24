@@ -1,10 +1,16 @@
 import * as T from './three.js';
-import {wings,stairs,run,turn,halfWidth} from './classroom-layout.js?v=28';
+import {wings,stairs,run,turn,halfWidth,axis,lower,soffit} from './classroom-layout.js?v=29';
 
 // The GLB is batched by material. Clip the original triangles against each
 // opening after the AO bake. Keep the same holes for rendering, picking and
 // shadows, including in the fallback without the baked texture.
 const openings=[
+  // Keep the treads, landing, planters and handrails. A seventh clipping
+  // plane follows the sloped underside without cutting the walking surface.
+  {box:[axis-lower.edge,axis+lower.edge,-.06,4.43,67.36,lower.back+.12],
+    ceiling:soffit,materials:['concrete','darkstone']},
+  {box:[axis-lower.half,axis+lower.half,-.06,4.06,67.02,67.42],
+    materials:['concrete','darkstone']},
   // One pair of doors and both layers of curtain wall at the landing.
   {box:[-9.427,-7.958,4.815,7.47,57.28,57.98],materials:['window','window2','window3','silver','metal']},
   {box:[-27.48,1.18,.895,19.53,54.14,57.32],materials:['darkstone','schoolbrick','brick']},
@@ -38,10 +44,10 @@ for(const {x,z,id} of stairs){
   }
 }
 
-function subtract(triangle,box,keep){
+function subtract(triangle,{box,ceiling},keep){
   let inside=triangle;
-  for(let i=0;i<6&&inside.length>=3;i++){
-    const distance=p=>(p[i>>1]-box[i])*(i%2?-1:1);
+  for(let i=0;i<(ceiling?7:6)&&inside.length>=3;i++){
+    const distance=p=>i===6?ceiling(p[2])-p[1]:(p[i>>1]-box[i])*(i%2?-1:1);
     const out=[],next=[];
     let a=inside.at(-1),da=distance(a);
     for(const b of inside){
@@ -76,17 +82,17 @@ function clip(mesh){
     }
     if(!cuts.some(c=>c.bounds.intersectsBox(extent)))continue;
     skip.push(i);
-    if(cuts.some(c=>c.bounds.containsBox(extent)))continue;
+    if(cuts.some(c=>c.bounds.containsBox(extent)&&(!c.ceiling||p.every(v=>v.y<=c.ceiling(v.z)))))continue;
     const tri=p.map((world,k)=>{
       const v=world.toArray();
       for(const [,attr] of attrs)for(let j=0;j<attr.itemSize;j++)v.push(attr.getComponent(index[i+k],j));
       return v;
     });
     let parts=tri;
-    for(const {bounds,box} of cuts){
-      if(!bounds.intersectsBox(extent))continue;
+    for(const cut of cuts){
+      if(!cut.bounds.intersectsBox(extent))continue;
       const next=[];
-      for(let k=0;k<parts.length;k+=3)subtract(parts.slice(k,k+3),box,next);
+      for(let k=0;k<parts.length;k+=3)subtract(parts.slice(k,k+3),cut,next);
       parts=next;
     }
     fragments.push(...parts);

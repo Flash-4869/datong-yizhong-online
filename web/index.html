@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="./style.css?v=23">
 <link rel="stylesheet" href="./archive.css?v=16">
 <link id="phoneStyles" rel="stylesheet" href="./phone.css?v=23" media="(max-width:600px), (any-pointer:coarse) and (max-width:1000px) and (max-height:555px) and (orientation:landscape)">
-<link rel="stylesheet" href="./walk.css?v=28">
+<link rel="stylesheet" href="./walk.css?v=29">
 <link rel="stylesheet" href="./workbench.css?v=23">
 <link rel="stylesheet" href="./updates.css?v=26">
 </head>
@@ -164,7 +164,10 @@
     </div>
     <div class="guide-foot">
       <p>门牌为示意编号，按离中央楼梯由近到远排列。</p>
-      <button id="plazaDoor">前往二层门厅</button>
+      <div class="entrances" role="group" aria-label="从广场进入主楼">
+        <button id="lowerDoor">一层梯下入口</button>
+        <button id="plazaDoor">二层平台入口</button>
+      </div>
     </div>
   </dialog>
   <dialog id="guide" class="viewer-dialog">
@@ -224,7 +227,7 @@
   <audio id="ambience" src="./ambience.mp3" loop preload="none"></audio>
   <noscript>请开启 JavaScript 浏览校园。</noscript>
 </main>
-<script type="module" src="./app.js?v=28"></script>
-<script type="module" src="./archive.js?v=28"></script>
+<script type="module" src="./app.js?v=29"></script>
+<script type="module" src="./archive.js?v=29"></script>
 </body>
 </html>

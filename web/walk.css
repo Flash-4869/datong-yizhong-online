@@ -89,7 +89,7 @@
 #chooseFloor button{font:650 17px system-ui;border-radius:10px}
 #chooseFloor button[aria-pressed=true]{color:#fff;background:var(--tone);box-shadow:0 2px 4px #142a3f24}
 #chooseStairs{grid-template-columns:repeat(3,1fr);border-bottom:2px solid var(--tone);padding-bottom:12px}
-#chooseStairs button,.wingMap button,#plazaDoor{border-radius:10px;font-weight:600}
+#chooseStairs button,.wingMap button,.entrances button{border-radius:10px;font-weight:600}
 #chooseStairs button{color:var(--tone);gap:6px;background:color-mix(in srgb,var(--tone) 9%,transparent)}
 #chooseStairs svg{width:17px;height:17px}
 .wingMap{grid-template-columns:1fr 1fr;gap:18px;margin:16px 0 22px}
@@ -99,7 +99,9 @@
 .wingMap button[aria-current=true]{border-color:var(--tone);box-shadow:inset 0 -4px var(--tone);color:var(--tone)}
 #floorGuide button:hover:not([aria-pressed=true]){background:#ffe6b1}
 .guide-foot{display:flex;align-items:center;justify-content:space-between;gap:12px}
-#plazaDoor{flex:none;padding:0 14px;background:#e4edea}
+.entrances{display:flex;flex:none;gap:7px}
+.entrances button{padding:0 12px;background:#e4edea}
+#lowerDoor{background:#d6ede2;color:#165848}
 @media (pointer:coarse),(max-width:600px){
   #interiorTools kbd{display:none}
   #interiorTools button{font-size:14px;padding:9px 14px;gap:6px}
@@ -109,7 +111,8 @@
   #chooseStairs button{font-size:14px;gap:4px}
   .wingMap{grid-template-columns:1fr;gap:14px;margin:12px 0 18px}
   .guide-foot{flex-wrap:wrap}
-  #plazaDoor{width:100%}
+  .entrances{width:100%}
+  .entrances button{flex:1;padding:0 3px}
 }
 @media (max-height:440px) and (orientation:landscape){
   #interiorTools{position:absolute;bottom:60px}

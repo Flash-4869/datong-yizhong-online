@@ -1,8 +1,9 @@
 import * as T from './three.js';
 import {roomKit,surface} from './classroom-kit.js?v=28';
-import {tiles} from './classroom-art.js?v=28';
+import {lowerEntry} from './lower-entry.js?v=29';
+import {tiles} from './classroom-art.js?v=29';
 import {wings,levels,stairs,steps,run,turn,halfWidth,rise,elevation,axis,colors,
-  frontDoor,classDoors} from './classroom-layout.js?v=28';
+  frontDoor,classDoors} from './classroom-layout.js?v=29';
 
 const ivory=0xf1ede1,cream=0xede8db,base=0x514f48,steel=0x9aa6a7,walnut=0x73462d;
 const half=Math.PI/2;
@@ -152,6 +153,7 @@ export function buildHalls(root,art){
     return cache.get(key);
   }
   entry(kit,sign);
+  lowerEntry(kit,sign,art);
   for(const s of stairs)stairTower(kit,s,sign);
   for(const n of levels){
     const y=elevation(n),color=colors[n-1];
@@ -182,7 +184,9 @@ export function buildHalls(root,art){
       deck(mid,54.61,11.9,.74);
       wall(mid,54.24,11.9);
     }
-    if(n===2){
+    if(n===1){
+      for(const dir of [-1,1])wall(axis+dir*8.175,57.277,11.95);
+    }else if(n===2){
       wall((-27.3+frontDoor-.74)/2,57.277,frontDoor-.74+27.3);
       wall((1+frontDoor+.74)/2,57.277,1-frontDoor-.74);
     }else wall(axis,57.277,28.3);
@@ -191,15 +195,17 @@ export function buildHalls(root,art){
       const x=axis+dir*4.514;
       const arrow=dir===1?'东翼  1 – 4   →':'←   西翼  4 – 1';
       panel(sign(arrow,color),x,y+1.775,54.333,2.868,.697);
-      panel(sign(n===2?(dir===1?'←    广场出口':'广场出口    →'):'中央楼梯',color),axis-8*dir,y+1.763,57.189,2.613,.622,Math.PI);
+      panel(sign(n<=2?(dir===1?'←    广场出口':'广场出口    →'):'中央楼梯',color),axis-8*dir,y+1.763,57.189,2.613,.622,Math.PI);
       for(let j=0;j<3;j++){
         const u=axis+dir*(7.506+j*2.509);
         box(walnut,u,y+1.832,54.336,1.54,1.1,.058);
         panel(art[(j+n)%3],u,y+1.832,54.369,1.47,1.044);
       }
     }
-    box(color,axis,y+1.711,57.171,3.871,1.21,.095);
-    panel(sign('博 学 楼   /   '+n+' F',color),axis,y+1.703,57.113,3.423,.914,Math.PI);
+    if(n>1){
+      box(color,axis,y+1.711,57.171,3.871,1.21,.095);
+      panel(sign('博 学 楼   /   '+n+' F',color),axis,y+1.703,57.113,3.423,.914,Math.PI);
+    }
     for(const bay of wings){
       const {x,dz,east,number}=bay,dir=east?1:-1;
       deck(x,57.37+dz,9.41,6.26);

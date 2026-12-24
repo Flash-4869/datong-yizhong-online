@@ -4,8 +4,8 @@ import {glyph} from './icons.js';
 import {loadPanorama} from './panorama.js';
 import {phone,setupPhone,setExpanded,showSummary} from './phone.js?v=17';
 import {aerialStop,streetStop,firstPersonPose} from './ground.js?v=13';
-import {levels,colors,wings,stairs,frontDoor,roomView,stairView,currentRoom,staircase,
-  inRoom,inHall,nearbySeat,seatedAt,savedSeat} from './classroom-layout.js?v=28';
+import {levels,colors,wings,stairs,belowStairs,entryView,roomView,stairView,currentRoom,staircase,
+  inRoom,inHall,nearbySeat,seatedAt,savedSeat} from './classroom-layout.js?v=29';
 import {Walker,eyeHeight} from './walk.js?v=9';
 
 const $=id=>document.getElementById(id);
@@ -463,7 +463,7 @@ function visit(i,view=null,walk=false,keepZone=false){
   if(walk||small()&&!keepZone)directory(false);
   if(realWorld()){
     const aisle=i===teaching&&savedSeat(view);
-    const interior=view&&i===teaching&&(inRoom(view.x,view.z)||inHall(view.x,view.z));
+    const interior=view&&i===teaching&&(inRoom(view.x,view.z)||inHall(view.x,view.z,view.level));
     const level=interior&&levels.includes(view.level)?view.level:2;
     const start=firstPersonPose(ground(i),aisle?{...view,...aisle}:view,(x,z)=>world.free(x,z,level));
     if(aisle&&start.x===aisle.x&&start.z===aisle.z){
@@ -515,7 +515,7 @@ act('enter',e=>{
   if(inPerson())requestLook(e);
 });
 function insideSchool(){
-  return !!(inPerson()&&pose&&(inRoom(pose.x,pose.z)||inHall(pose.x,pose.z)));
+  return !!(inPerson()&&pose&&(inRoom(pose.x,pose.z)||inHall(pose.x,pose.z,pose.level)));
 }
 function openFloors(){
   if(!inPerson())return;
@@ -552,7 +552,8 @@ function openFloors(){
     const button=option(b.east?'eastRooms':'westRooms',b.label,()=>go(roomView(selected,b.id)));
     button.dataset.room=b.id;
   }
-  $('plazaDoor').onclick=()=>go({x:frontDoor,y:eyeHeight,z:61.91,yaw:0,pitch:.02,fov:63,level:2});
+  $('lowerDoor').onclick=()=>go(entryView(false));
+  $('plazaDoor').onclick=()=>go(entryView(true));
   select(selected);
   dialog.showModal();
 }
@@ -560,7 +561,7 @@ function roomAction(){
   if(!inPerson()||!pose)return '';
   if(standAt)return '起身';
   if(inRoom(pose.x,pose.z))return nearbySeat(pose.x,pose.z)!==undefined?'入座':'';
-  if(inHall(pose.x,pose.z))return '';
+  if(inHall(pose.x,pose.z,pose.level))return '';
   if(index===teaching)return '进入教室';
   return '';
 }
@@ -577,7 +578,8 @@ function updateRoom(){
   if(show===row.hidden)row.hidden=!show;
   if(show){
     const bay=currentRoom(pose.x,pose.z),stairsHere=staircase(pose.x,pose.z);
-    const location=inside?(pose.level??2)+'F · '+(bay?.label||stairsHere?.name||'走廊'):'主楼导览';
+    const hall=belowStairs(pose.x,pose.z,pose.level)?(pose.z>=67?'梯下入口':'门厅'):'走廊';
+    const location=inside?(pose.level??2)+'F · '+(bay?.label||stairsHere?.name||hall):'主楼导览';
     const span=$('floorButton').querySelector('span');
     if(span.textContent!==location)span.textContent=location;
   }
@@ -1027,6 +1029,7 @@ act('help',()=>{
   const rows=real?(coarse?[['单指拖动','绕校园旋转'],['双指捏合、拖动','缩放、平移'],['地面漫游','左手移动，右手环顾']]:[['左键 / 右键拖动','旋转 / 平移'],['滚轮 / L 键','缩放 / 切换标注'],['地面漫游','W A S D 行走，拖动环顾']]):[['拖动画面','左右环顾、上下俯仰'],['滚轮或双指捏合','缩放画面']];
   if(realWorld())rows.splice(0,rows.length,...(coarse?[['移动和转向','左侧滑动行走，右侧拖动环顾']]:[['W A S D','行走，滚轮调整视野']]),['视角复位','回到所在地点的地面机位'],['简约模式','切换至简约后可查看鸟瞰和自动巡游']);
   if(realWorld())rows.push(['主楼导览','在校园名录选择主楼导览。每层东西各四间教室，中央与两端楼梯右上左下。'],
+    ['主楼入口','从广场绕到大台阶侧面，走到梯下正中，进玻璃门到一楼。沿室外台阶上行到二楼。'],
     ['课桌旁',coarse?'点入座或起身，也可移动离座':'按 E 入座或起身，也可移动离座']);
   if(real)rows.push(['实景漫游',coarse?'点快走切换速度，点跳跃起跳':'按住 Shift 快走，空格跳跃'],['第一人称',coarse?'上滑画面低头看脚步':canLock?'Esc 释放鼠标，点击画面继续环视':'拖动画面环顾，向上拖动低头']);
   rows.push(['校园名录','选择地点或点按平面图']);
@@ -1077,7 +1080,7 @@ async function enableWorld(restore=false){
   $('progress').lastChild.textContent='正在加载校园';
   try{
     if(!world){
-      const {makeWorld}=await import('./world.js?v=28');
+      const {makeWorld}=await import('./world.js?v=29');
       world=await makeWorld(canvas);
     }
     try{
@@ -1100,7 +1103,9 @@ async function enableWorld(restore=false){
     if(saved)visit(index,saved);
     else if(restore&&classroomLink&&realWorld()){
       const stair=stairs.find(s=>s.id===args.get('stairs'));
-      visit(teaching,stair?stairView(linkedLevel,stair.id):roomView(linkedLevel,args.get('room')?.toUpperCase()));
+      const entry=args.get('entrance');
+      if(entry==='lower'||entry==='upper')visit(teaching,entryView(entry==='upper'));
+      else visit(teaching,stair?stairView(linkedLevel,stair.id):roomView(linkedLevel,args.get('room')?.toUpperCase()));
     }
     display();paint();show(canvas);pano?.dispose();pano=null;
   }catch(error){

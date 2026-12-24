@@ -1,22 +1,27 @@
 # 博学楼（1） · 五层教学区
 
-[二层中央楼梯](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=classroom&floor=2&stairs=center) · [一层西楼梯](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=classroom&floor=1&stairs=west) · [五层西 4](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=classroom&floor=5&room=W4) · [走到二层东 1 后排](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=classroom) · [坐在第三排](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=teaching&v=-1.659,-0.24,70,4.85,1.19,64.175) · [从讲台看全班](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=teaching&v=1.66,-0.264,72,1.652,1.65,64.17) · [从台阶下出发](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=teaching&v=-0.016,0.302,59,-7.27,1.65,83)
+[一层梯下入口](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=classroom&entrance=lower) · [二层平台入口](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=classroom&entrance=upper) · [二层中央楼梯](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=classroom&floor=2&stairs=center) · [一层西楼梯](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=classroom&floor=1&stairs=west) · [五层西 4](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=classroom&floor=5&room=W4) · [走到二层东 1 后排](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=classroom) · [坐在第三排](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=teaching&v=-1.659,-0.24,70,4.85,1.19,64.175) · [从讲台看全班](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=teaching&v=1.66,-0.264,72,1.652,1.65,64.17) · [从台阶下出发](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=teaching&v=-0.016,0.302,59,-7.27,1.65,83)
 
 ## 从广场到教室
 
-实景模式下，沿正面台阶走上二层平台，从最右侧敞开的玻璃门进入。左转可以到中央楼梯与西翼，右转通往东翼。两端楼梯口均有休息区。面向楼梯时右侧上楼，左侧下楼。走到半层平台后绕过扶手，转身继续走。每一层都能穿过中厅，走到另一翼。
+在实景模式下，广场有两条进楼路线，均可原路返回。
+
+- **去一楼**，沿室外大台阶侧边走到指示牌，从侧面转入梯下通道。进正中的玻璃门，沿短台阶往前走到中厅，正对中央楼梯，左转去西翼，右转去东翼。
+- **去二楼**，沿正面台阶走上平台，从最右侧敞开的玻璃门进入。左转可以到中央楼梯与西翼，右转通往东翼。
+
+两端楼梯口均有休息区。面向楼梯时右侧上楼，左侧下楼。走到半层平台后绕过扶手，转身继续走。每一层都能穿过中厅，走到另一翼。
 
 在实景名录点「主楼导览」，或在主楼附近按 F、点屏幕下方的导览按钮。先选楼层，再点教室或楼梯。东 1、西 1 靠近中央，东 4、西 4 靠近端部。每间的两扇门都能通行。走近课桌点「入座」或按 E，低头能看练习本。再次按 E、点「起身」或直接移动即可回到过道。
 
-分享当前视角会保留楼层。直达链接支持 `floor=1` 至 `floor=5`，加 `room=W1` 至 `W4`、`E1` 至 `E4`，或 `stairs=west`、`center`、`east`。此前的教室链接仍默认进入二层东 1。
+分享当前视角会保留楼层。直达链接支持 `floor=1` 至 `floor=5`，加 `room=W1` 至 `W4`、`E1` 至 `E4`，或 `stairs=west`、`center`、`east`。入口用 `entrance=lower` 或 `entrance=upper`。此前的教室链接仍默认进入二层东 1。
 
 ## 哪些细节有资料支持
 
 | 资料 | 支持的判断 | 还不能确认的细节 |
 | --- | --- | --- |
-| 校园回忆 | 每层单侧四间教室，中央和东西两端均有楼梯 | 梯段形式、各层楼梯口的精确位置及尺寸 |
+| 校园回忆 | 每层单侧四间教室，中央和东西两端均有楼梯，室外大台阶下有一道通往一楼的门 | 梯段形式、各层楼梯口的精确位置及尺寸 |
 | [高中部报到示意图](https://www.sohu.com/a/1048315728_121123766)和[此前的校区核对](fieldwork.md) | 从南门广场进入博学楼（1），东翼朝向广场 | 班级所在楼层、门牌和室内交通 |
-| [正面](https://img.zqy.com/upload/schoolImags/2014-05-06/06114413379.JPG)和[斜侧面](https://img.zqy.com/upload/schoolImags/2014-05-06/06114411143.JPG) | 台阶、入口、窗间红板和两边成组的窗扇 | 窗台内侧做法、暖气和窗帘 |
+| [正面](https://img.zqy.com/upload/schoolImags/2014-05-06/06114413379.JPG)和[斜侧面](https://img.zqy.com/upload/schoolImags/2014-05-06/06114411143.JPG) | 连续的正面台阶、梯下侧面开口、二层入口、窗间红板和两边成组的窗扇 | 梯下门的准确位置及门型、窗台内侧做法、暖气和窗帘 |
 | [陕西师范大学对大同市第一中学校的介绍](https://zsb.snnu.edu.cn/info/1480/3955.htm) | 学校配有电教设施 | 各班设备型号和使用年代 |
 | [大同一中集团校北校区发布的研讨会报道](https://www.sohu.com/a/156606499_213801)中的学生作品展 | 同一学校集团的浅色墙、深色门框和学生作品展陈，可作风格参考 | 无法据图确定是博学楼走廊 |
 | [618 班开放日](https://www.meipian.cn/4xiycfym)、[校园参访记录](https://www.meipian.cn/5hyarj13) | 前者写明北校，后者同组奖状可辨「大同一中南校」 | 未将其他校区的教室当作向阳街高中部实拍 |
@@ -26,9 +31,10 @@
 ## 制作与复核
 
 - 以原有 Blender 导出模型的台阶和二层窗带为基准，平台高约 4.82 米。估算层高 3.9 米，两翼逐间向南错开 1.91 米。仅在实景装载时裁开窗洞、内部隔墙和楼梯空间。原始 GLB 和简约沙盘不变。
+- 梯下门按中轴布置。根据斜侧面照片和两侧台阶的对称布局，模型把两侧开口连到同一扇门。门内六级台阶用于衔接广场与原模型一楼地板的高差。两边是否都能通行、门的位置、玻璃样式和踏步数量仍待现场资料核对。
 - 教室约 9.1 × 8 米，窗在听课者左侧。桌面 60 × 45 厘米，高 76 厘米，椅面高 44 厘米。每排三组双桌，共六排。数值用于模拟常见高中桌椅的尺度，不代表学校采购数据或班额。
 - 广场、走廊和教室共享同一台相机和太阳。挂钟跟随校园时间，窗外天气使用校园的当日状态或访客选择的预览。课桌接触阴影与室内补光为近似效果。近处使用完整教室陈设，远处通过共享的简化构件呈现桌椅。板书与练习本按数学、语文、物理三组示例布置。
-- 使用 `node --test --test-isolation=none tests/classroom.mjs` 检查两侧台阶、三座楼梯、80 个教室门洞、各层过道、1,440 个示意座位与分享视角。测试从导出的模型向门和窗投射射线，同时检查相邻玻璃和墙面仍在。
+- 使用 `node --test --test-isolation=none tests/classroom.mjs` 检查梯下出入、二层台阶、三座楼梯、80 个教室门洞、各层过道、1,440 个示意座位与分享视角。测试从导出的模型向门和窗投射射线，同时检查相邻玻璃和墙面仍在。
 
 ## 后续用照片校正
 
