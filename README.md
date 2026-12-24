@@ -1,5 +1,7 @@
 # 大同一中 · 校园影像志
 
+[**项目台账**](PROJECT_CONTEXT.md) · [维护约定](AGENTS.md) · [发布说明](docs/GitHub-Pages.md)
+
 [一层梯下入口](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=classroom&entrance=lower) · [博学楼五层漫游](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=classroom&floor=2&stairs=center) · [室内建模依据](docs/classroom.md) · [八组实景光影对比](https://flash-4869.github.io/datong-yizhong-online/?updates=environment&day=2026-12-24) · [更新日志](https://flash-4869.github.io/datong-yizhong-online/?updates) · [实景建模调研与图文出处](docs/fieldwork.md) · [建模前后对比](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-23)
 
 [简约鸟瞰](https://flash-4869.github.io/datong-yizhong-online/) · [实景漫游 · 向阳街南门](https://flash-4869.github.io/datong-yizhong-online/?mode=real&walk=1&start=gate) · [跑道边](https://flash-4869.github.io/datong-yizhong-online/?mode=real&walk=1&start=track) · [Blender 试修对照](https://flash-4869.github.io/datong-yizhong-online/studio.html) · [照片校模](https://flash-4869.github.io/datong-yizhong-online/?workbench=teaching) · [补拍地图](https://flash-4869.github.io/datong-yizhong-online/?plan) · [浏览全景](https://flash-4869.github.io/datong-yizhong-online/?mode=pano)
@@ -149,7 +151,7 @@ npm run dev -- --owner
 
 ## 部署与维护
 
-每次迭代都要在 [更新日志](web/updates.json) 中增加面向访客的中文说明，并与改动一同提交。两处站点共用这份文件。可运行 `npm run record -- 分类 "更新标题" "更新说明"` 自动填写北京时间。发布前执行 `npm run preflight`，详见[日志维护与发布检查](docs/GitHub-Pages.md#维护更新日志)。
+每次迭代核对[项目台账](PROJECT_CONTEXT.md)，同步修订当前判断和页首核对信息。在 [更新日志](web/updates.json) 中增加面向访客的中文说明，并与改动一同提交。两处站点共用这份文件。可运行 `npm run record -- 分类 "更新标题" "更新说明"` 自动填写北京时间。发布前执行 `npm run preflight`，详见[日志维护与发布检查](docs/GitHub-Pages.md#维护更新日志)。
 
 | 部分 | 源码与职责 |
 | --- | --- |

@@ -4,12 +4,12 @@ import {execFileSync} from 'node:child_process';
 import {readdirSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {readUpdates,validateUpdates,checkRelease} from './updates.mjs';
+import {readUpdates,validateUpdates,checkRelease,checkContext} from './updates.mjs';
 
 
 process.chdir(fileURLToPath(new URL('../', import.meta.url)));
 const fail = message => { throw new Error(message); };
-const projectFile = /^(?:README\.md|LICENSE(?:\.md)?|\.gitignore|package(?:-lock)?\.json|wrangler\.(?:toml|jsonc)|(?:server|model|scripts|tests|docs|drizzle)\/(?:[\w-]+\/)*[\w.-]+\.(?:js|mjs|py|ts|md|sql|json|sh|toml|jsonc)|web\/(?:[\w-]+\/)*[\w.-]+\.(?:js|mjs|html|css|jpg|jpeg|png|webp|glb|mp3|json|svg|woff2|ico|txt))$/;
+const projectFile = /^(?:(?:README|PROJECT_CONTEXT|AGENTS)\.md|LICENSE(?:\.md)?|\.gitignore|package(?:-lock)?\.json|wrangler\.(?:toml|jsonc)|(?:server|model|scripts|tests|docs|drizzle)\/(?:[\w-]+\/)*[\w.-]+\.(?:js|mjs|py|ts|md|sql|json|sh|toml|jsonc)|web\/(?:[\w-]+\/)*[\w.-]+\.(?:js|mjs|html|css|jpg|jpeg|png|webp|glb|mp3|json|svg|woff2|ico|txt))$/;
 const sensitive = /(?:^|[\/_.-])(?:secrets?|credentials?|keys?|tokens?|backups?|private|uploads|submissions|evidence-pack|node_modules|\.env|\.dev\.vars|__pycache__)(?:[\/.\-_]|$)/i;
 const approved = file => file==='web/.nojekyll'||file==='web/README.md' || (projectFile.test(file) && !sensitive.test(file));
 function collect(dir='', files=[]) {
@@ -79,6 +79,7 @@ try{
     if(!files.includes(f)) fail('缺少必需文件 '+f);
   const rows=readUpdates();
   validateUpdates(rows);
+  checkContext(rows);
   if(process.argv.length===3&&process.argv[2]==='--publish')publish(files,rows);
   else{
     checkLog(rows,false);

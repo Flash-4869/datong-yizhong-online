@@ -60,6 +60,14 @@ export function validateUpdates(rows){
   }
 }
 
+export function checkContext(rows,body=readFileSync(new URL('../PROJECT_CONTEXT.md',import.meta.url),'utf8')){
+  const {at,title}=rows[0];
+  const markers=body.split(/\r?\n/).filter(line=>line.startsWith('**最近核对**'));
+  const expected='**最近核对** '+at+' · '+title;
+  if(markers.length!==1||markers[0]!==expected)
+    throw Error('请复核 PROJECT_CONTEXT.md 正文，并更新页首为 '+expected);
+}
+
 // One release can cover several commits. Keep existing dates even on copy edits.
 export function checkRelease(rows,previous,changed){
   const times=new Map();
@@ -80,5 +88,5 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
   const rows=[{at:localMinute(Date.now()),kind,title,detail},...readUpdates()];
   validateUpdates(rows);
   writeFileSync(file,JSON.stringify(rows,null,2)+'\n');
-  console.log('已添加更新日志',rows[0].at,title);
+  console.log('已添加更新日志，请核对 PROJECT_CONTEXT.md 正文并更新页首\n**最近核对** '+rows[0].at+' · '+title);
 }

@@ -1,10 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {readUpdates,validateUpdates,checkRelease,localMinute} from '../scripts/updates.mjs';
+import {readUpdates,validateUpdates,checkContext,checkRelease,localMinute} from '../scripts/updates.mjs';
 import {groupUpdates,categories} from '../web/updates.js';
 
 const rows=readUpdates();
+test('ledger matches the latest published note by time and title',()=>{
+  checkContext(rows);
+  const marker='**最近核对** '+rows[0].at+' · '+rows[0].title;
+  checkContext(rows,marker+'\r\n');
+  for(const bad of ['',marker+'旧',marker.replace(/20/,'19'),marker+'\n'+marker])
+    assert.throws(()=>checkContext(rows,bad),/PROJECT_CONTEXT/);
+});
 const base=rows.filter(r=>r.at<='2026-12-23 17:00');
 test('backfill has the original 22 public commits and four dated groups',()=>{
   validateUpdates(rows);
