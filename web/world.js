@@ -16,7 +16,7 @@ async function texture(path){
   return t;
 }
 async function surroundings(scene,[trees,houses],lightweight){
-  const {grove}=await import('./grove.js?v=20');
+  const {grove}=await import('./grove.js?v=26');
   const garden=await grove(scene,trees,texture,lightweight);
   // Distant residential facades follow the footprints and heights in the source.
   const canvas=document.createElement('canvas');
@@ -108,7 +108,6 @@ function daylight(scene,sky,renderer,lightweight,simple,syncSun,air){
   const sun=new T.DirectionalLight();
   const hemi=new T.HemisphereLight();
   scene.add(sun,hemi);
-  renderer.shadowMap.type=lightweight?T.PCFShadowMap:T.PCFSoftShadowMap;
   renderer.shadowMap.autoUpdate=false;
   sun.castShadow=true;
   const shadowSize=Math.min(renderer.capabilities.maxTextureSize,lightweight?2048:4096);
@@ -116,7 +115,24 @@ function daylight(scene,sky,renderer,lightweight,simple,syncSun,air){
   Object.assign(sun.shadow.camera,{left:-234,right:234,top:164,bottom:-148,near:30,far:850});
   sun.shadow.camera.updateProjectionMatrix();
   sun.shadow.bias=-.000025;
-  sun.shadow.normalBias=lightweight?.105:.065;
+  sun.shadow.normalBias=simple?(lightweight?.105:.065):lightweight?.041:.027;
+
+  // In first person spend texels on the nearby branches, handrails and
+  // window returns. Translate the projection in whole texels to avoid shimmer.
+  const focus=new T.Vector3(),basis=new T.Matrix4(),center=new T.Vector3();
+  function localShadows(position){
+    const area=lightweight?83:107;
+    const span=area*2/shadowSize;
+    basis.lookAt(sun.position,center,sun.up).transpose();
+    focus.copy(position).applyMatrix4(basis);
+    const c=sun.shadow.camera;
+    if(!renderer.shadowMap.needsUpdate&&
+        Math.abs(focus.x-c.left-area)<22&&Math.abs(focus.y-c.bottom-area)<22)return;
+    const x=Math.round(focus.x/span)*span,y=Math.round(focus.y/span)*span;
+    Object.assign(c,{left:x-area,right:x+area,top:y+area,bottom:y-area});
+    c.updateProjectionMatrix();
+    renderer.shadowMap.needsUpdate=true;
+  }
 
   // Keep each pane's original material split to vary brightness room by room.
   const panes={window:.46,window2:.04,window3:.72,glass:.23,
@@ -157,16 +173,16 @@ function daylight(scene,sky,renderer,lightweight,simple,syncSun,air){
     const warm=smooth(elevation,-7,0)*(1-smooth(elevation,1,19))*(1-.82*overcast);
     const lamps=1-smooth(elevation,-4,6);
     sun.position.set(east,up,south).multiplyScalar(400);
-    sun.intensity=((simple?1.95:3.54)*sunUp+.72*warm*smooth(elevation,-.833,1.5))*direct;
-    tint(sun.color,simple?0xffdfbd:0xffe8cf,0xff8338,warm);
-    hemi.intensity=(simple?.32+1.8*day:.47+1.02*day)+overcast*day*(simple?.25:.43);
-    tint(hemi.color,0x7699ee,simple?0xe5efff:0xc7dcff,day).lerp(new T.Color(0xffcfb1),warm*.40);
-    tint(hemi.groundColor,0x70648e,0xf1e4d4,day);
+    sun.intensity=((simple?1.95:3.88)*sunUp+(simple?.72:2.03)*warm*smooth(elevation,-.833,1.5))*direct;
+    tint(sun.color,simple?0xffdfbd:0xffe7c7,0xff8338,warm);
+    hemi.intensity=(simple?.32+1.8*day:.43+.85*day)+overcast*day*(simple?.25:.58);
+    tint(hemi.color,0x7699ee,simple?0xe5efff:0xc3daff,day).lerp(new T.Color(0xffcfb1),warm*.40);
+    tint(hemi.groundColor,0x70648e,simple?0xf1e4d4:0xe3ccab,day);
     scene.environmentIntensity=.035+day*(.68-.22*overcast);
-    tint(scene.fog.color,0x1d3053,simple?0xe3eee9:0xbdcfdf,day)
+    tint(scene.fog.color,0x1d3053,simple?0xe3eee9:0xbdd1e3,day)
       .lerp(new T.Color(0xffae84),warm*.79)
       .lerp(new T.Color(0x91a1ae),day*overcast*.67);
-    groundHaze=(simple?.00295:.0015)+.00065*(1-day)+.00095*clouds+.0037*rain+.0051*snow+(fog?.018:0);
+    groundHaze=(simple?.00295:.00241+.00163*warm+.00046*(1-day))+.00065*(1-day)+.00095*clouds+.0037*rain+.0051*snow+(fog?.018:0);
     if(dome)tint(dome.material.color,0x314869,0xffffff,day).lerp(new T.Color(0xffb486),warm*.87)
       .multiplyScalar(1-.27*overcast);
     for(const [m,power,base] of lit)m.emissiveIntensity=base+power*lamps;
@@ -178,6 +194,7 @@ function daylight(scene,sky,renderer,lightweight,simple,syncSun,air){
   }
   function positionSky(position,time){
     if(dome)dome.position.copy(position);
+    if(!simple)localShadows(position);
     air?.move(position,time);
     const haze=T.MathUtils.lerp(groundHaze,simple?.00082:.0006,smooth(position.y,12,125));
     scene.fog.density=T.MathUtils.lerp(haze,.00032,smooth(position.y,370,850));
@@ -192,7 +209,7 @@ async function detailed(scene,data,software,lightweight,onProgress){
   });
   const texCache=new Map();
   const glb=new T.GLTFLoader().setMeshoptDecoder(T.MeshoptDecoder);
-  const {loadFinishes,finishCampus}=await import('./finishes.js?v=25');
+  const {loadFinishes,finishCampus}=await import('./finishes.js?v=26');
   const {prepareFacades,facadeObstacle,floorHeight,extraPlants}=await import('./facades.js?v=25');
   const [gltf,sky,materials,garden,bake,entrance]=await Promise.all([
     glb.loadAsync('./campus.glb?v=3',e=>onProgress(Math.round(80*Math.min(1,e.loaded/(e.total||8540916))))),
@@ -244,16 +261,23 @@ async function detailed(scene,data,software,lightweight,onProgress){
   alignSurfaces(gltf.scene);
   addLandscape(gltf.scene);
   entrance?.removeOriginal(gltf.scene);
+  const fadeGrass=(await import('./understory.js?v=26')).lawn(scene,gltf.scene,lightweight);
   const facadeMaterials=prepareFacades(gltf.scene);
-  const finish=bake&&finishCampus(gltf.scene,bake);
+  const optics=await import('./optics.js?v=26');
+  const water=optics.mirrorState();
+  const finish=bake&&finishCampus(gltf.scene,bake,water);
   const {addArchitecture}=await import('./architecture.js?v=25');
+  const halos=(await import('./lamplight.js?v=26')).lamps(scene);
   const lights=addArchitecture(gltf.scene,!entrance,facadeMaterials);
+  const fittings=(await import('./patina.js?v=26')).fitWeather(gltf.scene);
   if(entrance)gltf.scene.add(entrance.group);
   const banks=finish&&(await import('./snowbanks.js?v=20')).snowbanks(gltf.scene,bake.exposure);
   function syncSun(hour,day,sky,lamps,warm,dry){
     finish?.(hour,day,sky,warm,dry);
     banks?.(sky);
+    fittings(sky);
     lights(lamps);
+    halos(lamps,sky);
     entrance?.lighting(lamps,day,sky);
   }
   // Attach after the vertex bake so existing meshes retain their original UVs
@@ -272,7 +296,8 @@ async function detailed(scene,data,software,lightweight,onProgress){
     bar.hidden=false;
   }
   onProgress(95);
-  return {model:gltf.scene,sky,garden,syncSun,entrance,facadeObstacle,floorHeight};
+  function animateGarden(...args){garden(...args);fadeGrass(...args)}
+  return {optics,water,model:gltf.scene,sky,garden:animateGarden,syncSun,entrance,facadeObstacle,floorHeight};
 }
 
 function paperSky(){
@@ -307,7 +332,7 @@ export async function makeWorld(canvas){
       const scene=new T.Scene(),simple=name==='simple';
       scene.fog=new T.FogExp2(0xc5d0da,.00205);
       const [emblem,exposure]=simple?await Promise.all([texture('./bo-emblem.webp').catch(()=>null),exposureMap()]):[];
-      const {model,sky,garden,syncSun,entrance,facadeObstacle,floorHeight}=simple?{...miniature(data,lightweight,emblem,exposure),sky:paperSky()}:
+      const {optics,water,model,sky,garden,syncSun,entrance,facadeObstacle,floorHeight}=simple?{...miniature(data,lightweight,emblem,exposure),sky:paperSky()}:
         await detailed(scene,data,software,lightweight,onProgress);
       if(!simple)drawBody=(await import('./body.js?v=19')).firstPersonBody();
       addFacilities(model,simple);
@@ -319,10 +344,12 @@ export async function makeWorld(canvas){
         if(!wardrobe.has(uniform))wardrobe.set(uniform,students(shadowPass?.(),uniform));
         return wardrobe.get(uniform);
       }
-      const air=simple?null:(await import('./atmosphere.js?v=25')).atmosphere(scene);
-      cache.set(name,{scene,model,name,garden,resolution,dress,entrance,facadeObstacle,floorHeight,...daylight(scene,sky,renderer,lightweight,simple,syncSun,air)});
+      const air=simple?null:(await import('./atmosphere.js?v=26')).atmosphere(scene);
+      const compose=optics?.cameraPass(renderer,lightweight,water);
+      cache.set(name,{compose,scene,model,name,garden,resolution,dress,entrance,facadeObstacle,floorHeight,...daylight(scene,sky,renderer,lightweight,simple,syncSun,air)});
     }
     current=cache.get(name);
+    renderer.shadowMap.type=name==='simple'&&lightweight?T.PCFShadowMap:T.PCFSoftShadowMap;
     renderer.shadowMap.enabled=!software||name==='real';
     renderer.toneMapping=name==='real'?T.NeutralToneMapping:T.NoToneMapping;
     renderer.toneMappingExposure=name==='real'?1.14:1;
@@ -385,7 +412,8 @@ export async function makeWorld(canvas){
     current.entrance?.approach(x,z);
     current.garden?.(camera.position,time,climate.sky,climate.season);
     current.life.update(time,current.name==='real',current.sun);
-    renderer.render(current.scene,camera);
+    if(current.compose)current.compose(current.scene,camera,climate,time,width,height);
+    else renderer.render(current.scene,camera);
     if(motion&&current.name==='real')drawBody(renderer,camera,motion,climate,current.sun);
   }
   function animationDelay(y){

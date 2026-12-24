@@ -15,6 +15,8 @@
 
 共建成果可参照向阳街南门条目的 `community`，填写地点、公开说明和对比机位。每个机位在 `web/updates/` 添加同一镜头的 `名称-before.jpg` 与 `名称-after.jpg` 两张模型渲染图。不得写入私有原图、投稿标识、个人信息或审核备注。
 
+实景光影对比用 `lighting`。每组沿用 `fieldwork` 的机位字段，再写入 `season`、`weather`、`hour`（北京时间小数小时），雪景可加 `snowHour`（雪停后的小时数）。两个版本用同样的画幅、视场角、动画时间和天气渲染，存为 `web/updates/<image>-before.jpg` 和 `-after.jpg`。机位可用 `?updates=environment&day=2026-12-24&view=light-melt` 直接打开。普通漫游链接保留自动时间和天气。
+
 公开资料建模用 `fieldwork`，与投稿的 `community` 分开。每组机位填写 `name`、`image`、`place`、`text` 和 `camera`。相机参数按水平角、俯仰角、视场角、X、Y、Z 排列，前两项为弧度，视场角为度，坐标为米。同步补充[图文出处与未确认项](fieldwork.md)。
 
 在本地查看 `?updates`，测试按日期和分类筛选、拖动对比与返回漫游。将日志和本次代码一起提交。`npm run preflight` 使用本地跟踪分支检查记录，正式发布脚本还会获取远端主分支和 Pages 分支，检查新增记录、历史留存和对比资源。纯文档或测试维护无需新增记录。同步 Sites 时复制同一份 `web/` 到 `dist/client/`，两个站点都要核对 `?updates`。

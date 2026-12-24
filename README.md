@@ -1,6 +1,6 @@
 # 大同一中 · 校园影像志
 
-[更新日志](https://flash-4869.github.io/datong-yizhong-online/?updates) · [实景建模调研与图文出处](docs/fieldwork.md) · [建模前后对比](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-23)
+[八组实景光影对比](https://flash-4869.github.io/datong-yizhong-online/?updates=environment&day=2026-12-24) · [更新日志](https://flash-4869.github.io/datong-yizhong-online/?updates) · [实景建模调研与图文出处](docs/fieldwork.md) · [建模前后对比](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-23)
 
 [简约鸟瞰](https://flash-4869.github.io/datong-yizhong-online/) · [实景漫游 · 向阳街南门](https://flash-4869.github.io/datong-yizhong-online/?mode=real&walk=1&start=gate) · [跑道边](https://flash-4869.github.io/datong-yizhong-online/?mode=real&walk=1&start=track) · [Blender 试修对照](https://flash-4869.github.io/datong-yizhong-online/studio.html) · [照片校模](https://flash-4869.github.io/datong-yizhong-online/?workbench=teaching) · [补拍地图](https://flash-4869.github.io/datong-yizhong-online/?plan) · [浏览全景](https://flash-4869.github.io/datong-yizhong-online/?mode=pano)
 
@@ -13,6 +13,10 @@
 [本机运行](#本机运行) · [发布到 GitHub Pages](docs/GitHub-Pages.md) · [照片校对与模型修订](model/README.md) · [第三方许可](docs/Third-party.md)
 
 ## 逛校园
+
+在「更新日志 → 环境」打开「校园的光与四季」。选择雨夜、馆前、秋色、夕照、南门、暮灯、新雪或融雪，拖动分隔线查看同机位渲染，也可以点「放大对比」。点「进入实景」会带上当时的机位、光照和天气。打开时间面板，点「回到现在」恢复大同当地的实况。
+
+实景模式使用深度图补足近景接触阴影。在有雨水或融水时，地面倒影来自镜像相机，画面边缘和较高表面使用原有环境贴图。砖墙风化、室内灯带、井盖和雪地压痕为模拟细节，位置和照明状态未经现场测量。
 
 | 想做什么 | 入口与操作 |
 | --- | --- |

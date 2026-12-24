@@ -5,6 +5,8 @@ import {exposureMap,snowField,snowShader} from './snow-cover.js?v=20';
 import {partition} from './regions.js?v=12';
 import {entranceCover} from './facades.js?v=25';
 
+import {finishDetail,ripple,puddle,spill,roomView} from './patina.js?v=26';
+
 const loader=new T.TextureLoader();
 const surfaces={
   schoolbrick:['brick',.81],brick:['brick',.77],paving:['pave',.71],
@@ -84,10 +86,18 @@ const paneShader=`
   float edge=sin(73.*rise)*slats;
   vec3 blind=vec3(.26,.235,.19)*(.89+.25*edge);
   vec3 roomColour=mix(vec3(.033,.051,.057)*(.65+id),blind,shade*.63);
-  vec3 reflected=outside*vec3(.76,.93,1.)*(.34+.54*pow(1.-face,3.)+.085*id);
+  ${roomView}
+  vec3 reflected=outside*vec3(.78,.95,1.)*(.25+.68*pow(1.-face,3.)+.091*id);
   float skyPart=smoothstep(-.12,.26,bounced.y);
   reflected=mix(reflected,vec3(dot(reflected,vec3(.24,.61,.15)))*vec3(.65,.76,.87),siteLight.y*.78);
   reflected*=mix(vec3(1.),vec3(1.21,.65,.47),siteLight.x*skyPart);
+  vec3 lightDir=inverseTransformDirection(directionalLights[0].direction,viewMatrix);
+  float glint=pow(max(0.,dot(bounced,lightDir)),246.);
+  vec3 blue=mix(vec3(.53,.68,.89),vec3(.119,.32,.62),smoothstep(.0,.94,bounced.y));
+  blue=mix(blue,vec3(.47,.56,.66),siteLight.y);
+  blue=mix(blue,vec3(.96,.41,.15),siteLight.x);
+  reflected=mix(reflected,blue*(.29+.44*pow(1.-face,3.)),skyPart*.53);
+  reflected+=glint*directionalLights[0].color*.74;
   vec3 interior=vec3(1.);
   // Parallax through the flared reading-room windows. A second plane behind
   // the mullions holds book spines at staggered heights and horizontal shelves.
@@ -118,10 +128,13 @@ const paneShader=`
   float falloff=.18+.36*ceiling+.17*sin(gather*3.14159)+.12*id;
   float casing=smoothstep(.07,.13,abs(fract((lateral+.8)/4.72)-.5));
   float partitionShade=mix(.62,1.,casing+.13*ceiling);
-  totalEmissiveRadiance*=interior*partitionShade*(falloff+1.4*luminaire-.16*shade+.06*edge*shade);
+  totalEmissiveRadiance*=interior*partitionShade*(falloff+.36*luminaire-.16*shade+.06*edge*shade);
   totalEmissiveRadiance*=mix(vec3(.96,1.06,1.21),vec3(.74,1.27,2.11),step(.56,id));
-  outgoingLight=mix(min(outgoingLight*.32,vec3(.14)),roomColour,.79)*siteDay
-                +reflected*(siteDay+.044*(1.-siteDay))+totalEmissiveRadiance*(1.-siteDay)*(.18+.62*id);
+  vec3 bulbTint=mix(vec3(1.,.69,.34),vec3(.69,.834,1.),step(.61,id));
+  totalEmissiveRadiance=totalEmissiveRadiance*(.39+.64*overhead+.36*backFrame)+
+    bulbTint*(3.24*fixtures+.156*overhead+.062*backFrame)*inside*smoothstep(.14,.28,id);
+  outgoingLight=mix(min(outgoingLight*.29,vec3(.16)),roomColour,.83)*siteDay
+                +reflected*(siteDay+.044*(1.-siteDay))+totalEmissiveRadiance*(1.-siteDay)*(.179+1.14*id);
 `;
 const floorShader=`
   vec2 groundUV=vSite.xz/384.+.5;
@@ -157,9 +170,10 @@ const rockShader=`
 // gate piers and main entry. The contribution fades out by daylight.
 const nightShader=`
   if(siteDay<.999){
+    ${spill}
     vec3 p=vSite.xyz;
     p.x=abs(p.x+13.15);
-    vec3 lamp=p-vec3(12.85,5.8,79.);
+    vec3 lamp=p-vec3(13.15,5.68,78.8);
     vec3 lobby=(p-vec3(0.,8.3,65.7))*vec3(.7,1.,1.);
     vec3 high=(p-vec3(0.,18.5,68.))*vec3(.73,1.,1.);
     vec3 gate=vec3(abs(vSite.x+15.85)-9.,p.y-6.7,p.z-140.1);
@@ -178,7 +192,7 @@ const common=`
   uniform sampler2D campusGround;
   uniform sampler2D campusProbe;
   uniform sampler2D campusTile;
-  uniform float siteDay,siteDry;
+  uniform float siteDay,siteDry,siteFrost;
   vec3 seasonalReflection(vec3 photo){
     float plant=smoothstep(.007,.055,photo.g-max(photo.r,photo.b));
     return mix(photo,vec3(1.12,.89,.54)*photo.g,siteDry*plant);
@@ -213,19 +227,25 @@ const weatherShader=`
         vec2 p=vec2(.5+atan(reflection.x,-reflection.z)/6.2831853,
            (.5-asin(clamp(reflection.y,-.998,.998))*.3183099+probe)/3.);
         vec3 reflected=seasonalReflection(texture2D(campusProbe,p,1.6).rgb);
-        float puddle=smoothstep(.52,.88,layer.y);
-        outgoingLight*=1.-.44*wetness;
-        outgoingLight+=wetness*reflected*vec3(.77,.92,1.)*(.09+.66*siteDay)
-                      *(.19+.47*puddle+.46*f);
+        ${puddle}
       }
       if(layer.x>0.){
-        float grain=.962+.076*layer.z;
+        float drift=siteNoise(vSite.xz*vec2(1.6,.51));
+        // Soft granular relief over crust, with compressed bands on travelled ground.
+        float crust=siteNoise(vSite.xz*vec2(7.,15.));
+        float grain=.80+.112*layer.z+.15*drift+.14*crust;
+        float wheel=abs(abs(vSite.x+93.458+.105*sin(vSite.z*.3))-.82);
+        if(abs(vSite.z-2.9)<83.5){
+          float tread=1.-smoothstep(.04,.188,wheel+.067*(crust-.5));
+          grain*=1.-tread*(.085+.09*layer.z);
+          layer.x*=1.-tread*.21;
+        }
         // Tile seams read through thin slush, not through a fresh blanket.
         float light=dot(outgoingLight,vec3(.23,.66,.11));
         float blanket=layer.x*smoothstep(.61,.94,snowRoad.x);
-        light=mix(light,.32*siteDay+.025,.60*blanket);
+        light=mix(light,.239*siteDay+.02,.44*blanket);
         vec3 snow=mix(vec3(.65,.78,.97),vec3(.97,.99,1.),smoothstep(.06,.48,light));
-        snow*=grain*(.035+.29*siteDay+.99*sqrt(max(0.,light)));
+        snow*=grain*(.066+.22*siteDay+.94*sqrt(max(0.,light)));
         outgoingLight=mix(outgoingLight,snow,layer.x*exposed*(.956+.04*blanket));
       }
     }
@@ -264,16 +284,25 @@ function finish(m,bake,shared){
     diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.68,.72,.57),vec3(1.35,1.19,1.07),tuft),siteDry);
   `:name==='plaza'?tileShader:name==='concrete'?courtyardShader:
     name==='stone'&&entry?rockShader:'';
-  const finishID=[isGround,isPane,!!entry].map(Number).join('')+(grain?name:'');
-  m.customProgramCacheKey=()=>'campus20-'+finishID;
+  const detail=finishDetail(name);
+  const rim=['ivory','cladding','concrete','lightstone','stone','frame','metal','silver'].includes(name);
+  const frost=rim?`
+    if(siteFrost>.01 && vSite.y>2.){
+      float upFace=inverseTransformDirection(normal,viewMatrix).y;
+      float openSky=smoothstep(.34,.79,vSite.w);
+      float dusting=smoothstep(.17,.79,siteFrost+.46*(siteNoise(vSite.xz*3.5)-.5));
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.77,.851,.925),openSky*dusting*smoothstep(.6,.95,upFace));
+    }`:'';
+  const finishID=[isGround,isPane,!!entry,rim].map(Number).join('')+(grain||detail?name:'');
+  m.customProgramCacheKey=()=>'campus26-'+finishID;
   m.onBeforeCompile=shader=>{
     Object.assign(shader.uniforms,shared);
     shader.vertexShader='attribute float siteCavity; varying vec4 vSite;\n'+shader.vertexShader
       .replace('#include <begin_vertex>',`#include <begin_vertex>
       vSite=vec4((modelMatrix*vec4(transformed,1.)).xyz,siteCavity);`);
-    shader.fragmentShader=common+(isGround?snowShader+entranceCover:'')+shader.fragmentShader
-      .replace('#include <color_fragment>','#include <color_fragment>\n'+(isGround?floorShader:'')+grain)
-      .replace('#include <normal_fragment_maps>',entry?slopeShader:'#include <normal_fragment_maps>')
+    shader.fragmentShader=common+(isGround?snowShader+entranceCover+ripple:'')+shader.fragmentShader
+      .replace('#include <color_fragment>','#include <color_fragment>\n'+(isGround?floorShader:'')+grain+detail)
+      .replace('#include <normal_fragment_maps>',(entry?slopeShader:'#include <normal_fragment_maps>')+frost)
       .replace('#include <aomap_fragment>',`#include <aomap_fragment>
         float visibleSky=mix(.40,1.,pow(vSite.w,1.18));
         if(vSite.z>68.5 && vSite.z<79.1 && abs(vSite.x+13.15)<10.86 && vSite.y<5.1){
@@ -287,10 +316,10 @@ function finish(m,bake,shared){
   m.needsUpdate=true;
 }
 
-export function finishCampus(root,bake){
+export function finishCampus(root,bake,water){
   const field=snowField(bake.exposure);
-  const shared={...field.uniforms,campusTile:{value:bake.granite},campusGround:{value:bake.light},campusProbe:{value:bake.reflection},
-    siteLight:{value:new T.Vector2()},siteDry:{value:0},siteDay:{value:1}};
+  const shared={...field.uniforms,...water,campusTile:{value:bake.granite},campusGround:{value:bake.light},campusProbe:{value:bake.reflection},
+    siteLight:{value:new T.Vector2()},siteDry:{value:0},siteFrost:{value:0},siteDay:{value:1}};
   const seen=new Map(),meshes=[];
   let offset=0;
   root.traverse(o=>{
@@ -314,6 +343,7 @@ export function finishCampus(root,bake){
   partition(meshes);
   return (_hour,day,sky={},warm=0,dry=0)=>{
     shared.siteDry.value=dry;
+    shared.siteFrost.value=sky.cover?.canopy||0;
     shared.siteLight.value.set(warm,sky.clouds||0);
     field.update(sky);
     shared.siteDay.value=.04+.96*day;

@@ -1,6 +1,7 @@
 // Detailed garden only. All origins come from the campus planting plan.
 // Keep a full silhouette behind the smaller sprays to retain fine twigs
 // in the distance. The near crowns have depth from either side of a path.
+import {crownTips} from './understory.js?v=26';
 import {bareWood} from './branches.js?v=19';
 import {deciduous} from './seasons.js?v=19';
 import * as T from './three.js';
@@ -10,13 +11,13 @@ const height={tree:.69,broad:.68,poplar:.61,pine:.47,autumn:.68,red:.62,shrub:.6
 const tau=Math.PI*2,up=new T.Vector3(0,1,0);
 
 function sprayGeometry(top){
-  const g=new T.PlaneGeometry(1,1,top?3:2,top?3:1);
+  const g=new T.PlaneGeometry(1,1,top?3:6,top?3:5);
   const {position:p,normal:n}=g.attributes;
   for(let i=0;i<p.count;i++){
     const x=p.getX(i),y=p.getY(i);
     // Arching tips, soft normals across a crown instead of hard planes.
     if(top)p.setXYZ(i,x,.18-1.28*(x*x+y*y)+.038*Math.sin(x*23+y*6),-y);
-    else p.setXYZ(i,x,y+.5,-.08*x*x);
+    else p.setXYZ(i,x,y+.5,(.17*Math.cos(6.4*x)-.17+.046*Math.sin(13.*x+y*9.))*Math.max(0,y+.48));
     const v=new T.Vector3(x,.65+y*.55,top?-y:.28).normalize();
     n.setXYZ(i,v.x,v.y,v.z);
   }
@@ -76,7 +77,7 @@ function foliage(map,top,time,wind,snow,state,kind){
           vec3 barkColour=diffuseColor.rgb;
           diffuseColor.rgb=mix(diffuseColor.rgb,brightness*vec3(.51,1.10,.28),species.z);
           diffuseColor.rgb=mix(diffuseColor.rgb,brightness*vec3(1.32,1.98,.38),gardenSeason.y*.93);
-          vec3 russet=mix(vec3(2.35,1.07,.19),vec3(2.58,.49,.085),species.z);
+          vec3 russet=mix(vec3(3.85,1.53,.235),vec3(3.38,.58,.085),species.z);
           diffuseColor.rgb=mix(diffuseColor.rgb,brightness*russet,gardenSeason.z);
           diffuseColor.rgb=mix(barkColour,diffuseColor.rgb,smoothstep(.28,.52,vMapUv.y));
         }else{
@@ -93,7 +94,9 @@ function foliage(map,top,time,wind,snow,state,kind){
         }`)
       .replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nnormal*=faceDirection;')
       .replace('#include <emissivemap_fragment>',`
-        totalEmissiveRadiance=diffuseColor.rgb*.20*hemisphereLights[0].skyColor;
+        float transmission=pow(max(0.,dot(directionalLights[0].direction,normalize(-vViewPosition))),3.);
+        totalEmissiveRadiance=diffuseColor.rgb*(.217*hemisphereLights[0].skyColor+
+          vec3(.82,1.,.43)*transmission*.247*directionalLights[0].color);
       `);
   };
   return m;
@@ -132,6 +135,7 @@ export async function grove(scene,trees,texture,lightweight){
   const seasonal=[],state={value:new T.Vector4(1,0,0,0)};
   const branches=bareWood(trees,false,bark);
   scene.add(branches.group);
+  const tips=crownTips(scene,branches.group,lightweight);
   for(const [k,kind] of kinds.entries()){
     const bush=kind==='shrub'||kind==='red',low=kind==='grass';
     const narrow=kind==='pine'||kind==='poplar';
@@ -148,18 +152,18 @@ export async function grove(scene,trees,texture,lightweight){
       }
       const radius=Math.min(.22,h*.013);
       if(kind==='pine')branch(x,y-.08,z,0,h*.65,0,radius*1.22);
-      const count=bush?(lightweight?2:3):(lightweight?4:6);
+      const count=bush?(lightweight?2:3):(lightweight?6:10);
       for(let j=0;j<count;j++){
         const a=angle+2.4*j;
         const level=j/count;
-        const reach=w*(bush?.174:.195)*(narrow?1-level*.65:1-level*.18);
+        const reach=w*(bush?.174:.243)*(narrow?1-level*.65:1-level*.18);
         const dx=Math.cos(a)*reach,dz=Math.sin(a)*reach;
         const dy=h*(bush?.49+level*.175:(narrow?.45:.573)+level*(narrow?.41:.24));
         if(kind==='pine')branch(x,y+.33*h,z,dx*.89,(dy-.33*h)*.88,dz*.89,radius*.34);
         const span=w*(bush?.50:narrow?.46:.385)*(.93+random()*.18);
         const gain=brightness*(.79+level*.41);
         if(bush)place(tops,x+dx,y+dy,z+dz,span,h*.62,a+.5,(j%2?-1:1)*(.60+random()*.49),gain);
-        else place(clusters,x+dx,y+dy-h*.105,z+dz,span*1.34,h*.245,a+.5,(random()-.5)*.88,gain);
+        else place(clusters,x+dx,y+dy-h*.105,z+dz,span*1.34,h*(.206+random()*.075),a+.5,(random()-.5)*1.32,gain);
       }
       place(tops,x,y+h*(bush?.73:narrow?.62:.735),z,(bush?.62:.85)*w,.48*h,angle,.14,brightness*1.05);
     }
@@ -184,7 +188,7 @@ export async function grove(scene,trees,texture,lightweight){
       });
       mesh.name='树冠 · '+kind;
       seasonal.push({mesh,leaf:deciduous(kind),top:idx===1&&!bush});
-      mesh.castShadow=!low&&idx===0;
+      mesh.castShadow=!low&&(idx===0||idx===2&&!lightweight);
       if(mesh.castShadow&&deciduous(kind)){
         const depth=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,
           map:mesh.material.map,alphaTest:mesh.material.alphaTest,side:T.DoubleSide});
@@ -224,6 +228,7 @@ export async function grove(scene,trees,texture,lightweight){
     wind.value.set(.4+.63*sky.dx,.63*sky.dz).clampLength(0,5);
     time.value=seconds;
     update(camera,season);
+    tips(camera,seconds,sky,season);
     for(const {mesh,leaf,top} of seasonal){
       mesh.visible=(!top||camera.y>12)&&(!leaf||season.leaves>.01);
     }
@@ -245,13 +250,23 @@ function leafLitter(scene,trees,lightweight){
   let seed=1125;
   const random=()=>(seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296;
   for(const [kind,x,,z,w] of trees){
-    if(!deciduous(kind)||kind==='red'||!beds.some(b=>contains(b,x,z)))continue;
+    if(!deciduous(kind)||kind==='red')continue;
+    const street=Math.abs(x+93.5)<5.7&&z> -81&&z<87;
+    if(!street&&!beds.some(b=>contains(b,x,z)))continue;
     for(let i=0;i<(lightweight?96:185);i++){
       const r=(.08+.92*random())*w,angle=tau*random();
       const px=x+r*Math.cos(angle),pz=z+r*Math.sin(angle);
       const lawn=beds.some(b=>contains(b,px,pz));
-      if(!lawn&&!paths.some(p=>contains(p,px,pz)))continue;
-      point.position.set(px,(lawn?.111:.05)+random()*.004,pz);
+      let level=lawn?.111:.05;
+      if(street){
+        const gutter=Math.abs(px+93.458);
+        if(gutter<2.78){
+          if(gutter<2.1&&random()<.90)continue;
+          level=.036;
+        }else if(gutter>3.11&&gutter<6.4)level=.07;
+        else continue;
+      }else if(!lawn&&!paths.some(p=>contains(p,px,pz)))continue;
+      point.position.set(px,level+random()*.004,pz);
       point.rotation.y=random()*tau;
       point.scale.setScalar(.075+.12*random());
       point.updateMatrix();
