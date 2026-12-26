@@ -1,8 +1,8 @@
 import * as T from './three.js';
-import {gallery} from './school-gallery.js?v=32';
-import {roomKit,surface,randomStream} from './classroom-kit.js?v=32';
-import {lowerEntry} from './lower-entry.js?v=32';
-import {tiles} from './classroom-art.js?v=32';
+import {gallery} from './school-gallery.js?v=33';
+import {roomKit,surface,randomStream} from './classroom-kit.js?v=33';
+import {lowerEntry} from './lower-entry.js?v=33';
+import {tiles} from './classroom-art.js?v=33';
 import {wings,levels,stairs,steps,run,turn,halfWidth,rise,elevation,axis,colors,
   frontDoor,classDoors} from './classroom-layout.js?v=30';
 

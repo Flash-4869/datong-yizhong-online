@@ -2,13 +2,13 @@
 // and the limits of this reconstruction see docs/classroom.md.
 import * as T from './three.js';
 import {roomField} from './indoor-light.js?v=32';
-import {rota,chalkTools} from './study-props.js?v=32';
-import {roomKit,surface} from './classroom-kit.js?v=32';
-import {chalkboard,exhibit,sign,tiles} from './classroom-art.js?v=32';
-import {furnish} from './classroom-furniture.js?v=32';
+import {rota,chalkTools} from './study-props.js?v=33';
+import {roomKit,surface} from './classroom-kit.js?v=33';
+import {chalkboard,exhibit,sign,tiles} from './classroom-art.js?v=33';
+import {furnish} from './classroom-furniture.js?v=33';
 import {openClassroom} from './classroom-openings.js?v=32';
 import {classrooms,classDoors,desks,elevation,schoolFloor,schoolPath,nextLevel} from './classroom-layout.js?v=30';
-import {buildHalls} from './school-halls.js?v=32';
+import {buildHalls} from './school-halls.js?v=33';
 
 const half=Math.PI/2,ivory=0xf1ede1,cream=0xf1eee4,sage=0xc1d1c4,trim=0x789990;
 const base=0x56564f,frame=0x684334,black=0x293538,silver=0xa9afad;

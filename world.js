@@ -272,12 +272,12 @@ async function detailed(scene,data,software,lightweight,onProgress){
   const water=optics.mirrorState();
   const finish=bake&&finishCampus(gltf.scene,bake,water);
   const {addArchitecture}=await import('./architecture.js?v=32');
-  const {addClassroom}=await import('./classroom.js?v=32');
-  const {addCommons}=await import('./commons.js?v=32');
+  const {addClassroom}=await import('./classroom.js?v=33');
+  const {addCommons}=await import('./commons.js?v=33');
   const school=addCommons(gltf.scene,addClassroom(gltf.scene));
   const halos=(await import('./lamplight.js?v=26')).lamps(scene);
   const lights=addArchitecture(gltf.scene,!entrance,facadeMaterials);
-  const {fitGrounds}=await import('./grounds.js?v=32');
+  const {fitGrounds}=await import('./grounds.js?v=33');
   fitGrounds(gltf.scene);
   const fittings=(await import('./patina.js?v=30')).fitWeather(gltf.scene);
   if(entrance)gltf.scene.add(entrance.group);

@@ -1,6 +1,6 @@
 import {basketCarts} from './street-layout.js?v=30';
 import * as T from './three.js';
-import {surface,randomStream} from './classroom-kit.js?v=32';
+import {surface,randomStream} from './classroom-kit.js?v=33';
 
 const ivory=0xe5e1cb,coal=0x263335,steel=0x9baba8,leaf=0x1c6056;
 const half=Math.PI/2;

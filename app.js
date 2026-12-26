@@ -1251,7 +1251,7 @@ async function enableWorld(restore=false){
   $('progress').lastChild.textContent='正在加载校园';
   try{
     if(!world){
-      const {makeWorld}=await import('./world.js?v=32');
+      const {makeWorld}=await import('./world.js?v=33');
       world=await makeWorld(canvas);
     }
     try{
