@@ -70,11 +70,56 @@ const meadow=`
   diffuseColor.rgb*=vec3(1.03,.93,.95)*(.68+1.65*blade);
 `;
 
+// EPDM granules, worn running lines and shoe marks. Fade microstructure at
+// a distance. The lane radii follow the eight stripes in the source mesh.
+const rubber=`
+  vec2 rubberUV=vSite.xz;
+  float gritAA=1.-smoothstep(.008,.044,fwidth(vSite.x)+fwidth(vSite.z));
+  float bead=siteNoise(rubberUV*113.);
+  float grit=texture2D(campusTile,rubberUV*2.18).g;
+  float patches=siteNoise(rubberUV*.82)*.63+.37*siteNoise(rubberUV*.209);
+  float shoe=siteNoise(rubberUV*vec2(11.8,1.673)+patches*.58);
+  diffuseColor.rgb*=.78+.36*patches+gritAA*(.79*(bead-.5)+.43*(grit-.39));
+`;
+const lanes=`
+  vec2 bend=vec2(vSite.x-120.8,vSite.z-clamp(vSite.z,-112.992,-28.211));
+  float lane=length(bend)-36.50;
+  float stride=abs(fract(lane/1.22)-.5);
+  float worn=(1.-smoothstep(.039,.37,stride+.13*(patches-.5)))*(.45+shoe)*(.5+patches);
+  float rubberPatch=smoothstep(.7,.94,shoe)*worn;
+  diffuseColor.rgb*=1.-.121*worn-.13*rubberPatch;
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.434,.17,.115),.27*patches*worn);
+`;
+const sportsFloor=`
+  if(vSite.x>132.8 && vSite.z>25.){
+    vec2 key=vec2(abs(vSite.x-150.)-12.2,mod(vSite.z-26.025,16.35)-8.175);
+    float sprint=1.-smoothstep(.9,4.2,length(key)+.38*(shoe-.5));
+    float cut=siteNoise(vec2(24.*length(key)+.42*shoe,atan(key.y,key.x)*7.));
+    float mark=smoothstep(.635,.96,cut+.06*shoe);
+    diffuseColor.rgb*=vec3(.92,.96,.95)*(1.-.18*mark*sprint);
+    diffuseColor.rgb+=vec3(.13,.092,.05)*sprint*patches;
+  }
+`;
+const grassPitch=`
+  vec2 pitch=vSite.xz;
+  float broad=siteNoise(pitch*.6);
+  float fibre=siteNoise(pitch*vec2(148.,41.));
+  float age=siteNoise(pitch*4.9);
+  float aaField=1.-smoothstep(.01,.048,fwidth(pitch.x)+fwidth(pitch.y));
+  vec2 boxEnd=vec2((pitch.x-120.8)*.47,abs(pitch.y+70.6)-51.58);
+  float useArea=1.-smoothstep(1.,3.42,length(boxEnd)+.64*broad+.38*age);
+  diffuseColor.rgb*=.68+.28*broad+.28*age+aaField*.62*(fibre-.5);
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.185,.149,.062),.54*age*useArea);
+`;
+
 export function finishDetail(name){
   switch(name){
     case 'schoolbrick':case 'brick':return masonry+brick;
     case 'cladding':case 'facade':case 'ivory':return masonry;
     case 'road':return road;
+    case 'track':return rubber+lanes;
+    case 'court':case 'courtred':return rubber+sportsFloor;
+    case 'turf':case 'turf2':return grassPitch;
     case 'concrete':case 'plaza':case 'paving':case 'lightstone':case 'stone':return mineral;
     case 'grass':return meadow;
     default:return '';

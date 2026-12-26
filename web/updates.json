@@ -1,9 +1,225 @@
 [
   {
+    "at": "2026-12-26 09:46",
+    "kind": "建模",
+    "title": "走进图书馆和食堂，细看实景校园",
+    "detail": "实景里可以走进图书馆二层圆厅和食堂一层用餐区，靠近座位就能坐下。主楼教室、走廊和楼梯增加近看细节，运动场、北侧车棚与西侧校道也有更新。室内布置为示意，简约模式保留原样。",
+    "lighting": {
+      "title": "从课桌到操场，12 个实景机位",
+      "views": [
+        {
+          "name": "教室",
+          "image": "detail-room",
+          "place": "teaching",
+          "text": "从后门看向讲台。侧窗边的布帘有了褶皱，课本、书立和书包分布在不同的桌位上。",
+          "camera": [
+            -2.02,
+            -0.171,
+            67,
+            9.41,
+            1.65,
+            61.45
+          ],
+          "season": "winter",
+          "hour": 13,
+          "weather": "clear"
+        },
+        {
+          "name": "课桌",
+          "image": "detail-desk",
+          "place": "teaching",
+          "text": "低头看前排的木纹桌面、书脊、笔筒和练习本。靠近过道里的座位可以坐下。",
+          "camera": [
+            -1.49,
+            -0.42,
+            70,
+            6.55,
+            1.65,
+            65.51
+          ],
+          "season": "winter",
+          "hour": 14,
+          "weather": "clear"
+        },
+        {
+          "name": "走廊",
+          "image": "detail-corridor",
+          "place": "teaching",
+          "text": "二楼东翼的暖气管沿踢脚线延伸。沿墙往前走，可以看到轮换的图文展板。",
+          "camera": [
+            -0.825,
+            -0.083,
+            73,
+            9,
+            1.65,
+            58.1
+          ],
+          "season": "winter",
+          "hour": 13,
+          "weather": "clear"
+        },
+        {
+          "name": "楼梯",
+          "image": "detail-stair",
+          "place": "teaching",
+          "text": "站在中央楼梯口，看看水磨石踏步前沿的防滑条、栏杆立柱和木扶手。",
+          "camera": [
+            -0.028,
+            -0.079,
+            65,
+            -12.05,
+            1.65,
+            55.95
+          ],
+          "season": "winter",
+          "hour": 13,
+          "weather": "clear"
+        },
+        {
+          "name": "图书馆",
+          "image": "detail-library",
+          "place": "library",
+          "text": "从外阶登上二层平台。进入敞开的玻璃门，经过借阅台左转可到圆厅。室内布局为示意。",
+          "camera": [
+            -1.03,
+            0.08,
+            67,
+            -116.1,
+            1.65,
+            113.05
+          ],
+          "season": "summer",
+          "hour": 13,
+          "weather": "clear"
+        },
+        {
+          "name": "食堂",
+          "image": "detail-canteen",
+          "place": "canteen",
+          "text": "从东门可以看到一层的餐桌和打饭窗口。沿中央通道向前走，靠近餐桌可入座。陈设与菜品为示意。",
+          "camera": [
+            -1.57,
+            0.11,
+            67,
+            -100,
+            1.65,
+            -13.098
+          ],
+          "season": "summer",
+          "hour": 13,
+          "weather": "clear"
+        },
+        {
+          "name": "自行车棚",
+          "image": "detail-bikes",
+          "place": "bike",
+          "text": "北侧白棚下增加分区标牌、柱脚与停车架。走近看车筐、辐条、车锁和脚撑。",
+          "camera": [
+            1.99,
+            -0.23,
+            67,
+            -11.84,
+            1.65,
+            -141.55
+          ],
+          "season": "summer",
+          "hour": 13,
+          "weather": "clear"
+        },
+        {
+          "name": "校道",
+          "image": "detail-street",
+          "place": "library",
+          "text": "沿西侧校道走一段，看树下的长椅、树池边框、井盖和路旁的分类垃圾箱。",
+          "camera": [
+            -0.334,
+            -0.186,
+            68,
+            -93.861,
+            1.65,
+            62.774
+          ],
+          "season": "summer",
+          "hour": 14.4,
+          "weather": "clear"
+        },
+        {
+          "name": "篮球场",
+          "image": "detail-basket",
+          "place": "court",
+          "text": "篮球架底座增加护垫和固定件。场边放着装有篮球的球车和一组训练锥。",
+          "camera": [
+            -1.484,
+            0.215,
+            66,
+            143.24,
+            1.65,
+            35.21
+          ],
+          "season": "summer",
+          "hour": 15,
+          "weather": "clear"
+        },
+        {
+          "name": "足球门",
+          "image": "detail-goal",
+          "place": "track",
+          "text": "走近球门，看看球网的固定点、侧后方支架和门前略有磨损的草皮。",
+          "camera": [
+            2.66,
+            -0.069,
+            66,
+            116.149,
+            1.65,
+            -24.348
+          ],
+          "season": "summer",
+          "hour": 15,
+          "weather": "clear"
+        },
+        {
+          "name": "跑道",
+          "image": "detail-track",
+          "place": "track",
+          "text": "逆着跑道编号看弯道，留意塑胶颗粒、常跑区域的磨损和内道边缘的排水沟。",
+          "camera": [
+            -3.061,
+            -0.329,
+            68,
+            80.66,
+            1.65,
+            -35.677
+          ],
+          "season": "summer",
+          "hour": 14.4,
+          "weather": "clear"
+        },
+        {
+          "name": "晚自习",
+          "image": "detail-evening",
+          "place": "teaching",
+          "text": "把校园时间调到晚上七点。窗外天色暗下来，灯光落在讲台、书本和教室后方的桌椅上。",
+          "camera": [
+            -1.92,
+            -0.107,
+            67,
+            9.55,
+            1.65,
+            61.55
+          ],
+          "season": "winter",
+          "hour": 19,
+          "weather": "clear"
+        }
+      ]
+    }
+  },
+  {
     "at": "2026-12-24 17:34",
     "kind": "功能",
     "title": "公开校园建模台账",
-    "detail": "项目仓库首页新增「项目台账」，可查阅校园布局、建筑细节和建模依据，区分校友回忆、公开资料与仍需核实的复原细节。"
+    "detail": "项目仓库首页新增「项目台账」，可查阅校园布局、建筑细节和建模依据，区分校友回忆、公开资料与仍需核实的复原细节。",
+    "commit": "b8095b4d0ea6246444fab550f152fa2dc02e401f"
   },
   {
     "at": "2026-12-24 16:09",

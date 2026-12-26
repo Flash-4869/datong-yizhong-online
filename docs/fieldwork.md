@@ -1,6 +1,8 @@
 # 向阳街高中部 · 实景建模图文核对
 
-2026 年 12 月 23 日　｜　[最新五组同机位对比](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-23)　｜　[校园地图](https://flash-4869.github.io/datong-yizhong-online/?plan)
+2026 年 12 月 23 日　｜　[外景五组同机位对比](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-23)　｜　[校园地图](https://flash-4869.github.io/datong-yizhong-online/?plan)
+
+2026 年 12 月 26 日补记　图书馆二层和食堂一层各开放了部分室内，详见[两处示意复原](interiors.md)。下文保留当时对外观的核对过程。
 
 ## 第二轮 · 图书馆、博士楼、连廊与看台
 

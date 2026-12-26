@@ -83,6 +83,8 @@ function classroomPath(x,z){
 
 function corridorPath(x,z,b){
   if(z<54.59+b.dz||z>60.18+b.dz)return false;
+  // Radiator fins, feed pipes and the cabinet sit proud of the north wall.
+  if(z<54.87+b.dz&&(x<b.x+.82||x>b.x+3.02))return false;
   // On either side of a jog the walking circle must clear both returns.
   for(const edge of [b.left,b.right]){
     if(Math.abs(x-edge)>.31)continue;

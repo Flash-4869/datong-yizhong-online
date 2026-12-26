@@ -1,0 +1,268 @@
+import {lunchTables,serviceWindows,benchX,benchZ} from './commons-layout.js?v=30';
+import {surface,randomStream} from './classroom-kit.js?v=30';
+import {sign,tiles} from './classroom-art.js?v=30';
+
+const half=Math.PI/2,china=0xe9e7dc,oak=0xc18a52,iron=0x435354;
+const steel=0xaeb8b6,base=0x526962,teal=0x285951,brass=0xd5ab63;
+const foodColors=['#a54a2b','#19635a','#88402e','#275364'];
+const windows=['刀 削 面','家 常 菜','米 饭','热 汤'];
+
+function menu(i){
+  const notes=[
+    ['刀削面','西红柿鸡蛋面','素卤面'],['炒青菜','土豆烧牛肉','西红柿炒蛋'],
+    ['大米饭','小米饭','杂粮饭'],['紫菜蛋花汤','小米粥','蔬菜汤']
+  ];
+  return surface(640,480,c=>{
+    c.fillStyle='#f5e9cf';c.fillRect(0,0,640,480);
+    c.fillStyle=foodColors[i];c.fillRect(0,0,640,94);
+    c.font='bold 46px "Noto Sans CJK SC", sans-serif';c.fillStyle='#fffadd';
+    c.fillText('今日供应',43,66);
+    notes[i].forEach((name,j)=>{
+      const y=184+101*j;
+      c.fillStyle=foodColors[i];c.fillRect(51,y-31,19,19);
+      c.fillStyle='#39362e';c.fillText(name,115,y);
+      c.fillStyle='#caad86';c.fillRect(53,y+31,538,3);
+    });
+  });
+}
+
+function servingSign(i){
+  const color=foodColors[i];
+  return surface(1280,224,c=>{
+    c.fillStyle=color;c.fillRect(0,0,1280,224);
+    c.fillStyle='#f7db9b';c.fillRect(13,12,1254,3);c.fillRect(13,209,1254,3);
+    c.fillStyle='#fcecc7';c.font='bold 97px serif';c.fillText('0'+(i+1),70,146);
+    c.fillRect(241,54,2,119);
+    c.textAlign='center';c.font='bold 119px "Noto Serif CJK SC", serif';c.fillText(windows[i],672,152);
+    // Bowl, chopsticks and curls of steam.
+    c.beginPath();c.arc(1101,101,69,0,Math.PI);c.fill();
+    c.fillRect(1052,165,95,9);
+    for(let j=0;j<3;j++){
+      c.beginPath();const x=1073+25*j;c.moveTo(x,84);
+      c.bezierCurveTo(x+13,67,x-17,62,x+7,42);
+      c.strokeStyle='#f9d386';c.lineWidth=7;c.stroke();
+    }
+    for(let j=0;j<2;j++){
+      c.beginPath();c.moveTo(1128+j*11,122);c.lineTo(1188+j*17,48);
+      c.strokeStyle='#fff2bb';c.lineWidth=6;c.stroke();
+    }
+  });
+}
+
+function roomShell(kit,{depth:d,height:h}){
+  const {box,timber,rod,glass,panel,light,plant}=kit;
+  const halfWidth=12.2;
+  box(base,-d/2,-.092,0,d,.178,halfWidth*2);
+  panel(tiles(d,halfWidth*2),-d/2,0,0,d,halfWidth*2,0,-half);
+  box(0xeee8d8,-d/2,h+.052,0,d,.109,halfWidth*2);
+  for(const s of [-1,1]){
+    const z=s*halfWidth;
+    box(china,-d*.5,h/2,z,d,h,.16);
+    box(0x759588,-d*.5,.558,z,d,1.116,.188);
+    box(oak,-d*.5,1.139,z,d,.093,.231);
+    box(base,-d*.5,.106,z,d,.207,.237);
+    box(base,-10.43,.002,s*1.579,16.61,.003,.054);
+    box(brass,-10.43,.002,s*1.626,16.61,.003,.026);
+    for(let i=0;i<6;i++){
+      const x=-1.827-i*3.436;
+      timber(oak,x,2.491,z-s*.095,.243,h,.156);
+      box(teal,x,.599,z-s*.113,.248,1.199,.165);
+    }
+    // Side returns join the curtain wall to the original brick shell.
+    for(const [v,len] of [[5.366,1.447],[11.712,1.059]]){
+      box(china,-.876,h/2,s*v,.206,h,len);
+      box(base,-.876,.513,s*v,.233,1.033,len);
+    }
+    const v=s*8.759;
+    glass(-.73,2.509,v,.011,3.69,4.824);
+    for(let i=-2;i<=2;i++)box(iron,-.729,2.453,v+1.199*i,.124,3.743,.068);
+    for(const y of [.614,1.548,3.354,4.265])box(iron,-.73,y,v,.126,.07,4.868);
+    for(const y of [.298,4.638])box(china,-.88,y,v,.198,.714,5.542);
+    box(0xc3c5ba,-.787,.619,v,.563,.173,5.089);
+    for(const k of [-1,1])box(china,-.788,2.389,v+k*2.486,.336,3.829,.187);
+    box(steel,-.388,2.316,s*4.645,.899,4.617,.092);
+
+    plant(-2.071,5.047*s,1.18);
+    plant(-2.042,11.244*s,1.27);
+    plant(-17.811,11.409*s,.93);
+  }
+  box(china,-.427,4.715,0,.87,.566,9.47);
+  // A suspended acoustic grid and pendant lights scaled to the table rows.
+  for(let j=0;j<18;j++){
+    const x=-.527-1.217*j;
+    box(0xbaaf9b,x,h-.02,0,.022,.044,24.3);
+  }
+  for(let j=-9;j<=9;j++)box(0xbaaf9b,-d*.5,h-.021,1.218*j,d,.041,.019);
+  for(const x of [-3.011,-7.94,-11.424,-15.431]){
+    box(china,x,h-.106,0,.286,.261,24.3);
+    for(const z of [-8.898,-4.446,0,4.446,8.898]){
+      for(const s of [-1,1])rod(iron,.009,[x,3.975,z+s*1.036],[x,h-.128,z+s*1.036]);
+      box(iron,x,3.921,z,.314,.158,2.761);
+      light(x,3.849,z,.287,.051,2.714);
+      for(const s of [-1,1])box(oak,x+.163*s,3.928,z,.019,.128,2.751);
+    }
+  }
+  const phrases=['光 盘 行 动','爱 惜 粮 食','按 需 取 餐','文 明 就 餐'];
+  for(let i=0;i<4;i++){
+    const x=-3.58-i*3.429,map=sign(phrases[i],foodColors[i]);
+    for(const s of [-1,1]){
+      box(oak,x,2.234,s*12.058,2.703,.749,.091);
+      panel(map,x,2.234,s*12.004,2.608,.639,s<0?0:Math.PI);
+    }
+  }
+}
+
+function counter(kit){
+  const {box,timber,rod,panel,contact,glass,light,sphere}=kit;
+  const steelBlue=0x728685;
+  box(0xa3afaa,-21.566,2.545,0,.197,5.095,24.34);
+  // Tiled prep wall and an open shelf behind each staffed-width counter.
+  for(let i=0;i<10;i++)box(0x88978e,-21.451,.391+i*.291,0,.013,.013,23.851);
+  for(let i=0;i<45;i++)box(0x88978e,-21.452,1.557,(i-22)*.557,.014,3.114,.009);
+  box(teal,-19.757,.504,0,1.184,1.008,23.057);
+  box(steel,-19.709,.979,0,1.472,.116,23.316);
+  box(iron,-19.132,.097,0,.088,.194,23.04);
+  for(let j=0;j<82;j++)timber(oak,-19.148,.527,(j-40.5)*.278,.049,.681,.051);
+  box(0x69442c,-19.973,3.629,0,2.74,2.18,23.653);
+  for(let j=0;j<116;j++)timber(oak,-18.574,3.651,(j-57.5)*.204,.083,2.231,.123);
+  box(teal,-18.658,2.555,0,.321,.095,23.704);
+  box(steel,-19.885,2.459,0,2.812,.143,23.574);
+  box(0x98704c,-18.644,4.798,0,.406,.166,23.735);
+  for(let j=0;j<5;j++){
+    const z=(j-2)*5.3;
+    box(china,-19.623,1.659,z,.633,2.668,.985);
+    box(0x657b70,-19.641,.657,z,.652,1.313,.993);
+    box(steel,-19.52,1.991,z,.458,1.309,1.014);
+  }
+  for(const [i,z] of serviceWindows.entries()){
+    const col=foodColors[i];
+    box(col,-18.48,3.442,z,.171,.901,4.931);
+    panel(servingSign(i),-18.39,3.442,z,4.863,.867,half);
+    box(iron,-19.251,1.894,z+2.224,.084,.608,.849);
+    panel(menu(i),-19.207,1.894,z+2.224,.784,.565,half);
+    light(-19.764,2.37,z,.238,.055,3.77);
+    light(-18.499,4.563,z,.052,.025,4.847);
+    box(steel,-21.027,.798,z,.773,1.552,4.219);
+    box(steelBlue,-21.009,1.604,z,.818,.074,4.248);
+    for(let j=0;j<7;j++){
+      const v=z+(j-3)*.526;
+      for(let k=0;k<3+j%3;k++){
+        const y=1.653+k*.05;
+        rod(0xddddcc,.136,[-20.957,y,v],[-20.957,y+.045,v]);
+        rod(0x6b8b88,.137,[-20.957,y+.044,v],[-20.957,y+.049,v]);
+      }
+    }
+    glass(-19.296,1.849,z,.019,1.073,3.326);
+    box(steel,-19.294,1.303,z,.043,.036,3.396);
+    for(const s of [-1,1]){
+      const v=z+s*1.679;
+      box(steel,-19.29,1.691,v,.052,1.351,.052);
+      // Waist-high guide rails leave each window independently accessible.
+      const u=z+1.277*s;
+      for(const x of [-15.695,-17.012,-18.216]){
+        contact(x,0,u,.373,.344);
+        rod(steelBlue,.126,[x,.003,u],[x,.042,u]);
+        rod(steel,.038,[x,.035,u],[x,.953,u]);
+        sphere(steel,x,.95,u,.043,.043,.043);
+      }
+      for(const y of [.461,.949])rod(steel,.032,[-15.695,y,u],[-18.216,y,u]);
+      for(let j=0;j<=6;j++){
+        const x=-15.753-j*.408;
+        box(j%2?0xeee0b4:0xb08c5b,x,.003,u,.376,.004,.064);
+      }
+    }
+    // Stainless food pans and serving utensils are behind the glass.
+    for(let j=0;j<6;j++){
+      const v=z+(j-2.5)*.495;
+      box(iron,-19.624,1.061,v,.456,.051,.384);
+      box(steel,-19.624,1.093,v,.401,.036,.354);
+      box([0xbd8045,0x669149,0xede0c2,0xd1a66e][(i+j)%4],-19.624,1.115,v,.363,.015,.323);
+      rod(steel,.012,[-19.53,1.121,v],[-19.813,1.345,v+.085]);
+    }
+    box(iron,-19.187,1.124,z-1.959,.314,.181,.284);
+    box(0x164446,-19.02,1.139,z-1.959,.025,.081,.206);
+  }
+}
+
+
+function tableware(kit){
+  const rand=randomStream(37011);
+  const {box,rod,round,sphere,contact}=kit;
+  function noodleBowl(x,z){
+    contact(x,.775,z,.386,.386);
+    const y=.779;
+    for(let i=0;i<5;i++)rod(i===3?0x497678:china,.061+.01*i,[x,y+i*.019,z],[x,y+.021+i*.019,z]);
+    rod(0xc6772f,.09,[x,.873,z],[x,.879,z]);
+    for(let j=0;j<8;j++){
+      const a=j*2.4;
+      sphere(j%3?0xffd987:0x649552,x+Math.sin(a)*.037,.883,z+Math.cos(a)*.049,.011,.008,.026,0,a);
+    }
+  }
+  return (x,z,variant,s)=>{
+    contact(x,.775,z,.431,.534);
+    round(steel,x,.782,z,.268,.015,.387);
+    round(0x73878a,x,.79,z,.243,.007,.36);
+    if(variant===0)noodleBowl(x,z);
+    else{
+      const v=z+s*.079;
+      round(0xbccbc6,x,.798,v,.239,.024,.186);
+      round(0x718a87,x,.808,v,.214,.016,.167);
+      for(let j=0;j<5;j++){
+        const a=j*2.38;
+        sphere(0xf0e8d8,x+.041*Math.sin(a),.824,v+.029*Math.cos(a),.049,.027,.041);
+      }
+      for(const k of [-1,1]){
+        const u=x+k*.061;
+        round(0xbfc9c7,u,.8,z-s*.106,.116,.019,.134);
+        round(0x718a87,u,.812,z-s*.106,.097,.011,.113);
+        for(let j=0;j<9;j++){
+          const c=k===1?[0x608f45,0x91ae57,0x537343]:[0xd59b4e,0xad5831,0xe5aa51];
+          box(c[j%3],u+(rand()-.5)*.073,.823+rand()*.018,z-s*.111+(rand()-.5)*.078,.031,.021,.026,0,j*2.4);
+        }
+      }
+    }
+    for(const j of [0,1]){
+      const u=x+s*(.153+j*.014);
+      rod(0x9e6636,.0035,[u,.78,z-.095],[u+s*.007,.78,z+.146]);
+    }
+  };
+}
+
+function tables(kit){
+  const {rod,timber,round,board,box,contact}=kit,serve=tableware(kit);
+  lunchTables.forEach(({x,z},i)=>{
+    contact(x,0,z,2.784,2.35);
+    // Cantilever seats on a common tubular frame leave the floor clear.
+    box(iron,x,.677,z,.27,.083,1.422);
+    board(0xd7ae74,x,.739,z,.877,.069,1.675);
+    for(const s of [-1,1]){
+      const v=z+s*benchZ;
+      box(iron,x,.114,v,1.659,.072,.079);
+      rod(steel,.046,[x,.125,v],[x,.703,v]);
+      for(const k of [-1,1]){
+        const u=x+benchX*k;
+        box(iron,u,.057,v,.156,.113,.107);
+        contact(u,0,v,.394,.278);
+        rod(steel,.034,[u,.115,v],[u,.415,v]);
+        round(iron,u,.406,v,.362,.042,.401);
+        round(i%3===1?0xb86a41:0x3a7973,u,.447,v,.407,.058,.429);
+        rod(iron,.019,[u+.167*k,.393,v-.151],[u+.209*k,.72,v-.151]);
+        rod(iron,.019,[u+.167*k,.393,v+.151],[u+.209*k,.72,v+.151]);
+        timber(oak,u+.208*k,.703,v,.039,.136,.416,0,0,-k*.117);
+        if((i*11+s*5+k*3)%5===0||i===3&&k>0)serve(x+.198*k,v,(i+3+s)%3,k);
+      }
+    }
+    if(i%3!==1){
+      box(0x516b65,x,.815,z,.119,.079,.196);
+      box(china,x,.861,z,.078,.029,.102,0,0,.082);
+      contact(x,.775,z,.211,.293);
+    }
+    if(i%4===2)rod(0x879895,.041,[x-.094,.775,z-.176],[x-.094,.902,z-.176]);
+  });
+}
+
+export function buildCanteen(kit,room){
+  roomShell(kit,room);
+  counter(kit);
+  tables(kit);
+}

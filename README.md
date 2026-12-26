@@ -2,6 +2,8 @@
 
 [**项目台账**](PROJECT_CONTEXT.md) · [维护约定](AGENTS.md) · [发布说明](docs/GitHub-Pages.md)
 
+[图书馆圆厅](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=library&v=-2.735,-0.077,68,-121.162,1.65,126.465) · [食堂一层](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=canteen&v=-1.204,-0.114,68,-107.695,1.65,-15.577) · [实景细节前后对比](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-26&view=detail-room) · [室内复原范围](docs/interiors.md)
+
 [一层梯下入口](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=classroom&entrance=lower) · [博学楼五层漫游](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=classroom&floor=2&stairs=center) · [室内建模依据](docs/classroom.md) · [八组实景光影对比](https://flash-4869.github.io/datong-yizhong-online/?updates=environment&day=2026-12-24) · [更新日志](https://flash-4869.github.io/datong-yizhong-online/?updates) · [实景建模调研与图文出处](docs/fieldwork.md) · [建模前后对比](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-23)
 
 [简约鸟瞰](https://flash-4869.github.io/datong-yizhong-online/) · [实景漫游 · 向阳街南门](https://flash-4869.github.io/datong-yizhong-online/?mode=real&walk=1&start=gate) · [跑道边](https://flash-4869.github.io/datong-yizhong-online/?mode=real&walk=1&start=track) · [Blender 试修对照](https://flash-4869.github.io/datong-yizhong-online/studio.html) · [照片校模](https://flash-4869.github.io/datong-yizhong-online/?workbench=teaching) · [补拍地图](https://flash-4869.github.io/datong-yizhong-online/?plan) · [浏览全景](https://flash-4869.github.io/datong-yizhong-online/?mode=pano)
@@ -26,6 +28,7 @@
 | 找一栋楼 | 从校园鸟瞰开始，通过分区名录、地图或模型上的建筑选择地点，镜头会平滑转向目标。 |
 | 主楼入口 | 从广场绕到室外大台阶的侧面，沿梯下通道到正中玻璃门可进一层。走正面台阶通往二层平台。也可以在「主楼导览」直接选择这两个入口。 |
 | 走进教室 | 在实景名录点「主楼导览」，或在楼内按 F 选择楼层、教室与楼梯。五层东西两翼各四间，中央与两端均可上下楼。靠近课桌按 E 或点「入座」，再次操作或移动即可起身。点「回到广场」回到主教学楼前。 |
+| 去图书馆或食堂 | 在实景名录选择地点，沿台阶走进玻璃门。按 F 或点画面下方地点名选择室内机位，按 E 或点提示可进入、换位置或就近入座。移动即可起身。图书馆二层与食堂一层只开放局部示意空间。 |
 | 电脑漫游 | 点「实景」后，移动鼠标即可环视。按 Esc 显示指针，点回画面继续环视。直接打开实景链接时先点一下画面。浏览器不允许锁定指针时可按住左键拖动环顾。 |
 | 走路与跳跃 | 用 W、A、S、D 行走，按住 Shift 快走，空格跳跃。低头可以看到脚步和自然下垂的手。行走时手臂随脚步交替摆动，快走时摆幅加大，跳跃时双手抬起。 |
 | 手机漫游 | 左侧滑动行走，右侧滑动转向，上滑低头。点「快走」切换速度，边走边点「跳跃」也可以。 |

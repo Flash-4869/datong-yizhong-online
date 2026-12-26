@@ -27,65 +27,128 @@ function plywood(){
     bevelSegments:2,curveSegments:3,steps:1}).center().rotateX(-Math.PI/2);
 }
 
+// A long-cut ash veneer with irregular latewood bands, pores and rubbed edges.
+// Generate one sheet per session. All rooms sample it in local board coordinates.
+let veneer;
 function woodgrain(){
-  const next=randomStream(425);
-  return surface(512,512,c=>{
-    c.fillStyle='#f5eade';c.fillRect(0,0,512,512);
-    for(let i=0;i<1550;i++){
-      const x=next()*540,y=next()*630-120;
-      c.beginPath();c.moveTo(x,y);
-      c.bezierCurveTo(x+next()*5,y+70,x-2,y+104,x+1,y+next()*365);
-      c.strokeStyle=next()<.37?'#a66c3316':'#ffffff36';
-      c.lineWidth=.4+next()*1.5;c.stroke();
+  const rand=randomStream(425);
+  veneer??=surface(768,768,(c,w,h)=>{
+    c.fillStyle='#fff5e4';c.fillRect(0,0,w,h);
+    for(let i=0;i<980;i++){
+      const x=rand()*w,y0=rand()*h*1.6-h,span=h*(.4+rand());
+      c.beginPath();
+      for(let y=y0;y<y0+span;y+=9){
+        const bow=Math.sin(x*.034+y*.014)*1.5+9*Math.sin(x*.027+y*.006)+
+          Math.exp(-(((x-262)/77)**2+((y-264)/135)**2))*(x-262)*1.58;
+        c.lineTo(x+bow+rand()*.78,y);
+      }
+      c.strokeStyle=i%3===0?'#a35e231a':i%3===1?'#6e411412':'#ffffff63';
+      c.lineWidth=.4+rand()**3*5;c.stroke();
+    }
+    for(let i=0;i<5300;i++){
+      c.fillStyle=i%3?'#6e3c1824':'#ffffff90';
+      c.fillRect(rand()*w,rand()*h,rand()*1.5,rand()*6);
+    }
+    for(let i=0;i<55;i++){
+      const x=rand()*w,y=rand()*h,l=rand()**3;
+      c.beginPath();c.moveTo(x,y);c.lineTo(x+(rand()-.5)*l*64,y+l*84);
+      c.strokeStyle=rand()<.6?'#fffefac2':'#74554237';c.lineWidth=.4+rand();c.stroke();
     }
   });
+  return veneer;
 }
 
+// Soft occlusion baked in the immediate support plane. Non-shadow light
+// catchers are excluded from the editable geometry export.
+let contactPaint;
+function softContact(){
+  if(contactPaint)return contactPaint;
+  const map=surface(96,96,c=>{
+    const g=c.createRadialGradient(48,48,0,48,48,48);
+    for(const [t,a] of [[0,.87],[.43,.72],[.69,.39],[1,0]])g.addColorStop(t,'rgba(31,19,9,'+a+')');
+    c.fillStyle=g;c.fillRect(0,0,96,96);
+  });
+  contactPaint=new T.MeshBasicMaterial({map,transparent:true,opacity:.66,depthWrite:false});
+  contactPaint.name='indirect-contact';
+  return contactPaint;
+}
+
+// The local coordinates of each kit are stable across instances of a room.
+// Add diffuse light from the windows and fittings, keeping the real directional
+// shadow and moving sun. Passages have stacked floors and shared stair volumes.
 export function roomKit(group,teaching=true){
-  // Ceiling bounce is local to this room. Leave the outdoor lights,
-  // sun shadows and exposure of the rest of campus alone.
   const light={value:new T.Vector2()};
+  const commons=typeof teaching==='object';
   function finish(map=null,roughness=.72){
     const m=new T.MeshStandardMaterial({map,roughness,envMapIntensity:.15});
+    if(teaching==='outside'){
+      m.envMapIntensity=.63;
+      return m;
+    }
     if(!teaching)m.defines={...m.defines,PASSAGE:1};
+    if(commons)m.defines={...m.defines,READING_HALL:1};
     m.onBeforeCompile=shader=>{
       shader.uniforms.roomLight=light;
+      if(commons)shader.uniforms.hallDimensions={value:teaching};
       shader.vertexShader='varying vec3 vRoom;\n'+shader.vertexShader.replace('#include <project_vertex>',`
         vec4 pRoom=vec4(transformed,1.);
         #ifdef USE_INSTANCING
           pRoom=instanceMatrix*pRoom;
         #endif
         vRoom=pRoom.xyz;
-        #ifdef PASSAGE
-          vRoom.z=58.;
-          vRoom.y=mod(vRoom.y-.919+.05,3.9)-.05;
-        #endif
         #include <project_vertex>`);
-      shader.fragmentShader='uniform vec2 roomLight; varying vec3 vRoom;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
-        float edge=min(min(vRoom.x-1.14,10.26-vRoom.x),min(vRoom.z-60.54,68.46-vRoom.z));
-        float room=step(60.5,vRoom.z);
-        float sky=smoothstep(60.,69.,vRoom.z)*room*roomLight.x;
-        float corner=mix(1.,.78+.22*smoothstep(0.,.44,edge),room);
-        float foot=mix(1.,.65+.35*smoothstep(.02,.48,vRoom.y),room);
-        float upRoom=inverseTransformDirection(normal,viewMatrix).y;
-        float bounce=.65+.28*upRoom+.16*smoothstep(.2,2.2,vRoom.y);
-        float streak=.5+.5*cos(2.793*(vRoom.z-64.5));
-        float lamp=.88+.12*streak+.18*smoothstep(2.2,3.35,vRoom.y)*streak;
+      shader.fragmentShader='uniform vec2 roomLight; uniform vec3 hallDimensions; varying vec3 vRoom;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+        vec3 nRoom=inverseTransformDirection(normal,viewMatrix);
+        float yRoom=vRoom.y;
+        float edge,ceilingGap,windowLight,lamp,falloff;
         #ifdef PASSAGE
-          foot=mix(.68,1.,smoothstep(.04,.62,vRoom.y));
-          if (upRoom>.96) foot=1.;
+          yRoom=mod(yRoom-.919+.19,3.9)-.19;
+          float lane=1.-smoothstep(.08,.83,abs(nRoom.y));
+          float glow=.5+.5*cos(vRoom.x*2.18)*cos(vRoom.z*2.14);
+          lamp=.48+.6*glow+.27*glow*smoothstep(2.3,3.1,yRoom);
+          edge=1.;
+          ceilingGap=abs(3.08-yRoom);
+          windowLight=.09+.18*smoothstep(59.,69.,vRoom.z);
+          falloff=.82-.13*lane;
+        #elif defined(READING_HALL)
+          // x=0 is the entrance facade. The tables sit in successive pools
+          // of lamplight, with cooler daylight extending in from the doors.
+          edge=min(hallDimensions.y-abs(vRoom.z),min(vRoom.x+hallDimensions.x,-vRoom.x));
+          ceilingGap=hallDimensions.z-yRoom;
+          float glow=(.5+.5*cos((vRoom.x+2.)*1.570796))*(.5+.5*cos(vRoom.z*1.570796));
+          lamp=.59+.65*glow+.48*glow*smoothstep(.8,3.,yRoom);
+          windowLight=smoothstep(-11.,1.,vRoom.x)*(.54+.38*nRoom.x);
+          falloff=.51+.21*windowLight;
+        #else
+          edge=min(min(vRoom.x-1.17,10.23-vRoom.x),min(vRoom.z-60.61,68.45-vRoom.z));
+          float pane=smoothstep(60.5,69.,vRoom.z);
+          float stripe=.5+.5*cos(2.756*(vRoom.z-64.5));
+          float band=.5+.5*cos(2.26*(vRoom.x-5.86));
+          lamp=.51+.29*stripe+.36*band+.33*stripe*band*smoothstep(1.8,3.,yRoom);
+          windowLight=(.08+.88*pane)*(.76+.53*nRoom.z);
+          falloff=.65+.22*pane;
+          ceilingGap=3.075-yRoom;
         #endif
-        vec3 fill=vec3(1.,.928,.803)*bounce*lamp*roomLight.y+vec3(.18,.232,.292)*sky;
-        outgoingLight=(outgoingLight+diffuseColor.rgb*fill)*corner*foot;
+        float baseFade=mix(.54,1.,smoothstep(.015,.48,yRoom));
+        float foot=mix(baseFade,1.,smoothstep(.52,.95,nRoom.y));
+        float border=.68+.32*smoothstep(-.17,.57,edge);
+        float cornice=mix(.73+.27*smoothstep(-.04,.38,ceilingGap),1.,max(0.,-nRoom.y));
+        float bounce=.69+.33*nRoom.y+.12*smoothstep(.5,1.84,yRoom);
+        vec3 fill=vec3(1.,.842,.655)*bounce*lamp*roomLight.y+
+          vec3(.27,.346,.42)*windowLight*roomLight.x;
+        vec3 sunBeam=reflectedLight.directDiffuse+reflectedLight.directSpecular;
+        outgoingLight=(sunBeam+(outgoingLight-sunBeam)*falloff+diffuseColor.rgb*fill)*border*foot*cornice;
         #include <opaque_fragment>`);
     };
     return m;
   }
   const solid=finish(),wood=finish(woodgrain(),.45);
+  const fabric=finish(null,.94);fabric.side=T.DoubleSide;
   const glow=new T.MeshBasicMaterial({color:0xffffff});
   const glass=new T.MeshStandardMaterial({color:0x90b2bd,envMapIntensity:.45,roughness:.12,
     transparent:true,opacity:.105,side:T.DoubleSide,depthWrite:false});
   const cube=new T.BoxGeometry(),plank=plywood(),tube=new T.CylinderGeometry(1,1,1,12);
+  const drum=commons||teaching==='outside'?new T.CylinderGeometry(1,1,1,64):null;
   const leaf=new T.SphereGeometry(1,9,6),sheet=new T.PlaneGeometry();
   const batches=new Map(),transform=new T.Object3D(),v=new T.Vector3(),up=new T.Vector3(0,1,0);
   const materialMaps=new Map();
@@ -105,9 +168,16 @@ export function roomKit(group,teaching=true){
     add(tube,solid,color,(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,r,h,r,
       new T.Quaternion().setFromUnitVectors(up,v.normalize()));
   }
-  function panel(map,x,y,z,w,h,ry=0,rx=0){
-    if(!materialMaps.has(map))materialMaps.set(map,finish(map));
-    add(sheet,materialMaps.get(map),0xffffff,x,y,z,w,h,1,rx,ry);
+  function print(geometry,map,x,y,z,w,h,d,rx=0,ry=0,roll=0){
+    if(!materialMaps.has(map)){
+      const paint=finish(map,.59);
+      paint.alphaTest=.46;
+      materialMaps.set(map,paint);
+    }
+    add(geometry,materialMaps.get(map),0xffffff,x,y,z,w,h,d,rx,ry,roll);
+  }
+  function panel(map,x,y,z,w,h,ry=0,rx=0,roll=0){
+    print(sheet,map,x,y,z,w,h,1,rx,ry,roll);
   }
   function build(){
     for(const [geometry,paints] of batches)for(const [material,list] of paints){
@@ -117,17 +187,21 @@ export function roomKit(group,teaching=true){
         mesh.setColorAt(i,color);
       });
       mesh.castShadow=material!==glass&&material!==glow&&geometry!==sheet;
-      mesh.receiveShadow=material!==glass&&material!==glow;
+      mesh.receiveShadow=material!==glass&&material!==glow&&material!==contactPaint;
       group.add(mesh);
     }
     batches.clear();
     return (_hour,day,sky)=>{
-      light.value.set(day,teaching?.64-day*(.51-.19*sky.clouds):.54-day*.18);
+      const ceiling=commons?.66-.25*day:teaching?.56-day*(.442-.13*sky.clouds):.52-.31*day;
+      light.value.set(day,ceiling);
       glow.color.setRGB(3.6,3.56,3.26).multiplyScalar(1-.64*day);
     };
   }
   return {
-    build,rod,panel,box:add.bind(null,cube,solid),board:add.bind(null,plank,wood),
+    contact:(x,y,z,w,d,ry=0,rx=-Math.PI/2)=>add(sheet,softContact(),0xffffff,x,y+.0009,z,w,d,1,rx,ry),
+    cloth:(geo,color,x,y,z)=>add(geo,fabric,color,x,y,z,1,1,1),
+    build,rod,panel,print,box:add.bind(null,cube,solid),board:add.bind(null,plank,wood),
+    timber:add.bind(null,cube,wood),disc:add.bind(null,drum,solid),
     round:add.bind(null,plank,solid),light:add.bind(null,cube,glow,0xffffff),
     glass:add.bind(null,cube,glass,0xffffff),sphere:add.bind(null,leaf,solid)
   };

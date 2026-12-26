@@ -81,9 +81,10 @@ test('grass grows on the original triangles and drops below snow. Deciduous spra
   }
 });
 
-test('eight independent image pairs carry a valid fixed weather and walkable camera into the replay',()=>{
-  assert.equal(views.length,8);
-  assert.equal(new Set(views.map(v=>v.image)).size,8);
+function verifyPairs(row,count){
+  const {views}=row.lighting;
+  assert.equal(views.length,count);
+  assert.equal(new Set(views.map(v=>v.image)).size,count);
   validateUpdates([row]);
   for(const view of views){
     const {place,camera,image}=view;
@@ -103,6 +104,24 @@ test('eight independent image pairs carry a valid fixed weather and walkable cam
       assert.equal(jpg.readUInt16BE(i+5),1200);assert.equal(jpg.readUInt16BE(i+7),1920);
     }
   }
+}
+
+test('twelve detail pairs preserve each walkable viewpoint and its local clock',()=>{
+  const detail=readUpdates().find(entry=>entry.lighting?.views.some(v=>v.image==='detail-room'));
+  verifyPairs(detail,12);
+  for(const id of ['library','canteen']){
+    for(const n of [0,1]){
+      const jpg=readFileSync(new URL('../web/thumb/'+id+'-inside-'+n+'.jpg',import.meta.url));
+      const i=jpg.indexOf(Buffer.from([0xff,0xc0]));
+      assert(i>0);
+      assert.equal(jpg.readUInt16BE(i+5),400);
+      assert.equal(jpg.readUInt16BE(i+7),640);
+    }
+  }
+});
+
+test('eight independent image pairs carry a valid fixed weather and walkable camera into the replay',()=>{
+  verifyPairs(row,8);
   const [fresh,melt]=['light-snow','light-melt'].map(id=>views.find(v=>v.image===id));
   assert.deepEqual(fresh.camera,melt.camera);
   assert.equal(fresh.hour,melt.hour);

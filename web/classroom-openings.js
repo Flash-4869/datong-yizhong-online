@@ -1,10 +1,18 @@
 import * as T from './three.js';
-import {wings,stairs,run,turn,halfWidth,axis,lower,soffit} from './classroom-layout.js?v=29';
+import {wings,stairs,run,turn,halfWidth,axis,lower,soffit} from './classroom-layout.js?v=30';
 
 // The GLB is batched by material. Clip the original triangles against each
 // opening after the AO bake. Keep the same holes for rendering, picking and
 // shadows, including in the fallback without the baked texture.
 const openings=[
+  // The library's narrow link stays east of the courtyard. The overlapping
+  // cuts follow the round hall, stopping below the original upper glazing.
+  {box:[-126.18,-118.68,4.371,8.278,102.857,125.746]},
+  {box:[-127.456,-118.594,4.371,8.617,124.436,136.42]},
+  {box:[-130.39,-115.693,4.371,8.617,126.031,135.9]},
+  {box:[-127.612,-118.381,4.371,8.617,135.76,138.4]},
+  // First floor of the canteen, including the reveal of the east entrance.
+  {box:[-125.04,-103.281,.366,5.423,-25.305,-.891]},
   // Keep the treads, landing, planters and handrails. A seventh clipping
   // plane follows the sloped underside without cutting the walking surface.
   {box:[axis-lower.edge,axis+lower.edge,-.06,4.43,67.36,lower.back+.12],

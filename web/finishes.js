@@ -3,9 +3,9 @@
 import * as T from './three.js';
 import {exposureMap,snowField,snowShader} from './snow-cover.js?v=20';
 import {partition} from './regions.js?v=12';
-import {entranceCover} from './facades.js?v=25';
+import {entranceCover} from './facades.js?v=30';
 
-import {finishDetail,ripple,puddle,spill,roomView} from './patina.js?v=26';
+import {finishDetail,ripple,puddle,spill,roomView} from './patina.js?v=30';
 
 const loader=new T.TextureLoader();
 const surfaces={

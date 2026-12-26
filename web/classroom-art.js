@@ -1,5 +1,5 @@
-import {surface,randomStream} from './classroom-kit.js?v=28';
-import {desks} from './classroom-layout.js?v=29';
+import {surface,randomStream} from './classroom-kit.js?v=30';
+import {desks} from './classroom-layout.js?v=30';
 
 function text(c,str,x,y,size,color,align='left',face='"Noto Serif CJK SC", "Songti SC", serif'){
   c.font='600 '+size+'px '+face;c.fillStyle=color;
