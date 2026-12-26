@@ -1,7 +1,7 @@
-import {surface} from './classroom-kit.js?v=32';
-import {sign,tiles} from './classroom-art.js?v=32';
+import {surface} from './classroom-kit.js?v=33';
+import {sign,tiles} from './classroom-art.js?v=33';
 import {upperTables,mealRise} from './indoor-plan.js?v=32';
-import {half,steel,iron,ivory,pine,oak,railCeiling,picture,poster} from './room-craft.js?v=32';
+import {half,steel,iron,ivory,pine,oak,railCeiling,picture,poster} from './room-craft.js?v=33';
 
 const mint=0x9cbab0,white=0xe8ede7,aluminum=0x82938f,grain=0xc6995d,clay=0xa7462d;
 let columnNote;

@@ -11,7 +11,6 @@
 | 分区 | 打开对应的实景视角 |
 | --- | --- |
 | 博学楼二层连廊 | [二层玻璃连廊](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=corridor&v=-0.4732,-0.091,75,-8.636,1.65,49.654) · [博学楼沙盘](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=corridor&v=0.0448,-0.225,71,-13.355,1.65,46.678) · [楼间树影](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=corridor&v=1.1518,-0.122,72,-5.721,1.65,44.052) · [后楼窗边](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=corridor&v=-0.1122,-0.033,72,-12.763,1.65,24.908) |
-| 二层连廊 | [教学楼之间的窗列与挑梁](https://pic3.zhimg.com/505edca35cfe47cdd0b2a5899e8061b2_r.jpg)、[楼群外观核对](fieldwork.md) | 照片支持成对分窗和浅色窗框，无法判断拍的是哪一组。暂按模型南侧连廊与主楼二层标高，在中央梯的两侧开门，通向博学楼（2）的局部门厅。沙盘、展柜和休息长凳为模型设计。 |
 | 博士楼 | [录播教室](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=boshi&v=0,-0.11,68,-10.8,1.65,-51.249) · [讲台与录播设备](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=boshi&v=2.2618,-0.295,76,-9.731,1.65,-61.787) · [物理演示区](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=boshi&v=0,-0.11,68,-18.04,1.65,-51.63) · [光学与摆](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=boshi&v=-1.3652,-0.271,65,-17.178,1.65,-56.679) |
 | 图书馆 | [借阅台](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=library&v=-1.12,-0.084,71,-120.784,1.65,111.64) · [圆厅阅览区](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=library&v=-2.735,-0.077,68,-121.162,1.65,126.465) · [开架书库](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=library&v=-1.054,-0.084,74,-122.316,1.65,100.493) · [地方文献区](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=library&v=-2.575,-0.064,70,-132.436,1.65,90.725) |
 | 学生食堂 | [用餐区](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=canteen&v=-1.204,-0.114,68,-107.695,1.65,-15.577) · [打饭窗口](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=canteen&v=-1.95,-0.057,68,-117.83,1.65,-12.37) · [去二楼的楼梯](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=canteen&v=-1.563,0.255,69,-107.373,1.65,-27.45) · [二层用餐区](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=canteen&v=1.33,-0.112,73,-120.834,1.65,-35.62) |
@@ -27,6 +26,7 @@
 
 | 地点 | 可回查的依据 | 采用的特征与适用范围 |
 | --- | --- | --- |
+| 二层连廊 | [教学楼之间的窗列与挑梁](https://pic3.zhimg.com/505edca35cfe47cdd0b2a5899e8061b2_r.jpg)、[楼群外观核对](fieldwork.md) | 照片支持成对分窗和浅色窗框，无法判断拍的是哪一组。暂按模型南侧连廊与主楼二层标高，在中央梯的两侧开门，通向博学楼（2）的局部门厅。沙盘、展柜和休息长凳为模型设计。 |
 | 博士楼 | [华东师范大学生命医学系赴大同开展教育筑梦活动](https://dwgk.ecnu.edu.cn/smkx/38/5f/c20582a407647/page.htm)的 9 月 17 日教研记录、[楼名近照](https://q3.itc.cn/q_70/images03/20260710/6e6a76c8725d43ff99c169ef9d963954.png) | 记录明确提到高中部博士楼录播教室。外景有金字、白色双柱和深色雨棚。文章的文字索引没有定位分栋、楼层、座位或设备型号。根据原三维体量暂放在庭院侧首层。 |
 | 科学教学 | [陕西师范大学招生办公室对学校的介绍](https://zsb.snnu.edu.cn/info/1480/3955.htm)、[2026 年两校仪器采购结果](https://www.yfbzb.com/winbid/detail/20261013_638093679.html) | 学校有理化生实验和电教设施。采购涉及两校，未据此给本部指定设备清单。物理教具和展示方式均为设计示例。 |
 | 学生食堂 | [餐饮服务纪实](https://daydaynews.cc/zh-cn/hotcomm/3156581.html)与其中[就餐照片](https://p6.toutiaoimg.com/large/pgc-image/57c4e63ac6ee408ead93946778a8841c?from=article.detail&_iz=31825&index=4) | 文字记有上下两层、不锈钢用具、分餐、消毒和公示管理。照片可见浅白色长桌、橙色圆凳、灰色斜撑、竖向木条包柱、浅绿色竖牌和浅色分格玻璃。按活动时的局部样貌取材，照片不能判断层次和全厅布局。 |
@@ -46,7 +46,7 @@
 ## 检索边界与排除
 
 - 检索用过“大同市第一中学校”“大同一中高中部”“向阳街 179 号”“校本部”等名称，组合楼名、教室、录播、教研、设备、演运、读书节、报到、食宿、修缮、家长开放日、校友回访等关键词。分别查政府公示及预算、教育机构交流、校园活动、报道和公开图片。再从文章标题、照片说明与设施别名反查。对照原先[外景核查](fieldwork.md)保留的线索。
-- 普通网页及图片搜索得到的 680 个去重候选网址含搜索误匹配。先看标题、摘要、主办机构与校名，再查有价值的页面和可访问的配图；这个数字不代表读完 626 篇有效报告。中文新闻与图片索引另作交叉检索。不同索引命中同一张食堂照片只记一个来源。
+- 普通网页及图片搜索得到的 680 个去重候选网址含搜索误匹配。先看标题、摘要、主办机构与校名，再查有价值的页面和可访问的配图。只有能支持具体判断的材料列入上表。中文新闻与图片索引另作交叉检索。不同索引命中同一张食堂照片只记一个来源。
 - 末轮以教研活动原题、项目名、各楼别称、公开校友影像反查，未再找到可核实新内景的材料。部分页面只能读到公开索引，部分图片缺失或无法定位。未读取私人相册、待审投稿或需登录的内容。
 - 区分大同铁一中、同煤一中、大同县一中、其他省市同名学校、向阳街以外的校区和东校区新建项目。大同市图书馆与大同市体育中心的内景不适用于本项目。学校采购单位地址也不能直接证明具体施工楼号。
 - 后续最有用的是门外楼名与门内同方向的空场照片、包含窗列与相邻构件的全景、陈设近照。未经确认的传闻、人员信息和门禁安排不进入模型。

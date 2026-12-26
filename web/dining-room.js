@@ -1,7 +1,7 @@
 import {lunchTables,serviceWindows,benchX,benchZ} from './commons-layout.js?v=32';
-import {surface,randomStream} from './classroom-kit.js?v=32';
-import {sign,tiles} from './classroom-art.js?v=32';
-import {buildStair,upperRoom,columnCover,returnStation} from './meal-wing.js?v=32';
+import {surface,randomStream} from './classroom-kit.js?v=33';
+import {sign,tiles} from './classroom-art.js?v=33';
+import {buildStair,upperRoom,columnCover,returnStation} from './meal-wing.js?v=33';
 
 const half=Math.PI/2,china=0xe9e7dc,oak=0xc18a52,iron=0x435354;
 const steel=0xaeb8b6,base=0x526962,teal=0x285951,brass=0xd5ab63;

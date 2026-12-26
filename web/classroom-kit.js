@@ -8,7 +8,9 @@ export function randomStream(seed){
 export function surface(width,height,paint){
   const c=document.createElement('canvas');
   c.width=width;c.height=height;
-  paint(c.getContext('2d'),width,height);
+  // These are off-screen texture sources. Replaying thousands of small
+  // strokes on an emulated GPU before WebGL reads them can stall first paint.
+  paint(c.getContext('2d',{willReadFrequently:true}),width,height);
   const map=new T.CanvasTexture(c);
   map.colorSpace=T.SRGBColorSpace;
   map.anisotropy=4;

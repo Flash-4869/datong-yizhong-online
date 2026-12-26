@@ -1,7 +1,7 @@
-import {sign,tiles,exercise} from './classroom-art.js?v=32';
+import {sign,tiles,exercise} from './classroom-art.js?v=33';
 import {southHome,studyDesks} from './indoor-plan.js?v=32';
 import {half,oak,walnut,steel,pine,ivory,iron,gold,wall,openFrame,railCeiling,
-  seatChair,picture,poster,notebook} from './room-craft.js?v=32';
+  seatChair,picture,poster,notebook} from './room-craft.js?v=33';
 
 const birch=0xc3a57d,sea=0x43837c,linen=0xf7f0df,navy=0x334b6c;
 

@@ -1,5 +1,5 @@
-import {surface,randomStream} from './classroom-kit.js?v=32';
-import {sign} from './classroom-art.js?v=32';
+import {surface,randomStream} from './classroom-kit.js?v=33';
+import {sign} from './classroom-art.js?v=33';
 
 export const half=Math.PI/2;
 export const ivory=0xf0ece0,oak=0xb48053,walnut=0x724934,iron=0x374748,steel=0xb2bab6,

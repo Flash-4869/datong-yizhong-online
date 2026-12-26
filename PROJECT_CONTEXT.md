@@ -1,6 +1,6 @@
 # 大同一中 · 向阳街校本部项目台账
 
-**最近核对** 2026-12-26 23:19 · 从二层连廊到食堂，走进校园里的房间
+**最近核对** 2026-12-26 23:43 · 缩短首次进入实景时的等待
 
 [进入校园](https://flash-4869.github.io/datong-yizhong-online/) · [实景南门](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=gate) · [校园地图](https://flash-4869.github.io/datong-yizhong-online/?plan) · [更新日志](https://flash-4869.github.io/datong-yizhong-online/?updates) · [源码历史](https://github.com/Flash-4869/datong-yizhong-online/commits/main/)
 
@@ -93,11 +93,11 @@
 | 实景组装 | [场景](web/world.js)在 campus.glb 上叠加构件、贴图、植被与照明。[南门](web/gate.js)、[立面](web/facades.js)、[门厅](web/halls.js)、[连廊与看台](web/precincts.js)按区域维护。单个 GLB 不含所有网页细节。 |
 | 主楼 | [布局与层高](web/classroom-layout.js)、[墙体开口](web/classroom-openings.js)、[梯下入口](web/lower-entry.js)、[走廊](web/school-halls.js)、[教室](web/classroom.js)。几何、可通行区域、地面高度和分享落点一起检查。 |
 | 公共室内与室外设施 | [门厅](web/commons.js)、[图书馆](web/library.js)、[食堂](web/dining-room.js)共用[通道和座位](web/commons-layout.js)。另见[走廊展板](web/school-gallery.js)、[运动器材](web/sports.js)、[校道与白棚](web/grounds.js)和[自行车](web/cycles.js)。[12 组同机位对比](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-26&view=detail-room)均为渲染图。 |
-| 建筑内部 | [局部坐标、碰撞与室内座位](web/indoor-plan.js)共用于[连廊](web/teaching-bridge.js)、[录播教室](web/recording-room.js)、[食堂北梯与二层](web/meal-wing.js)、[开架书库](web/book-wing.js)、[演运中心](web/venue.js)和[公寓](web/residence.js)。[局部遮光](web/indoor-light.js)据房间实体和灯具位置估算。新增[11 组渲染对比](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-26&view=rooms-meals)。 |
+| 建筑内部 | [局部坐标、碰撞与室内座位](web/indoor-plan.js)共用于[连廊](web/teaching-bridge.js)、[录播教室](web/recording-room.js)、[食堂北梯与二层](web/meal-wing.js)、[开架书库](web/book-wing.js)、[演运中心](web/venue.js)和[公寓](web/residence.js)。[局部遮光](web/indoor-light.js)据房间实体和灯具位置估算。[室内静态贴图](web/classroom-kit.js)用适合回读的二维画布绘制，减少软件图形环境下首次进入实景时的长时间等待。只改贴图生成方式时，保留几何和相机。参见[11 组渲染对比](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-26&view=rooms-meals)。 |
 | 实景人物 | [时段与 12 个机位](web/school-day.js)、[教室和公共空间动线](web/campus-scenes.js)、[人物调度](web/campus-life.js)、[姿态](web/pupil.js)、[批量绘制](web/people-kit.js)、[书页与餐具等](web/school-props.js)。 [校园一日同机位对比](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-26&view=day-lesson)。 |
 | 交互和环境 | [行走](web/walk.js)、[身体](web/body.js)、[简约人物](web/students.js)、[手机](web/phone.js)、[日照](web/climate.js)、[天气](web/weather.js)、[季节](web/seasons.js)、[积雪](web/snow.js)。 |
 | 运行与数据 | [GitHub Pages](https://flash-4869.github.io/datong-yizhong-online/) 发布 main 的 web 目录到 gh-pages 根目录。[校园站点](https://datong-campus-archive.misty-pika-6829.chatgpt.site/) 同步前端并托管服务。照片接口见 [server](server/)，数据库结构见 [drizzle](drizzle/)。实际照片、历史数据和授权配置在仓库外。 |
-| 可编辑工程 | 独立私有仓库用 Git LFS 保存 Campus.blend。00 是当前总装，含 24 个室内机位和可分组编辑的桌椅、床架、书柜、连廊沙盘与看台。首帧保留建筑原貌，另有可隐藏的「校园一日」集合和动作片段，01 是原始校园，02 至 07 保留门窗试修、分区外景和旧室内版本。编辑前检查共享网格。实时人物行为、日期、天气和程序化光影继续在网页维护。Blender 烘焙主要动作与机位，背景人物保留静态姿态。首版总装对应[梯下入口版](https://github.com/Flash-4869/datong-yizhong-online/commit/529a85414d6c67b519d631e3246ecf6ea43d9634)。 |
+| 可编辑工程 | 独立私有仓库用 Git LFS 保存 Campus.blend。00 是当前总装，含 24 个室内机位（静帧 1016 至 1039，原动画在 1015 帧结束）和可分组编辑的桌椅、床架、书柜、连廊沙盘与看台。首帧保留建筑原貌，另有可隐藏的「校园一日」集合和动作片段，01 是原始校园，02 至 07 保留门窗试修、分区外景和旧室内版本。编辑前检查共享网格。实时人物行为、日期、天气和程序化光影继续在网页维护。Blender 烘焙主要动作与机位，背景人物保留静态姿态。首版总装对应[梯下入口版](https://github.com/Flash-4869/datong-yizhong-online/commit/529a85414d6c67b519d631e3246ecf6ea43d9634)。 |
 
 ## 下一轮优先核实
 

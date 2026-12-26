@@ -1,8 +1,8 @@
-import {surface,randomStream} from './classroom-kit.js?v=32';
-import {exercise,textbooks,sign} from './classroom-art.js?v=32';
+import {surface,randomStream} from './classroom-kit.js?v=33';
+import {exercise,textbooks,sign} from './classroom-art.js?v=33';
 import {readingSeats,rotunda,stacks,chairOffset,windowStools} from './commons-layout.js?v=32';
 
-import {bookWingRoom} from './book-wing.js?v=32';
+import {bookWingRoom} from './book-wing.js?v=33';
 const half=Math.PI/2;
 const oak=0xbb8351,cherry=0x815138,green=0x1d5045,pine=0x315d51;
 const aged=0xc09759,bronze=0x625840,cream=0xeae4d4,leaf=0xf1e4cb;
