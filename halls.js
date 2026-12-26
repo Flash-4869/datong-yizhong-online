@@ -1,7 +1,7 @@
 // The two signed entrances in the 2026 registration album. See docs/fieldwork.md.
 // Projecting letters and handrails are solids. No photography is used as a map.
 import * as T from './three.js';
-import {facade,glazingBatch,skylight,libraryTrees} from './facades.js?v=30';
+import {facade,glazingBatch,skylight,libraryTrees} from './facades.js?v=32';
 import {letters} from './letters.js?v=25';
 
 const chalk=0xe2e0da, stone=0xcebfaa, trim=0xb6bbb8, dark=0x373b3c;
@@ -33,13 +33,12 @@ function plaque(root,text,x,y,z,angle,size,spacing){
   }
 }
 
-function entrance(w,level,width,n,high,blue=false){
+function entrance(w,level,width,n,high){
   const pair=width/n;
   w.grid(0,level,level+high,.04,width,2*n,[level+.132,level+2.58],trim,.071);
   for(let j=0;j<n;j++){
     const x=(j-(n-1)/2)*pair;
     w.block(iron,x,level+1.34,.135,.025,2.47,.04);
-    if(blue)w.block(0x247ace,x,level+1.137,.145,pair-.093,.102,.017);
     for(const s of [-1,1]){
       const u=x+s*.119;
       w.rod(trim,.024,[u,level+.82,.284],[u,level+1.88,.284]);
@@ -55,8 +54,8 @@ export function boshi(kit,group,materials){
   const x=-13.15,z=-46.52;
   const w=facade(kit,glass,x,z),masonry=facade(kit,wall,x,z);
   const {block,strip,rod,pt}=w;
-  block(shadow,0,8.33,-.37,14.87,16.25,.48);
-  entrance(w,.49,10.22,5,3.27,true);
+  // The five glazed leaves and the inset reveal belong to the interior.
+  block(shadow,0,10.242,-.37,14.87,12.426,.48);
   block(chalk,0,4.028,.093,10.62,.52,.58);
   block(trim,0,4.325,.13,10.64,.081,.686);
   w.grid(0,4.37,16.23,.12,10.56,12,[5.75,7.13,8.51,9.89,11.27,12.65,14.03,15.41],bronze,.069);

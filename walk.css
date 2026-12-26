@@ -132,24 +132,62 @@
 #commonsGuide h2{font:700 1.47rem var(--serif);margin:0;letter-spacing:.045em}
 #commonsGuide .head button{width:36px;height:36px;background:#1633480b}
 #commonsGuide p{margin:3px 0 0;font-size:1rem;line-height:1.68;color:#465e63}
+#commonsGuide{overflow-y:auto;overscroll-behavior:contain}
+#indoorTabs{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;
+  background:#e9eeea;border-radius:14px;padding:5px;margin:12px 0 14px
+}
+#indoorTabs button{min-height:36px;font-size:15px;font-weight:600;color:#244846;border-radius:10px}
+#indoorTabs button[aria-pressed=true]{background:#154944;color:#fff8e5;box-shadow:0 1px 4px #152d3d29}
 #commonsStops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}
 #commonsStops button{
   overflow:hidden;display:grid;grid-template-columns:1fr auto;gap:0;align-items:center;
   border-radius:13px;background:#e9efea;text-align:left;color:#143f42;font-weight:600
 }
-#commonsStops img{display:block;aspect-ratio:1.6;width:100%;object-fit:cover;grid-column:1/-1}
+#commonsStops img{display:block;aspect-ratio:1.6;width:100%;height:auto;max-height:17dvh;object-fit:cover;grid-column:1/-1}
 #commonsStops span{padding:11px 0 11px 13px;font-size:15px}
 #commonsStops svg{width:16px;height:16px;margin-right:9px}
-#commonsGuide button:hover{background:#ffe6b1}
+#commonsGuide button:hover:not([aria-pressed=true]){background:#ffe6b1}
 #commonsGuide button:focus-visible{outline:2px solid #195245;outline-offset:2px}
 #commonsGuide #commonsBasis{flex:1;min-width:0;font-size:.875rem}
 #leaveCommons{flex:none;background:#153f41;color:#fff;padding:10px 15px;min-height:42px;border-radius:12px}
 #commonsGuide #leaveCommons:hover{background:#236057}
 @media(max-width:480px){
-  #commonsStops{gap:8px}
-  #commonsStops span{padding-left:9px;font-size:14px}
+  #commonsGuide h2{font-size:1.19rem}
+  #indoorTabs{margin:8px 0 10px}
+  #indoorTabs button{font-size:clamp(12px,3.57vw,14px);padding:0 1px;letter-spacing:0}
+  .entrances button{min-width:0;font-size:clamp(12px,3.51vw,14px);letter-spacing:0}
+  #floorGuide .entrances{gap:4px}
+  #commonsGuide p{font-size:14px;line-height:1.55}
+  #commonsStops{gap:8px;margin:12px 0}
+  #commonsStops span{padding:9px 0 9px 9px;line-height:1.35;font-size:14px}
+  #commonsStops svg{margin-right:4px}
+  #interiorTools button{font-size:13px;padding:8px 11px;letter-spacing:0}
   #commonsGuide .guide-foot{flex-wrap:nowrap}
   #leaveCommons{padding:10px}
+}
+
+@media(max-width:359px), (max-height:630px) and (orientation:portrait){
+  #commonsGuide{padding:12px;max-height:95dvh;width:94vw}
+  #commonsGuide p,#commonsGuide #commonsBasis{font-size:13px;line-height:1.5}
+  #commonsStops{margin:9px 0}
+  #commonsStops span{padding:8px 0 8px 7px;font-size:13px;letter-spacing:0}
+  #commonsGuide .guide-foot{gap:7px}
+  #leaveCommons{padding:9px;font-size:14px}
+}
+@media(min-width:600px) and (max-height:510px) and (orientation:landscape){
+  #commonsGuide{padding:12px 18px;max-height:96dvh;width:min(740px,94vw)}
+  #commonsGuide h2{font-size:1.15rem}
+  #commonsGuide p,#commonsGuide #commonsBasis{font-size:13px;line-height:1.45}
+  #indoorTabs{grid-template-columns:repeat(8,minmax(0,1fr));margin:4px 0 6px}
+  #indoorTabs button{font-size:13px;letter-spacing:0;padding:0;min-height:32px}
+  #commonsStops{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0}
+  #commonsStops button:only-child,#commonsStops button:first-child:nth-last-child(2),
+  #commonsStops button:nth-child(2):last-child{grid-column:span 2}
+  #commonsStops img{max-height:20dvh}
+  #commonsStops span{font-size:13px;padding:6px 0 6px 9px}
+  #commonsStops svg{margin-right:4px}
+  #leaveCommons{min-height:36px;font-size:14px;padding:8px 11px}
 }
 
 /* School-day postcard picker, shared by the time bar and the phone menu. */

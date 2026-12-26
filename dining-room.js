@@ -1,6 +1,7 @@
-import {lunchTables,serviceWindows,benchX,benchZ} from './commons-layout.js?v=30';
-import {surface,randomStream} from './classroom-kit.js?v=30';
-import {sign,tiles} from './classroom-art.js?v=30';
+import {lunchTables,serviceWindows,benchX,benchZ} from './commons-layout.js?v=32';
+import {surface,randomStream} from './classroom-kit.js?v=32';
+import {sign,tiles} from './classroom-art.js?v=32';
+import {buildStair,upperRoom,columnCover,returnStation} from './meal-wing.js?v=32';
 
 const half=Math.PI/2,china=0xe9e7dc,oak=0xc18a52,iron=0x435354;
 const steel=0xaeb8b6,base=0x526962,teal=0x285951,brass=0xd5ab63;
@@ -57,10 +58,14 @@ function roomShell(kit,{depth:d,height:h}){
   box(0xeee8d8,-d/2,h+.052,0,d,.109,halfWidth*2);
   for(const s of [-1,1]){
     const z=s*halfWidth;
-    box(china,-d*.5,h/2,z,d,h,.16);
-    box(0x759588,-d*.5,.558,z,d,1.116,.188);
-    box(oak,-d*.5,1.139,z,d,.093,.231);
-    box(base,-d*.5,.106,z,d,.207,.237);
+    for(const [a,b] of s>0?[[0,d]]:[[0,3.108],[5.133,d]]){
+      const u=-(a+b)*.5,len=b-a;
+      box(china,u,h/2,z,len,h,.16);
+      box(0xa7bcb1,u,.558,z,len,1.116,.188);
+      box(oak,u,1.139,z,len,.093,.231);
+      box(base,u,.106,z,len,.207,.237);
+    }
+    if(s<0)box(china,-4.12,(h+2.95)/2,z,2.028,h-2.95,.16);
     box(base,-10.43,.002,s*1.579,16.61,.003,.054);
     box(brass,-10.43,.002,s*1.626,16.61,.003,.026);
     for(let i=0;i<6;i++){
@@ -106,6 +111,7 @@ function roomShell(kit,{depth:d,height:h}){
   for(let i=0;i<4;i++){
     const x=-3.58-i*3.429,map=sign(phrases[i],foodColors[i]);
     for(const s of [-1,1]){
+      if(i===0)continue;
       box(oak,x,2.234,s*12.058,2.703,.749,.091);
       panel(map,x,2.234,s*12.004,2.608,.639,s<0?0:Math.PI);
     }
@@ -123,11 +129,14 @@ function counter(kit){
   box(steel,-19.709,.979,0,1.472,.116,23.316);
   box(iron,-19.132,.097,0,.088,.194,23.04);
   for(let j=0;j<82;j++)timber(oak,-19.148,.527,(j-40.5)*.278,.049,.681,.051);
-  box(0x69442c,-19.973,3.629,0,2.74,2.18,23.653);
-  for(let j=0;j<116;j++)timber(oak,-18.574,3.651,(j-57.5)*.204,.083,2.231,.123);
+  // Pale, divided fanlights over a stainless serving counter.
+  box(0xc0d3cb,-19.973,3.629,0,2.74,2.18,23.653);
+  glass(-18.559,3.629,0,.041,2.185,23.626);
+  for(let j=-10;j<=10;j++)box(steel,-18.529,3.651,j*1.164,.112,2.232,.057);
+  for(const y of [2.707,3.915,4.62])box(china,-18.525,y,0,.115,.059,23.713);
   box(teal,-18.658,2.555,0,.321,.095,23.704);
   box(steel,-19.885,2.459,0,2.812,.143,23.574);
-  box(0x98704c,-18.644,4.798,0,.406,.166,23.735);
+  box(steel,-18.644,4.798,0,.406,.166,23.735);
   for(let j=0;j<5;j++){
     const z=(j-2)*5.3;
     box(china,-19.623,1.659,z,.633,2.668,.985);
@@ -136,8 +145,8 @@ function counter(kit){
   }
   for(const [i,z] of serviceWindows.entries()){
     const col=foodColors[i];
-    box(col,-18.48,3.442,z,.171,.901,4.931);
-    panel(servingSign(i),-18.39,3.442,z,4.863,.867,half);
+    box(col,-18.458,3.301,z,.171,.797,4.172);
+    panel(servingSign(i),-18.366,3.301,z,4.111,.746,half);
     box(iron,-19.251,1.894,z+2.224,.084,.608,.849);
     panel(menu(i),-19.207,1.894,z+2.224,.784,.565,half);
     light(-19.764,2.37,z,.238,.055,3.77);
@@ -203,6 +212,15 @@ function tableware(kit){
     round(steel,x,.782,z,.268,.015,.387);
     round(0x73878a,x,.79,z,.243,.007,.36);
     if(variant===0)noodleBowl(x,z);
+    else if(variant===1&&s<0){
+      rod(china,.134,[x,.794,z],[x,.818,z]);
+      rod(0xdddacb,.12,[x,.818,z],[x,.823,z]);
+      for(let j=0;j<26;j++){
+        const a=j*2.401,r=.013+.081*rand();
+        sphere([0xcd7146,0xe7b85e,0xfff1ce,0x6e9549][j%4],x+Math.cos(a)*r,.828+rand()*.024,z+Math.sin(a)*r,
+          .024,.014,.027,0,a);
+      }
+    }
     else{
       const v=z+s*.079;
       round(0xbccbc6,x,.798,v,.239,.024,.186);
@@ -228,13 +246,14 @@ function tableware(kit){
   };
 }
 
-function tables(kit){
-  const {rod,timber,round,board,box,contact}=kit,serve=tableware(kit);
-  lunchTables.forEach(({x,z},i)=>{
+function tables(kit,list=lunchTables){
+  const {rod,disc,round,box,contact}=kit,serve=tableware(kit);
+  list.forEach(({x,z},i)=>{
     contact(x,0,z,2.784,2.35);
-    // Cantilever seats on a common tubular frame leave the floor clear.
-    box(iron,x,.677,z,.27,.083,1.422);
-    board(0xd7ae74,x,.739,z,.877,.069,1.675);
+    // White laminate, four orange round seats, grey triangular bracing.
+    box(iron,x,.674,z,.31,.093,1.452);
+    round(0xd6d8d2,x,.729,z,.871,.062,1.672);
+    round(0xf5f4ed,x,.751,z,.887,.046,1.681);
     for(const s of [-1,1]){
       const v=z+s*benchZ;
       box(iron,x,.114,v,1.659,.072,.079);
@@ -243,12 +262,13 @@ function tables(kit){
         const u=x+benchX*k;
         box(iron,u,.057,v,.156,.113,.107);
         contact(u,0,v,.394,.278);
-        rod(steel,.034,[u,.115,v],[u,.415,v]);
-        round(iron,u,.406,v,.362,.042,.401);
-        round(i%3===1?0xb86a41:0x3a7973,u,.447,v,.407,.058,.429);
-        rod(iron,.019,[u+.167*k,.393,v-.151],[u+.209*k,.72,v-.151]);
-        rod(iron,.019,[u+.167*k,.393,v+.151],[u+.209*k,.72,v+.151]);
-        timber(oak,u+.208*k,.703,v,.039,.136,.416,0,0,-k*.117);
+        rod(iron,.036,[u,.108,v],[u,.409,v]);
+        const a=[x+k*.55,.117,v],b=[x+k*.197,.691,v];
+        box(iron,(a[0]+b[0])/2,.404,v,.071,.716,.079,0,0,.552*k);
+        disc(iron,u,.391,v,.132,.052,.132);
+        disc(0xb85824,u,.421,v,.206,.042,.206);
+        disc(i%3?0xf28b30:0xee822b,u,.448,v,.222,.045,.222);
+        disc(0xf6973d,u,.468,v,.208,.016,.208);
         if((i*11+s*5+k*3)%5===0||i===3&&k>0)serve(x+.198*k,v,(i+3+s)%3,k);
       }
     }
@@ -265,4 +285,18 @@ export function buildCanteen(kit,room){
   roomShell(kit,room);
   counter(kit);
   tables(kit);
+  // Directly join the table ends on both sides. Preserve the aisle next to
+  // every stool and the walking path used by the existing lunch animation.
+  for(const x of [-6.18,-9.67,-13.16])for(const t of [-1,1]){
+    const z=t*7.165;
+    kit.box(iron,x,.664,z,.223,.118,1.532);
+    kit.box(0xf4f4ee,x,.739,z,.874,.071,1.187);
+    if(x!==-9.67)columnCover(kit,x,z,room.height);
+  }
+  returnStation(kit);
+  buildStair(kit);
+}
+
+export function buildUpperCanteen(kit){
+  upperRoom(kit,tables);
 }

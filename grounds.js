@@ -1,8 +1,8 @@
 import * as T from './three.js';
 import {shelter} from './landmarks.js?v=11';
 import {avenueTrees,avenueLamps,binStops,benchStops} from './street-layout.js?v=30';
-import {roomKit,surface,randomStream} from './classroom-kit.js?v=30';
-import {fitSports} from './sports.js?v=30';
+import {roomKit,surface,randomStream} from './classroom-kit.js?v=32';
+import {fitSports} from './sports.js?v=32';
 
 const dark=0x313d3e,metal=0x747f7f,stainless=0xa9b5b3,wood=0xb57d4e;
 const half=Math.PI/2;

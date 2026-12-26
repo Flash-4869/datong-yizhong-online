@@ -1,8 +1,8 @@
 // Ground-level details for the detailed campus only. Locations and dimensions
 // come from the base mesh. The photo evidence is recorded in docs/fieldwork.md.
 import * as T from './three.js';
-import {facade,glazingBatch,standBanks,standAisles} from './facades.js?v=30';
-import {readingRoom,boshi} from './halls.js?v=30';
+import {facade,glazingBatch,skylight,standBanks,standAisles} from './facades.js?v=32';
+import {readingRoom,boshi} from './halls.js?v=32';
 
 const ivory=0xe2ded0, silver=0xb4b8b5, zinc=0x899394, graphite=0x38373a;
 const bronze=0x604139,seal=0x2b2a28,limestone=0xc1baab;
@@ -11,10 +11,11 @@ const axis=-13.15;
 // Two sets of teaching blocks. The bay width changes between the two courts.
 // Each pair of recessed lights sits inside a single projecting pale surround.
 function links(kit,group,materials){
-  const glass=glazingBatch(group,materials.window);
+  const glass=glazingBatch(group,materials.window),clear=skylight(group);
   for(const [z,width] of [[43.402,14.4],[-71.98,15.74]]){
     for(const side of [-1,1]){
       const {block,grid,strip,rod}=facade(kit,glass,axis+side*9.77,z,side*Math.PI/2);
+      const clearGrid=facade(kit,clear,axis+side*9.77,z,side*Math.PI/2).grid;
       const span=width/4;
       block(graphite,0,.49,.018,width,.96,.27);
       block(zinc,0,.935,.121,width,.085,.36);
@@ -32,7 +33,7 @@ function links(kit,group,materials){
         block(0x877f74,0,base+.614,.077,width,.043,.396);
         for(let i=-2;i<2;i++){
           const u=(i+.5)*span;
-          grid(u,lo,hi,0,span-.38,4,[lo+.634,lo+1.431,hi-.625],bronze,.052);
+          (level===1&&z>0?clearGrid:grid)(u,lo,hi,0,span-.38,4,[lo+.634,lo+1.431,hi-.625],bronze,.052);
           block(limestone,u,(lo+hi)/2,.117,.204,hi-lo+.08,.28);
           block(silver,u,lo-.056,.085,span-.31,.118,.488);
           block(seal,u,hi+.033,.093,span-.35,.09,.342);
@@ -45,13 +46,13 @@ function links(kit,group,materials){
       block(zinc,0,20.398,.146,width+.43,.075,.671);
     }
   }
-  glass.finish();
+  glass.finish();clear.finish();
 }
 
 // The broad square in the foreground suggests the north face of 博学楼（2）.
 // Keep the opposite entrance independent of this unlabelled courtyard view.
 function courtyard(kit,group,materials){
-  const glass=glazingBatch(group,materials.window);
+  const glass=glazingBatch(group,materials.window),clear=skylight(group);
   for(const [z,angle] of [[-46.52,0],[18.61,Math.PI]]){
     const {block,grid,strip,rod}=facade(kit,glass,axis,z,angle);
     const span=8.16;
@@ -97,12 +98,12 @@ function courtyard(kit,group,materials){
       }
     }
     // The underside must be closed even when looking up from inside the passage.
-    block(graphite,0,10.23,-.124,8.24,12.29,.254);
+    block(graphite,0,12.403,-.124,8.24,7.944,.254);
     block(0x47403c,0,4.416,.546,8.29,.906,.627);
     block(0x47403c,0,16.13,.532,8.27,.632,.629);
     for(let level=0;level<3;level++){
       const lo=4.917+level*3.67,hi=lo+3.56;
-      grid(0,lo,hi,.25,span,6,[lo+1.141,hi-.604],seal,.076);
+      (level===0?facade(kit,clear,axis,z,angle).grid:grid)(0,lo,hi,.25,span,6,[lo+1.141,hi-.604],seal,.076);
       // Pale edge of the floor visible through the centre section in the photo.
       block(0x857e6d,0,lo+.31,.328,span,.56,.043);
       block(0xc1baa4,0,lo+.622,.355,span,.052,.132);
@@ -116,7 +117,7 @@ function courtyard(kit,group,materials){
       block(0x968875,0,.181+j*.16,1.127-j*.39,13.41,.015,.062);
     }
   }
-  glass.finish();
+  glass.finish();clear.finish();
 }
 
 // A continuous moulded shell. The path follows the lip, seat, back and the

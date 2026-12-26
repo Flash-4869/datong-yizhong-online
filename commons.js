@@ -1,11 +1,18 @@
 // Public interiors are illustrative. Steps and doors follow the existing
 // facade, with all dimensions relative to the top of the last tread.
 import * as T from './three.js';
-import {roomKit,surface} from './classroom-kit.js?v=30';
-import {sign} from './classroom-art.js?v=30';
-import {library,canteen,commonsPath} from './commons-layout.js?v=31';
-import {buildLibrary} from './library.js?v=30';
-import {buildCanteen} from './dining-room.js?v=30';
+import {roomKit,surface} from './classroom-kit.js?v=32';
+import {sign} from './classroom-art.js?v=32';
+import {library,canteen,commonsPath} from './commons-layout.js?v=32';
+import {buildLibrary} from './library.js?v=32';
+import {buildCanteen,buildUpperCanteen} from './dining-room.js?v=32';
+
+import {buildings,studio,arena,bridge,mealRise} from './indoor-plan.js?v=32';
+import {gateLeaves} from './room-craft.js?v=32';
+import {buildStudio} from './recording-room.js?v=32';
+import {buildBridge} from './teaching-bridge.js?v=32';
+import {buildArena} from './venue.js?v=32';
+import {buildResidence} from './residence.js?v=32';
 
 function doors(kit,isLibrary){
   const {box,glass,rod,panel,light}=kit;
@@ -86,7 +93,7 @@ export function addCommons(root,school){
     const group=new T.Group();
     group.name=isLibrary?'图书馆 · 二层连廊与圆厅（示意）':'学生食堂 · 一层用餐区（示意）';
     group.position.set(room.x,room.y,room.z);
-    const kit=roomKit(group,new T.Vector3(room.depth,isLibrary?30:12.2,room.height));
+    const kit=roomKit(group,new T.Vector3(isLibrary?17.61:room.depth,isLibrary?30:16.74,room.height));
     kit.plant=(x,z,s)=>foyerPlant(kit,x,z,s);
     doors(kit,isLibrary);
     if(isLibrary)buildLibrary(kit,room);
@@ -95,8 +102,33 @@ export function addCommons(root,school){
     updates.push(kit.build());
     root.add(group);
   }
+  {
+    const group=new T.Group();
+    group.position.set(canteen.x,canteen.y+mealRise,canteen.z);
+    group.name='学生食堂 · 二层用餐区（示意）';
+    const kit=roomKit(group,new T.Vector3(22.01,28.72,5.018));
+    kit.plant=(x,z,s)=>foyerPlant(kit,x,z,s);
+    buildUpperCanteen(kit);
+    updates.push(kit.build());
+    root.add(group);
+  }
+  const rooms={corridor:'博学楼 · 二层玻璃连廊与后楼门厅',boshi:'博士楼 · 录播教室与物理演示区',hall:'演运中心 · 门厅与主场地',
+    'dorm-south':'学生公寓南楼 · 门厅与寝室','dorm-north':'学生公寓北楼 · 门厅与自习室'};
+  for(const r of buildings){
+    const group=new T.Group();
+    group.position.set(r.x,r.y,r.z);
+    group.rotation.y=r.angle;
+    group.name=rooms[r.id]+'（示意）';
+    const kit=roomKit(group,new T.Vector3(r.length,r.width/2,r.height));
+    kit.plant=(x,z,s)=>foyerPlant(kit,x,z,s);
+    if(r!==bridge)gateLeaves(kit,r);
+    const assemble=r===studio?buildStudio:r===arena?buildArena:r===bridge?buildBridge:buildResidence;
+    assemble(kit,r);
+    updates.push(kit.build());
+    root.add(group);
+  }
   return {...school,
-    path:(x,z,level)=>commonsPath(x,z)??school.path(x,z,level),
+    path:(x,z,level)=>commonsPath(x,z,level)??school.path(x,z,level),
     update(hour,day,sky){
       school.update(hour,day,sky);
       for(const update of updates)update(hour,day,sky);

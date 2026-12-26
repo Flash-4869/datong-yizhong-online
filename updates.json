@@ -1,5 +1,209 @@
 [
   {
+    "at": "2026-12-26 23:19",
+    "kind": "建模",
+    "title": "从二层连廊到食堂，走进校园里的房间",
+    "detail": "在实景名录点「室内导览」，用 24 个机位逛连廊、博士楼、图书馆、食堂、演运中心和两栋公寓。主楼教室补了投影机和桌套，食堂按历史照片调整餐桌和圆凳，沿楼梯能上二层。靠近空座按 E 或轻点入座。各楼附资料说明，未核实的布局为示意。简约模式保持原样。",
+    "lighting": {
+      "title": "建筑内部 · 11 组同机位对比",
+      "views": [
+        {
+          "name": "食堂餐桌",
+          "image": "rooms-meals",
+          "place": "canteen",
+          "text": "对照历史就餐照片，换成浅白桌面、橙色圆凳和灰色斜撑。靠窗两边添了竖木条包柱和绿色竖牌。",
+          "camera": [
+            -1.204,
+            -0.114,
+            68,
+            -107.695,
+            1.65,
+            -15.577
+          ],
+          "season": "winter",
+          "hour": 12.1,
+          "weather": "clear",
+          "moment": "lunch"
+        },
+        {
+          "name": "餐厅过道",
+          "image": "rooms-trays",
+          "place": "canteen",
+          "text": "从取餐区回望东门，对照就餐区的高窗、灰色桌架以及桌脚与地砖接触处的阴影。北侧楼梯可步行至二楼。",
+          "camera": [
+            1.795,
+            -0.168,
+            68,
+            -116.42,
+            1.65,
+            -14.2
+          ],
+          "season": "winter",
+          "hour": 12.1,
+          "weather": "clear",
+          "moment": "lunch"
+        },
+        {
+          "name": "打饭窗口",
+          "image": "rooms-counter",
+          "place": "canteen",
+          "text": "沿取餐台看不锈钢台面、上方浅色分格玻璃与排队栏。窗口名称和数量按模型空间布置。",
+          "camera": [
+            -1.95,
+            -0.057,
+            68,
+            -117.83,
+            1.65,
+            -12.37
+          ],
+          "season": "winter",
+          "hour": 12.1,
+          "weather": "clear",
+          "moment": "lunch"
+        },
+        {
+          "name": "主楼教室",
+          "image": "rooms-lesson",
+          "place": "teaching",
+          "text": "从二层教室后门看悬吊灯管、投影机和幕布。设备位置和桌面物品按教室尺度布置。",
+          "camera": [
+            -2.02,
+            -0.171,
+            67,
+            9.41,
+            1.65,
+            61.45
+          ],
+          "season": "winter",
+          "hour": 8.33333,
+          "weather": "clear",
+          "moment": "lesson"
+        },
+        {
+          "name": "窗边课桌",
+          "image": "rooms-desk",
+          "place": "teaching",
+          "text": "从窗边回看蓝色桌套、练习本和桌侧的书包。桌脚、暖气片和书背添了局部阴影。",
+          "camera": [
+            -1.04,
+            -0.256,
+            68,
+            9.3,
+            1.65,
+            67.34
+          ],
+          "season": "spring",
+          "hour": 10.08333,
+          "weather": "clear",
+          "moment": "break"
+        },
+        {
+          "name": "连廊入口",
+          "image": "rooms-central",
+          "place": "teaching",
+          "text": "二层中央楼梯旁开了通往后楼的两个门洞。沿通道一直走，可以看见玻璃连廊和楼前沙盘。",
+          "camera": [
+            0,
+            -0.048,
+            68,
+            -8.636,
+            1.65,
+            56.488
+          ],
+          "season": "autumn",
+          "hour": 14,
+          "weather": "clear"
+        },
+        {
+          "name": "博士楼",
+          "image": "rooms-boshi",
+          "place": "boshi",
+          "text": "从庭院看门廊，玻璃门后可以走进录播教室和物理演示区。教研记录支持录播教室这一用途，楼层和陈设为示意。",
+          "camera": [
+            0.167,
+            0.095,
+            65,
+            -14.54,
+            1.65,
+            -39.65
+          ],
+          "season": "autumn",
+          "hour": 14,
+          "weather": "clear"
+        },
+        {
+          "name": "图书馆",
+          "image": "rooms-library",
+          "place": "library",
+          "text": "借阅台和书架之间增加遮光层次。由东门进来右转可去开架书库和地方文献区，左转能到原来的圆厅。",
+          "camera": [
+            -1.12,
+            -0.084,
+            71,
+            -120.784,
+            1.65,
+            111.64
+          ],
+          "season": "autumn",
+          "hour": 15.5,
+          "weather": "clear",
+          "moment": "library"
+        },
+        {
+          "name": "演运中心",
+          "image": "rooms-hall",
+          "place": "hall",
+          "text": "从西门透过玻璃门厅看室内。报到用途有资料，主场地、活动看台和舞台均为设想。",
+          "camera": [
+            1.524,
+            0.135,
+            68,
+            65,
+            1.65,
+            50.345
+          ],
+          "season": "summer",
+          "hour": 17,
+          "weather": "clear"
+        },
+        {
+          "name": "宿舍南楼",
+          "image": "rooms-dorm",
+          "place": "dorm-south",
+          "text": "从院子望向值班台，经过门厅可看一间带双层床和储物柜的示意寝室。",
+          "camera": [
+            -3.056,
+            0.074,
+            67,
+            -127.1,
+            1.65,
+            -80.76
+          ],
+          "season": "spring",
+          "hour": 13,
+          "weather": "clear"
+        },
+        {
+          "name": "宿舍北楼",
+          "image": "rooms-north",
+          "place": "dorm-north",
+          "text": "透过院子对面的门廊，可以看到自习室。内部功能和家具仍需校友核对。",
+          "camera": [
+            -0.095,
+            0.087,
+            67,
+            -126.88,
+            1.65,
+            -118.5
+          ],
+          "season": "autumn",
+          "hour": 14,
+          "weather": "clear"
+        }
+      ]
+    }
+  },
+  {
     "at": "2026-12-26 12:47",
     "kind": "建模",
     "title": "校园一日，从上课到晚自习",

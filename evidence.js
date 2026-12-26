@@ -20,13 +20,13 @@ const targets = {
   court: ['篮球场', '篮架、场线与围栏', 'front left right detail'],
   field: ['东操场上空', '场地与楼群的相对位置', 'front left right back'],
   overview: ['校园鸟瞰', '建筑轮廓和道路边界', 'front left right back'],
-  library: ['图书馆','圆厅、入口、连廊和阅览室门牌','front left right detail'],
-  canteen: ['学生食堂','临校道的入口、外墙与屋顶采光窗','front left right detail'],
-  'dorm-south': ['宿舍南楼','靠食堂一侧的楼体外观与院内门廊','front back detail'],
-  'dorm-north': ['宿舍北楼','北侧宿舍外墙、屋顶和院内花坛','front back detail'],
+  library: ['图书馆','圆厅、入口、连廊、书库与阅览室的相互位置','front left right detail'],
+  canteen: ['学生食堂','入口、用餐区、打饭窗口和上下楼梯的位置','front left right detail'],
+  'dorm-south': ['宿舍南楼','靠食堂一侧的楼体、院内门廊和公共区域，不拍寝室私人物品','front back detail'],
+  'dorm-north': ['宿舍北楼','北楼外墙、院内花坛及公共区域，不拍寝室私人物品','front back detail'],
   bike: ['自行车棚','北侧白棚的拱顶、立柱间距和停车架排列','front left right detail'],
-  hall: ['演运中心','西侧入口、外墙和连体楼屋顶','front left right detail'],
-  boshi: ['博士楼','两栋楼的门廊、楼名和连廊','front back detail'],
+  hall: ['演运中心','西门、主场地的空场全景、舞台与看台的实际布局','front left right detail'],
+  boshi: ['博士楼','两栋楼的门廊、楼名、录播教室与实验室的空场陈设','front back detail'],
   tennis: ['网球场','场线、球网和围网出入口','front right detail']
 };
 const reviewed = new Set(['approved', 'published', 'used']);

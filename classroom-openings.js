@@ -5,6 +5,31 @@ import {wings,stairs,run,turn,halfWidth,axis,lower,soffit} from './classroom-lay
 // opening after the AO bake. Keep the same holes for rendering, picking and
 // shadows, including in the fallback without the baked texture.
 const openings=[
+  // Follow the central staircase on both sides, preserving its rear wall
+  // and landing. The pocket between these openings remains solid.
+  ...[-4.514,4.514].map(u=>({box:[axis+u-1.241,axis+u+1.241,4.81,7.651,50.36,54.42]})),
+  {box:[axis-9.856,axis+9.856,4.81,8.263,36.109,50.664]},
+  {box:[axis-6.639,axis+6.639,4.81,8.263,18.643,36.413]},
+  {box:[axis-4.083,axis+4.083,5.414,8.25,18.265,19.176]},
+  // Upper reading wing and its short link behind the entrance. Keep the
+  // brick ends and retain the floor slabs of neighbouring storeys.
+  {box:[-136.58,-119.02,4.378,8.274,88.296,101.497]},
+  {box:[-122.85,-120.31,4.378,7.36,101.32,102.96]},
+  // The original two north bays begin above a stone sill at +5.3 m.
+  {box:[-124.702,-121.791,5.302,7.435,88.184,89.172]},
+  {box:[-134.097,-131.19,5.302,7.435,88.184,89.172]},
+  // The stair is wholly inside the northern bay of the canteen.
+  {box:[-125.37,-103.47,5.961,11.074,-41.513,-29.655]},
+  {box:[-122.34,-105.97,.363,10.926,-30.48,-24.982]},
+  // South projection of the recording suite, sports hall and apartment doors.
+  {box:[-20.455,-5.844,.484,4.002,-62.616,-46.355]},
+  {box:[73.269,75.518,.363,3.885,46.966,56.335]},
+  {box:[74.94,117.341,.369,11.938,36.64,66.66]},
+  {box:[-129.944,-125.555,.366,3.52,-73.103,-71.412]},
+  {box:[-129.743,-125.353,.366,3.52,-128.715,-126.958]},
+  // Rear centre windows are modelled with sills and transparent glass on both sides.
+  {box:[-128.667,-126.833,1.073,3.194,-53.61,-53.062]},
+  {box:[-128.452,-126.648,1.073,3.194,-145.631,-144.988]},
   // The library's narrow link stays east of the courtyard. The overlapping
   // cuts follow the round hall, stopping below the original upper glazing.
   {box:[-126.18,-118.68,4.371,8.278,102.857,125.746]},

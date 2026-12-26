@@ -1,3 +1,5 @@
+import {buildingAt,buildingPath,buildingFloor,bookWing,archivePath,diningWing,stairElevation,stairPath,
+  mealRise,extendSeating,specialViews} from './indoor-plan.js?v=32';
 // Metres relative to the actual east thresholds. Both reconstructions occupy
 // only part of the existing buildings. Perimeters remain solid on all sides
 // except the same open door leaves used to build the scene.
@@ -24,11 +26,13 @@ for(const side of [-1,1]){
   }
 }
 for(const z of windowStools)seat(library,-2.765,z,-1,-3.698);
+export const extensionSeats=extendSeating(library,canteen);
+const allSeats=commonSeats.concat(extensionSeats);
 export function commonSeatAt(x,z,range=1.074,available){
   const id=insideCommons(x,z);
   if(!id)return;
   let choice;
-  for(const seat of commonSeats){
+  for(const seat of allSeats){
     if(seat.id!==id)continue;
     const d=Math.hypot(x-seat.eye.x,z-seat.eye.z);
     if(d<range&&(!available||available(seat))){range=d;choice=seat}
@@ -42,17 +46,26 @@ export function savedCommonSeat(view,id){
 }
 
 export const roomVisits={
+  ...specialViews,
   library:[
     {label:'借阅台',x:-120.784,z:111.64,yaw:-1.12,pitch:-.084,fov:71},
-    {label:'圆厅阅览区',x:-121.162,z:126.465,yaw:-2.735,pitch:-.077,fov:68}
+    {label:'圆厅阅览区',x:-121.162,z:126.465,yaw:-2.735,pitch:-.077,fov:68},
+    {label:'开架书库',x:-122.316,z:100.493,yaw:-1.054,pitch:-.084,fov:74},
+    {label:'地方文献区',x:-132.436,z:90.725,yaw:-2.575,pitch:-.064,fov:70}
   ],
   canteen:[
     {label:'用餐区',x:-107.695,z:-15.577,yaw:-1.204,pitch:-.114,fov:68},
-    {label:'打饭窗口',x:-117.83,z:-12.37,yaw:-1.95,pitch:-.057,fov:68}
+    {label:'打饭窗口',x:-117.83,z:-12.37,yaw:-1.95,pitch:-.057,fov:68},
+    {label:'去二楼的楼梯',x:-107.373,z:-27.45,yaw:-1.563,pitch:.255,fov:69},
+    {label:'二层用餐区',x:-120.834,z:-35.62,yaw:1.33,pitch:-.112,fov:73}
   ]
 };
 
 export function insideCommons(x,z){
+  const wing=buildingAt(x,z);
+  if(wing&&wing.d>=0)return wing.r.id;
+  if(bookWing(library.x-x,z-library.z))return library.id;
+  if(diningWing(canteen.x-x,z-canteen.z))return canteen.id;
   const u=x-library.x,v=z-library.z;
   if((u<=0&&u>=-library.depth&&v>=-7.28&&v<=14.9)||
     Math.hypot(u-rotunda.x,v-rotunda.z)<rotunda.r)return library.id;
@@ -74,7 +87,8 @@ function libraryPath(x,z){
     return v<5.14&&Math.hypot(x-1.12,z)>.48&&Math.abs(v-4.1)>.49;
   }
   if(x> -1.24)return v>.43&&v<1.53;
-  if(x< -6.58||z< -6.83)return false;
+  if(z< -6.83)return x< -1.835&&x> -3.718;
+  if(x< -6.58)return false;
   if(x> -1.96&&v>3.72)return false;
   if(x< -4.19&&v<2.558)return false;
   if(x<=-3.36&&stacks.some(p=>Math.abs(z-p)<.587))return false;
@@ -88,7 +102,10 @@ function diningPath(x,z){
   if(x>.689)return;
   if(x> -1.25)return v<.593;
   if(x< -18.818||v>11.768)return false;
+  if(Math.hypot(x+2.042,v-11.244)<.663||Math.hypot(x+17.811,v-11.409)<.591)return false;
   if(x> -2.96&&Math.abs(v-5.006)<1.019)return false;
+  if(Math.abs(v-7.165)<.912&&[-6.18,-9.67,-13.16].some(t=>Math.abs(x-t)<.838))return false;
+  if(z>10.931&&x> -6.581&&x< -3.348)return false;
   if(lunchTables.some(t=>Math.abs(x-t.x)<1.31&&Math.abs(z-t.z)<1.121))return false;
   if(x< -15.31&&x> -18.534&&serviceWindows.some(p=>Math.abs(Math.abs(z-p)-1.277)<.345))return false;
   return true;
@@ -96,16 +113,40 @@ function diningPath(x,z){
 
 // Outside these footprints the original GLB mask and the other entrances
 // retain control. An overlap with a room on the map alone never grants access.
-export function commonsPath(x,z){
+export function commonsPath(x,z,level=2){
+  const wing=buildingAt(x,z,level);
+  if(wing)return buildingPath(wing);
+  if(bookWing(library.x-x,z-library.z))return archivePath(library.x-x,z-library.z);
+  if(diningWing(canteen.x-x,z-canteen.z))return stairPath(canteen.x-x,z-canteen.z);
   if(x< -115.67&&x> -131.6&&z>102.32&&z<139.02)return libraryPath(x-library.x,z-library.z);
   if(x< -102.66&&x> -125.52&&Math.abs(z-canteen.z)<12.66)return diningPath(x-canteen.x,z-canteen.z);
 }
 
 export function commonsHeight(x,z){
+  const wing=buildingAt(x,z);
+  if(wing)return buildingFloor(wing);
+  if(bookWing(library.x-x,z-library.z))return library.y;
+  if(diningWing(canteen.x-x,z-canteen.z)){
+    const v=z-canteen.z;
+    return canteen.y+(v<=-16.64?mealRise:v< -12.45?stairElevation(canteen.x-x):0);
+  }
   if(x< -115.6&&x> -131.6&&z>102.32&&z<139.02&&insideCommons(x,z)===library.id)return library.y;
   const v=Math.abs(z-canteen.z);
   if(x<canteen.x&&x> -125.52&&v<12.66)return canteen.y;
   if(x<=-99.91&&x>=canteen.x&&v<5.55){
     return canteen.y*Math.min(1,(-99.91-x)/1.226,Math.max(0,(5.55-v)/.58));
   }
+}
+
+// The nearest visit is determined in plan, so walking up the stair or
+// approaching from a window automatically selects the correct next place.
+export function nextVisit(place,x,z){
+  const visits=roomVisits[place];
+  if(!visits||insideCommons(x,z)!==place)return 0;
+  let near=0,best=Infinity;
+  visits.forEach((v,i)=>{
+    const d=(v.x-x)**2+(v.z-z)**2;
+    if(d<best){near=i;best=d}
+  });
+  return (near+1)%visits.length;
 }

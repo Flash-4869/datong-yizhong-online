@@ -1,7 +1,7 @@
 // Hand-held props and hand targets are calculated in the same local frame.
 // No canvas sprites or photographs are used for the moving parts.
 import {frame,point,vec,lerp} from './people-kit.js?v=31';
-import {ramp} from './campus-scenes.js?v=31';
+import {ramp} from './campus-scenes.js?v=32';
 
 const half=Math.PI/2;
 const paper=0xfff4d7,ink=0x766b55,steel=0xb3c4ca,teal=0x166256;
