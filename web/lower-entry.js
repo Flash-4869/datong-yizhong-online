@@ -1,5 +1,5 @@
 import {axis as x,lower as a,elevation,soffit,colors} from './classroom-layout.js?v=30';
-import {tiles} from './classroom-art.js?v=30';
+import {tiles} from './classroom-art.js?v=32';
 
 const half=Math.PI/2,bronze=0x514539,brass=0xbb965b,cream=0xe9e4d7,stone=0x92897a;
 const metal=0xa3a9ab,jade=0x1e514c,base=0x423e39;

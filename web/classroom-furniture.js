@@ -1,7 +1,7 @@
-import {studyProps} from './study-props.js?v=30';
+import {studyProps,teachingRig} from './study-props.js?v=32';
 import {desks} from './classroom-layout.js?v=30';
-import {randomStream} from './classroom-kit.js?v=30';
-import {exercise,subjects,sign,textbooks} from './classroom-art.js?v=30';
+import {randomStream} from './classroom-kit.js?v=32';
+import {exercise,subjects,sign,textbooks} from './classroom-art.js?v=32';
 
 const graphite=0x344448,steel=0x7d9195,cream=0xe6ded1;
 const spines=[0x364d67,0xaccacc,0x397c77,0xb95b3e,0xc8924f,0xf3dcad,0x699ca6];
@@ -10,7 +10,7 @@ const half=Math.PI/2;
 
 export function furnish(kit,variant=0){
   const {box,round,board,rod,panel,sphere,contact}=kit;
-  const {files,stationery,satchel}=studyProps(kit,variant);
+  const {files,stationery,satchel,bookBag}=studyProps(kit,variant);
   const next=randomStream(3956+variant*793),page=exercise(variant),books=textbooks(),title=sign(subjects[variant],'#447778');
   const pick=xs=>xs[Math.floor(next()*xs.length)];
 
@@ -30,13 +30,27 @@ export function furnish(kit,variant=0){
     const tone=pick([0xe7c28c,0xeac68e,0xe4b988,0xf1cd99]);
     // 600 × 450 top, 760 writing height, 440 seat height (millimetres).
     box(0x677c80,x,.708,z,.427,.058,.582);
-    board(tone,x,.744,z,.45,.032,.6);
+    const cloth=(i*7+Math.floor(i/6)*3+variant*4)%11<5;
+    board(tone,x,cloth?.7415:.744,z,.45,cloth?.027:.032,.6);
     board(0xb48659,x,.726,z,.449,.008,.598);
-    for(const s of [-1,1]){
-      box(0x859297,x-.169,.761,z+s*.147,.019,.002,.008);
-      rod(0x6b7471,.006,[x+.187,.759,z+s*.269],[x+.187,.761,z+s*.269]);
+    if(cloth){
+      const tint=[0x3f628b,0x5278a5,0x4d698c,0x385578][(i+variant)%4];
+      round(tint,x,.757,z,.453,.006,.603);
+      for(const s of [-1,1]){
+        round(tint,x+.224*s,.735,z,.008,.048,.593);
+        round(tint,x,.735,z+s*.301,.441,.047,.007);
+        box(0x95acc0,x+.219*s,.7602,z,.001,.0004,.554);
+        box(0x95acc0,x,.7602,z+s*.287,.434,.0004,.001);
+      }
+      box(0xe3ddd2,x+.2278,.734,z-.229,.001,.017,.066);
+    }else{
+      for(const s of [-1,1]){
+        box(0x859297,x-.169,.761,z+s*.147,.019,.002,.008);
+        rod(0x6b7471,.006,[x+.187,.759,z+s*.269],[x+.187,.761,z+s*.269]);
+      }
+      box(0x9f764a,x-.169,.76,z,.018,.002,.29);
     }
-    box(0x9f764a,x-.169,.76,z,.018,.002,.29);
+    if((i*5+3*variant)%9<2)bookBag(x-.063,z,i%2?1:-1,bags[(i+variant)%bags.length]);
     round(steel,x-.015,.556,z,.391,.019,.556);
     box(steel,x-.193,.626,z,.029,.139,.559);
     if(next()>.2)stack(x+.015,.566,z-.113,1+Math.floor(next()*3));
@@ -159,6 +173,7 @@ export function furnish(kit,variant=0){
       }
     }
   }
+  teachingRig(kit);
   desks.forEach(desk);
   rostrum();
   bookcase();

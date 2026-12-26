@@ -1,5 +1,7 @@
 # 向阳街校本部 · 两处室内示意复原
 
+> 本页记录首次开放时的范围。新版本已增加食堂二层和图书馆北侧书库，另有连廊、录播教室、公寓等空间。详见[室内导览与资料核对](interior-evidence.md)。
+
 [图书馆二层圆厅](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=library&v=-2.735,-0.077,68,-121.162,1.65,126.465) · [食堂一层用餐区](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=canteen&v=-1.204,-0.114,68,-107.695,1.65,-15.577) · [实景更新对比](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-26&view=detail-room) · [项目台账](../PROJECT_CONTEXT.md)
 
 2026 年 12 月 26 日开放。下图均为实景模式渲染。两处室内与原建筑使用同一套空间坐标，可以从校道走入。室内用途与陈设依据楼名和模型可容纳的空间设计，尚未取得足以核对房间分布的本部实拍资料。不要据此推断现实通行路线、房间数量或座位容量。

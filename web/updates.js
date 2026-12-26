@@ -24,7 +24,7 @@ const hasComparison=row=>row.community||row.fieldwork||row.lighting;
 function item(row){
   const kind=Object.keys(categories).find(k=>categories[k]===row.kind);
   const link=row.commit?'<a class="log-code" href="'+source+'/commit/'+row.commit+'" target="_blank" rel="noopener noreferrer" aria-label="查看'+safe(row.title)+'的代码改动" title="在 GitHub 查看改动">'+external+'</a>':'';
-  const movie=row.lighting?.views.some(v=>v.moment==='lesson')?
+  const movie=row.lighting?.views.some(v=>v.image==='day-lesson')?
     ' <a class="log-demo" href="./updates/campus-day.mp4" target="_blank" rel="noopener">看校园一日短片 '+external+'</a>':'';
   const demo=row.demo==='studio'?' <a class="log-demo" href="./studio.html">查看试修对比 '+external+'</a>':
     row.demo==='lower'?' <a class="log-demo" href="./?mode=real&amp;start=classroom&amp;entrance=lower">走进一层入口 '+external+'</a>':

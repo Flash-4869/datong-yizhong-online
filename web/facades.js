@@ -2,7 +2,7 @@
 // See docs/fieldwork.md for the photographs and the limits of each inference.
 import * as T from './three.js';
 import {avenueTrees,avenueLamps,streetObstacle} from './street-layout.js?v=30';
-import {commonsHeight,commonsPath} from './commons-layout.js?v=30';
+import {commonsHeight,commonsPath} from './commons-layout.js?v=32';
 import {separate} from './surfaces.js?v=22';
 
 const white=0xe0dfd6, zinc=0xbfc1ba, oxide=0x6a463b, ink=0x302e2c, iron=0x545454;
@@ -33,6 +33,12 @@ export function floorHeight(x,z){
 // the airborne particles and the ground weather shader in the detailed scene.
 export const entranceCover=`
   bool underNewRoof(vec3 p){
+    if(p.y<8.59&&abs(p.x+13.15)<9.96&&p.z>18.34&&p.z<54.494)return true;
+    if(p.y<9.1 && p.x> -136.7 && p.x< -118.6 && p.z>88.38 && p.z<103.3)return true;
+    if(p.y<11.6 && p.x> -125.63 && p.x< -103.54 && p.z> -41.78 && p.z< -24.72)return true;
+    if(p.y<4.22 && p.x> -20.55 && p.x< -5.75 && p.z> -62.7 && p.z< -46.48)return true;
+    if(p.y<12.58 && p.x>73.22 && p.x<117.4 && p.z>36.5 && p.z<66.8)return true;
+    if(p.y<4.1 && abs(p.x+127.65)<6.71 && ((p.z> -73.2&&p.z< -53.29)||(p.z< -126.83&&p.z> -145.44)))return true;
     if(p.y<8.9 && ((p.x> -126.2 && p.x< -118.7 && p.z>102.8 && p.z<125.9) ||
       distance(p.xz,vec2(-123.,131.))<7.62))return true;
     if(p.y<5.51 && p.x> -125.21 && p.x< -103.26 && abs(p.z+13.098)<12.4)return true;
@@ -167,21 +173,6 @@ export function facade(kit,glass,x,z,angle=0){
   return {pt,block,strip,rod,pane,grid};
 }
 
-function doors(w,count,step,v,top){
-  const width=count*step;
-  w.grid(0,.37,top,v,width,count*2,[.52,2.91],0xa7a7a3,.082);
-  for(let j=0;j<count;j++){
-    const u=step*(j-(count-1)/2);
-    w.block(ink,u,1.71,v+.087,.023,2.42,.018);
-    for(const s of [-1,1]){
-      const x=u+s*.13;
-      w.rod(zinc,.026,[x,1.14,v+.234],[x,2.02,v+.234]);
-      for(const y of [1.23,1.93])w.rod(iron,.027,[x,y,v+.07],[x,y,v+.237]);
-    }
-  }
-  w.block(iron,0,.4,v+.069,width,.133,.09);
-}
-
 // Two levels in the dining hall report. The door photograph gives us the
 // canopy section and proportions, but does not show the rear of the hall.
 function canteen(kit,group,materials){
@@ -195,7 +186,7 @@ function canteen(kit,group,materials){
       const center=(j-4.5)*span;
       if(face===wall&&Math.abs(center)<span)continue;
       for(const [lo,hi] of [[1,4.65],[6.67,10.98]]){
-        if(face===wall&&lo===1&&Math.abs(center)<span*2)continue;
+        if(face===wall&&(lo===1&&Math.abs(center)<span*2||lo>6&&center>span*3))continue;
         const opening=span-1.08;
         face.block(ink,center,(hi+lo)/2,.06,opening+.14,hi-lo+.15,.12);
         face.grid(center,lo,hi,.145,opening,4,[lo+.93,hi-.9]);
@@ -299,6 +290,7 @@ function residence(b,kit,group,materials){
       for(let i=first;i<5;i++){
         const y=3.6*i;
         const lo=y+(broad?.99:1.07),hi=y+(broad?3.49:3.2);
+        if(face===back&&j===0&&i===0)continue; // glazed opening in the occupied apartment bay
         face.grid(u,lo,hi,.101,opening,broad?3:2,[hi-.64],0x654439);
         if(broad||landing){
           face.block(white,u,lo-.343,.222,opening+.47,.61,.467);
@@ -315,7 +307,7 @@ function residence(b,kit,group,materials){
       }
     }
   }
-  front.block(dark,0,2.013,.28,9.75,3.35,.582);
+  for(const side of [-1,1])front.block(dark,side*3.52,2.013,.28,2.721,3.35,.582);
   front.block(iron,0,3.716,1.99,11.79,.192,4.07);
   front.block(white,0,3.987,1.971,11.93,.478,4.218);
   front.block(zinc,0,4.26,1.988,12.04,.095,4.253);
@@ -326,7 +318,6 @@ function residence(b,kit,group,materials){
     front.block(iron,s*5.243,2.041,1.46,.4,3.383,2.84);
     front.strip(s*1.35,3.591,2.21,1.665,.042,.11);
   }
-  doors(front,2,2.145,1.036,3.58);
   front.block(0x837970,0,3.243,1.22,4.293,.612,.151);
   apartmentSign(group,front,sign);
   glass.finish();
@@ -402,10 +393,9 @@ function hall(kit,group,materials){
     }
   }
   wall.block(white,center,12.475,.94,4.398,.301,2.354);
-  wall.block(ink,0,5.925,.22,10.67,11.31,.49);
+  wall.block(ink,0,7.852,.22,10.67,7.456,.49);
   wall.grid(0,4.294,11.598,.62,9.71,7,[5.88,7.21,8.77,10.37],iron);
   wall.block(zinc,0,4.071,.5,10.507,.38,1.15);
-  doors(wall,5,1.86,.845,3.877);
   for(const s of [-1,1]){
     wall.block(white,s*4.95,2.1,.662,.612,3.67,1.325);
     wall.block(jamb,s*5.213,7.933,.427,.519,7.45,.93);

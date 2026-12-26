@@ -1,4 +1,4 @@
-import {surface,randomStream} from './classroom-kit.js?v=30';
+import {surface,randomStream} from './classroom-kit.js?v=32';
 
 const half=Math.PI/2;
 const ink=0x293845,linen=0xf8edd5,metal=0x929d99;
@@ -94,7 +94,24 @@ export function studyProps({box,round,rod,panel,contact},variant){
     }
     for(let i=0;i<10;i++)box(0x808b8b,x+.214,.485,z+.095-i*.021,.002,.002,.012);
   }
-  return {files,stationery,satchel};
+  function bookBag(x,z,side,tint){
+    // A textile tote supported by the hook under the desktop. Keep it on
+    // the outer edge of a pair of desks so it never touches the next chair.
+    const v=z+.321*side;
+    box(metal,x,.626,z+.278*side,.04,.056,.019);
+    rod(metal,.006,[x,.604,z+.278*side],[x,.604,v]);
+    rod(metal,.006,[x,.604,v],[x,.638,v]);
+    for(const s of [-1,1]){
+      rod(tint,.008,[x,.622,v-.008*side],[x+.081*s,.413,v+.034*s]);
+      rod(tint,.008,[x,.622,v-.008*side],[x+.081*s,.413,v-.034*s]);
+    }
+    round(tint,x,.263,v,.24,.306,.084,0,0,.013*side);
+    round(0xe5d6ae,x,.419,v,.209,.031,.048,0,0,.013*side);
+    box(0x847359,x,.433,v,.174,.009,.008);
+    for(const s of [-1,1])box(0x223241,x+.078*s,.259,v+.039*side,.017,.287,.011);
+    round(0xc8ba94,x,.272,v+.044*side,.099,.044,.006);
+  }
+  return {files,stationery,satchel,bookBag};
 }
 
 // Original, anonymous classroom notices. No actual student roster or timetable.
@@ -104,7 +121,7 @@ export function rota(){
     c.fillStyle='#135951';c.fillRect(19,18,570,142);
     c.fillStyle='#fff6dd';c.font='bold 62px "Noto Serif CJK SC", serif';
     c.fillText('本 周 值 日',61,114);
-    c.font='bold 30px sans-serif';c.fillStyle='#27574e';c.textAlign='center';
+    c.font='bold 30px "Noto Sans CJK SC", sans-serif';c.fillStyle='#27574e';c.textAlign='center';
     const labels=['星期','黑板','地面','门窗','整理'];
     for(let i=0;i<6;i++){
       c.fillStyle=i===0?'#d4a662':i%2?'#fffcf0':'#e9f0e9';
@@ -114,7 +131,7 @@ export function rota(){
         c.fillText(i===0?labels[j]:j===0?'周'+'一二三四五'[i-1]:'一二三四五'[(i+j-2)%5]+'组',81+j*111,230+i*71);
       }
     }
-    c.font='28px sans-serif';c.fillStyle='#795645';c.fillText('离开教室前请关灯、关窗',304,674);
+    c.font='28px "Noto Sans CJK SC", sans-serif';c.fillStyle='#795645';c.fillText('离开教室前请关灯、关窗',304,674);
   });
 }
 
@@ -145,4 +162,45 @@ export function chalkTools({box,rod,sphere,contact}){
   box(linen,1.185,2.245,61.056,.018,1.69,.038);
   contact(2.173,1.012,64.28,.54,.76);
   contact(2.082,1.012,65,.39,.265);
+}
+
+// A ceiling projector and a retracted screen leave the chalkwork visible.
+// Cable paths, lens centre, bracket and ventilation slots are independent parts.
+export function teachingRig({box,rod,round,sphere}){
+  const x=4.337,z=64.5;
+  box(0xd3d0be,2.779,3.047,z+.131,3.186,.035,.062);
+  box(0xb6b3a3,x,3.032,z+.054,.208,.054,.273);
+  for(const s of [-1,1])for(const k of [-1,1]){
+    rod(ink,.009,[x+.074*s,2.991,z+.054+.093*k],[x+.074*s,3.027,z+.054+.093*k]);
+  }
+  rod(ink,.023,[x,2.661,z],[x,3.016,z]);
+  rod(metal,.032,[x,2.723,z],[x,2.914,z]);
+  rod(0x303337,.012,[x,2.989,z+.108],[x,2.916,z+.052]);
+  rod(ink,.011,[x,2.917,z+.052],[x+.047,2.677,z+.045]);
+  rod(ink,.011,[x+.047,2.677,z+.045],[x+.145,2.618,z+.069]);
+  box(ink,x,2.665,z,.218,.027,.381);
+  round(0xd6d8d2,x,2.594,z,.304,.143,.437,0,0,.067);
+  round(linen,x,2.551,z,.314,.051,.441,0,0,.067);
+  for(let i=0;i<14;i++){
+    box(0x506063,x+.162,2.617,z-.154+i*.021,.011,.057,.011,0,0,.067);
+    box(0x5a6468,x-.122+i*.017,2.591,z+.217,.009,.068,.011,0,0,.067);
+  }
+  rod(ink,.067,[x-.145,2.581,z-.087],[x-.188,2.571,z-.087]);
+  rod(metal,.058,[x-.184,2.571,z-.087],[x-.197,2.569,z-.087]);
+  rod(0x224863,.049,[x-.197,2.569,z-.087],[x-.207,2.567,z-.087]);
+  sphere(0x92b5b4,x-.206,2.565,z-.087,.011,.031,.031);
+  box(0x288b63,x+.165,2.588,z-.177,.011,.017,.014);
+  for(const s of [-1,1]){
+    rod(ink,.01,[1.308,2.471,z+1.511*s],[1.205,2.538,z+1.511*s]);
+    box(ink,1.349,2.462,z+s*1.593,.123,.114,.047);
+  }
+  rod(0xe9e7dd,.056,[1.348,2.463,z-1.573],[1.348,2.463,z+1.573]);
+  rod(metal,.017,[1.371,2.398,z-1.534],[1.371,2.398,z+1.534]);
+  rod(ink,.004,[1.387,2.42,z+1.563],[1.387,2.003,z+1.563]);
+  sphere(ink,1.388,1.997,z+1.563,.009,.019,.009);
+  // Conduits continue to the power rail above both blackboard speakers.
+  for(const v of [61.714,67.286]){
+    box(0xd6d5ca,1.188,2.863,v,.027,.389,.047);
+    box(0x929a99,1.22,2.719,v,.115,.051,.213);
+  }
 }

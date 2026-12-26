@@ -2,7 +2,7 @@
 
 [**项目台账**](PROJECT_CONTEXT.md) · [维护约定](AGENTS.md) · [发布说明](docs/GitHub-Pages.md)
 
-[校园一日 · 进入课堂](https://flash-4869.github.io/datong-yizhong-online/?mode=real&moment=lesson) · [图书馆圆厅](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=library&v=-2.735,-0.077,68,-121.162,1.65,126.465) · [食堂一层](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=canteen&v=-1.204,-0.114,68,-107.695,1.65,-15.577) · [实景细节前后对比](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-26&view=detail-room) · [室内复原范围](docs/interiors.md)
+[校园一日 · 进入课堂](https://flash-4869.github.io/datong-yizhong-online/?mode=real&moment=lesson) · [图书馆圆厅](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=library&v=-2.735,-0.077,68,-121.162,1.65,126.465) · [食堂一层](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=canteen&v=-1.204,-0.114,68,-107.695,1.65,-15.577) · [实景细节前后对比](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-26&view=detail-room) · [室内复原范围](docs/interior-evidence.md)
 
 [一层梯下入口](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=classroom&entrance=lower) · [博学楼五层漫游](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=classroom&floor=2&stairs=center) · [室内建模依据](docs/classroom.md) · [八组实景光影对比](https://flash-4869.github.io/datong-yizhong-online/?updates=environment&day=2026-12-24) · [更新日志](https://flash-4869.github.io/datong-yizhong-online/?updates) · [实景建模调研与图文出处](docs/fieldwork.md) · [建模前后对比](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-23)
 
@@ -28,7 +28,7 @@
 | 找一栋楼 | 从校园鸟瞰开始，通过分区名录、地图或模型上的建筑选择地点，镜头会平滑转向目标。 |
 | 主楼入口 | 从广场绕到室外大台阶的侧面，沿梯下通道到正中玻璃门可进一层。走正面台阶通往二层平台。也可以在「主楼导览」直接选择这两个入口。 |
 | 走进教室 | 在实景名录点「主楼导览」，或在楼内按 F 选择楼层、教室与楼梯。五层东西两翼各四间，中央与两端均可上下楼。靠近课桌按 E 或点「入座」，再次操作或移动即可起身。点「回到广场」回到主教学楼前。 |
-| 去图书馆或食堂 | 在实景名录选择地点，沿台阶走进玻璃门。按 F 或点画面下方地点名选择室内机位，按 E 或点提示可进入、换位置或就近入座。移动即可起身。图书馆二层与食堂一层只开放局部示意空间。 |
+| 参观室内 | 实景名录选「室内导览」。按 F 或点画面下方地点名切换机位，主楼使用分层导览。按 E 或点提示可进入、换位置或就近入座，移动即可起身。 |
 | 电脑漫游 | 点「实景」后，移动鼠标即可环视。按 Esc 显示指针，点回画面继续环视。直接打开实景链接时先点一下画面。浏览器不允许锁定指针时可按住左键拖动环顾。 |
 | 走路与跳跃 | 用 W、A、S、D 行走，按住 Shift 快走，空格跳跃。低头可以看到脚步和自然下垂的手。行走时手臂随脚步交替摆动，快走时摆幅加大，跳跃时双手抬起。 |
 | 手机漫游 | 左侧滑动行走，右侧滑动转向，上滑低头。点「快走」切换速度，边走边点「跳跃」也可以。 |
@@ -38,6 +38,14 @@
 手机上，简约模式底部可直接打开校园名录、地面漫游或自动巡游。鸟瞰时优先显示南门、主教学楼、图书馆、学生食堂和田径场，双指放大可查看更多地点。点建筑后上滑卡片或点箭头展开介绍，下滑收起。打开名录可浏览其他分区，关闭后回到原来的建筑。照片校模、上传照片、影像档案、共建计划和光影设置都在右上角菜单里。
 
 实时三维需要支持 WebGL 2 的浏览器。图形加速不可用时，轻量全景模式可在固定机位环顾、缩放和切换地点。全景取自同一模型。
+
+## 室内导览
+
+从[博学楼二层玻璃连廊](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=corridor&v=-0.4732,-0.091,75,-8.636,1.65,49.654)出发，看微缩沙盘、穿过后楼门厅，再去[博士楼录播教室](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=boshi&v=0,-0.11,68,-10.8,1.65,-51.249)与[物理演示区](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=boshi&v=0,-0.11,68,-18.04,1.65,-51.63)。沿西侧参观[开架书库](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=library&v=-1.054,-0.084,74,-122.316,1.65,100.493)、[食堂楼梯](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=canteen&v=-1.563,0.255,69,-107.373,1.65,-27.45)和[自习室](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=dorm-north&v=0.0008,-0.14,74,-127.55,1.65,-136.082)，也能到[演运中心台上](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=hall&v=-1.38759,-0.034,75,113.614,1.65,54.81)回望场地。所有空间均按第一人称高度布置。
+
+[24 个室内机位与资料来源](docs/interior-evidence.md) · [11 组新旧对照](https://flash-4869.github.io/datong-yizhong-online/?updates=model&view=rooms-meals) · [主楼教室](docs/classroom.md)
+
+![二层连廊示意](web/thumb/corridor-inside-0.jpg) ![食堂用餐区示意](web/thumb/canteen-inside-0.jpg)
 
 ## 校园一日
 
@@ -93,11 +101,11 @@
 
 | 地点 | 可以核对的内容 | 资料及复原范围 |
 | --- | --- | --- |
-| [图书馆](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=library) | 向阳街校本部西南角。实景中沿石阶两侧可走进二层借阅台与圆厅。 | [署有校名的照片](https://q7.itc.cn/q_70/images03/20260710/f4d785bd79664ee78b12a7cc3b332cf3.png)可辨灰砖基座、弧形幕墙、金色楼名和石阶。台阶尺寸与栏板细节为估算，二层室内为示意复原。 |
+| [图书馆](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=library) | 向阳街校本部西南角。实景中沿石阶两侧可走进二层借阅台、圆厅与书库。 | [署有校名的照片](https://q7.itc.cn/q_70/images03/20260710/f4d785bd79664ee78b12a7cc3b332cf3.png)可辨灰砖基座、弧形幕墙、金色楼名和石阶。台阶尺寸与栏板细节为估算，二层室内为示意复原。 |
 | [博士楼门厅](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=boshi&v=0.407,0.31,59,-19.7,1.65,-33) | 白柱、钢架玻璃顶、右侧竖排金字和门贴。 | [近照](https://q3.itc.cn/q_70/images03/20260710/6e6a76c8725d43ff99c169ef9d963954.png)没有分栋编号，按庭院朝向暂归入博士楼（1）。 |
 | [教学连廊](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=corridor&v=-1.613,0.345,61,14.5,1.65,42.92) | 南北各一组，均有成对分窗与外挑的浅色梁柱。 | 参考[楼间照片](https://pic3.zhimg.com/505edca35cfe47cdd0b2a5899e8061b2_r.jpg)与另一张秋景。未确定具体拍摄位置，开间沿用原模型。 |
 | [操场看台](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=track&v=-1.16,0.082,61,78,1.65,-64) | 田径场西侧。沿四条通道可走到[顶排](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=track&v=1.47,-0.124,70,68.29,1.65,-65.63)。 | 座数、椅色沿用模型，扶手、座椅、踏步为推拟。赛事报道未能确定校区。 |
-| 学生食堂 | 图书馆以北、两栋宿舍以南的方形楼。 | 楼址依据校园回忆。实景使用两层高窗，东门雨棚是示意。白柱旧照与博士楼近照相似，门厅归属待核。按 [2022 年食堂服务纪实](https://daydaynews.cc/zh-cn/hotcomm/3156581.html)记载，食堂上下两层，面积 6,000 多平方米，当时可容纳 2,500 多人就餐。 |
+| 学生食堂 | 图书馆以北、两栋宿舍以南的方形楼。 | 楼址依据校园回忆。实景可从东门入内，沿楼梯登上二层。高窗、雨棚和楼梯位置是示意。白柱旧照与博士楼近照相似，门厅归属待核。按 [2022 年食堂服务纪实](https://daydaynews.cc/zh-cn/hotcomm/3156581.html)记载，食堂上下两层，面积 6,000 多平方米，当时可容纳 2,500 多人就餐。 |
 | 学生宿舍 | 食堂以北的两栋长楼，围绕有圆形花坛的院子相对而立。 | 用途依据校园回忆。实景入口采用学生公寓旧照中的挑檐、蓝字和方孔墙。南楼、北楼表示两楼的相对方位，正式楼名、楼号和住宿分配未核实。 |
 | 自行车棚 | 博士楼以北、网球场西侧，沿柳航里排列的白色拱顶棚。 | 位置和用途依据校园回忆，白棚轮廓可与高中部平面示意图对照。棚下车架排列、车辆数量和导览牌为示意。 |
 | 演运中心 | 田径场南侧、篮球场西侧。南门内向东，再沿教学楼东侧北行。 | [2026 年高一新生报到指南转载及附图](https://www.sohu.com/a/1048315728_121123766)标注了报到地点和入校路线。西门弧形雨棚、方窗和转角玻璃参照校园组图，门面归属还需实拍校正。 |

@@ -1,7 +1,8 @@
-import {surface,randomStream} from './classroom-kit.js?v=30';
-import {exercise,textbooks,sign} from './classroom-art.js?v=30';
-import {readingSeats,rotunda,stacks,chairOffset,windowStools} from './commons-layout.js?v=30';
+import {surface,randomStream} from './classroom-kit.js?v=32';
+import {exercise,textbooks,sign} from './classroom-art.js?v=32';
+import {readingSeats,rotunda,stacks,chairOffset,windowStools} from './commons-layout.js?v=32';
 
+import {bookWingRoom} from './book-wing.js?v=32';
 const half=Math.PI/2;
 const oak=0xbb8351,cherry=0x815138,green=0x1d5045,pine=0x315d51;
 const aged=0xc09759,bronze=0x625840,cream=0xeae4d4,leaf=0xf1e4cb;
@@ -95,7 +96,11 @@ function link(kit,{depth:d,height:h}){
     box(0xf8f0d7,x,2.193,3.58,.156,3.332,21.686);
     box(cherry,x,.102,3.58,.184,.201,21.686);
   }
-  box(cream,-d/2,h/2,-7.284,d,h,.169);
+  for(const [a,b] of [[0,1.514],[4.014,d]]){
+    box(cream,-(a+b)/2,h/2,-7.284,b-a,h,.169);
+    box(cherry,-(a+b)/2,.102,-7.193,b-a,.201,.046);
+  }
+  box(cream,-2.762,3.338,-7.284,2.516,1.07,.169);
   // The recessed east facade preserves the stone gallery at +4.4 m.
   // One opening for the four glazed bays, two side returns behind them.
   for(const s of [-1,1]){
@@ -153,7 +158,6 @@ function circulation(kit,stack){
     stack(-5.272,z,0,2.918,3,i?'文 学':'历 史');
     stack(-5.272,z-.384,Math.PI,2.918,3,'');
   }
-  stack(-2.718,-7.011,0,2.078,2,'新 书');
   const x=-4.953;
   contact(x,0,0,2.373,5.189);
   box(cherry,x,.51,0,.867,1.022,4.136);
@@ -304,4 +308,5 @@ export function buildLibrary(kit,room){
   circulation(kit,stack);
   drum(kit,stack);
   studyTable(kit);
+  bookWingRoom(kit,room,stack,parquet);
 }

@@ -1,13 +1,14 @@
 // Walkable teaching block. For the source of the bay spacing, staircase locations
 // and the limits of this reconstruction see docs/classroom.md.
 import * as T from './three.js';
-import {rota,chalkTools} from './study-props.js?v=30';
-import {roomKit,surface} from './classroom-kit.js?v=30';
-import {chalkboard,exhibit,sign,tiles} from './classroom-art.js?v=30';
-import {furnish} from './classroom-furniture.js?v=30';
-import {openClassroom} from './classroom-openings.js?v=30';
+import {roomField} from './indoor-light.js?v=32';
+import {rota,chalkTools} from './study-props.js?v=32';
+import {roomKit,surface} from './classroom-kit.js?v=32';
+import {chalkboard,exhibit,sign,tiles} from './classroom-art.js?v=32';
+import {furnish} from './classroom-furniture.js?v=32';
+import {openClassroom} from './classroom-openings.js?v=32';
 import {classrooms,classDoors,desks,elevation,schoolFloor,schoolPath,nextLevel} from './classroom-layout.js?v=30';
-import {buildHalls} from './school-halls.js?v=30';
+import {buildHalls} from './school-halls.js?v=32';
 
 const half=Math.PI/2,ivory=0xf1ede1,cream=0xf1eee4,sage=0xc1d1c4,trim=0x789990;
 const base=0x56564f,frame=0x684334,black=0x293538,silver=0xa9afad;
@@ -147,10 +148,15 @@ function interior(kit,art){
   function fixture(x,z,length,ry=0){
     for(const s of [-1,1]){
       const u=x+Math.sin(ry)*s*length*.355,v=z+Math.cos(ry)*s*length*.355;
-      rod(silver,.008,[u,3.007,v],[u,3.34,v]);
+      rod(silver,.008,[u,2.921,v],[u,3.027,v]);
+      box(silver,u,3.034,v,.101,.041,.081);
     }
-    box(0xced3cf,x,3.012,z,.242,.073,length,0,ry);
-    for(const s of [-1,1])light(x+Math.cos(ry)*s*.052,2.964,z-Math.sin(ry)*s*.052,.06,.029,length-.058,0,ry);
+    box(0xced3cf,x,2.904,z,.242,.073,length,0,ry);
+    for(const s of [-1,1]){
+      const u=x+Math.sin(ry)*s*(length/2-.017),v=z+Math.cos(ry)*s*(length/2-.017);
+      box(silver,u,2.863,v,.242,.077,.031,0,ry);
+    }
+    for(const s of [-1,1])light(x+Math.cos(ry)*s*.052,2.857,z-Math.sin(ry)*s*.052,.06,.029,length-.058,0,ry);
   }
   floor(5.705,64.5,9.11,8,true);
   wall(1.106,64.5,8,false);wall(10.304,64.5,8,false);
@@ -224,8 +230,10 @@ export function addClassroom(root){
   const building=new T.Group(),updates=[],rooms=[];
   building.name='博学楼（1） · 五层教学区';root.add(building);
   const art=[0,1,2].map(exhibit);
+  let shared;
+  const occlusion=()=>shared();
   function template(make){
-    const group=new T.Group(),kit=roomKit(group);
+    const group=new T.Group(),kit=roomKit(group,true,occlusion);
     make(kit);
     updates.push(kit.build());
     return group;
@@ -234,6 +242,7 @@ export function addClassroom(root){
   const sashes=[false,true].map(tall=>template(kit=>windows(kit,tall)));
   const lessons=[0,1,2].map(n=>template(kit=>chalkWall(kit,art,n)));
   const places=[0,1,2].map(n=>template(kit=>furnish(kit,n)));
+  shared=roomField(shell,sashes[0],lessons[0],places[0]);
   const distant=template(({box})=>{
     for(const {x,z} of desks){
       box(0xe4be87,x,.734,z,.45,.052,.6);

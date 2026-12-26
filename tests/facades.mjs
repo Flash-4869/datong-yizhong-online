@@ -82,11 +82,24 @@ test('replacing west facades preserves the original AO stream, roofs and stairs'
   const seats=find('操场看台').getObjectByName('田径场 · 座椅');
   assert.equal(seats.count,270);
   assert.ok(seats.instanceMatrix.array.every(Number.isFinite));
-  const links=find('教学连廊').children.find(m=>m.material===glazing.window).geometry.attributes.position;
+  const panes=find('教学连廊').children.filter(m=>m.name.endsWith(' · 玻璃'));
+  assert.equal(panes.length,2);
   for(const sign of [-1,1])for(const side of [-1,1]){
-    let count=0;
-    for(let i=0;i<links.count;i++)if(links.getZ(i)*sign>30&&(links.getX(i)+13.15)*side>9)count++;
+    let count=0,clear=0;
+    for(const m of panes){
+      const pos=m.geometry.attributes.position;
+      for(let i=0;i<pos.count;i++){
+        if(pos.getZ(i)*sign<=30||(pos.getX(i)+13.15)*side<=9)continue;
+        count++;
+        if(m.material!==glazing.window){
+          assert.ok(m.material.transparent&&m.material.opacity<.5);
+          assert.ok(pos.getY(i)>5.1&&pos.getY(i)<8.4);
+          clear++;
+        }
+      }
+    }
     assert.equal(count,5*4*4);
+    assert.equal(clear,sign===1?4*4:0);
   }
 });
 
@@ -108,7 +121,8 @@ test('the two library flights and four stand aisles are clear, with a continuous
   }
   for(const z of standBanks)assert.ok(facadeObstacle(70,z));
   assert.ok(facadeObstacle(-110,110.2));
-  assert.ok(facadeObstacle(-13.15,-46.3));
+  assert.equal(facadeObstacle(-13.15,-46.3),false);
+  for(const t of [-1,1])assert.ok(facadeObstacle(-13.15+t*1.26,-46.3));
   assert.equal(floorHeight(74,-70.6),0);
   assert.equal(floorHeight(-100,111),0);
 });

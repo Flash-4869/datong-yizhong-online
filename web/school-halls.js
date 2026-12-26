@@ -1,8 +1,8 @@
 import * as T from './three.js';
-import {gallery} from './school-gallery.js?v=30';
-import {roomKit,surface,randomStream} from './classroom-kit.js?v=30';
-import {lowerEntry} from './lower-entry.js?v=30';
-import {tiles} from './classroom-art.js?v=30';
+import {gallery} from './school-gallery.js?v=32';
+import {roomKit,surface,randomStream} from './classroom-kit.js?v=32';
+import {lowerEntry} from './lower-entry.js?v=32';
+import {tiles} from './classroom-art.js?v=32';
 import {wings,levels,stairs,steps,run,turn,halfWidth,rise,elevation,axis,colors,
   frontDoor,classDoors} from './classroom-layout.js?v=30';
 
@@ -229,7 +229,14 @@ export function buildHalls(root,art){
     for(const direction of [-1,1]){
       const mid=axis+direction*8.2;
       deck(mid,54.61,11.9,.74);
-      wall(mid,54.24,11.9);
+      if(n===2){
+        // Real openings from the second-floor landing to both sides of
+        // the projecting stair tower. The gallery supplies the reveals.
+        const u=axis+direction*4.514;
+        wall(axis+direction*2.78,54.24,1.06);
+        wall(axis+direction*9.931,54.24,8.438);
+        box(ivory,u,y+2.943,54.24,2.431,.734,.148);
+      }else wall(mid,54.24,11.9);
     }
     if(n===1){
       for(const dir of [-1,1])wall(axis+dir*8.175,57.277,11.95);
@@ -241,7 +248,8 @@ export function buildHalls(root,art){
     for(const dir of [-1,1]){
       const x=axis+dir*4.514;
       const arrow=dir===1?'东翼  1 – 4   →':'←   西翼  4 – 1';
-      panel(sign(arrow,color),x,y+1.775,54.333,2.868,.697);
+      if(n===2)panel(sign('博 学 楼（2）  ↑',color),x,y+2.83,54.417,2.059,.374);
+      else panel(sign(arrow,color),x,y+1.775,54.333,2.868,.697);
       panel(sign(n<=2?(dir===1?'←    广场出口':'广场出口    →'):'中央楼梯',color),axis-8*dir,y+1.763,57.189,2.613,.622,Math.PI);
       for(let j=0;j<3;j++){
         const u=axis+dir*(7.506+j*2.509);
@@ -261,6 +269,8 @@ export function buildHalls(root,art){
       if(number<4){
         wall(edge,55.195+dz,1.91,false);
         wall(edge,61.455+dz,1.91,false);
+        box(walnut,edge-dir*.118,y+1.817,55.192+dz,.058,1.119,1.56);
+        panel(art[(number+n+(east?0:1))%3],edge-dir*.15,y+1.817,55.192+dz,1.48,1.039,-dir*half);
       }else wall(edge,61.76,3.614,false);
       if(number===1)wall(x-dir*4.705,58.9,3.22,false);
       for(const pos of [-2.726,0,2.726]){

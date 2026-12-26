@@ -154,3 +154,8 @@ test('campus day keeps the selected moment and camera in every comparison link',
     assert.throws(()=>validateUpdates([bad]),/校园一日/);
   }
 });
+
+test('eleven indoor comparisons use full-size distinct frames at the same viewpoint',()=>{
+  const entry=readUpdates().find(row=>row.lighting?.views.some(v=>v.image==='rooms-meals'));
+  verifyPairs(entry,11);
+});

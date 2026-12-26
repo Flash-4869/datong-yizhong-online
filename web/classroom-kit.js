@@ -1,4 +1,5 @@
 import * as T from './three.js';
+import {roomField,probeGLSL} from './indoor-light.js?v=32';
 
 export function randomStream(seed){
   return ()=> (seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296;
@@ -76,9 +77,10 @@ function softContact(){
 // The local coordinates of each kit are stable across instances of a room.
 // Add diffuse light from the windows and fittings, keeping the real directional
 // shadow and moving sun. Passages have stacked floors and shared stair volumes.
-export function roomKit(group,teaching=true){
+export function roomKit(group,teaching=true,sharedField){
   const light={value:new T.Vector2()};
   const commons=typeof teaching==='object';
+  const field=sharedField||(commons&&roomField(group));
   function finish(map=null,roughness=.72){
     const m=new T.MeshStandardMaterial({map,roughness,envMapIntensity:.15});
     if(teaching==='outside'){
@@ -87,7 +89,9 @@ export function roomKit(group,teaching=true){
     }
     if(!teaching)m.defines={...m.defines,PASSAGE:1};
     if(commons)m.defines={...m.defines,READING_HALL:1};
+    if(field)m.defines={...m.defines,ROOM_FIELD:1};
     m.onBeforeCompile=shader=>{
+      if(field)Object.assign(shader.uniforms,field());
       shader.uniforms.roomLight=light;
       if(commons)shader.uniforms.hallDimensions={value:teaching};
       shader.vertexShader='varying vec3 vRoom;\n'+shader.vertexShader.replace('#include <project_vertex>',`
@@ -97,7 +101,7 @@ export function roomKit(group,teaching=true){
         #endif
         vRoom=pRoom.xyz;
         #include <project_vertex>`);
-      shader.fragmentShader='uniform vec2 roomLight; uniform vec3 hallDimensions; varying vec3 vRoom;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+      shader.fragmentShader=probeGLSL+'uniform vec2 roomLight; uniform vec3 hallDimensions; varying vec3 vRoom;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
         vec3 nRoom=inverseTransformDirection(normal,viewMatrix);
         float yRoom=vRoom.y;
         float edge,ceilingGap,windowLight,lamp,falloff;
@@ -137,7 +141,13 @@ export function roomKit(group,teaching=true){
         vec3 fill=vec3(1.,.842,.655)*bounce*lamp*roomLight.y+
           vec3(.27,.346,.42)*windowLight*roomLight.x;
         vec3 sunBeam=reflectedLight.directDiffuse+reflectedLight.directSpecular;
-        outgoingLight=(sunBeam+(outgoingLight-sunBeam)*falloff+diffuseColor.rgb*fill)*border*foot*cornice;
+        vec3 indirect=(outgoingLight-sunBeam)*falloff+diffuseColor.rgb*fill;
+        #ifdef ROOM_FIELD
+          vec2 visibility=indoorVisibility(vRoom,nRoom);
+          indirect*=visibility.x;
+          indirect+=diffuseColor.rgb*vec3(.782,.62,.398)*visibility.y*(.49+.51*max(0.,nRoom.y));
+        #endif
+        outgoingLight=(sunBeam+indirect)*border*foot*cornice;
         #include <opaque_fragment>`);
     };
     return m;
@@ -198,7 +208,7 @@ export function roomKit(group,teaching=true){
     };
   }
   return {
-    contact:(x,y,z,w,d,ry=0,rx=-Math.PI/2)=>add(sheet,softContact(),0xffffff,x,y+.0009,z,w,d,1,rx,ry),
+    contact:(x,y,z,w,d,ry=0,rx=-Math.PI/2)=>add(sheet,softContact(),0xffffff,x,y+(commons&&y===0?.0046:.0009),z,w,d,1,rx,ry),
     cloth:(geo,color,x,y,z)=>add(geo,fabric,color,x,y,z,1,1,1),
     build,rod,panel,print,box:add.bind(null,cube,solid),board:add.bind(null,plank,wood),
     timber:add.bind(null,cube,wood),disc:add.bind(null,drum,solid),

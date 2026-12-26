@@ -1,6 +1,6 @@
 import {photos,prepare} from './photos.js?v=16';
 import {glyph} from './icons.js';
-import {planEvidence,exportEvidence,currentPhoto} from './evidence.js?v=22';
+import {planEvidence,exportEvidence,currentPhoto} from './evidence.js?v=32';
 import {pilots} from './inspection.js?v=22';
 import {missionBoard,completeMission} from './missions.js?v=13';
 import {campusPlan} from './landmarks.js?v=11';
@@ -235,7 +235,7 @@ async function refresh(){
     content.innerHTML='<div class="waiting" role="status">正在读取更新日志…</div>';
     try{
       const [{showUpdates},response]=await Promise.all([
-        import('./updates.js?v=31'),fetch('./updates.json',{cache:'no-cache'})
+        import('./updates.js?v=32'),fetch('./updates.json',{cache:'no-cache'})
       ]);
       if(!response.ok)throw Error();
       const entries=await response.json();
