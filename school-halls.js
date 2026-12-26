@@ -1,12 +1,33 @@
 import * as T from './three.js';
-import {roomKit,surface} from './classroom-kit.js?v=28';
-import {lowerEntry} from './lower-entry.js?v=29';
-import {tiles} from './classroom-art.js?v=29';
+import {gallery} from './school-gallery.js?v=30';
+import {roomKit,surface,randomStream} from './classroom-kit.js?v=30';
+import {lowerEntry} from './lower-entry.js?v=30';
+import {tiles} from './classroom-art.js?v=30';
 import {wings,levels,stairs,steps,run,turn,halfWidth,rise,elevation,axis,colors,
-  frontDoor,classDoors} from './classroom-layout.js?v=29';
+  frontDoor,classDoors} from './classroom-layout.js?v=30';
 
 const ivory=0xf1ede1,cream=0xede8db,base=0x514f48,steel=0x9aa6a7,walnut=0x73462d;
 const half=Math.PI/2;
+
+// Aggregate is drawn at a consistent world scale on risers and treads.
+function terrazzo(depth,tint){
+  const next=randomStream(814+Math.round(depth*317));
+  return surface(768,Math.ceil(768*depth/halfWidth),(c,w,h)=>{
+    c.fillStyle=tint;c.fillRect(0,0,w,h);
+    for(let i=0;i<w*h/15;i++){
+      const x=next()*w,y=next()*h,s=next()**3*3+.44;
+      c.beginPath();c.moveTo(x-s,y);c.lineTo(x,y-s);c.lineTo(x+s*1.8,y+.2);c.lineTo(x+s*.5,y+s);
+      c.fillStyle=['#44302546','#ffe8ce8c','#884a2a3d','#f8fbf7ad','#4843435c'][i%5];c.fill();
+    }
+    const fade=c.createLinearGradient(0,0,w,0);
+    for(const [p,v] of [[0,.48],[.12,.06],[.44,0],[.86,.04],[1,.48]])fade.addColorStop(p,'rgba(59,41,30,'+v+')');
+    c.fillStyle=fade;c.fillRect(0,0,w,h);
+    const rim=c.createLinearGradient(0,0,0,h);
+    rim.addColorStop(0,'#493d2d5a');rim.addColorStop(.4,'#51443600');rim.addColorStop(1,'#ffffff13');
+    c.fillStyle=rim;c.fillRect(0,0,w,h);
+  });
+}
+let treads;
 
 // Each landing is part of the corridor floor. The two runs are separated
 // by a handrail and meet at the far edge on a shared half landing.
@@ -14,8 +35,10 @@ function flight(kit,s,n,plaque){
   const {box,rod,light,panel}=kit;
   const {x,z}=s,y=elevation(n),h=rise/2,w=halfWidth,dy=h/steps,dz=run/steps;
   const edge=z-run;
+  treads??=[terrazzo(dz,'#bfb5a2'),terrazzo(dy,'#a99f8e'),terrazzo(turn,'#cdc2b2')];
   box(0xd4ccba,x,y+h-.102,edge-turn/2,w*2,.204,turn);
-  box(0x908571,x,y+h-.011,edge-.052,w*2,.021,.078);
+  for(const side of [-1,1])panel(treads[2],x+side*w/2,y+h+.001,edge-turn/2,w,turn,0,-half);
+  box(0x908571,x,y+h+.001,edge-.052,w*2,.005,.078);
   box(0xc4ccc7,x,y+h+2.96,edge-.58,1.474,.076,.217);
   light(x,y+h+2.91,edge-.58,1.356,.03,.134);
   panel(plaque,x,y+h+1.58,edge-turn+.103,1.88,.551);
@@ -27,8 +50,19 @@ function flight(kit,s,n,plaque){
       const cy=at((i+(dir>0?1:0))/steps),cz=z-(i+.5)*dz;
       box(i%2?0xded8cc:0xd6d0c4,mid,cy-dy*.755,cz,w-.011,dy*1.51,dz+.003);
       const nose=cz+dir*(dz/2-.027);
-      box(0x685f53,mid,cy+.001,nose,w-.053,.005,.034);
-      box(0xd9a660,mid,cy+.002,nose-dir*.039,w-.071,.006,.017);
+      const heading=dir>0?0:Math.PI;
+      panel(treads[0],mid,cy+.001,cz,w-.011,dz,heading,-half);
+      panel(treads[1],mid,cy-dy/2,cz+dir*(dz/2+.0025),w-.011,dy,heading);
+      box(0x6b6356,mid,cy+.002,nose,w-.053,.005,.052);
+      for(let k=-1;k<=1;k++)box(0x302e2b,mid,cy+.005,nose+k*.016,w-.146,.003,.009);
+      box(0xca9b54,mid,cy+.003,nose-dir*.046,w-.071,.005,.015);
+      // Bullnose, end screws and the wall-side skirting follow each step.
+      box(0xb4956c,mid,cy-.012,cz+dir*(dz/2+.004),w-.07,.027,.008);
+      for(const side of [-1,1]){
+        const u=mid+side*(w/2-.176);
+        rod(steel,.009,[u,cy+.005,nose],[u,cy+.008,nose]);
+      }
+      box(0x847f71,x+dir*(w-.08),cy+.039,cz,.037,.097,dz+.001);
     }
     box(0xc8c8be,mid,at(.5)-.214,z-run/2,w-.014,.141,Math.hypot(h,run),
       Math.atan2(dir*h,run));
@@ -38,8 +72,15 @@ function flight(kit,s,n,plaque){
       for(let j=0;j<=12;j++){
         const t=j/12;
         rod(steel,j%3?.012:.022,point(t,-.071),point(t,.961));
+        if(j%3===0){
+          rod(0x5b6162,.037,point(t,.85),point(t,.899));
+          rod(0xbb965f,.029,point(t,.904),point(t,.933));
+        }
       }
-      rod(walnut,.041,point(0,.964),point(1,.964));
+      rod(walnut,.043,point(0,.964),point(1,.964));
+      rod(steel,.022,point(0,.914),point(1,.914));
+      rod(steel,.011,point(0,.637),point(1,.637));
+      kit.sphere(walnut,u,foot+.964,z,.043,.043,.043);
       rod(steel,.016,point(0,.277),point(1,.277));
       if(off>.5)rod(walnut,.04,point(1,.964),[u,y+h+.964,edge-turn+.1]);
     }
@@ -57,7 +98,12 @@ function stairTower(kit,s,sign){
   box(cream,x,top,back+(z-back)/2,w*2,.138,z-back);
   for(const n of levels){
     const y=elevation(n),color=colors[n-1];
-    if(n<5)flight(kit,s,n,sign(n+' F    ↗    '+(n+1)+' F',color));
+    if(n<5){
+      flight(kit,s,n,sign(n+' F    ↗    '+(n+1)+' F',color));
+      box(0xb8c6bb,x,y+rise/2+.534,back+.081,4.37,1.054,.026);
+      box(color,x,y+rise/2+1.05,back+.086,4.37,.047,.034);
+      box(base,x,y+rise/2+.065,back+.093,4.37,.122,.049);
+    }
     for(const dir of [-1,1]){
       const stopped=dir===1?n===5:n===1;
       const u=x+dir*w*.5;
@@ -152,6 +198,7 @@ export function buildHalls(root,art){
     }));
     return cache.get(key);
   }
+  const hang=gallery(kit,sign);
   entry(kit,sign);
   lowerEntry(kit,sign,art);
   for(const s of stairs)stairTower(kit,s,sign);
@@ -228,12 +275,7 @@ export function buildHalls(root,art){
         box(color,u,y+2.891,60.431+dz,1.394,.305,.057);
         panel(label,u,y+2.891,60.394+dz,1.364,.302,Math.PI);
       }
-      const legend=sign((east?'东':'西')+'翼   /   '+n+' F',color);
-      panel(legend,x,y+1.763,54.346+dz,2.603,.706);
-      box(walnut,x,y+1.738,60.435+dz,3.45,1.112,.061);
-      for(let i=0;i<3;i++)panel(art[(number+i+n)%3],x+(1-i)*1.091,y+1.736,60.397+dz,1.044,.804,Math.PI);
-      const direction=east?'← 中央楼梯     东楼梯 →':'← 西楼梯     中央楼梯 →';
-      panel(sign(direction,color),x,y+2.542,54.357+dz,3.073,.473);
+      hang(bay,n,y,color,art);
     }
     for(const s of stairs)if(s.id!=='center')endLobby(kit,s,n,wall,deck,fixture,sign,art);
   }

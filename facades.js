@@ -1,6 +1,8 @@
 // Measurements are offsets from the four exported walls, in metres.
 // See docs/fieldwork.md for the photographs and the limits of each inference.
 import * as T from './three.js';
+import {avenueTrees,avenueLamps,streetObstacle} from './street-layout.js?v=30';
+import {commonsHeight,commonsPath} from './commons-layout.js?v=30';
 import {separate} from './surfaces.js?v=22';
 
 const white=0xe0dfd6, zinc=0xbfc1ba, oxide=0x6a463b, ink=0x302e2c, iron=0x545454;
@@ -18,6 +20,8 @@ const inAisle=z=>standAisles.some(([mid,half])=>Math.abs(z-mid)<half-.212);
 // A continuous incline through the tread centres keeps the viewer's head level
 // between steps. Saved views retain their usual eye height above the ground.
 export function floorHeight(x,z){
+  const floor=commonsHeight(x,z);
+  if(floor!==undefined)return floor;
   if(inStands(x,z)&&inAisle(z))return Math.min(1.797,(72.59-x)*.305/.75);
   if(x> -119&&x< -105.3&&Math.abs(z-110.2)<5.57){
     return Math.min(4.4,(-105.3-x)*4.4/10);
@@ -29,6 +33,9 @@ export function floorHeight(x,z){
 // the airborne particles and the ground weather shader in the detailed scene.
 export const entranceCover=`
   bool underNewRoof(vec3 p){
+    if(p.y<8.9 && ((p.x> -126.2 && p.x< -118.7 && p.z>102.8 && p.z<125.9) ||
+      distance(p.xz,vec2(-123.,131.))<7.62))return true;
+    if(p.y<5.51 && p.x> -125.21 && p.x< -103.26 && abs(p.z+13.098)<12.4)return true;
     if(p.y<9.81 && abs(p.x+13.15)<7.38 && p.z> -46.52 && p.z< -42.53)return true;
     if(p.y<8.38 && abs(p.z-110.2)<5.7 && p.x> -119. && p.x< -114.71)return true;
     float u=p.z-51.65;
@@ -39,8 +46,6 @@ export const entranceCover=`
         || (abs(p.x+127.55)<5.96 && p.z> -128.08 && p.z< -123.99);
   }
 `;
-const avenueTrees=[24,31.9,39.8,47.7,55.6,63.5,71.4,79.3];
-const avenueLamps=[-66,-41,-18,7,32,57,82];
 export const libraryTrees=[[-104.63,117.76],[-100.94,103.94]];
 const flowerTiers=[[72.15,2.98],[71.21,3.44],[70.26,3.90],[69.32,4.37]];
 export const extraPlants=[
@@ -190,6 +195,7 @@ function canteen(kit,group,materials){
       const center=(j-4.5)*span;
       if(face===wall&&Math.abs(center)<span)continue;
       for(const [lo,hi] of [[1,4.65],[6.67,10.98]]){
+        if(face===wall&&lo===1&&Math.abs(center)<span*2)continue;
         const opening=span-1.08;
         face.block(ink,center,(hi+lo)/2,.06,opening+.14,hi-lo+.15,.12);
         face.grid(center,lo,hi,.145,opening,4,[lo+.93,hi-.9]);
@@ -205,11 +211,11 @@ function canteen(kit,group,materials){
     face.block(white,0,11.87,.18,width+.36,.24,.43);
   }
   // Tall central curtain wall, deep reveal and a row of glazed swing doors.
-  wall.block(ink,0,6.12,.25,10.51,11.38,.52);
+  wall.block(ink,0,8.55,.25,10.51,6.52,.52);
   wall.grid(0,5.79,11.64,.64,10.14,8,[7.58,9.87],oxide,.088);
   wall.block(white,0,5.36,.45,10.59,.78,1.14);
   wall.block(iron,0,4.94,.56,10.6,.09,1.21);
-  doors(wall,5,1.86,.88,4.81);
+  // The commons kit supplies operable-width doorways and clear sidelights.
   wall.block(iron,0,2.96,.987,9.43,.105,.135);
   for(const side of [-1,1]){
     wall.block(sill,side*4.975,2.68,.522,.59,4.58,1.12);
@@ -327,6 +333,9 @@ function residence(b,kit,group,materials){
 }
 
 export function facadeObstacle(x,z){
+  if(streetObstacle(x,z))return true;
+  const inside=commonsPath(x,z);
+  if(inside!==undefined)return !inside;
   if(z>102&&z<120&&libraryTrees.some(([u,v])=>Math.hypot(x-u,z-v)<.52))return true;
   if(z>102&&z<102.84&&x> -119.2&&x< -99.77)return true;
   if(inStands(x,z))return x<68.065||!inAisle(z);

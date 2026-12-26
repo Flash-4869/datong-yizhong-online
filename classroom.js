@@ -1,12 +1,13 @@
 // Walkable teaching block. For the source of the bay spacing, staircase locations
 // and the limits of this reconstruction see docs/classroom.md.
 import * as T from './three.js';
-import {roomKit,surface} from './classroom-kit.js?v=28';
-import {chalkboard,exhibit,sign,tiles} from './classroom-art.js?v=29';
-import {furnish} from './classroom-furniture.js?v=29';
-import {openClassroom} from './classroom-openings.js?v=29';
-import {classrooms,classDoors,desks,elevation,schoolFloor,schoolPath,nextLevel} from './classroom-layout.js?v=29';
-import {buildHalls} from './school-halls.js?v=29';
+import {rota,chalkTools} from './study-props.js?v=30';
+import {roomKit,surface} from './classroom-kit.js?v=30';
+import {chalkboard,exhibit,sign,tiles} from './classroom-art.js?v=30';
+import {furnish} from './classroom-furniture.js?v=30';
+import {openClassroom} from './classroom-openings.js?v=30';
+import {classrooms,classDoors,desks,elevation,schoolFloor,schoolPath,nextLevel} from './classroom-layout.js?v=30';
+import {buildHalls} from './school-halls.js?v=30';
 
 const half=Math.PI/2,ivory=0xf1ede1,cream=0xf1eee4,sage=0xc1d1c4,trim=0x789990;
 const base=0x56564f,frame=0x684334,black=0x293538,silver=0xa9afad;
@@ -66,7 +67,26 @@ function clock(kit,group){
   return hour=>hands.forEach((hand,i)=>hand.rotation.x=(i?-2:-1/6)*Math.PI*hour);
 }
 
-function windows({box,rod,glass,sphere},tall){
+// A continuous gathered textile, including a hem and a pinched waist.
+// Actual folds cast moving shadows across the window reveal.
+function curtain(side){
+  const mesh=new T.PlaneGeometry(1,1,72,26),p=mesh.attributes.position;
+  for(let i=0;i<p.count;i++){
+    const u=p.getX(i),v=p.getY(i)+.5,top=v>.211;
+    const a=top?(v-.211)/.789:(.211-v)/.211;
+    const reach=Math.pow(a,top?.77:.64);
+    const width=.269+(top?.411:.174)*reach;
+    const drape=(1-reach)*(1-reach);
+    const phase=u*12*Math.PI+.38*Math.sin(v*6+u*3.8);
+    p.setXYZ(i,side*(.12-(top?.12:.04)*reach+.036*drape)+u*width,
+      .574+v*2.186+.022*Math.cos(phase)*((1-v)**9-.46*v**9),
+      .044*Math.cos(phase)*(.47+reach*.75)+.021*Math.sin(u*6.7+v*9)-.025*drape);
+  }
+  mesh.computeVertexNormals();
+  return mesh;
+}
+const gathered=new Map();
+function windows({box,rod,glass,sphere,cloth},tall){
   // The original two banks of three opening lights overlook the actual plaza.
   box(ivory,5.705,.27,68.55,9.12,.54,.22);
   box(cream,5.705,.536,68.608,9.05,.068,.616);
@@ -86,22 +106,31 @@ function windows({box,rod,glass,sphere},tall){
     for(const s of [-1,1]){
       const x=mid+s*1.596;
       box(cream,x+s*.022,1.531,68.662,.058,2.07,.376);
-      // Gathered folds narrow towards the tie. A continuous face avoids gaps
-      // through which light would leak at glancing angles.
-      for(let j=0;j<13;j++){
-        const k=j-6,shade=[0x668897,0x88a8b2,0x9fb8bf,0x849fae][j%4];
-        const top=x+k*.052,belt=x+s*.123+k*.022,hem=x+s*.066+k*.035;
-        const z=68.187+.025*Math.cos(j*1.57);
-        box(shade,(top+belt)/2,1.926,z,.063,1.748,.055,0,0,Math.atan((belt-top)/1.73));
-        box(shade,(hem+belt)/2,.828,z,.047,.493,.055,0,0,Math.atan((hem-belt)/.475));
+      if(!gathered.has(s))gathered.set(s,curtain(s));
+      cloth(gathered.get(s),0x9eb9c8,x,0,68.147);
+      for(let j=0;j<7;j++){
+        const u=x+(j-3)*.107;
+        rod(silver,.011,[u,2.735,68.154],[u,2.79,68.191]);
       }
-      box(0xc2ac81,x+s*.121,1.073,68.174,.335,.078,.122);
-      sphere(0xbda46f,x+s*.12,1.004,68.098,.023,.079,.021);
+      const belt=x+s*.148;
+      box(0xb89760,belt,1.044,68.124,.328,.061,.137);
+      box(0xe1c38c,belt,1.045,68.052,.327,.045,.007);
+      rod(0xcdaf73,.007,[belt,1.032,68.04],[belt+s*.019,.941,68.028]);
+      sphere(0xd6b582,belt+s*.019,.932,68.028,.019,.026,.019);
+      for(let j=0;j<6;j++)rod(0xb89b60,.005,[belt+s*.019,.925,68.028],[belt+s*.019+(j-2.5)*.008,.841,68.028]);
+      // Casement pulls, radiator valve and the pipe collar.
+      const handle=mid+s*(tall?.664:.54);
+      box(0x5a5d57,handle,1.473,68.745,.037,.112,.084);
+      rod(silver,.012,[handle,1.496,68.71],[handle,1.496,68.638]);
+      rod(black,.013,[handle,1.496,68.638],[handle,1.362,68.638]);
+      rod(silver,.042,[mid+s*1.372,.46,68.19],[mid+s*1.415,.46,68.19]);
     }
   }
 }
 
-function interior({box,glass,panel,light,rod},art){
+function interior(kit,art){
+  const {box,glass,panel,light,rod}=kit;
+  chalkTools(kit);
   function floor(x,z,w,d,room=false){
     box(0xaba69b,x,-.062,z,w,.12,d);
     panel(tiles(w,d,room),x,0,z,w,d,0,-half);
@@ -136,27 +165,41 @@ function interior({box,glass,panel,light,rod},art){
     for(const y of [2.31,2.77])box(frame,x,y,60.54,1.26,.076,.208);
     glass(x,2.54,60.54,1.155,.404,.009);
     const dir=x<5?-1:1,edge=x+dir*.58;
-    box(frame,edge,1.16,59.924,.061,2.295,1.151);
+    box(frame,edge,.749,59.924,.061,1.473,1.151);
+    box(frame,edge,2.163,59.924,.061,.283,1.151);
+    for(const s of [-1,1])box(frame,edge,1.753,59.924+s*.471,.061,.558,.209);
     box(0x94603f,edge-dir*.036,.672,59.924,.021,1.067,.959);
-    box(black,edge-dir*.035,1.829,59.924,.021,.678,.825);
-    box(0x8dacae,edge-dir*.048,1.829,59.924,.01,.599,.752);
-    rod(silver,.023,[edge-dir*.097,1.102,59.48],[edge-dir*.097,1.102,59.638]);
+    glass(edge,1.753,59.924,.012,.557,.753);
+    for(const s of [-1,1]){
+      const u=edge+s*.043;
+      for(const v of [59.557,60.291])box(black,u,1.754,v,.017,.571,.029);
+      for(const y of [1.495,2.02])box(black,u,y,59.924,.017,.028,.765);
+      box(0x3a3934,u,1.104,59.49,.021,.19,.066);
+      rod(silver,.017,[u,1.146,59.49],[u+s*.066,1.146,59.49]);
+      rod(silver,.016,[u+s*.066,1.146,59.49],[u+s*.066,1.146,59.628]);
+      box(0x976247,u,.094,59.924,.012,.06,.983);
+    }
 
   }
-  for(const [x,w] of [[1.258,.311],[5.73,6.05],[10.156,.29]])wall(x,60.54,w);
+  for(const x of [1.258,10.156])wall(x,60.54,.31);
+  box(sage,5.73,.551,60.54,6.05,1.1,.148);
+  box(trim,5.73,1.101,60.54,6.05,.04,.163);
+  box(base,5.73,.062,60.54,6.05,.123,.17);
+  box(ivory,5.73,1.642,60.54,6.05,1.099,.14);
   box(ivory,5.71,3.085,60.54,9.11,.588,.149);
   // A row of framed clerestory panes above the notice rail.
-  for(const s of [-1,1]){
-    const z=60.54+s*.081;
-    for(let i=0;i<5;i++){
-      box(frame,3.434+i*1.149,2.485,z,1.146,.59,.026);
-      box(0x9fb7b7,3.434+i*1.149,2.485,z+s*.019,1.064,.497,.016);
-    }
+  for(const y of [2.201,2.766])box(frame,5.73,y,60.54,6.06,.062,.19);
+  for(let i=0;i<6;i++){
+    const x=2.864+i*1.149;
+    box(frame,x,2.485,60.54,i===0||i===5?.32:.068,.588,.165);
+    if(i<5)glass(x+.574,2.485,60.54,1.145,.537,.009);
   }
-  for(let j=0;j<3;j++){
-    box(frame,4.014+j*1.703,1.657,60.625,1.103,.804,.044);
-    panel(art[j],4.014+j*1.703,1.657,60.651,1.045,.749);
+  for(let j=0;j<2;j++){
+    box(frame,4.521+j*1.749,1.657,60.625,1.456,.946,.044);
+    panel(art[j],4.521+j*1.749,1.657,60.651,1.392,.88);
   }
+  box(frame,7.917,1.65,60.625,.795,.958,.045);
+  panel(rota(),7.917,1.65,60.651,.751,.906);
 }
 
 // The neighbouring rooms share buffers and painted surfaces. The detailed

@@ -1,0 +1,105 @@
+// Public interiors are illustrative. Steps and doors follow the existing
+// facade, with all dimensions relative to the top of the last tread.
+import * as T from './three.js';
+import {roomKit,surface} from './classroom-kit.js?v=30';
+import {sign} from './classroom-art.js?v=30';
+import {library,canteen,commonsPath} from './commons-layout.js?v=30';
+import {buildLibrary} from './library.js?v=30';
+import {buildCanteen} from './dining-room.js?v=30';
+
+function doors(kit,isLibrary){
+  const {box,glass,rod,panel,light}=kit;
+  const frame=isLibrary?0x5a5046:0x848e8c,edge=0xb8b9b2,pull=0xabb3ad;
+  const step=isLibrary?7.457/4:1.86,count=isLibrary?4:5;
+  const span=step*count,top=isLibrary?3.702:4.49,h=2.516;
+  const brand=isLibrary?'图 书 馆   ·   阅 览 室':'学 生 食 堂';
+  const color=isLibrary?'#184a42':'#90422c';
+  const face=sign(brand,color),exit=sign(isLibrary?'平 台 出 口':'东 门 出 口','#25584d');
+  box(edge,0,.005,0,.298,.02,span);
+  for(let j=0;j<count;j++){
+    const z=(j-(count-1)/2)*step;
+    const open=Math.abs(z)<1;
+    for(const s of [-1,1]){
+      const v=z+s*(step/2-.028);
+      box(frame,0,top/2,v,.136,top,.056);
+      const center=z+s*step*.25;
+      glass(0,(top+h)/2,center,.011,top-h-.05,step*.5-.026);
+      if(open){
+        const mid=v-s*.061;
+        for(const x of [-.033,-.895])box(frame,x,h/2,mid,.05,h,.055);
+        for(const y of [.109,h-.064])box(frame,-.46,y,mid,.892,y<1?.193:.125,.054);
+        glass(-.46,h*.516,mid,.837,h-.32,.012);
+        box(edge,-.458,1.196,mid,.838,.051,.017);
+        rod(pull,.021,[-.79,.794,mid-s*.096],[-.79,1.708,mid-s*.096]);
+        for(const y of [.861,1.648])rod(edge,.015,[-.79,y,mid],[-.79,y,mid-s*.096]);
+        rod(frame,.016,[0,h-.034,mid],[-.347,h+.009,mid-s*.201]);
+      }else{
+        box(frame,0,h/2,z+s*.014,.122,h,.027);
+        glass(0,h/2,center,.011,h,step*.5-.02);
+        box(frame,0,.096,center,.11,.189,step*.5-.04);
+        box(edge,0,1.193,center,.014,.059,step*.5-.039);
+        const latch=z+s*.138;
+        rod(pull,.021,[.158,.788,latch],[.158,1.673,latch]);
+        for(const y of [.851,1.609])rod(frame,.014,[0,y,latch],[.158,y,latch]);
+      }
+    }
+  }
+  for(const y of [h+.027,top-.03])box(frame,0,y,0,.159,.088,span);
+  const d=isLibrary?3.57:3.335;
+  box(frame,.038,3.129,0,.176,.729,d+.094);
+  panel(face,.129,3.132,0,d,.656,Math.PI/2);
+  panel(exit,-.057,3.135,0,d,.65,-Math.PI/2);
+  light(.141,3.466,0,.079,.023,d-.068);
+}
+
+// Grounded leaves have a tapered silhouette, a glazed pot and metal saucer.
+function foyerPlant(kit,x,z,s=1){
+  const {rod,sphere,contact}=kit;
+  contact(x,0,z,s*.996,s*.968);
+  const base=0x5b7166;
+  rod(base,.242*s,[x,.006,z],[x,.523*s,z]);
+  for(const h of [.043,.486])rod(0xb69960,.254*s,[x,h*s,z],[x,(h+.032)*s,z]);
+  rod(0x47362a,.225*s,[x,.523*s,z],[x,.527*s,z]);
+  for(let j=0;j<27;j++){
+    const a=j*2.39996,b=.22+(j%8)*.141,d=(.13+.198*b)*s;
+    const u=x+Math.cos(a)*d,v=z-Math.sin(a)*d,y=(1.34-.44*b+.083*Math.cos(j*7))*s;
+    rod(0x556038,.006*s,[x,.484*s,z],[u,y,v]);
+    sphere([0x44714c,0x83a44f,0x5b894a,0x335930][j%4],u,y,v,.028*s,.309*s,.087*s,0,a,-b);
+  }
+}
+
+function doorMat({panel,box},isLibrary){
+  const w=isLibrary?4.308:2.56;
+  const mat=surface(512,144,(c,w,h)=>{
+    c.fillStyle='#394340';c.fillRect(0,0,w,h);
+    for(let i=3;i<h;i+=4){c.fillStyle='#242d2c';c.fillRect(0,i,w,2)}
+    c.strokeStyle='#98885f';c.lineWidth=2;c.strokeRect(5,5,w-10,h-10);
+  });
+  box(0x222824,-1.694,.006,0,1.011,.012,w);
+  panel(mat,-1.694,.013,0,w-.059,.954,-Math.PI/2,-Math.PI/2);
+}
+
+export function addCommons(root,school){
+  const updates=[];
+  for(const room of [library,canteen]){
+    const isLibrary=room===library;
+    const group=new T.Group();
+    group.name=isLibrary?'图书馆 · 二层连廊与圆厅（示意）':'学生食堂 · 一层用餐区（示意）';
+    group.position.set(room.x,room.y,room.z);
+    const kit=roomKit(group,new T.Vector3(room.depth,isLibrary?30:12.2,room.height));
+    kit.plant=(x,z,s)=>foyerPlant(kit,x,z,s);
+    doors(kit,isLibrary);
+    if(isLibrary)buildLibrary(kit,room);
+    else buildCanteen(kit,room);
+    doorMat(kit,isLibrary);
+    updates.push(kit.build());
+    root.add(group);
+  }
+  return {...school,
+    path:(x,z,level)=>commonsPath(x,z)??school.path(x,z,level),
+    update(hour,day,sky){
+      school.update(hour,day,sky);
+      for(const update of updates)update(hour,day,sky);
+    }
+  };
+}

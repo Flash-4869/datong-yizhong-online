@@ -1,8 +1,8 @@
 // Ground-level details for the detailed campus only. Locations and dimensions
 // come from the base mesh. The photo evidence is recorded in docs/fieldwork.md.
 import * as T from './three.js';
-import {facade,glazingBatch,standBanks,standAisles} from './facades.js?v=25';
-import {readingRoom,boshi} from './halls.js?v=25';
+import {facade,glazingBatch,standBanks,standAisles} from './facades.js?v=30';
+import {readingRoom,boshi} from './halls.js?v=30';
 
 const ivory=0xe2ded0, silver=0xb4b8b5, zinc=0x899394, graphite=0x38373a;
 const bronze=0x604139,seal=0x2b2a28,limestone=0xc1baab;

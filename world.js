@@ -1,7 +1,7 @@
 import {exposureMap} from './snow-cover.js?v=20';
 import {miniature} from './miniature.js?v=20';
 import {inShelter} from './landmarks.js?v=11';
-import {addFacilities,onCourt,occupied} from './facilities.js?v=25';
+import {addFacilities,onCourt,occupied} from './facilities.js?v=30';
 import {students} from './students.js?v=19';
 import {alignSurfaces} from './surfaces.js?v=22';
 import {planting,removePlant,renewedGround} from './layout.js?v=11';
@@ -120,14 +120,19 @@ function daylight(scene,sky,renderer,lightweight,simple,syncSun,air){
   // In first person spend texels on the nearby branches, handrails and
   // window returns. Translate the projection in whole texels to avoid shimmer.
   const focus=new T.Vector3(),basis=new T.Matrix4(),center=new T.Vector3();
-  function localShadows(position){
-    const area=lightweight?83:107;
+  function localShadows(position,inside){
+    // Resolve window mullions, desk legs and railings as the nearest casters
+    // while walking indoors. Keep the wider projection for outdoor views.
+    const area=inside?32:lightweight?83:107;
     const span=area*2/shadowSize;
     basis.lookAt(sun.position,center,sun.up).transpose();
     focus.copy(position).applyMatrix4(basis);
     const c=sun.shadow.camera;
-    if(!renderer.shadowMap.needsUpdate&&
-        Math.abs(focus.x-c.left-area)<22&&Math.abs(focus.y-c.bottom-area)<22)return;
+    const guard=inside?6:22;
+    if(!renderer.shadowMap.needsUpdate&&Math.abs(c.right-c.left-area*2)<.001&&
+        Math.abs(focus.x-c.left-area)<guard&&Math.abs(focus.y-c.bottom-area)<guard)return;
+    sun.shadow.normalBias=inside?(lightweight?.013:.008):lightweight?.041:.027;
+    sun.shadow.bias=inside?-.000008:-.000025;
     const x=Math.round(focus.x/span)*span,y=Math.round(focus.y/span)*span;
     Object.assign(c,{left:x-area,right:x+area,top:y+area,bottom:y-area});
     c.updateProjectionMatrix();
@@ -192,9 +197,9 @@ function daylight(scene,sky,renderer,lightweight,simple,syncSun,air){
     syncSun?.(hour,day,conditions,lamps,warm,season.dry);
     renderer.shadowMap.needsUpdate=true;
   }
-  function positionSky(position,time){
+  function positionSky(position,time,inside){
     if(dome)dome.position.copy(position);
-    if(!simple)localShadows(position);
+    if(!simple)localShadows(position,inside);
     air?.move(position,time);
     const haze=T.MathUtils.lerp(groundHaze,simple?.00082:.0006,smooth(position.y,12,125));
     scene.fog.density=T.MathUtils.lerp(haze,.00032,smooth(position.y,370,850));
@@ -209,8 +214,8 @@ async function detailed(scene,data,software,lightweight,onProgress){
   });
   const texCache=new Map();
   const glb=new T.GLTFLoader().setMeshoptDecoder(T.MeshoptDecoder);
-  const {loadFinishes,finishCampus}=await import('./finishes.js?v=26');
-  const {prepareFacades,facadeObstacle,floorHeight,extraPlants}=await import('./facades.js?v=25');
+  const {loadFinishes,finishCampus}=await import('./finishes.js?v=30');
+  const {prepareFacades,facadeObstacle,floorHeight,extraPlants}=await import('./facades.js?v=30');
   const [gltf,sky,materials,garden,bake,entrance]=await Promise.all([
     glb.loadAsync('./campus.glb?v=3',e=>onProgress(Math.round(80*Math.min(1,e.loaded/(e.total||8540916))))),
     software?null:texture('./sky.jpg'),readJSON('./maps.json'),
@@ -266,12 +271,15 @@ async function detailed(scene,data,software,lightweight,onProgress){
   const optics=await import('./optics.js?v=26');
   const water=optics.mirrorState();
   const finish=bake&&finishCampus(gltf.scene,bake,water);
-  const {addArchitecture}=await import('./architecture.js?v=27');
-  const {addClassroom}=await import('./classroom.js?v=29');
-  const school=addClassroom(gltf.scene);
+  const {addArchitecture}=await import('./architecture.js?v=30');
+  const {addClassroom}=await import('./classroom.js?v=30');
+  const {addCommons}=await import('./commons.js?v=30');
+  const school=addCommons(gltf.scene,addClassroom(gltf.scene));
   const halos=(await import('./lamplight.js?v=26')).lamps(scene);
   const lights=addArchitecture(gltf.scene,!entrance,facadeMaterials);
-  const fittings=(await import('./patina.js?v=26')).fitWeather(gltf.scene);
+  const {fitGrounds}=await import('./grounds.js?v=30');
+  fitGrounds(gltf.scene);
+  const fittings=(await import('./patina.js?v=30')).fitWeather(gltf.scene);
   if(entrance)gltf.scene.add(entrance.group);
   const banks=finish&&(await import('./snowbanks.js?v=20')).snowbanks(gltf.scene,bake.exposure);
   function syncSun(hour,day,sky,lamps,warm,dry){
@@ -347,7 +355,7 @@ export async function makeWorld(canvas){
         if(!wardrobe.has(uniform))wardrobe.set(uniform,students(shadowPass?.(),uniform));
         return wardrobe.get(uniform);
       }
-      const air=simple?null:(await import('./atmosphere.js?v=29')).atmosphere(scene);
+      const air=simple?null:(await import('./atmosphere.js?v=30')).atmosphere(scene);
       const compose=optics?.cameraPass(renderer,lightweight,water);
       cache.set(name,{compose,scene,model,name,garden,resolution,dress,entrance,facadeObstacle,school,floorHeight,...daylight(scene,sky,renderer,lightweight,simple,syncSun,air)});
     }
@@ -412,7 +420,7 @@ export async function makeWorld(canvas){
     camera.position.set(x+lean*Math.cos(yaw),floor+y+(motion?.up||0),z+lean*Math.sin(yaw));
     camera.rotation.set(pitch,-yaw,motion?.roll||0,'YXZ');
     const time=reduced.matches?0:performance.now()/1000;
-    current.positionSky(camera.position,time);
+    current.positionSky(camera.position,time,current.school?.path(x,z,level)===true);
     current.entrance?.approach(x,z);
     current.garden?.(camera.position,time,climate.sky,climate.season);
     current.life.update(time,current.name==='real',current.sun);

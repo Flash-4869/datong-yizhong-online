@@ -1,7 +1,7 @@
 // The two signed entrances in the 2026 registration album. See docs/fieldwork.md.
 // Projecting letters and handrails are solids. No photography is used as a map.
 import * as T from './three.js';
-import {facade,glazingBatch,skylight,libraryTrees} from './facades.js?v=25';
+import {facade,glazingBatch,skylight,libraryTrees} from './facades.js?v=30';
 import {letters} from './letters.js?v=25';
 
 const chalk=0xe2e0da, stone=0xcebfaa, trim=0xb6bbb8, dark=0x373b3c;
@@ -112,15 +112,19 @@ function drum(kit,wall,glass){
       const p=base(t,y);
       box(0x494644,...p,1.107,.218,.097,turn);
     }
-    glass.quad(pt(b,4.472),pt(a,4.472),pt(a,13.424),pt(b,13.424));
+    // Replace only the lower ring with clear reading-room glazing. The
+    // northern three bays on each side open directly into the link.
+    const passage=i>=-13&&i< -7;
+    glass.quad(pt(b,8.69),pt(a,8.69),pt(a,13.424),pt(b,13.424));
     for(const y of [4.278,13.55]){
       band(chalk,y,.503,.476,.13);
       band(trim,y+.234,.061,.484,.18);
     }
     for(const y of [5.603,6.74,7.872,8.982,10.1,11.214,12.342]){
-      band(iron,y,.057,.139,.032);
+      if(!passage||y>8.69)band(iron,y,.057,.139,.032);
     }
     for(const y of [4.54,9.04]){
+      if(y===4.54&&passage)continue;
       band(0x8e948f,y+.058,.217,.098,.036);
       for(let j=0;j<8;j++){
         const ang=a+j*da/8;
@@ -129,7 +133,7 @@ function drum(kit,wall,glass){
       tube(trim,.031,pt(a,y+1.07,.073),pt(b,y+1.07,.073));
       if(i%2===0)strip(...pt(t,y+.189,.036),.975,.026,.044,turn);
     }
-    tube(dark,.044,pt(a,4.43,.058),pt(a,13.501,.058));
+    tube(dark,.044,pt(a,passage?8.68:4.43,.058),pt(a,13.501,.058));
   }
   tube(dark,7.428,[-123,4.046,131],[-123,4.19,131]);
   tube(trim,8.81,[-123,13.49,131],[-123,13.804,131]);
@@ -186,10 +190,18 @@ export function readingRoom(kit,group,materials){
   drum(kit,wall,glass);
   // Fold the east face back to the bridge. The gold name is on the flat
   // brick pier to the right of the curved glass in the photograph.
-  box(brick,-121.052,6.87,122.61,11.603,13.723,7.085);
+  // Open the second floor of the pier in line with the new reading hall.
+  // Its occupied strip is behind the lettering, outside the glazed drum.
+  box(brick,-121.052,2.188,122.61,11.603,4.376,7.085);
+  box(brick,-121.052,11.283,122.61,11.603,4.898,7.085);
+  box(brick,-117.497,6.589,121.381,4.482,4.516,4.627);
+  box(brick,-115.44,6.589,124.771,.41,4.516,2.751);
   const pier=facade(kit,wall,-115.208,122.61,angle);
   pier.pane(0,.019,13.735,0,7.139);
-  facade(kit,wall,-120.99,119.031,Math.PI).pane(0,.018,13.713,0,11.684);
+  const returnWall=facade(kit,wall,-120.99,119.031,Math.PI);
+  returnWall.pane(0,.018,4.371,0,11.684);
+  returnWall.pane(0,8.329,13.713,0,11.684);
+  returnWall.pane(-3.38,4.371,8.329,0,4.929);
   for(const y of [.116,.339,.562,.785,1.008])pier.block(iron,0,y,0,7.14,.207,.118);
   pier.block(trim,0,13.813,-.114,7.14,.145,.494);
   plaque(group,'图书馆',-115.11,8.197,121.91,angle,1.034,1.987);
@@ -233,7 +245,7 @@ export function readingRoom(kit,group,materials){
     tube(iron,.033,[-117.64,1.013,u],[-118.8,1.526,u]);
     for(let j=0;j<=3;j++)tube(iron,.022,[-117.68-.343*j,.16,u],[-117.68-.343*j,1.048+.151*j,u]);
   }
-  w.grid(-.22,4.576,12.197,-1.72,16.87,16,[5.93,7.14,8.45,9.73,10.94],bronze,.072);
+  w.grid(-.22,8.45,12.197,-1.72,16.87,16,[9.73,10.94],bronze,.072);
   for(const y of [4.254,8.529,12.438]){
     w.block(chalk,-.196,y,-.38,17.41,.363,3.721);
     w.block(trim,-.196,y+.198,1.41,17.454,.08,.248);
@@ -243,8 +255,8 @@ export function readingRoom(kit,group,materials){
     w.block(chalk,u,8.49,1.12,.286,8.157,.332);
     if(Math.abs(i)===2)w.block(chalk,u,2.053,1.12,.402,4.124,.416);
   }
-  w.block(iron,0,6.433,-.082,8.012,4.077,.134);
-  entrance(w,4.401,7.457,4,3.503);
+  // Clear doors, borrowed light and their room-side reveals use the same
+  // dimensions as the walking mask in commons-layout.js.
   for(const s of [-1,1]){
     w.block(iron,s*3.842,6.394,.055,.22,4.03,.355);
     for(const y of [4.535,4.927,5.312])w.block(stone,s*6.595,y,1.296,3.501,.126,.189);

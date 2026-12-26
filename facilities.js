@@ -1,4 +1,5 @@
 // Shared equipment and signs in the same metre grid as the campus.
+import {bicycleBuilder} from './cycles.js?v=30';
 import * as T from './three.js';
 import {shelter,inShelter,tennisCourts} from './landmarks.js?v=11';
 import {benches,gardenObstacle} from './layout.js?v=11';
@@ -43,14 +44,16 @@ export function occupied(x,z,simple=true){
 function kit(root,simple){
   const items=new Map(),node=new T.Object3D();
   const box=new T.BoxGeometry(),tyre=new T.TorusGeometry(.32,.029,5,simple?14:24);
-  const rim=new T.TorusGeometry(.288,.012,4,24);
+  const detailed=simple?null:bicycleBuilder(part,tyre);
   function part(color,x,y,z,w,h,d,rx=0,ry=0,rz=0,shape=box){
-    node.position.set(x,y,z);node.scale.set(w,h,d);node.rotation.set(rx,ry,rz,'YXZ');
+    node.position.set(x,y,z);node.scale.set(w,h,d);
+    if(rx?.isQuaternion)node.quaternion.copy(rx);else node.rotation.set(rx,ry,rz,'YXZ');
     node.updateMatrix();
     if(!items.has(shape))items.set(shape,[]);
     items.get(shape).push([node.matrix.clone(),color]);
   }
-  function bike(x,z,facing,color,basket){
+  function bike(x,z,facing,color,basket,n){
+    if(detailed)return detailed(x,z,facing,color,basket,n);
     // The frame lies in a vertical plane. Rear axle at -0.52, front at +0.52.
     const add=(c,y,t,w,h,d,a=0)=>part(c,x,.12+y,z+facing*t,w,h,d,a*facing);
     function tube(c,a,b,r=.044){
@@ -60,22 +63,14 @@ function kit(root,simple){
     const rear=[.35,-.52],crank=[.33,-.06],seat=[.82,-.19],stem=[.84,.38];
     for(const t of [-.52,.52]){
       part(ink,x,.47,z+facing*t,1,1,1,0,Math.PI/2,0,tyre);
-      if(!simple){
-        part(aluminium,x,.47,z+facing*t,1,1,1,0,Math.PI/2,0,rim);
-        for(let j=0;j<7;j++)add(aluminium,.35,t,.012,.58,.012,j*Math.PI/7);
-      }
+
     }
     for(const [a,b] of [[rear,crank],[rear,seat],[crank,seat],[crank,stem],
       [basket?[.55,-.12]:seat,stem],[stem,[.35,.52]]])tube(color,a,b);
     add(steel,.92,.37,.043,.25,.04);
     add(ink,1.04,.36,.54,.035,.045);
     add(ink,.91,-.21,.16,.08,.29);
-    if(!simple){
-      add(steel,.73,-.57,.16,.025,.42);
-      add(ink,.32,-.06,.27,.067,.08);
-      add(aluminium,.51,-.51,.032,.47,.032);
-      add(0xeb7550,.74,-.78,.1,.065,.03);
-    }
+
     if(basket){
       add(steel,.81,.57,.34,.04,.27);
       for(const y of [.87,.98])add(steel,y,.57,.35,.025,.29);
@@ -84,7 +79,8 @@ function kit(root,simple){
   }
   function finish(){
     for(const [shape,list]of items){
-      const mesh=new T.InstancedMesh(shape,new T.MeshLambertMaterial(),list.length);
+      const paint=simple?new T.MeshLambertMaterial():new T.MeshStandardMaterial({roughness:.61,metalness:.16});
+      const mesh=new T.InstancedMesh(shape,paint,list.length);
       list.forEach(([m,c],i)=>{mesh.setMatrixAt(i,m);mesh.setColorAt(i,new T.Color(c))});
       mesh.receiveShadow=mesh.castShadow=true;
       root.add(mesh);
@@ -144,13 +140,24 @@ export function addFacilities(root,simple){
       const side=Math.sign(offset),z=cz+offset;
       part(0x8e9d9b,mid,.08,z,4.65,.08,2.1);
       part(0xf3e6b1,mid,.13,z-side*1.01,4.65,.02,.08);
-      part(aluminium,mid,.4,z+side*.78,4.6,.065,.08);
+      const rail=z+side*(simple?.78:1.011);
+      part(aluminium,mid,.4,rail,4.6,.065,.08);
       for(let i=0;i<5;i++){
         const x=mid+(i-2)*.91;
-        part(aluminium,x,.27,z+side*.77,.047,.3,.05);
+        part(aluminium,x,.27,simple?z+side*.77:rail,.047,.3,.05);
+        if(!simple){
+          for(const s of [-1,1]){
+            const u=x+s*.103;
+            part(steel,u,.254,z+side*.663,.024,.296,.024);
+            part(steel,u,.4,z+side*.835,.023,.024,.351);
+            part(ink,u,.138,z+side*.686,.085,.029,.123);
+          }
+          part(0xe4d194,x,.126,z-side*.876,.334,.01,.028);
+          part(ink,x,.13,z+side*.99,.13,.02,.118);
+        }
         const n=bay*17+row*7+i*13;
         if(n%11<6)continue;
-        bike(x,z+n%3*.055,-side,tones[n%tones.length],n%3===1);
+        bike(x,z+n%3*.055,-side,tones[n%tones.length],n%3===1,n);
       }
     }
   }

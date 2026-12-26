@@ -1,6 +1,7 @@
-import {desks} from './classroom-layout.js?v=29';
-import {randomStream} from './classroom-kit.js?v=28';
-import {exercise,subjects,sign,textbooks} from './classroom-art.js?v=29';
+import {studyProps} from './study-props.js?v=30';
+import {desks} from './classroom-layout.js?v=30';
+import {randomStream} from './classroom-kit.js?v=30';
+import {exercise,subjects,sign,textbooks} from './classroom-art.js?v=30';
 
 const graphite=0x344448,steel=0x7d9195,cream=0xe6ded1;
 const spines=[0x364d67,0xaccacc,0x397c77,0xb95b3e,0xc8924f,0xf3dcad,0x699ca6];
@@ -8,7 +9,8 @@ const bags=[0x23334d,0x33453e,0x923c36,0x2e4659,0x443846,0x716158];
 const half=Math.PI/2;
 
 export function furnish(kit,variant=0){
-  const {box,round,board,rod,panel,sphere}=kit;
+  const {box,round,board,rod,panel,sphere,contact}=kit;
+  const {files,stationery,satchel}=studyProps(kit,variant);
   const next=randomStream(3956+variant*793),page=exercise(variant),books=textbooks(),title=sign(subjects[variant],'#447778');
   const pick=xs=>xs[Math.floor(next()*xs.length)];
 
@@ -24,23 +26,16 @@ export function furnish(kit,variant=0){
     }
   }
 
-  function backpack(x,z,color){
-    // A bulging pocket, webbing, zip tape, and a loop over the seat back.
-    round(color,x+.086,.587,z,.172,.365,.316,0,0,-.095);
-    round(0x252a34,x+.154,.531,z,.084,.218,.257,0,0,-.09);
-    round(color,x+.167,.524,z,.086,.187,.257,0,0,-.09);
-    box(0xd1b58a,x+.21,.53,z,.006,.042,.061,0,0,-.09);
-    for(const s of [-1,1]){
-      rod(0x232629,.016,[x-.033,.746,z+.05*s],[x+.11,.765,z+.094*s]);
-      rod(0x232629,.012,[x-.033,.746,z+.05*s],[x-.049,.575,z+.11*s]);
-    }
-  }
-
   function desk({x,z},i){
     const tone=pick([0xe7c28c,0xeac68e,0xe4b988,0xf1cd99]);
     // 600 × 450 top, 760 writing height, 440 seat height (millimetres).
     box(0x677c80,x,.708,z,.427,.058,.582);
     board(tone,x,.744,z,.45,.032,.6);
+    board(0xb48659,x,.726,z,.449,.008,.598);
+    for(const s of [-1,1]){
+      box(0x859297,x-.169,.761,z+s*.147,.019,.002,.008);
+      rod(0x6b7471,.006,[x+.187,.759,z+s*.269],[x+.187,.761,z+s*.269]);
+    }
     box(0x9f764a,x-.169,.76,z,.018,.002,.29);
     round(steel,x-.015,.556,z,.391,.019,.556);
     box(steel,x-.193,.626,z,.029,.139,.559);
@@ -68,16 +63,23 @@ export function furnish(kit,variant=0){
     rod(steel,.012,[cx-.135,.29,z-.164],[cx-.135,.29,z+.164]);
     board(tone,cx,.427,z,.357,.026,.383);
     board(tone,cx+.161,.737,z,.22,.024,.4,0,0,1.39);
-    if(i%7===4||i===7||i===19)backpack(cx+.182,z,pick(bags));
-    if(next()<.61)stack(x-.074,.761,z+.175,1+Math.floor(next()*5));
+    if(i%7===4||i===7||i===19)satchel(cx+.182,z,pick(bags));
+    if((i+variant)%5===1||i===34)files(x-.101,.761,z+.167);
+    else if(next()<.61){
+      contact(x-.074,.76,z+.175,.385,.283);
+      stack(x-.074,.761,z+.175,1+Math.floor(next()*5));
+    }
+    stationery(x,z,i);
     if(i%4!==2){
       const r=(next()-.5)*.2;
       const open=i%3!==0;
+      contact(x+.055,.76,z-.065,.367,.299,r);
       box(0xfff5da,x+.059,.772,z-.065,.236,.021,.191,0,r);
       if(!open)box(0x477675,x+.059,.783,z-.065,.239,.002,.194,0,r);
       if(open){
         panel(page,x+.059,.784,z-.065,.186,.235,half+r,-half);
         const pen=pick([0x232f40,0xdc8554,0x344895]),k=i%2?1:-1;
+        contact(x+.071,.784,z-.061,.175,.029,half*.5*k);
         rod(pen,.005,[x+.123,.791,z-.065-.052*k],[x+.026,.791,z-.065+.039*k]);
         rod(0xb3babe,.0053,[x+.026,.791,z-.065+.039*k],[x+.016,.791,z-.065+.048*k]);
         rod(0x2e3541,.006,[x+.123,.791,z-.065-.052*k],[x+.096,.791,z-.065-.027*k]);
@@ -85,12 +87,19 @@ export function furnish(kit,variant=0){
     }
     if(i%4===1||i===16){
       const zc=z-.227,body=pick([0xa2bfba,0x426584,0xede8d6,0xc27c62,0x394343]);
+      contact(x-.162,.76,zc,.157,.145);
       rod(body,.037,[x-.162,.761,zc],[x-.162,.962,zc]);
       rod(0xb9b8ad,.036,[x-.162,.948,zc],[x-.162,.963,zc]);
-      rod(graphite,.038,[x-.162,.965,zc],[x-.162,.996,zc]);
+      rod(graphite,.038,[x-.162,.962,zc],[x-.162,.996,zc]);
+      rod(0xc7c3bc,.026,[x-.162,.996,zc],[x-.162,.998,zc]);
+      box(graphite,x-.125,.979,zc,.012,.018,.019);
+      box(0xd6d3c6,x-.125,.913,zc,.004,.02,.018);
     }else if(i%3===0){
+      contact(x-.148,.76,z-.138,.138,.311);
       round(pick(bags),x-.148,.79,z-.138,.076,.057,.214);
-      box(0xc9a97e,x-.132,.818,z-.12,.004,.003,.17);
+      box(0xc9a97e,x-.132,.818,z-.132,.005,.003,.18);
+      box(graphite,x-.128,.821,z-.054,.012,.005,.032,0,.15);
+      box(cream,x-.107,.788,z-.076,.003,.015,.038);
     }
   }
 
@@ -102,11 +111,20 @@ export function furnish(kit,variant=0){
     box(0x885238,2.139,.587,64.5,.545,.746,1.54);
     box(0xa36740,2.416,.594,64.5,.024,.609,1.336);
     for(const s of [-1,1])box(0x693f2e,2.43,.6,64.5+s*.686,.06,.738,.062);
+    for(let i=0;i<=12;i++)box(0x83492c,2.432,.61,63.908+i*.099,.007,.533,.008);
     board(0xbc8656,2.164,.974,64.5,.702,.075,1.74);
     box(graphite,2.153,1.041,64.28,.343,.057,.522);
     box(0x262728,2.242,1.188,64.28,.039,.277,.49,0,0,-.21);
     box(0x36464d,2.218,1.188,64.28,.01,.249,.459,0,0,-.21);
     stack(2.079,1.012,64.995,3);
+    for(let i=0;i<5;i++)for(let j=0;j<12;j++){
+      box(0x677579,2.048+i*.017,1.073,64.15+j*.021,.014,.008,.018);
+    }
+    box(0x8b5639,1.922,1.086,64.683,.114,.149,.134);
+    for(let i=0;i<6;i++){
+      const u=1.916+Math.sin(i*5)*.032,v=64.681+Math.cos(i*5)*.043;
+      rod(pick(spines),.005,[u,1.129,v],[u+.008,1.214+.028*Math.sin(i),v+.013]);
+    }
     rod(graphite,.011,[2.383,1.01,64.67],[2.363,1.274,64.67]);
     rod(graphite,.009,[2.363,1.274,64.67],[2.227,1.36,64.67]);
     sphere(0x20242b,2.22,1.36,64.67,.042,.021,.021,0,0,-.5);
