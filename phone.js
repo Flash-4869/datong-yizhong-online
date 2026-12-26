@@ -62,7 +62,7 @@ export function setupPhone(onChange){
       move($('looks'),$('more').parentElement,$('more'));
       move(document.querySelector('.nav'),$('menuPages'));
       move($('upload'),$('menuPages'));
-      for(const id of ['lighting','topview','sound','share','full','help','times'])move($(id),$('menuTools'));
+      for(const id of ['lighting','dayToggle','topview','sound','share','full','help','times'])move($(id),$('menuTools'));
       for(const id of ['labels','home'])move($(id),$('quick'));
       move($('listButton'),$('actions'),$('play'));
       move($('collapse'),$('summary'));

@@ -1,3 +1,4 @@
+import {findMoment} from './school-day.js?v=31';
 import {coverage,recentRecord,snowExample,snowLabel,snowRecord} from './snow.js?v=20';
 import {seasonAt,isSeason} from './seasons.js?v=19';
 import {clock,conditions,hhmm,previews,sunPath,weatherAt,weatherURL} from './climate.js?v=17';
@@ -21,6 +22,14 @@ export function weatherControls(args,svg,apply){
   if(preview==='snow')preview='clear';
   let seasonPick=isSeason(args.get('season'))?args.get('season'):'auto';
   let preset=['sunrise','noon','sunset','night'].find(v=>v===args.get('light'));
+  let moment=args.get('mode')==='real'?findMoment(args.get('moment')):undefined;
+  let second=!!moment&&args.get('angle')==='second',take=0;
+  let exampleDay=!!moment||args.get('mode')==='real'&&args.get('school')==='sample';
+  if(moment){
+    preset=null;manual=moment.minute/60;
+    if(!args.has('season'))seasonPick=moment.season;
+    if(preview==='auto'&&args.get('weather')!=='auto')preview='clear';
+  }
   try{report=conditions(JSON.parse(localStorage.getItem(key)));cache=!!report}catch{}
   try{savedSnow=recentRecord(JSON.parse(localStorage.getItem(groundKey)),Date.now())}catch{}
   function render(){
@@ -37,7 +46,7 @@ export function weatherControls(args,svg,apply){
     const example=demo?snowExample(step,afterSky):null;
     if(demo)sky.cover=example.cover;
     else if(!season.preview&&history)sky.cover=coverage(history.pack);
-    const follows=!demo&&!season.preview&&!preset&&manual===null&&preview==='auto';
+    const follows=!exampleDay&&!demo&&!season.preview&&!preset&&manual===null&&preview==='auto';
     const unknown=sky.source==='unknown',sample=sky.source==='preview';
     const stale=sky.source==='stale'||cache||failed;
     const day=hour>=sun.sunrise&&hour<=sun.sunset;
@@ -51,7 +60,7 @@ export function weatherControls(args,svg,apply){
     $('hour').setAttribute('aria-valuetext',text);
     $('follow').setAttribute('aria-pressed',String(follows));
     $('follow').textContent=follows?'跟随大同':'回到现在';
-    $('when').textContent=(follows?'':'预览 ')+clock(season.midnight).date+' · '+text;
+    $('when').textContent=(exampleDay?'示例上学日':(follows?'':'预览 ')+clock(season.midnight).date)+' · '+text;
     $('seasonAuto').textContent='当季 · '+seasonAt(now).name;
     for(const b of document.querySelectorAll('[data-season]'))b.setAttribute('aria-pressed',String(b.dataset.season===seasonPick));
     $('conditions').textContent=unknown&&busy?'天气获取中':weather;
@@ -87,7 +96,8 @@ export function weatherControls(args,svg,apply){
     $('retryWeather').hidden=sample||busy||(!unknown&&!stale&&history&&!oldGround);
     for(const b of timeButtons())b.setAttribute('aria-pressed',String(b.dataset.hour===preset));
     for(const b of skyButtons())b.setAttribute('aria-pressed',String(b.dataset.sky===skyPick));
-    apply({hour,sun,sky,season});
+    apply({hour,sun,sky,season,moment:moment?.id,exampleDay,follows,second:!!moment&&second,
+      cue:(second?moment?.alt:moment)?.cue,take});
   }
   async function refresh(){
     if(busy)return;
@@ -126,8 +136,8 @@ export function weatherControls(args,svg,apply){
     else render();
     timer=setTimeout(tick,minute-Date.now()%minute+40);
   }
-  $('hour').oninput=e=>{preset=null;manual=+e.target.value/60;render()};
-  for(const b of timeButtons())b.onclick=()=>{preset=b.dataset.hour;manual=null;render()};
+  $('hour').oninput=e=>{moment=null;preset=null;manual=+e.target.value/60;render()};
+  for(const b of timeButtons())b.onclick=()=>{moment=null;preset=b.dataset.hour;manual=null;render()};
   function stop(){
     clearInterval(playback);playback=null;
   }
@@ -175,20 +185,36 @@ export function weatherControls(args,svg,apply){
     stop();step=null;seasonPick=b.dataset.season;
     render();
   };
-  $('snowExit').onclick=$('follow').onclick=()=>{
-    stop();step=null;preset=null;manual=null;preview='auto';seasonPick='auto';tick();
-  };
+  function follow(){
+    exampleDay=false;moment=null;stop();step=null;preset=null;manual=null;preview='auto';seasonPick='auto';tick();
+  }
+  function selectMoment(item,alternate=false){
+    const same=moment?.id===item.id;
+    take++;second=alternate;
+    stop();preset=null;exampleDay=true;moment=item;manual=item.minute/60;
+    // An angle switch should not turn the visitor's snowfall into sunshine.
+    if(!same){step=null;seasonPick=item.season;preview='clear'}
+    render();
+  }
+  $('snowExit').onclick=$('follow').onclick=follow;
   $('retryWeather').onclick=refresh;
   document.addEventListener('visibilitychange',tick);
   window.addEventListener('online',()=>{if(failed||!report){next=0;tick()}});
   tick();
-  return {render,share(params){
+  return {render,follow,selectMoment,exitMoment(){if(exampleDay)follow()},share(params){
+    if(params.get('mode')==='real'){
+      if(moment){
+        params.set('moment',moment.id);
+        if(second)params.set('angle','second');
+      }
+      else if(exampleDay)params.set('school','sample');
+    }
     if(preset)params.set('light',preset);
     else if(manual!==null)params.set('hour',manual);
-    if(seasonPick!=='auto')params.set('season',seasonPick);
+    if(seasonPick!=='auto'||moment)params.set('season',seasonPick);
     if(step!==null){
       params.set('weather',step<0&&preview==='clear'?'snow':preview==='auto'?'clear':preview);
       params.set('snowHour',step);
-    }else if(preview!=='auto')params.set('weather',preview);
+    }else if(preview!=='auto'||moment)params.set('weather',preview);
   }};
 }

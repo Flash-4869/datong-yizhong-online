@@ -24,6 +24,8 @@ const hasComparison=row=>row.community||row.fieldwork||row.lighting;
 function item(row){
   const kind=Object.keys(categories).find(k=>categories[k]===row.kind);
   const link=row.commit?'<a class="log-code" href="'+source+'/commit/'+row.commit+'" target="_blank" rel="noopener noreferrer" aria-label="查看'+safe(row.title)+'的代码改动" title="在 GitHub 查看改动">'+external+'</a>':'';
+  const movie=row.lighting?.views.some(v=>v.moment==='lesson')?
+    ' <a class="log-demo" href="./updates/campus-day.mp4" target="_blank" rel="noopener">看校园一日短片 '+external+'</a>':'';
   const demo=row.demo==='studio'?' <a class="log-demo" href="./studio.html">查看试修对比 '+external+'</a>':
     row.demo==='lower'?' <a class="log-demo" href="./?mode=real&amp;start=classroom&amp;entrance=lower">走进一层入口 '+external+'</a>':
     row.demo==='floors'?' <a class="log-demo" href="./?mode=real&amp;start=classroom&amp;floor=2&amp;stairs=center">从中央楼梯出发 '+external+'</a>':
@@ -31,7 +33,7 @@ function item(row){
     hasComparison(row)?' <button class="log-demo" data-story="'+row.at+'">对比模型 '+icon('M4 12h16m-6-6 6 6-6 6')+'</button>':'';
   return '<li><time datetime="'+row.at.replace(' ','T')+'+08:00">'+row.at.slice(11)+'</time>'+
     '<div><h3><span class="log-kind '+kind+'">'+row.kind+'</span>'+safe(row.title)+link+'</h3>'+
-    '<p>'+safe(row.detail)+demo+'</p></div></li>';
+    '<p>'+safe(row.detail)+demo+movie+'</p></div></li>';
 }
 function timeline([date,rows]){
   const [year,month,day]=date.split('-');
@@ -42,10 +44,12 @@ function timeline([date,rows]){
 // Keep the campus clock live on normal visits. Only a replay link includes
 // the fixed light, location and snow state used for the pair.
 export function replay(view){
-  const {place,camera,season,hour,weather,snowHour}=view;
+  const {place,camera,season,hour,weather,snowHour,moment}=view;
   const base='?mode=real&start='+place+'&v='+camera.join(',');
   if(!season)return base;
   const sky=new URLSearchParams({season,hour,weather});
+  if(moment)sky.set('moment',moment);
+  if(view.angle)sky.set('angle',view.angle);
   if(snowHour!==undefined)sky.set('snowHour',snowHour);
   return base+'&'+sky;
 }
@@ -144,7 +148,9 @@ export function showUpdates(content,entries){
     list.innerHTML=[...grouped].map(timeline).join('');
     const stories=rows.filter(hasComparison);
     if(stories.length){
-      list.prepend(comparison(stories[0]));
+      const preset=new URLSearchParams(location.search).get('view');
+      const story=stories.find(s=>s.lighting?.views.some(v=>v.image===preset));
+      list.prepend(comparison(story??stories[0]));
       list.querySelectorAll('[data-story]').forEach((button,i)=>{
         button.onclick=()=>{
           list.querySelector('.log-story').replaceWith(comparison(stories[i]));

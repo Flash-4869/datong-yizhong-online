@@ -1,5 +1,238 @@
 [
   {
+    "at": "2026-12-26 12:47",
+    "kind": "建模",
+    "title": "校园一日，从上课到晚自习",
+    "detail": "实景里可以看同学记笔记、端餐入座、借书和传球。电脑按 T 选片段、按 G 换机位，手机从校园菜单打开「校园一日」。六个片段各有两个机位。平时按北京时间、天气和已知假期调整人流。人物和作息为示意，简约模式保持原样。",
+    "lighting": {
+      "title": "校园一日 · 6 个片段，12 个机位",
+      "views": [
+        {
+          "name": "课堂",
+          "image": "day-lesson",
+          "place": "teaching",
+          "text": "从二层东一教室后门望向讲台。老师在讲题，有人低头写字，也有人停笔抬头看黑板。",
+          "camera": [
+            -2.02,
+            -0.171,
+            67,
+            9.41,
+            1.65,
+            61.45
+          ],
+          "season": "winter",
+          "hour": 8.333333333333334,
+          "weather": "clear",
+          "moment": "lesson"
+        },
+        {
+          "name": "讲台",
+          "image": "day-lesson-b",
+          "place": "teaching",
+          "text": "从讲台看向后排。课桌按原有座位摆放，教室里留了空座。走到空座旁，按 E 或点「入座」。",
+          "camera": [
+            1.66,
+            -0.239,
+            72,
+            1.652,
+            1.65,
+            64.17
+          ],
+          "season": "winter",
+          "hour": 8.333333333333334,
+          "weather": "clear",
+          "moment": "lesson",
+          "angle": "second"
+        },
+        {
+          "name": "课间",
+          "image": "day-break",
+          "place": "teaching",
+          "text": "下课后走廊里有人结伴交谈，有人沿着两条通道往返。春秋装采用蓝白和红白两种拼色。",
+          "camera": [
+            -0.866,
+            -0.065,
+            58,
+            8.65,
+            1.65,
+            59.954
+          ],
+          "season": "spring",
+          "hour": 10.083333333333334,
+          "weather": "clear",
+          "moment": "break"
+        },
+        {
+          "name": "黑板",
+          "image": "day-break-b",
+          "place": "teaching",
+          "text": "走到前门旁，看值日的同学擦黑板。板擦随着手腕移动，细小的粉笔灰随动作飘落。",
+          "camera": [
+            -2.59,
+            -0.039,
+            63,
+            2.826,
+            1.65,
+            61.452
+          ],
+          "season": "spring",
+          "hour": 10.083333333333334,
+          "weather": "clear",
+          "moment": "break",
+          "angle": "second"
+        },
+        {
+          "name": "午饭",
+          "image": "day-lunch",
+          "place": "canteen",
+          "text": "端着餐盘的同学从窗口走来，在桌旁侧身入座。餐具和双手随坐姿一起调整。",
+          "camera": [
+            -1.958,
+            -0.158,
+            61,
+            -113.638,
+            1.65,
+            -11.78
+          ],
+          "season": "winter",
+          "hour": 12.1,
+          "weather": "clear",
+          "moment": "lunch"
+        },
+        {
+          "name": "窗口",
+          "image": "day-lunch-b",
+          "place": "canteen",
+          "text": "从食堂二号窗口旁看排队和打饭。工作人员舀起饭菜，学生端稳餐盘后转身离开。菜单和流程均为示意。",
+          "camera": [
+            -2.12,
+            -0.14,
+            68,
+            -117.73,
+            1.65,
+            -11.75
+          ],
+          "season": "winter",
+          "hour": 12.1,
+          "weather": "clear",
+          "moment": "lunch",
+          "angle": "second"
+        },
+        {
+          "name": "阅读",
+          "image": "day-library",
+          "place": "library",
+          "text": "圆厅里有人靠窗阅读，有人在弧形书架前挑书。翻动的书页和手指共用同一处书脊。",
+          "camera": [
+            -2.612,
+            -0.125,
+            65,
+            -120.744,
+            1.65,
+            128.565
+          ],
+          "season": "autumn",
+          "hour": 15.5,
+          "weather": "clear",
+          "moment": "library"
+        },
+        {
+          "name": "借阅",
+          "image": "day-library-b",
+          "place": "library",
+          "text": "借书的同学走到柜台前，递上书，管理员盖章后再把书推回。借还流程为场景设计。",
+          "camera": [
+            -2.643,
+            -0.152,
+            53,
+            -122.36,
+            1.65,
+            107.721
+          ],
+          "season": "autumn",
+          "hour": 15.5,
+          "weather": "clear",
+          "moment": "library",
+          "angle": "second"
+        },
+        {
+          "name": "篮球",
+          "image": "day-sports",
+          "place": "court",
+          "text": "夏日午后，两名同学在篮球架前练运球和防守。切换到雨雪天气，场上的比赛会暂停。",
+          "camera": [
+            -0.542,
+            -0.033,
+            56,
+            143.379,
+            1.65,
+            38.38
+          ],
+          "season": "summer",
+          "hour": 16.8,
+          "weather": "clear",
+          "moment": "sports"
+        },
+        {
+          "name": "足球",
+          "image": "day-sports-b",
+          "place": "track",
+          "text": "从田径场南侧看两人传接。足球在草皮上逐渐减速，到达脚边后换向，外圈还有跑步的同学。",
+          "camera": [
+            3.141592653589793,
+            -0.102,
+            61,
+            120.8,
+            1.65,
+            -30.6
+          ],
+          "season": "summer",
+          "hour": 16.8,
+          "weather": "clear",
+          "moment": "sports",
+          "angle": "second"
+        },
+        {
+          "name": "晚自习",
+          "image": "day-evening",
+          "place": "teaching",
+          "text": "夜色映在教室外窗，学生在灯下读书、写字。冬季男女生统一穿深蓝色外套。",
+          "camera": [
+            2.476,
+            -0.242,
+            64,
+            3.41,
+            1.65,
+            63.278
+          ],
+          "season": "winter",
+          "hour": 19.666666666666668,
+          "weather": "clear",
+          "moment": "evening"
+        },
+        {
+          "name": "后排",
+          "image": "day-evening-b",
+          "place": "teaching",
+          "text": "从后门看晚自习。和上午的课堂相比，讲台空了出来，同学们各自看书和做题。",
+          "camera": [
+            -1.92,
+            -0.107,
+            67,
+            9.55,
+            1.65,
+            61.55
+          ],
+          "season": "winter",
+          "hour": 19.666666666666668,
+          "weather": "clear",
+          "moment": "evening",
+          "angle": "second"
+        }
+      ]
+    }
+  },
+  {
     "at": "2026-12-26 09:46",
     "kind": "建模",
     "title": "走进图书馆和食堂，细看实景校园",
@@ -212,7 +445,8 @@
           "weather": "clear"
         }
       ]
-    }
+    },
+    "commit": "d553fe6599f77bae649331563b73e888143ae08e"
   },
   {
     "at": "2026-12-24 17:34",

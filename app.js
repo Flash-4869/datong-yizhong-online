@@ -1,12 +1,15 @@
-import {weatherControls} from './weather.js?v=20';
+import {findMoment,moments,momentView,schoolDay} from './school-day.js?v=31';
+import {deskOccupied,commonOccupied} from './campus-scenes.js?v=31';
+import {hhmm} from './climate.js?v=17';
+import {weatherControls} from './weather.js?v=31';
 import {seasonAt} from './seasons.js?v=19';
 import {glyph} from './icons.js';
 import {loadPanorama} from './panorama.js';
-import {phone,setupPhone,setExpanded,showSummary} from './phone.js?v=17';
+import {phone,setupPhone,setExpanded,showSummary} from './phone.js?v=31';
 import {aerialStop,streetStop,firstPersonPose} from './ground.js?v=13';
-import {insideCommons,roomVisits,commonSeatAt,savedCommonSeat} from './commons-layout.js?v=30';
+import {insideCommons,roomVisits,commonSeatAt,savedCommonSeat} from './commons-layout.js?v=31';
 import {levels,colors,wings,stairs,belowStairs,entryView,roomView,stairView,currentRoom,staircase,
-  inRoom,inHall,nearbySeat,seatedAt,savedSeat} from './classroom-layout.js?v=30';
+  inRoom,inHall,nearbySeat,seatedAt,savedSeat} from './classroom-layout.js?v=31';
 import {Walker,eyeHeight} from './walk.js?v=9';
 
 const $=id=>document.getElementById(id);
@@ -67,7 +70,11 @@ const scene=$('scene'),canvas=$('world'),pc=$('panorama'),poster=$('poster'),amb
 const linkedLevel=levels.includes(+args.get('floor'))?+args.get('floor'):2;
 const classroomLink=args.get('start')==='classroom'&&args.get('mode')==='real';
 let world,pano,tour,engine='loading',index=stages.indexOf(classroomLink?'teaching':canonicalPlace(args.get('start')));
-let standAt;
+let standAt,day;
+const linkedMoment=args.get('mode')==='real'?findMoment(args.get('moment')):undefined;
+const linkedShot=args.get('angle')==='second'?linkedMoment?.alt:linkedMoment;
+if(linkedShot&&!args.has('start'))index=stages.indexOf(linkedShot.place);
+let selectedMoment,secondShot,changingMoment=false;
 if(index<0)index=8;
 let mode=args.has('walk')?'walk':'orbit',pose,flight,zone='总览',pinOn=true,frame=0,last=0,seq=0,alertTimer,settle;
 if(args.get('zone')==='facilities'||sites[index].zone==='设施')zone='设施';
@@ -176,7 +183,9 @@ async function changeLook(name,event){
   $('progress').lastChild.textContent=name==='real'?'正在加载实景模型':'正在加载简约模型';
   try{
     await world.select(name,progress);
-    look=name;setLook();
+    look=name;
+    if(name==='simple')weather.exitMoment();
+    setLook();
     if(name==='real'){
       if(walking())visit(index,pose,true);
       else enterGround();
@@ -284,6 +293,7 @@ function display(){
   $('pins').hidden=flat||!pinOn||touring||ground;
   $('labels').disabled=ground||touring;
   $('lighting').hidden=flat;
+  $('dayToggle').hidden=!inPerson();
   $('labels').hidden=$('topview').hidden=flat||realWorld();
   $('play').hidden=$('home').hidden=realWorld();
   $('looks').hidden=flat;
@@ -507,7 +517,7 @@ act('topview',()=>{
 act('labels',()=>{pinOn=!pinOn;$('labels').setAttribute('aria-pressed',String(pinOn));display();draw()});
 function enterGround(){
   visit(groundStop(index),null,true);
-  if(phone.matches&&coarse)say('左侧滑动行走 · 右侧拖动环顾',2400);
+  if(phone.matches&&coarse)say(inPerson()?'左侧行走 · 右侧环顾 · 菜单可选「校园一日」':'左侧滑动行走 · 右侧拖动环顾',inPerson()?3500:2400);
 }
 act('enter',e=>{
   if(engine==='pano')return enableWorld();
@@ -586,15 +596,25 @@ function openLocalGuide(){
   $('leaveCommons').onclick=()=>{dialog.close();visit(stages.indexOf(place))};
   dialog.showModal();
 }
+function vacantDesk(){
+  return nearbySeat(pose.x,pose.z,(bay,i)=>!deskOccupied(day,bay,pose.level??2,i));
+}
+function vacantChair(){
+  return commonSeatAt(pose.x,pose.z,1.074,seat=>!commonOccupied(day,seat));
+}
 function roomAction(){
   if(!inPerson()||!pose)return '';
   if(standAt)return '起身';
-  if(inRoom(pose.x,pose.z))return nearbySeat(pose.x,pose.z)!==undefined?'入座':'';
+  if(inRoom(pose.x,pose.z)){
+    if(vacantDesk()!==undefined)return '入座';
+    return nearbySeat(pose.x,pose.z)!==undefined?'此处有人':'';
+  }
   if(inHall(pose.x,pose.z,pose.level))return '';
   const place=localFacility();
   if(place){
     if(!insideCommons(pose.x,pose.z))return place==='library'?'进入图书馆':'进入食堂';
-    if(commonSeatAt(pose.x,pose.z))return '入座';
+    if(vacantChair())return '入座';
+    if(commonSeatAt(pose.x,pose.z))return '此处有人';
     if(place==='library')return pose.z<123.4?'去圆厅':'去借阅台';
     return pose.x> -117?'去窗口':'去用餐区';
   }
@@ -606,6 +626,7 @@ function updateRoom(){
   if(button.hidden===Boolean(action))button.hidden=!action;
   if(button.dataset.action!==action){
     button.dataset.action=action;
+    button.disabled=action==='此处有人';
     button.firstElementChild.textContent=action;
   }
   const inside=insideSchool();
@@ -637,20 +658,21 @@ function stand(){
 }
 function useRoom(){
   const action=roomAction();
-  if(!action)return;
+  if(!action||action==='此处有人')return;
   if(standAt)return stand();
   if(action==='进入教室')return visit(teaching,roomView());
   const place=localFacility();
   if(place&&action!=='入座')return goInside(place,action==='去圆厅'||action==='去窗口'?1:0);
   if(place){
-    const seat=commonSeatAt(pose.x,pose.z);
+    const seat=vacantChair();
     if(!seat)return;
     resetInput({keepMouse:true});
     standAt={x:pose.x,z:pose.z};
     Object.assign(pose,seat.eye);
     return draw();
   }
-  const seat=nearbySeat(pose.x,pose.z);
+  const seat=vacantDesk();
+  if(seat===undefined)return;
   resetInput({keepMouse:true});
   standAt={x:pose.x,z:pose.z};
   const bay=currentRoom(pose.x,pose.z),eye=seatedAt(seat,bay);
@@ -793,7 +815,7 @@ act('jump',e=>{if(e.detail===0)jump()});
 $('jump').onpointerdown=e=>{
   if(e.button===0)jump();
 };
-const lookHint='W A S D 行走 · Shift 快走 · 空格跳跃 · Esc 释放鼠标';
+const lookHint='W A S D 行走 · Shift 快走 · 空格跳跃 · T 校园一日 · Esc 释放鼠标';
 let lockBlocked=false;
 function groundHint(){
   if(coarse)return '左侧滑动行走 · 右侧拖动环顾';
@@ -976,6 +998,14 @@ addEventListener('keydown',e=>{
     if(k==='escape')$('fold').click();
     return;
   }
+  if(k==='g'&&inPerson()&&selectedMoment){
+    if(!e.repeat)chooseMoment(selectedMoment,!secondShot);
+    return;
+  }
+  if(k==='t'&&inPerson()){
+    if(!e.repeat)openDay();
+    return;
+  }
   if(k==='f'&&inPerson()&&(index===teaching||insideSchool()||localFacility())){
     if(!e.repeat)openLocalGuide();
     return;
@@ -1028,13 +1058,52 @@ document.addEventListener('visibilitychange',()=>{
   if(document.hidden){resetInput();if(playing)togglePlay()}
   if(!document.hidden)draw();
 });
+function openDay(){
+  if(!inPerson())return;
+  resetInput();directory(false);$('times').hidden=true;
+  $('dayGuide').showModal();
+}
+function chooseMoment(m,second=false){
+  if($('dayGuide').open)$('dayGuide').close();
+  changingMoment=true;
+  try{weather.selectMoment(m,second)}finally{changingMoment=false}
+  const shot=second?m.alt:m;
+  visit(stages.indexOf(shot.place),momentView(shot));
+  const cue=coarse?'菜单可切换机位':'按 G 切换机位';
+  say(hhmm(m.minute/60)+' · '+m.title+' · '+cue,2700);
+}
+act('dayToggle',openDay);
+act('dayOther',()=>chooseMoment(selectedMoment,!secondShot));
+act('dayNow',()=>{
+  $('dayGuide').close();
+  weather.follow();
+  say('已恢复大同当地时间，保留当前视角');
+});
+for(const m of moments){
+  const b=document.createElement('button');
+  b.dataset.moment=m.id;
+  b.innerHTML='<img src="./thumb/day-'+m.id+'.jpg" alt="" loading="lazy">'+
+    '<time>'+hhmm(m.minute/60)+'</time><b>'+m.title+'</b><small>'+m.spot+'</small>';
+  b.onclick=()=>chooseMoment(m);
+  $('dayStops').append(b);
+}
 const weather=weatherControls(args,svg,state=>{
+  day=schoolDay(state);
+  selectedMoment=findMoment(state.moment);
+  secondShot=state.second;
+  $('dayOther').hidden=!selectedMoment;
+  if(selectedMoment)$('dayOther').textContent=state.second?'返回'+selectedMoment.spot:selectedMoment.alt.spot;
+  $('dayPhase').textContent=day.title;
+  $('dayToggle').dataset.preview=String(!state.follows);
+  $('dayStatus').textContent=(state.follows?'当前':'预览')+' · '+hhmm(state.hour)+' · '+day.title;
+  $('dayNow').hidden=state.follows;
+  for(const b of $('dayStops').children)b.setAttribute('aria-pressed',String(b.dataset.moment===state.moment));
   if(seasonID!==state.season.id){
     seasonID=state.season.id;
     if(look==='simple'&&engine!=='pano')setLook();
   }
   world?.setClimate(state);
-  if(engine==='3d')draw();
+  if(engine==='3d'&&!changingMoment)draw();
 });
 act('timeToggle',()=>{
   if(small())directory(false);
@@ -1083,7 +1152,8 @@ act('help',()=>{
   const real=engine!=='pano';
   const rows=real?(coarse?[['单指拖动','绕校园旋转'],['双指捏合、拖动','缩放、平移'],['地面漫游','左手移动，右手环顾']]:[['左键 / 右键拖动','旋转 / 平移'],['滚轮 / L 键','缩放 / 切换标注'],['地面漫游','W A S D 行走，拖动环顾']]):[['拖动画面','左右环顾、上下俯仰'],['滚轮或双指捏合','缩放画面']];
   if(realWorld())rows.splice(0,rows.length,...(coarse?[['移动和转向','左侧滑动行走，右侧拖动环顾']]:[['W A S D','行走，滚轮调整视野']]),['视角复位','回到所在地点的地面机位'],['简约模式','切换至简约后可查看鸟瞰和自动巡游']);
-  if(realWorld())rows.push(['主楼导览','在校园名录选择主楼导览。每层东西各四间教室，中央与两端楼梯右上左下。'],
+  if(realWorld())rows.push(['校园一日',coarse?'菜单里可预览六个校园片段。再打开「校园一日」可换机位或回到现在。':'按 T 选片段，按 G 切换两个机位。再按 T 可回到现在。'],
+    ['主楼导览','在校园名录选择主楼导览。每层东西各四间教室，中央与两端楼梯右上左下。'],
     ['主楼入口','从广场绕到大台阶侧面，走到梯下正中，进玻璃门到一楼。沿室外台阶上行到二楼。'],
     ['图书馆与食堂',coarse?'到达后点下方导览可选室内位置，也能从敞开的门走进去。':'到达后按 F 选室内位置，按 E 进入，或直接步行进门。'],
     ['座位旁',coarse?'点入座或起身，也可移动离座':'按 E 入座或起身，也可移动离座']);
@@ -1136,7 +1206,7 @@ async function enableWorld(restore=false){
   $('progress').lastChild.textContent='正在加载校园';
   try{
     if(!world){
-      const {makeWorld}=await import('./world.js?v=30');
+      const {makeWorld}=await import('./world.js?v=31');
       world=await makeWorld(canvas);
     }
     try{
@@ -1157,6 +1227,7 @@ async function enableWorld(restore=false){
     if(mode==='walk'){infoOpen=false;directory(false)}
     weather.render();
     if(saved)visit(index,saved);
+    else if(restore&&linkedShot&&realWorld()&&!classroomLink&&stages[index]===linkedShot.place)visit(index,momentView(linkedShot));
     else if(restore&&classroomLink&&realWorld()){
       const stair=stairs.find(s=>s.id===args.get('stairs'));
       const entry=args.get('entrance');

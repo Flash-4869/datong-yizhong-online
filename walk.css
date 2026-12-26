@@ -151,3 +151,89 @@
   #commonsGuide .guide-foot{flex-wrap:nowrap}
   #leaveCommons{padding:10px}
 }
+
+/* School-day postcard picker, shared by the time bar and the phone menu. */
+#dayToggle{
+  height:44px;padding:0 14px;background:#163847;color:#fff9eb;box-shadow:var(--float);
+  border:1px solid #ffffff47;border-radius:24px;font-size:.91rem;font-weight:600;white-space:nowrap
+}
+#dayToggle svg{width:19px;height:19px;color:#ffdc99}
+#dayToggle small{color:#ffdf9d;font-size:.82em}
+#dayToggle[data-preview=true]{background:#15504e}
+#dayToggle:hover{background:#1d525c}
+#menuTools #dayToggle{
+  color:#163847;background:#ffdf9d;padding:0 6px;box-shadow:none;
+  border:0;border-radius:12px;gap:6px;font-size:14px
+}
+#menuTools #dayToggle svg{color:inherit}
+#menuTools #dayPhase{display:none}
+#roomAction:disabled{opacity:.89;cursor:default;background:#e0e6e3;color:#536665}
+#roomAction:disabled kbd{display:none}
+#dayGuide{
+  width:min(724px,94vw);max-height:93dvh;overflow:auto;border:0;padding:clamp(16px,3vw,26px);
+  color:var(--ink);background:#fffdf6;color-scheme:light
+}
+#dayGuide .head button{background:#1736460d;width:36px;height:36px}
+#dayGuide h2{font:700 1.55rem var(--serif);letter-spacing:.08em}
+#dayNote,#dayStatus{color:#4a5f60;font-size:.9rem;line-height:1.62}
+#dayNote{margin-top:4px;text-wrap:pretty}
+#dayStatus{font-variant-numeric:tabular-nums}
+#dayStops{display:grid;gap:12px;margin:18px 0;grid-template-columns:repeat(3,minmax(0,1fr))}
+#dayStops button{
+  display:block;position:relative;text-align:left;overflow:hidden;background:#eaf0ea;
+  border-radius:13px;padding-bottom:10px;color:#113640
+}
+#dayStops img{display:block;aspect-ratio:1.75;width:100%;object-fit:cover;background:#cad5cc}
+#dayStops time{
+  position:absolute;top:8px;left:8px;line-height:1.5;padding:2px 9px;
+  font-size:.825rem;font-weight:650;font-variant-numeric:tabular-nums;
+  background:#0a242ce0;color:white;letter-spacing:.035em;border-radius:20px
+}
+#dayStops b,#dayStops small{display:block;margin:0 12px}
+#dayStops b{margin-top:7px;font-size:1rem;font-weight:650}
+#dayStops small{font-size:.815rem;opacity:.83}
+#dayStops button[aria-pressed=true]{background:#164744;color:#fff8e9}
+#dayStops button[aria-pressed=true] time{color:#163847;background:#ffdf9d}
+#dayGuide button:focus-visible{outline:2px solid #16635e;outline-offset:2px}
+#dayGuide .day-foot{display:flex;align-items:center;gap:8px;justify-content:space-between}
+#dayNow{background:#174646;color:white;border-radius:12px;min-height:42px;padding:8px 17px;flex:none;font-size:.92rem}
+@media(hover:hover){
+  #dayGuide .head button:hover,#dayStops button:hover:not([aria-pressed=true]){background:#ffe6b0}
+  #dayNow:hover{background:#25645f}
+}
+@media(max-width:985px),(max-height:610px){
+  #dayToggle{height:38px;padding:0 12px;font-size:.85rem}
+  .first-person #times{top:142px}
+}
+@media(max-width:610px){
+  #dayStops{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:13px 0}
+  #dayNote,#dayStatus{font-size:.834rem}
+  #dayStops b{font-size:.938rem;margin-top:5px}
+  #dayStops small{font-size:.771rem}
+  #dayStops button{padding-bottom:7px}
+  #dayStops time{font-size:.75rem;top:6px;left:6px;padding:1px 7px}
+  #dayStops b,#dayStops small{margin-inline:9px}
+  #dayNow{font-size:.85rem;padding:6px 11px}
+}
+@media(max-height:730px){
+  #dayGuide{max-height:96dvh;padding-block:13px}
+  #dayStops{gap:7px;margin:10px 0}
+  #dayStops img{aspect-ratio:2.16}
+}
+@media(max-height:480px) and (min-width:611px){
+  #dayGuide{padding:10px 17px}
+  #dayStops img{aspect-ratio:3.2}
+  #dayStops button{padding-bottom:6px}
+  #dayStops b,#dayStops small{display:inline-block;margin:4px 0 0 9px;vertical-align:baseline}
+  #dayStops b{font-size:.875rem}
+  #dayStops small{font-size:.735rem}
+  #dayNote,#dayStatus{font-size:.812rem}
+}
+#dayOther{background:#ffdf9d;padding:8px 15px;font-size:.92rem;min-height:42px;border-radius:12px;font-weight:600}
+#dayStatus{margin-right:auto}
+#dayOther:hover{background:#ffd681}
+@media(max-width:550px){
+  #dayGuide .day-foot:has(#dayOther:not([hidden])){display:grid;grid-template-columns:1fr auto;gap:5px 9px}
+  #dayGuide .day-foot:has(#dayOther:not([hidden])) #dayStatus{grid-column:1/-1}
+  #dayOther{font-size:.854rem;padding-inline:7px}
+}

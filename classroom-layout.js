@@ -190,13 +190,13 @@ export function schoolFloor(x,z,level=2){
   return elevation(level);
 }
 
-export function nearbySeat(x,z){
+export function nearbySeat(x,z,available){
   const bay=currentRoom(x,z);
   if(!bay)return;
   let best=.985,seat;
   desks.forEach((d,i)=>{
     const distance=Math.hypot(x-bay.dx-d.x-.39,z-bay.dz-d.z);
-    if(distance<best){best=distance;seat=i}
+    if(distance<best&&(!available||available(bay,i))){best=distance;seat=i}
   });
   return seat;
 }

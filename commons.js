@@ -3,7 +3,7 @@
 import * as T from './three.js';
 import {roomKit,surface} from './classroom-kit.js?v=30';
 import {sign} from './classroom-art.js?v=30';
-import {library,canteen,commonsPath} from './commons-layout.js?v=30';
+import {library,canteen,commonsPath} from './commons-layout.js?v=31';
 import {buildLibrary} from './library.js?v=30';
 import {buildCanteen} from './dining-room.js?v=30';
 
