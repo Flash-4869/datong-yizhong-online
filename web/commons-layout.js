@@ -24,14 +24,14 @@ for(const side of [-1,1]){
   }
 }
 for(const z of windowStools)seat(library,-2.765,z,-1,-3.698);
-export function commonSeatAt(x,z,range=1.074){
+export function commonSeatAt(x,z,range=1.074,available){
   const id=insideCommons(x,z);
   if(!id)return;
   let choice;
   for(const seat of commonSeats){
     if(seat.id!==id)continue;
     const d=Math.hypot(x-seat.eye.x,z-seat.eye.z);
-    if(d<range){range=d;choice=seat}
+    if(d<range&&(!available||available(seat))){range=d;choice=seat}
   }
   return choice;
 }
@@ -78,7 +78,7 @@ function libraryPath(x,z){
   if(x> -1.96&&v>3.72)return false;
   if(x< -4.19&&v<2.558)return false;
   if(x<=-3.36&&stacks.some(p=>Math.abs(z-p)<.587))return false;
-  if(z>3.02&&z<12.82&&x< -5.59)return false;
+  if(z>3.02&&z<12.82&&x< -6.225)return false;
   if(z>4.74&&z<11.89&&x> -3.39)return false;
   return true;
 }

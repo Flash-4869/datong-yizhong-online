@@ -132,3 +132,25 @@ test('eight independent image pairs carry a valid fixed weather and walkable cam
     assert.throws(()=>validateUpdates([bad]));
   }
 });
+
+test('campus day keeps the selected moment and camera in every comparison link',()=>{
+  const row=readUpdates().find(entry=>entry.lighting?.views.some(v=>v.image==='day-lesson'));
+  verifyPairs(row,12);
+  const keys=new Set();
+  for(const v of row.lighting.views){
+    const q=new URLSearchParams(replay(v));
+    assert.equal(q.get('moment'),v.moment);
+    assert.equal(q.get('angle'),v.angle??null);
+    keys.add(v.moment+'/'+(v.angle||'first'));
+    if(!v.angle){
+      const photo=readFileSync(new URL('../web/thumb/'+v.image+'.jpg',import.meta.url));
+      assert.equal(photo.readUInt16BE(0),0xffd8);
+    }
+  }
+  assert.equal(keys.size,12);
+  for(const props of [{angle:'third'},{moment:'bad'},{hour:2}]){
+    const bad=structuredClone(row);
+    Object.assign(bad.lighting.views[0],props);
+    assert.throws(()=>validateUpdates([bad]),/校园一日/);
+  }
+});

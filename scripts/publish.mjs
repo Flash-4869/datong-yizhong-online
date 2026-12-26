@@ -11,7 +11,7 @@ process.chdir(fileURLToPath(new URL('../', import.meta.url)));
 const fail = message => { throw new Error(message); };
 const projectFile = /^(?:(?:README|PROJECT_CONTEXT|AGENTS)\.md|LICENSE(?:\.md)?|\.gitignore|package(?:-lock)?\.json|wrangler\.(?:toml|jsonc)|(?:server|model|scripts|tests|docs|drizzle)\/(?:[\w-]+\/)*[\w.-]+\.(?:js|mjs|py|ts|md|sql|json|sh|toml|jsonc)|web\/(?:[\w-]+\/)*[\w.-]+\.(?:js|mjs|html|css|jpg|jpeg|png|webp|glb|mp3|json|svg|woff2|ico|txt))$/;
 const sensitive = /(?:^|[\/_.-])(?:secrets?|credentials?|keys?|tokens?|backups?|private|uploads|submissions|evidence-pack|node_modules|\.env|\.dev\.vars|__pycache__)(?:[\/.\-_]|$)/i;
-const approved = file => file==='web/.nojekyll'||file==='web/README.md' || (projectFile.test(file) && !sensitive.test(file));
+const approved = file => file==='web/updates/campus-day.mp4'||file==='web/.nojekyll'||file==='web/README.md' || (projectFile.test(file) && !sensitive.test(file));
 function collect(dir='', files=[]) {
   for (const d of readdirSync(dir || '.', {withFileTypes:true})) {
     const path = dir ? dir+'/'+d.name : d.name;

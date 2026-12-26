@@ -54,13 +54,14 @@ export function footfall(){
     mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
     group.add(mesh);
     const projected=new T.Vector3(),box=new T.Box3(),matrix=new T.Matrix4();
-    return sun=>{
+    return (sun,visible=count)=>{
+      mesh.count=visible;
       mesh.visible=sun.intensity>.04;
       if(!mesh.visible)return;
       const dir=sun.position,denom=Math.max(dir.y,115);
       const dx=-dir.x/denom,dz=-dir.z/denom;
       strength.value=Math.min(.38,sun.intensity*.116);
-      for(let i=0;i<count;i++){
+      for(let i=0;i<visible;i++){
         const {actor,head,hips,limbs}=people[i];
         const ground=actor.position.y;
         box.makeEmpty();
@@ -73,9 +74,9 @@ export function footfall(){
         }
         const center=joint(hips);
         segments[0].setXYZW(i,...center,...joint(head,.145));
-        for(const [j,{shoulder,elbow,knee,ankle}] of limbs.entries()){
+        for(const [j,{shoulder,elbow,knee,ankle,hand}] of limbs.entries()){
           const bend=joint(knee);
-          segments[1+j].setXYZW(i,...joint(shoulder),...joint(elbow,-.27));
+          segments[1+j].setXYZW(i,...joint(shoulder),...(hand?joint(hand):joint(elbow,-.27)));
           segments[3+j].setXYZW(i,...center,...bend);
           segments[5+j].setXYZW(i,...bend,...joint(ankle,-.075,.12));
         }

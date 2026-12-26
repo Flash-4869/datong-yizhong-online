@@ -273,7 +273,7 @@ async function detailed(scene,data,software,lightweight,onProgress){
   const finish=bake&&finishCampus(gltf.scene,bake,water);
   const {addArchitecture}=await import('./architecture.js?v=30');
   const {addClassroom}=await import('./classroom.js?v=30');
-  const {addCommons}=await import('./commons.js?v=30');
+  const {addCommons}=await import('./commons.js?v=31');
   const school=addCommons(gltf.scene,addClassroom(gltf.scene));
   const halos=(await import('./lamplight.js?v=26')).lamps(scene);
   const lights=addArchitecture(gltf.scene,!entrance,facadeMaterials);
@@ -349,10 +349,11 @@ export async function makeWorld(canvas){
       addFacilities(model,simple);
       scene.add(model);
       const resolution=simple?null:(await import('./regions.js?v=12')).motionResolution(lightweight,software);
-      const shadowPass=simple?null:(await import('./footfall.js?v=12')).footfall;
+      const population=simple?null:(await import('./campus-life.js?v=31')).campusLife();
       const wardrobe=new Map();
       function dress(uniform){
-        if(!wardrobe.has(uniform))wardrobe.set(uniform,students(shadowPass?.(),uniform));
+        if(population)return population;
+        if(!wardrobe.has(uniform))wardrobe.set(uniform,students(undefined,uniform));
         return wardrobe.get(uniform);
       }
       const air=simple?null:(await import('./atmosphere.js?v=30')).atmosphere(scene);
@@ -376,6 +377,7 @@ export async function makeWorld(canvas){
       current.life=life;
       current.scene.add(life.group);
     }
+    life.setClimate?.(state);
     current.setClimate(state);
   }
   let lastW=0,lastH=0;
@@ -423,7 +425,8 @@ export async function makeWorld(canvas){
     current.positionSky(camera.position,time,current.school?.path(x,z,level)===true);
     current.entrance?.approach(x,z);
     current.garden?.(camera.position,time,climate.sky,climate.season);
-    current.life.update(time,current.name==='real',current.sun);
+    if(current.name==='real')current.life.update(time,{x,y,z,level,floor},current.sun,camera);
+    else current.life.update(time,false,current.sun);
     if(current.compose)current.compose(current.scene,camera,climate,time,width,height);
     else renderer.render(current.scene,camera);
     if(motion&&current.name==='real')drawBody(renderer,camera,motion,climate,current.sun);

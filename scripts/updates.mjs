@@ -1,6 +1,7 @@
 // Single public log for both hosting targets. All dates are local to Datong.
 import {existsSync,readFileSync,writeFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
+import {findMoment} from '../web/school-day.js';
 import {categories} from '../web/updates.js';
 
 const file=new URL('../web/updates.json',import.meta.url);
@@ -39,9 +40,15 @@ export function validateUpdates(rows){
     for(const v of story.views){
       const fields=['name','image'];
       if(!community)fields.push('place','text','camera');
-      if(lighting)fields.push('season','weather','hour','snowHour');
+      if(lighting)fields.push('season','weather','hour','snowHour','moment','angle');
       only(v,fields);
       if(lighting){
+        if(v.angle!==undefined&&(!v.moment||v.angle!=='second'))throw Error('校园一日机位无效。');
+        if(v.moment!==undefined){
+          const m=findMoment(v.moment);
+          if(!m||Math.abs(m.minute/60-v.hour)>1/120)
+            throw Error('校园一日回放需要有效的片段和对应时间。');
+        }
         if(!['spring','summer','autumn','winter'].includes(v.season)||
           !['clear','cloud','fog','rain','snow'].includes(v.weather)||
           !Number.isFinite(v.hour)||v.hour<0||v.hour>=24||

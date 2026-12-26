@@ -1,10 +1,12 @@
 # 大同一中 · 向阳街校本部项目台账
 
-**最近核对** 2026-12-26 09:46 · 走进图书馆和食堂，细看实景校园
+**最近核对** 2026-12-26 12:47 · 校园一日，从上课到晚自习
 
 [进入校园](https://flash-4869.github.io/datong-yizhong-online/) · [实景南门](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=gate) · [校园地图](https://flash-4869.github.io/datong-yizhong-online/?plan) · [更新日志](https://flash-4869.github.io/datong-yizhong-online/?updates) · [源码历史](https://github.com/Flash-4869/datong-yizhong-online/commits/main/)
 
 这里记录当前采用的判断和依据。查某天改了什么，请看[逐次记录](web/updates.json)。查照片出处、曾经排除的判断和固定机位，请看[外景考证](docs/fieldwork.md)、[主楼室内考证](docs/classroom.md)和[图书馆与食堂复原说明](docs/interiors.md)。本项目为校友共建的向阳街高中部复原，供回忆和虚拟漫游。现实路线和场地使用以学校指引为准。
+
+[校园一日](https://flash-4869.github.io/datong-yizhong-online/?mode=real&moment=lesson) · [预演短片](https://flash-4869.github.io/datong-yizhong-online/updates/campus-day.mp4) · [作息依据、机位和维护](docs/school-day.md)
 
 ## 接手时先看
 
@@ -68,6 +70,8 @@
 | 手机 | 左侧移动、右侧转向，上滑低头，提供快走和跳跃。简约底栏保留名录、地面漫游和巡游，更多功能收进校园菜单。手机布局修改单独验证桌面端。 |
 | 主楼导览 | 在名录选主楼导览或在楼内按 F。近桌按 E 或点入座，重复操作或移动起身。分享保留楼层与机位。入口参数为 entrance=lower 或 upper，楼层 floor=1…5，教室 room=E1…E4 或 W1…W4，楼梯 stairs=west、center、east。旧教室链接默认二层东 1。 |
 | 图书馆与食堂 | 实景名录选择地点，按 F 或点下方地点名选择两个室内机位。可走进门，或按 E 进入。近座再按 E 或点入座，移动或再次操作起身。用分享链接打开已入座的位置，起身后回到对应过道。只开放图书馆二层和食堂一层的部分空间。 |
+| 校园一日 | 实景专用。跟随北京时间，区分上学日、周末与[已核实的假期](docs/school-day.md#日期依据)。课时、班额、值日、窗口和借阅流程均为模型设定，和真实师生行踪无关。已有空座可入座，玩家的座位优先。湿滑积雪、雨雪或大雾时暂停场上运动。 |
+| 片段预览 | 电脑按 T 选课堂、课间、午饭、阅读、运动或晚自习，G 切换两个角度。手机从校园菜单进入，重开「校园一日」换机位。片段使用示例上学日和代表季节，不受当天假期限制。「回到现在」恢复当地日期、天气与时间，保留机位。 |
 | 校服和人物 | [报到公示转载](https://www.sohu.com/a/912661613_121123766)支持春秋深蓝白、红白拼色和夏季藏青白。**校友确认冬季男女统一深蓝色外套**。模型暂按 11 月 1 日至次年 3 月 24 日穿冬装，6 至 8 月穿夏装。换装日期、书包、手套、发型和路线为设计选择，人物为虚构。 |
 | 季节与光影 | 跟随大同日期，冬季落叶树露枝、草地枯黄，常绿树保留。实景强调材质尺度、窗光、玻璃反射、接触阴影、湿路和夜灯。约北纬 40.07°、东经 113.29°，北京时间每分钟计算太阳高度、方向和日出日落，不索取访客位置。 |
 | 天气 | Open-Meteo 区域数据，前台约 15 分钟刷新。失败约 3 分钟重试，缓存观测最多 90 分钟。无有效天气时保留日照、停用降水。可预览天气、时间、季节并回到现在。 |
@@ -89,15 +93,17 @@
 | 实景组装 | [场景](web/world.js)在 campus.glb 上叠加构件、贴图、植被与照明。[南门](web/gate.js)、[立面](web/facades.js)、[门厅](web/halls.js)、[连廊与看台](web/precincts.js)按区域维护。单个 GLB 不含所有网页细节。 |
 | 主楼 | [布局与层高](web/classroom-layout.js)、[墙体开口](web/classroom-openings.js)、[梯下入口](web/lower-entry.js)、[走廊](web/school-halls.js)、[教室](web/classroom.js)。几何、可通行区域、地面高度和分享落点一起检查。 |
 | 公共室内与室外设施 | [门厅](web/commons.js)、[图书馆](web/library.js)、[食堂](web/dining-room.js)共用[通道和座位](web/commons-layout.js)。另见[走廊展板](web/school-gallery.js)、[运动器材](web/sports.js)、[校道与白棚](web/grounds.js)和[自行车](web/cycles.js)。[12 组同机位对比](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-26&view=detail-room)均为渲染图。 |
-| 交互和环境 | [行走](web/walk.js)、[身体](web/body.js)、[学生](web/students.js)、[手机](web/phone.js)、[日照](web/climate.js)、[天气](web/weather.js)、[季节](web/seasons.js)、[积雪](web/snow.js)。 |
+| 实景人物 | [时段与 12 个机位](web/school-day.js)、[教室和公共空间动线](web/campus-scenes.js)、[人物调度](web/campus-life.js)、[姿态](web/pupil.js)、[批量绘制](web/people-kit.js)、[书页与餐具等](web/school-props.js)。 [本轮同机位对比](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-26&view=day-lesson)。 |
+| 交互和环境 | [行走](web/walk.js)、[身体](web/body.js)、[简约人物](web/students.js)、[手机](web/phone.js)、[日照](web/climate.js)、[天气](web/weather.js)、[季节](web/seasons.js)、[积雪](web/snow.js)。 |
 | 运行与数据 | [GitHub Pages](https://flash-4869.github.io/datong-yizhong-online/) 发布 main 的 web 目录到 gh-pages 根目录。[校园站点](https://datong-campus-archive.misty-pika-6829.chatgpt.site/) 同步前端并托管服务。照片接口见 [server](server/)，数据库结构见 [drizzle](drizzle/)。实际照片、历史数据和授权配置在仓库外。 |
-| 可编辑工程 | 独立私有仓库用 Git LFS 保存 Campus.blend。00 是当前静态总装，01 是原始校园，02 至 07 保留门窗试修、分区外景和旧室内版本。编辑前检查共享网格。人物行为、天气和程序化光影继续在网页维护。首版总装对应[梯下入口版](https://github.com/Flash-4869/datong-yizhong-online/commit/529a85414d6c67b519d631e3246ecf6ea43d9634)。 |
+| 可编辑工程 | 独立私有仓库用 Git LFS 保存 Campus.blend。00 是当前总装，首帧保留建筑原貌，另有可隐藏的「校园一日」集合和动作片段，01 是原始校园，02 至 07 保留门窗试修、分区外景和旧室内版本。编辑前检查共享网格。实时人物行为、日期、天气和程序化光影继续在网页维护。Blender 烘焙主要动作与机位，背景人物保留静态姿态。首版总装对应[梯下入口版](https://github.com/Flash-4869/datong-yizhong-online/commit/529a85414d6c67b519d631e3246ecf6ea43d9634)。 |
 
 ## 下一轮优先核实
 
 1. 主楼梯下两边是否均通、门型与台阶，走廊和折返平台、标准教室的窗门及设备。优先取空场同机位资料。
 2. 图书馆平台到圆厅的实际关系、借阅台与窗边位置，食堂带楼名的入口、就餐区与窗口的朝向。另核实博士楼分栋、演运中心西门、两段连廊的邻楼关系。保留相邻建筑入镜才能判断朝向。
 3. 看台侧面和顶排、图书馆背立面、宿舍正式名称、车棚车架。未经验证不把暂定细节改写为事实。
+4. 作息、就餐和借阅流程有待校方公开资料或校友回忆补充。仅核实时间段与空间布置，避免收集可识别的师生信息。
 
 ## 每次迭代怎么交接
 

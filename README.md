@@ -2,7 +2,7 @@
 
 [**项目台账**](PROJECT_CONTEXT.md) · [维护约定](AGENTS.md) · [发布说明](docs/GitHub-Pages.md)
 
-[图书馆圆厅](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=library&v=-2.735,-0.077,68,-121.162,1.65,126.465) · [食堂一层](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=canteen&v=-1.204,-0.114,68,-107.695,1.65,-15.577) · [实景细节前后对比](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-26&view=detail-room) · [室内复原范围](docs/interiors.md)
+[校园一日 · 进入课堂](https://flash-4869.github.io/datong-yizhong-online/?mode=real&moment=lesson) · [图书馆圆厅](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=library&v=-2.735,-0.077,68,-121.162,1.65,126.465) · [食堂一层](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=canteen&v=-1.204,-0.114,68,-107.695,1.65,-15.577) · [实景细节前后对比](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-26&view=detail-room) · [室内复原范围](docs/interiors.md)
 
 [一层梯下入口](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=classroom&entrance=lower) · [博学楼五层漫游](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=classroom&floor=2&stairs=center) · [室内建模依据](docs/classroom.md) · [八组实景光影对比](https://flash-4869.github.io/datong-yizhong-online/?updates=environment&day=2026-12-24) · [更新日志](https://flash-4869.github.io/datong-yizhong-online/?updates) · [实景建模调研与图文出处](docs/fieldwork.md) · [建模前后对比](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-23)
 
@@ -39,6 +39,16 @@
 
 实时三维需要支持 WebGL 2 的浏览器。图形加速不可用时，轻量全景模式可在固定机位环顾、缩放和切换地点。全景取自同一模型。
 
+## 校园一日
+
+[上课](https://flash-4869.github.io/datong-yizhong-online/?mode=real&moment=lesson) · [课间](https://flash-4869.github.io/datong-yizhong-online/?mode=real&moment=break) · [午饭](https://flash-4869.github.io/datong-yizhong-online/?mode=real&moment=lunch) · [阅读](https://flash-4869.github.io/datong-yizhong-online/?mode=real&moment=library) · [运动](https://flash-4869.github.io/datong-yizhong-online/?mode=real&moment=sports) · [晚自习](https://flash-4869.github.io/datong-yizhong-online/?mode=real&moment=evening)
+
+在实景模式按 **T** 选片段，按 **G** 换机位。手机点右上角菜单里的「校园一日」。例如选午饭后，可以看同学端餐入座。再次打开菜单，选「去打饭窗口」就能看到取餐。走到空座旁按 **E** 或点「入座」。从「校园一日」点「回到现在」可保留机位并恢复当地时间和天气。
+
+平时随北京时间、周末和已知假期调整人流，雨雪和积雪影响室外运动。片段使用示例上学日，课表、就餐与借书流程皆为示意。人物均为原创。一日短片按需播放，打开校园不会自动下载视频。
+
+[观看短片](https://flash-4869.github.io/datong-yizhong-online/updates/campus-day.mp4) · [12 组同机位对比](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-26&view=day-lesson) · [资料依据和维护说明](docs/school-day.md)
+
 ## 大同天气、四季和光影
 
 两种三维模式默认使用向阳街一带的北京时间和天气。电脑上点击右上方的时间，手机上打开右上角菜单再点时间，可以查看气温、风向、日出和日落。实景里按 Esc 可松开鼠标。点击「回到现在」会退出所有手动预览。
@@ -74,7 +84,7 @@
 - 实景版按需载入 `web/campus.glb` 和材质贴图。沿[南门](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=gate)走到[主楼广场](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=teaching)，可以近看校石、石板铺装和门廊。换到[中央庭院](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=courtyard)，沿小路观察树枝和玻璃倒影。两种模型共用校园坐标与通行图，实景为三维复原。影像档案保留 Blender 模型参考图，方便与实拍照片对照。
 - 实景的材质、遮光和反射贴图合计新增约 3 MB，只在进入实景时加载。植物、窗帘、窗外倒影和夜间照明用于表现空间层次，具体样式仍待实拍校对。静态全景沿用独立输出的版本。详见[实景渲染说明](model/README.md#实景渲染与模型更新)。
 - 学生为原创虚构形象，服装参考[大同一中 2025 级高一新生报到须知中的校服款式公示（转载）](https://www.sohu.com/a/912661613_121123766)。春秋装采用深蓝白、红白两种拼色，夏装采用藏青白配色。根据校友回忆，男女生冬装统一穿深蓝色外套。厚度、立领、袖口和手套为造型推定。模型暂按 11 月 1 日至次年 3 月 24 日穿冬装，6 至 8 月穿夏装，其余时间穿春秋装，实际换装日期可能有所不同。发型、书包和活动路线经过艺术化处理。页面没有引入活动照片和个人肖像。
-- 在 `web/routes.js` 中调整行走、交谈、慢跑的位置，在 `web/students.js` 调整衣着和动作。远景静止时暂停人物刷新。浏览器设置为减少动态效果时，学生保持静态。执行 `npm test` 可检查预览资源和人物路线。
+- 在 `web/routes.js` 中调整行走、交谈、慢跑的位置，在 `web/students.js` 调整简约人物，实景人物和动作见[校园一日维护说明](docs/school-day.md)。远景静止时暂停人物刷新。浏览器设置为减少动态效果时，学生保持静态。执行 `npm test` 可检查预览资源和人物路线。
 - 第一人称的加减速、跨步、起跳和落地见 `web/walk.js`。随季节变化的校服、腕表、手和运动鞋由 `web/body.js` 在浏览器里生成。设置减少动态效果可关闭视角摇摆和快走时的视野变化。跳跃沿用校园通行图，不能越过墙和围栏。
 
 ## 校内设施与资料依据
@@ -83,7 +93,7 @@
 
 | 地点 | 可以核对的内容 | 资料及复原范围 |
 | --- | --- | --- |
-| [图书馆](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=library) | 向阳街校本部西南角。实景中沿石阶两侧可走到二层门外。 | [署有校名的照片](https://q7.itc.cn/q_70/images03/20260710/f4d785bd79664ee78b12a7cc3b332cf3.png)可辨灰砖基座、弧形幕墙、金色楼名和石阶。台阶尺寸与栏板细节为估算，室内未开放。 |
+| [图书馆](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=library) | 向阳街校本部西南角。实景中沿石阶两侧可走进二层借阅台与圆厅。 | [署有校名的照片](https://q7.itc.cn/q_70/images03/20260710/f4d785bd79664ee78b12a7cc3b332cf3.png)可辨灰砖基座、弧形幕墙、金色楼名和石阶。台阶尺寸与栏板细节为估算，二层室内为示意复原。 |
 | [博士楼门厅](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=boshi&v=0.407,0.31,59,-19.7,1.65,-33) | 白柱、钢架玻璃顶、右侧竖排金字和门贴。 | [近照](https://q3.itc.cn/q_70/images03/20260710/6e6a76c8725d43ff99c169ef9d963954.png)没有分栋编号，按庭院朝向暂归入博士楼（1）。 |
 | [教学连廊](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=corridor&v=-1.613,0.345,61,14.5,1.65,42.92) | 南北各一组，均有成对分窗与外挑的浅色梁柱。 | 参考[楼间照片](https://pic3.zhimg.com/505edca35cfe47cdd0b2a5899e8061b2_r.jpg)与另一张秋景。未确定具体拍摄位置，开间沿用原模型。 |
 | [操场看台](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=track&v=-1.16,0.082,61,78,1.65,-64) | 田径场西侧。沿四条通道可走到[顶排](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=track&v=1.47,-0.124,70,68.29,1.65,-65.63)。 | 座数、椅色沿用模型，扶手、座椅、踏步为推拟。赛事报道未能确定校区。 |
