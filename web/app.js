@@ -117,9 +117,9 @@ function filterCards(group){
   const room=$('roomCard'),inside=insideSchool();
   const interiors=$('commonsCard');
   interiors.hidden=!realWorld()||!['总览','教学','设施'].includes(group);
-  if(!interiors.hidden&&!interiors.firstChild.src)interiors.firstChild.src='./thumb/boshi-inside-0.jpg?v=32';
+  if(!interiors.hidden&&!interiors.firstChild.src)interiors.firstChild.src='./thumb/boshi-inside-0.jpg?v=34';
   room.hidden=!realWorld()||!['总览','教学'].includes(group);
-  if(!room.hidden&&!room.firstChild.src)room.firstChild.src='./thumb/classroom.jpg?v=32';
+  if(!room.hidden&&!room.firstChild.src)room.firstChild.src='./thumb/classroom.jpg?v=34';
   room.setAttribute('aria-current',String(inside));
   cards[teaching].setAttribute('aria-current',String(index===teaching&&!inside));
   for(const b of $('zones').children)b.setAttribute('aria-pressed',String(group===b.textContent));
@@ -619,7 +619,7 @@ function openFacilities(initial){
     list.replaceChildren();
     roomVisits[place].forEach(({label},n)=>{
       const b=document.createElement('button');
-      b.innerHTML='<img alt="" width="480" height="300" src="./thumb/'+place+'-inside-'+n+'.jpg?v=32"><span>'+label+'</span>'+svg('next');
+      b.innerHTML='<img alt="" width="480" height="300" src="./thumb/'+place+'-inside-'+n+'.jpg?v=34"><span>'+label+'</span>'+svg('next');
       b.onclick=()=>{dialog.close();goInside(place,n)};
       list.append(b);
     });
@@ -1127,7 +1127,7 @@ act('dayNow',()=>{
 for(const m of moments){
   const b=document.createElement('button');
   b.dataset.moment=m.id;
-  b.innerHTML='<img src="./thumb/day-'+m.id+'.jpg" alt="" loading="lazy">'+
+  b.innerHTML='<img src="./thumb/day-'+m.id+'.jpg?v=34" alt="" loading="lazy">'+
     '<time>'+hhmm(m.minute/60)+'</time><b>'+m.title+'</b><small>'+m.spot+'</small>';
   b.onclick=()=>chooseMoment(m);
   $('dayStops').append(b);
@@ -1251,7 +1251,7 @@ async function enableWorld(restore=false){
   $('progress').lastChild.textContent='正在加载校园';
   try{
     if(!world){
-      const {makeWorld}=await import('./world.js?v=33');
+      const {makeWorld}=await import('./world.js?v=34');
       world=await makeWorld(canvas);
     }
     try{

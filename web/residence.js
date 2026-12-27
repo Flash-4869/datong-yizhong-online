@@ -1,7 +1,7 @@
-import {sign,tiles,exercise} from './classroom-art.js?v=33';
+import {sign,tiles,exercise} from './classroom-art.js?v=34';
 import {southHome,studyDesks} from './indoor-plan.js?v=32';
 import {half,oak,walnut,steel,pine,ivory,iron,gold,wall,openFrame,railCeiling,
-  seatChair,picture,poster,notebook} from './room-craft.js?v=33';
+  seatChair,picture,poster,notebook} from './room-craft.js?v=34';
 
 const birch=0xc3a57d,sea=0x43837c,linen=0xf7f0df,navy=0x334b6c;
 
@@ -88,6 +88,13 @@ function linenSet(kit,x,y,z,side,i){
   round(0xbfc4bf,x,y,z,1.912,.099,.863);
   round(linen,x,y+.038,z,1.922,.047,.864);
   round(cover,x-.146,y+.101,z,1.522,.095,.867);
+  kit.stage('bedding',()=>{
+    // A turned-down duvet: raised seams and folded edge are separate geometry.
+    round(cover,x-.14,y+.2,z,1.582,.118,.856);
+    for(let j=-4;j<=4;j++)round(0x9cb1ba,x-.14+j*.166,y+.261,z,.009,.005,.809);
+    round(linen,x+.412,y+.266,z,.303,.047,.86);
+    round(cover,x+.251,y+.27,z,.045,.047,.863);
+  });
   for(let p=0;p<14;p++){
     const u=x+.533-p*.103;
     box(0xc9d6d7,u,y+.15,z,p%3===0?.016:.006,.005,.808);
@@ -96,9 +103,11 @@ function linenSet(kit,x,y,z,side,i){
   round(0xe3ecdf,x+.528,y+.142,z,.182,.056,.855);
   sphere(0xddd7c5,x+.772,y+.123,z,.186,.122,.361,0,side*.08);
   round(linen,x+.768,y+.146,z,.321,.124,.594,0,.05*side);
-  round(cover,x-.721,y+.213,z,.364,.119,.663);
-  round(cover,x-.727,y+.322,z,.355,.104,.641);
-  box(0xdbe4d9,x-.53,y+.274,z,.007,.02,.631);
+  kit.stage('folded',()=>{
+    round(cover,x-.721,y+.213,z,.364,.119,.663);
+    round(cover,x-.727,y+.322,z,.355,.104,.641);
+    box(0xdbe4d9,x-.53,y+.274,z,.007,.02,.631);
+  });
 }
 function bunk(kit,x,s,j){
   const {rod,contact,box,round}=kit,z=s*2.273;
@@ -178,8 +187,10 @@ function reading(kit){
         timber(oak,u,.992,z+.338*side,1.122,.435,.049);
         deskLight(kit,u+.371*k,z+.195*side,side);
         seatChair(kit,u,1.485*side,side>0?Math.PI:0,side>0?sea:navy);
-        notebook(kit,u-.35*k,.819,z,.129*k,side>0?pine:navy);
-        panel(page,u,.822,z,.294,.213,side>0?Math.PI:0,-half);
+        kit.stage('reading',()=>{
+          notebook(kit,u-.35*k,.819,z,.129*k,side>0?pine:navy);
+          panel(page,u,.822,z,.294,.213,side>0?Math.PI:0,-half);
+        });
       }
       for(const k of [-1,0,1])board(birch,x+k*1.105,1.028,z,.033,.416,.769);
       picture(kit,x,1.961,side*2.992,side>0?Math.PI:0,

@@ -1,6 +1,6 @@
 # 大同一中 · 向阳街校本部项目台账
 
-**最近核对** 2026-12-26 23:43 · 缩短首次进入实景时的等待
+**最近核对** 2026-12-27 13:16 · 从上课到静校，教室随作息变化
 
 [进入校园](https://flash-4869.github.io/datong-yizhong-online/) · [实景南门](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=gate) · [校园地图](https://flash-4869.github.io/datong-yizhong-online/?plan) · [更新日志](https://flash-4869.github.io/datong-yizhong-online/?updates) · [源码历史](https://github.com/Flash-4869/datong-yizhong-online/commits/main/)
 
@@ -57,7 +57,7 @@
 | [二楼入口](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=classroom&entrance=upper) | 正面大台阶通往约 4.82 米高的平台，经最右侧敞开门进入。与一楼通道上下重叠，须按楼层判断高度、碰撞和雨雪遮挡。 |
 | 楼层与楼梯 | 沿用原模型五层窗带，每层两翼共八间，共四十间。估算层高 3.9 米，逐间向南错开 1.91 米。三处双跑折返楼梯贯通五层，面向楼梯右上左下，半层绕扶手转身。 |
 | 教室与座位 | 东西各从中厅向外编号 1 至 4，前后门均可进。每间约 9.1 × 8 米，听课时窗在左边。六排、每排三组双桌，每间 36 套，全楼 1,440 套。桌面约 60 × 45 厘米，高 76 厘米，椅面高 44 厘米。 |
-| 陈设 | 黑板与教具、讲台、悬吊灯管、投影机与幕布、蓝色桌套、书包文具、褶帘、暖气管、走廊图文展板、楼梯扶手和防滑踏步均为示意。数学、语文、物理板书和练习本用虚构内容。挂钟跟随校园时间，窗外与室外共用天气及日照。 |
+| 陈设 | 黑板与教具、讲台、悬吊灯管、投影机与幕布、蓝色桌套、书包文具、褶帘、暖气管、走廊图文展板、楼梯扶手和防滑踏步均为示意。每层轮换数学、物理、语文、地理、英语、历史、化学、生物八种示例板书和练习本。挂钟跟随校园时间，窗外与室外共用天气及日照。 |
 
 五层和室内尺寸属于复原设定。门牌与座位仅用于定位，不能推断实际班额或班级分布。办公室、卫生间等用房位置尚无依据，暂未划设。详见[室内尺度和来源](docs/classroom.md)。
 
@@ -70,6 +70,7 @@
 | 手机 | 左侧移动、右侧转向，上滑低头，提供快走和跳跃。简约底栏保留名录、地面漫游和巡游，更多功能收进校园菜单。手机布局修改单独验证桌面端。 |
 | 主楼导览 | 在名录选主楼导览或在楼内按 F。近桌按 E 或点入座，重复操作或移动起身。分享保留楼层与机位。入口参数为 entrance=lower 或 upper，楼层 floor=1…5，教室 room=E1…E4 或 W1…W4，楼梯 stairs=west、center、east。旧教室链接默认二层东 1。 |
 | 室内导览 | 实景名录打开「室内导览」，主楼另有楼层导览和二层连廊按钮。电脑按 F 或手机点下方地点名打开当前导览。7 个分区有 24 个实景机位，可走进门或按 E 切换，近座再按 E 或点入座，移动或再次操作起身。分享落座后保留对应过道。原有 87 个公共座位，新增 152 个，连廊 12、录播室 30、看台前排 64、自习室 8、书库 6、二层餐厅 32。 |
+| [室内作息](docs/indoor-day.md) | 40 间教室用房间代码确定陈设，保留 36 个座位与双桌配对。黑板、书包、椅子、阅览桌、食堂两层窗口、录播投影、计分牌与公寓被褥跟随同一校历及示例作息。灯光结合太阳高度、云量和实际灯窗位置，教室南窗在室内有动态倒影。物品、磨损、照明及收拾方式均为示意，未新增照片依据。 |
 | 校园一日 | 实景专用。跟随北京时间，区分上学日、周末与[已核实的假期](docs/school-day.md#日期依据)。课时、班额、值日、窗口和借阅流程均为模型设定，和真实师生行踪无关。已有空座可入座，玩家的座位优先。湿滑积雪、雨雪或大雾时暂停场上运动。 |
 | 片段预览 | 电脑按 T 选课堂、课间、午饭、阅读、运动或晚自习，G 切换两个角度。手机从校园菜单进入，重开「校园一日」换机位。片段使用示例上学日和代表季节，不受当天假期限制。「回到现在」恢复当地日期、天气与时间，保留机位。 |
 | 校服和人物 | [报到公示转载](https://www.sohu.com/a/912661613_121123766)支持春秋深蓝白、红白拼色和夏季藏青白。**校友确认冬季男女统一深蓝色外套**。模型暂按 11 月 1 日至次年 3 月 24 日穿冬装，6 至 8 月穿夏装。换装日期、书包、手套、发型和路线为设计选择，人物为虚构。 |
@@ -93,6 +94,7 @@
 | 实景组装 | [场景](web/world.js)在 campus.glb 上叠加构件、贴图、植被与照明。[南门](web/gate.js)、[立面](web/facades.js)、[门厅](web/halls.js)、[连廊与看台](web/precincts.js)按区域维护。单个 GLB 不含所有网页细节。 |
 | 主楼 | [布局与层高](web/classroom-layout.js)、[墙体开口](web/classroom-openings.js)、[梯下入口](web/lower-entry.js)、[走廊](web/school-halls.js)、[教室](web/classroom.js)。几何、可通行区域、地面高度和分享落点一起检查。 |
 | 公共室内与室外设施 | [门厅](web/commons.js)、[图书馆](web/library.js)、[食堂](web/dining-room.js)共用[通道和座位](web/commons-layout.js)。另见[走廊展板](web/school-gallery.js)、[运动器材](web/sports.js)、[校道与白棚](web/grounds.js)和[自行车](web/cycles.js)。[12 组同机位对比](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-26&view=detail-room)均为渲染图。 |
+| 教室与光照 | [分室陈设和时段](web/indoor-routine.js)、[局部遮挡和灯窗分布](web/indoor-light.js)、[近景表面](web/interior-finish.js)、[教室倒影](web/window-light.js)。[四时段对照](docs/indoor-day.md)与 [40 间教室检查](tests/indoor-day.mjs)随改动复核。私有 00 场景在 1040–1048 帧另设九个作息静帧。 |
 | 建筑内部 | [局部坐标、碰撞与室内座位](web/indoor-plan.js)共用于[连廊](web/teaching-bridge.js)、[录播教室](web/recording-room.js)、[食堂北梯与二层](web/meal-wing.js)、[开架书库](web/book-wing.js)、[演运中心](web/venue.js)和[公寓](web/residence.js)。[局部遮光](web/indoor-light.js)据房间实体和灯具位置估算。[室内静态贴图](web/classroom-kit.js)用适合回读的二维画布绘制，减少软件图形环境下首次进入实景时的长时间等待。只改贴图生成方式时，保留几何和相机。参见[11 组渲染对比](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-26&view=rooms-meals)。 |
 | 实景人物 | [时段与 12 个机位](web/school-day.js)、[教室和公共空间动线](web/campus-scenes.js)、[人物调度](web/campus-life.js)、[姿态](web/pupil.js)、[批量绘制](web/people-kit.js)、[书页与餐具等](web/school-props.js)。 [校园一日同机位对比](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-26&view=day-lesson)。 |
 | 交互和环境 | [行走](web/walk.js)、[身体](web/body.js)、[简约人物](web/students.js)、[手机](web/phone.js)、[日照](web/climate.js)、[天气](web/weather.js)、[季节](web/seasons.js)、[积雪](web/snow.js)。 |

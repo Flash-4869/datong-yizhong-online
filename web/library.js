@@ -1,8 +1,8 @@
-import {surface,randomStream} from './classroom-kit.js?v=33';
-import {exercise,textbooks,sign} from './classroom-art.js?v=33';
+import {surface,randomStream} from './classroom-kit.js?v=34';
+import {exercise,textbooks,sign} from './classroom-art.js?v=34';
 import {readingSeats,rotunda,stacks,chairOffset,windowStools} from './commons-layout.js?v=32';
 
-import {bookWingRoom} from './book-wing.js?v=33';
+import {bookWingRoom} from './book-wing.js?v=34';
 const half=Math.PI/2;
 const oak=0xbb8351,cherry=0x815138,green=0x1d5045,pine=0x315d51;
 const aged=0xc09759,bronze=0x625840,cream=0xeae4d4,leaf=0xf1e4cb;
@@ -276,18 +276,20 @@ function studyTable(kit){
       const u=x+s*chairOffset(i);
       chair(u,v,s);
       if(i===2&&s<0)continue;
-      const a=half*s+.117*Math.sin(i*5+s);
-      contact(x+s*.412,.812,v,.523,.579);
-      if((i+s+2)%3===1){
-        for(const k of [-1,1]){
-          box(leaf,x+s*.407,.828,v+k*.105,.272,.028,.206,0,.001*k);
-          panel(page,x+s*.407,.843,v+k*.105,.206,.267,s*half,-half);
+      kit.stage('reading',()=>{
+        const a=half*s+.117*Math.sin(i*5+s);
+        contact(x+s*.412,.812,v,.523,.579);
+        if((i+s+2)%3===1){
+          for(const k of [-1,1]){
+            box(leaf,x+s*.407,.828,v+k*.105,.272,.028,.206,0,.001*k);
+            panel(page,x+s*.407,.843,v+k*.105,.206,.267,s*half,-half);
+          }
+          rod(black,.006,[x+s*.523,.819,v+.266],[x+s*.387,.819,v+.227]);
+        }else{
+          box(leaf,x+s*.412,.833,v,.207,.042,.294,0,a);
+          panel(covers[(i+s+4)%4],x+s*.412,.855,v,.211,.298,a,-half);
         }
-        rod(black,.006,[x+s*.523,.819,v+.266],[x+s*.387,.819,v+.227]);
-      }else{
-        box(leaf,x+s*.412,.833,v,.207,.042,.294,0,a);
-        panel(covers[(i+s+4)%4],x+s*.412,.855,v,.211,.298,a,-half);
-      }
+      });
     }
   }
   // Narrow ledge and stools in the connecting gallery.
@@ -298,7 +300,7 @@ function studyTable(kit){
     rod(bronze,.191,[-2.765,.004,v],[-2.765,.046,v]);
     rod(bronze,.045,[-2.765,.017,v],[-2.765,.486,v]);
     rod(pine,.234,[-2.765,.472,v],[-2.765,.546,v]);
-    if(i%2)panel(page,-2.033,.906,v,.214,.281,-half,-half);
+    if(i%2)kit.stage('reading',()=>panel(page,-2.033,.906,v,.214,.281,-half,-half));
   }
 }
 

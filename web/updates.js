@@ -49,6 +49,7 @@ export function replay(view){
   if(!season)return base;
   const sky=new URLSearchParams({season,hour,weather});
   if(moment)sky.set('moment',moment);
+  else if(view.school==='sample')sky.set('school','sample');
   if(view.angle)sky.set('angle',view.angle);
   if(snowHour!==undefined)sky.set('snowHour',snowHour);
   return base+'&'+sky;

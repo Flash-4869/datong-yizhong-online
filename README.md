@@ -41,6 +41,10 @@
 
 ## 室内导览
 
+[同一间教室的一天](docs/indoor-day.md) · [拖动对比更新前后](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-27&view=study-review)
+
+博学楼的 40 间教室有固定的课桌布置和八种示例板书。上课、课间、自习、静校各有不同的黑板和桌面。走近南窗能看到随视角变化的室内倒影。食堂窗口、阅览区台灯、录播屏幕和公寓床铺也跟随示例作息。
+
 从[博学楼二层玻璃连廊](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=corridor&v=-0.4732,-0.091,75,-8.636,1.65,49.654)出发，看微缩沙盘、穿过后楼门厅，再去[博士楼录播教室](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=boshi&v=0,-0.11,68,-10.8,1.65,-51.249)与[物理演示区](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=boshi&v=0,-0.11,68,-18.04,1.65,-51.63)。沿西侧参观[开架书库](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=library&v=-1.054,-0.084,74,-122.316,1.65,100.493)、[食堂楼梯](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=canteen&v=-1.563,0.255,69,-107.373,1.65,-27.45)和[自习室](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=dorm-north&v=0.0008,-0.14,74,-127.55,1.65,-136.082)，也能到[演运中心台上](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=hall&v=-1.38759,-0.034,75,113.614,1.65,54.81)回望场地。所有空间均按第一人称高度布置。
 
 [24 个室内机位与资料来源](docs/interior-evidence.md) · [11 组新旧对照](https://flash-4869.github.io/datong-yizhong-online/?updates=model&view=rooms-meals) · [主楼教室](docs/classroom.md)

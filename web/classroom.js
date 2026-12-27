@@ -1,24 +1,29 @@
 // Walkable teaching block. For the source of the bay spacing, staircase locations
 // and the limits of this reconstruction see docs/classroom.md.
 import * as T from './three.js';
-import {roomField} from './indoor-light.js?v=32';
-import {rota,chalkTools} from './study-props.js?v=33';
-import {roomKit,surface} from './classroom-kit.js?v=33';
-import {chalkboard,exhibit,sign,tiles} from './classroom-art.js?v=33';
-import {furnish} from './classroom-furniture.js?v=33';
+import {roomField} from './indoor-light.js?v=34';
+import {rota,chalkTools} from './study-props.js?v=34';
+import {classroomMirror} from './window-light.js?v=34';
+import {classroomProfile,roomSetting,courseCount} from './indoor-routine.js?v=34';
+import {roomKit,surface,applyStage} from './classroom-kit.js?v=34';
+import {chalkboard,classCard,exhibit,sign,tiles,subjects} from './classroom-art.js?v=34';
+import {furnish} from './classroom-furniture.js?v=34';
 import {openClassroom} from './classroom-openings.js?v=32';
-import {classrooms,classDoors,desks,elevation,schoolFloor,schoolPath,nextLevel} from './classroom-layout.js?v=30';
-import {buildHalls} from './school-halls.js?v=33';
+import {classrooms,currentRoom,classDoors,desks,elevation,schoolFloor,schoolPath,nextLevel} from './classroom-layout.js?v=30';
+import {buildHalls} from './school-halls.js?v=34';
 
 const half=Math.PI/2,ivory=0xf1ede1,cream=0xf1eee4,sage=0xc1d1c4,trim=0x789990;
 const base=0x56564f,frame=0x684334,black=0x293538,silver=0xa9afad;
 
-function chalkWall({box,panel,rod},art,lesson){
+function chalkWall({box,panel,rod,stage},art,lesson,boards){
   for(const s of [-1,1]){
     const z=64.5+1.121*s;
     box(black,1.239,1.674,z,.118,1.408,2.241);
     box(silver,1.302,1.674,z,.029,1.384,2.223);
-    panel(chalkboard(s<0,lesson),1.319,1.674,z,2.187,1.346,half);
+    for(const mode of ['writing','review','erasing','wiped']){
+      const page=mode==='writing'?chalkboard(s<0,lesson):boards[mode][Number(s<0)];
+      stage(mode,()=>panel(page,1.319,1.674,z,2.187,1.346,half));
+    }
     box(black,1.316,2.506,64.5+2.788*s,.226,.354,.235);
     for(let j=0;j<10;j++)box(0x4a5555,1.432,2.41+j*.019,64.5+2.788*s,.008,.009,.207);
   }
@@ -42,8 +47,12 @@ function chalkWall({box,panel,rod},art,lesson){
   // Rear board, timepieces and exhibition of student work.
   box(frame,10.194,1.853,64.5,.08,1.455,4.369);
   box(0x295652,10.145,1.853,64.5,.035,1.398,4.305);
-  panel(sign('学 习 园 地','#295652'),10.118,2.301,64.5,1.61,.312,-half);
-  art.forEach((map,i)=>panel(map,10.115,1.714,63.175+i*1.325,1.173,.825,-half));
+  panel(sign(subjects[lesson]+'  ·  学习园地','#295652'),10.118,2.301,64.5,1.61,.312,-half);
+  art.forEach((_,i)=>{
+    const z=63.175+i*1.325,angle=.011*Math.sin(i+lesson*5);
+    panel(art[(i+lesson)%3],10.115,1.714,z,1.173,.825,-half,0,angle);
+    for(const s of [-1,1])rod(0xe6b660,.017,[10.11,2.075,z+s*.50],[10.09,2.075,z+s*.50]);
+  });
 }
 
 function clock(kit,group){
@@ -211,16 +220,31 @@ function interior(kit,art){
 // The neighbouring rooms share buffers and painted surfaces. The detailed
 // desk hardware is brought in near a doorway, keeping views from outside
 // populated without drawing 1,440 sets of individual fasteners.
-function copyMeshes(template,parent){
+function copyMeshes(template,parent,profile){
   for(const src of template.children){
     const obj=new T.InstancedMesh(src.geometry,src.material,0);
     obj.count=src.count;
-    obj.instanceMatrix=src.instanceMatrix;
+    const {slots}=src.userData;
+    obj.userData={...src.userData};
+    if(slots){
+      const matrix=src.instanceMatrix.clone();
+      obj.userData.slots=slots.map((source,i)=>{
+        if(source<0)return -1;
+        const dest=profile.seats[source];
+        matrix.array[i*16+12]+=desks[dest].x-desks[source].x;
+        matrix.array[i*16+14]+=desks[dest].z-desks[source].z;
+        return dest;
+      });
+      obj.instanceMatrix=matrix;
+    }else obj.instanceMatrix=src.instanceMatrix;
     obj.instanceColor=src.instanceColor;
     obj.castShadow=src.castShadow;
     obj.receiveShadow=src.receiveShadow;
-    if(!src.boundingSphere)src.computeBoundingSphere();
-    obj.boundingSphere=src.boundingSphere;
+    if(slots)obj.computeBoundingSphere();
+    else{
+      if(!src.boundingSphere)src.computeBoundingSphere();
+      obj.boundingSphere=src.boundingSphere;
+    }
     parent.add(obj);
   }
 }
@@ -230,18 +254,22 @@ export function addClassroom(root){
   const building=new T.Group(),updates=[],rooms=[];
   building.name='博学楼（1） · 五层教学区';root.add(building);
   const art=[0,1,2].map(exhibit);
-  let shared;
+  const mirror=classroomMirror();
+  let shared,current;
   const occlusion=()=>shared();
   function template(make){
-    const group=new T.Group(),kit=roomKit(group,true,occlusion);
+    const group=new T.Group(),kit=roomKit(group,true,occlusion,'teaching',mirror);
     make(kit);
     updates.push(kit.build());
     return group;
   }
   const shell=template(kit=>interior(kit,art));
   const sashes=[false,true].map(tall=>template(kit=>windows(kit,tall)));
-  const lessons=[0,1,2].map(n=>template(kit=>chalkWall(kit,art,n)));
-  const places=[0,1,2].map(n=>template(kit=>furnish(kit,n)));
+  for(const sash of sashes)for(const mesh of sash.children)mesh.userData.sash=true;
+  const topics=Array.from({length:courseCount},(_,n)=>n);
+  const boards=Object.fromEntries(['wiped','review','erasing'].map(mode=>[mode,[false,true].map(side=>chalkboard(side,0,mode))]));
+  const lessons=topics.map(n=>template(kit=>chalkWall(kit,art,n,boards)));
+  const places=topics.map(n=>template(kit=>furnish(kit,n)));
   shared=roomField(shell,sashes[0],lessons[0],places[0]);
   const distant=template(({box})=>{
     for(const {x,z} of desks){
@@ -252,13 +280,14 @@ export function addClassroom(root){
     box(0x925f43,2.16,.524,64.5,.63,.927,1.65);
     box(0x855840,9.99,.45,64.5,.412,.856,4);
   });
-  // Clock hands are the only moving parts shared by the room templates.
+  // The clock hands use the same minute across all floors.
   const hands=new T.Group();
   const dial=template(kit=>updates.push(clock(kit,hands)));
   for(const room of classrooms){
-    const {dx,dz,level,number,east,code}=room;
-    const variant=(level-2+number-1+(east?0:1)+3)%3;
+    const {dx,dz,level,code}=room;
+    const profile=classroomProfile(room),variant=profile.subject;
     const group=new T.Group(),near=new T.Group(),far=new T.Group();
+    group.userData.classroom=profile;
     group.name='教室 '+code;
     group.position.set(dx,elevation(level),dz);
     group.add(near,far);
@@ -266,18 +295,25 @@ export function addClassroom(root){
     copyMeshes(sashes[Number(level===1||level===5)],group);
     copyMeshes(lessons[variant],near);
     copyMeshes(dial,near);
-    copyMeshes(places[variant],near);
+    copyMeshes(places[variant],near,profile);
+    const card=template(({panel})=>panel(classCard(room,profile),10.216,1.744,67.332,.647,.878,-half));
+    card.children[0].userData.classCard=code;
+    copyMeshes(card,near);
     const needles=hands.clone();
     updates.push(()=>hands.children.forEach((hand,i)=>needles.children[i].rotation.copy(hand.rotation)));
     near.add(needles);
     copyMeshes(distant,far);
     building.add(group);
-    rooms.push({room,near,far});
+    rooms.push({room,near,far,group});
   }
   const halls=buildHalls(building,art);
   function focus(x,z,level=2){
     let changed=false;
-    for(const {room,near,far} of rooms){
+    const bay=currentRoom(x,z);
+    current=null;
+    for(const item of rooms){
+      const {room,near,far}=item;
+      if(room.level===level&&room.id===bay?.id)current=item;
       const close=level===room.level&&Math.abs(x-room.x)<13.8&&Math.abs(z-room.dz-64.5)<12;
       if(near.visible!==close||far.visible===close)changed=true;
       near.visible=close;
@@ -286,8 +322,14 @@ export function addClassroom(root){
     return changed;
   }
   focus(0,140);
-  return {path:schoolPath,floor:schoolFloor,nextLevel,focus,update(hour,day,sky){
-    for(const update of updates)update(hour,day,sky);
-    halls(hour,day,sky);
-  }};
+  function reflect(renderer,eye,actors,time,width,height){
+    mirror.capture(renderer,eye,current,actors,time,width,height);
+  }
+  function update(hour,day,sky,state){
+    for(const update of updates)update(hour,day,sky,state);
+    halls(hour,day,sky,state);
+    const setting=roomSetting('teaching',state||{phase:'lesson',regular:true});
+    for(const {near} of rooms)for(const mesh of near.children)applyStage(mesh,setting);
+  }
+  return {path:schoolPath,floor:schoolFloor,nextLevel,focus,reflect,update};
 }

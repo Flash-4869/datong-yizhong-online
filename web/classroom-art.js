@@ -1,4 +1,4 @@
-import {surface,randomStream} from './classroom-kit.js?v=33';
+import {surface,randomStream} from './classroom-kit.js?v=34';
 import {desks} from './classroom-layout.js?v=30';
 
 function text(c,str,x,y,size,color,align='left',face='"Noto Serif CJK SC", "Songti SC", serif'){
@@ -21,7 +21,103 @@ export function sign(title,bg='#164942',ink='#fff7da'){
   });
 }
 
-export function chalkboard(right,lesson=0){
+const topics=[
+  ['数学','曲线与方程','试着改变焦点与准线的距离。'],
+  ['物理','直线运动','重画速度随时间变化的图。'],
+  ['语文','古诗研读','读一首边塞诗，标出远景和近景。'],
+  ['地理','等高线与地形','在图上找出山脊和鞍部。'],
+  ['英语','A walk after class','Write three sentences about your walk.'],
+  ['历史','北魏与平城','画出北魏都城变迁时间线。'],
+  ['化学','元素周期表','从周期表找出同一族的元素。'],
+  ['生物','植物细胞','标注细胞壁和液泡的位置。']
+];
+export const subjects=topics.map(([n])=>n[0]+' '+n[1]);
+const chalkColors=['#cb7350','#557b8f','#998347','#5b7964','#875870','#567596','#896942','#46726f'];
+const studyNotes=[
+  ['一、曲线与方程','P (x, y)     F (1, 0)','| PF |  =  x + 1','(x − 1)² + y²  =  (x + 1)²','∴  y²  =  4x'],
+  ['一、匀加速直线运动','v₀ = 2 m/s     a = 3 m/s²','t = 4 s','v = v₀ + at = 14 m/s','x = v₀t + at²/2 = 32 m'],
+  ['《使至塞上》    王维','大漠孤烟直，长河落日圆。','近景    孤烟落日','远景    大漠长河','直与圆    线条和形状'],
+  ['在地图上看山地','等高线上的点海拔相同。','等高距相同时，疏缓密陡。','相对高度 = 两地海拔之差','500 m − 300 m = 200 m'],
+  ['Past tense','I went for a walk yesterday.','I saw the sun through the trees.','go  →  went     see  →  saw','Write about your own day.'],
+  ['平城与洛阳','398 年    北魏迁都平城','平城即今山西大同。','494 年    北魏迁都洛阳','想一想，迁都与交通有何关系？'],
+  ['从原子序数看周期','第二周期    Li  Be  B  C  N  O  F  Ne','第三周期    Na  Mg  Al  Si  P  S  Cl  Ar','同一横行组成一个周期。','氟与氯的位置有什么共同点？'],
+  ['叶肉细胞的结构','细胞壁    支持和保护','细胞膜    控制物质进出','叶绿体    光合作用的场所','中央液泡中含有细胞液。']
+];
+
+// Fictional work cards use the room's navigation code. No real class names,
+// actual lesson schedule, or personally identifiable schoolwork are used.
+export function classCard({label,level,code},{subject,stamp}){
+  return surface(336,456,(c,w,h)=>{
+    const ink=chalkColors[subject];
+    rect(c,'#fbf3db',0,0,w,h);
+    rect(c,ink,0,0,w,93);
+    text(c,level+'层 · '+label+'    '+code,168,49,33,'#fffbea','center');
+    text(c,topics[subject][1],168,147,Math.min(33,271/topics[subject][1].length),'#293e43','center');
+    const next=randomStream(stamp*829+9183);
+    for(let i=0;i<5;i++){
+      const x=33+i*57,y=176+next()*115;
+      rect(c,i===stamp%5?ink:'#d6cdb4',x,y,40,313-y);
+      rect(c,'#756e61',x+8,324,21,2);
+    }
+    rect(c,ink,29,355,276,2);
+    text(c,'学 习 小 组   /   本 周 计 划',168,397,22,'#435451','center');
+  });
+}
+
+function classFigure(c,index,chalk){
+  const cream='#ebe6c8',blue='#99ddeb',gold='#ffd180';
+  const ring=(x,y,w,h,theta=0,color=gold)=>{
+    c.strokeStyle=color;c.lineWidth=4;
+    c.beginPath();c.ellipse(x,y,w,h,theta,0,Math.PI*2);c.stroke();
+  };
+  if(index===3){
+    for(let i=0;i<4;i++){
+      const contour=Array.from({length:121},(_,j)=>{
+        const a=Math.PI*j/60;
+        return [456+Math.cos(a)*(317-62*i+18*Math.sin(a*4)),298+Math.sin(a)*(167-29*i+18*Math.cos(a*3))];
+      });
+      path(c,i===2?gold:cream,3,contour);
+      chalk(String(200+100*i),805-i*42,214+i*62,31,blue);
+    }
+    path(c,blue,4,[[112,416],[310,336],[452,287],[773,255]]);
+  }else if(index===4){
+    const line=[[115,356],[309,267],[514,343],[803,230]];
+    path(c,cream,3,line);
+    ['school','library','garden','gate'].forEach((w,i)=>{
+      const [x,y]=line[i];ring(x,y,11,11,0,blue);chalk(w,x-59,y+(i%2?-59:56),38,gold);
+    });
+  }else if(index===5){
+    for(let i=0;i<3;i++){
+      const x=263+i*263,base=381;
+      path(c,cream,4,[[x-88,base],[x-88,286],[x+88,286],[x+88,base],[x-88,base]]);
+      path(c,gold,4,[[x-122,292],[x-65,231],[x+65,231],[x+122,292],[x-122,292]]);
+      for(const j of [-1,0,1])path(c,blue,4,[[x+j*57,297],[x+j*57,380]]);
+    }
+    chalk('398',171,433,38);chalk('494',757,433,38);
+    path(c,cream,3,[[226,473],[813,473],[793,458]]);
+  }else if(index===6){
+    for(const [r,line] of [['Li','Be','B','C','N','O','F','Ne'],['Na','Mg','Al','Si','P','S','Cl','Ar']].entries()){
+      line.forEach((s,i)=>{
+        const x=88+104*i,y=185+r*109;
+        c.strokeStyle=i===6?gold:cream;c.lineWidth=3;c.strokeRect(x,y,101,106);
+        chalk(s,x+(s.length===1?36:22),y+54,40,i===6?gold:blue);
+      });
+    }
+    chalk('F   与   Cl    同属第 17 族',132,457,38,blue);
+  }else{
+    c.strokeStyle=blue;c.lineWidth=6;
+    c.beginPath();c.roundRect(136,172,716,280,77);c.stroke();
+    c.lineWidth=3;c.strokeStyle=cream;c.beginPath();c.roundRect(150,185,687,253,68);c.stroke();
+    ring(550,304,188,81,.02,blue);chalk('液泡',505,307,38,blue);
+    ring(259,328,44,44);ring(268,331,12,14);
+    for(const [x,y,a] of [[233,241,.21],[327,397,.13],[426,213,.19],[671,395,-.16],[784,277,1.44]]){
+      ring(x,y,40,16,a,'#a2d392');
+    }
+    chalk('细胞核',177,489,32,gold);
+  }
+}
+
+export function chalkboard(right,lesson=0,mode='writing'){
   return surface(1024,640,(c,w,h)=>{
     const next=randomStream(right?455:314);
     const cream='#f9f7df',yellow='#ffdd82',blue='#a1e3ea';
@@ -35,7 +131,56 @@ export function chalkboard(right,lesson=0){
       text(c,v,0,0,size,ink,'left','"Kaiti SC", KaiTi, "Noto Serif CJK SC", serif');
       c.restore();
     };
-    if(lesson===1){
+    if(mode==='wiped'||mode==='erasing'){
+      const active=mode==='erasing'&&right;
+      c.save();
+      c.globalAlpha=active?.64:.061;
+      chalk(right?'课堂练习':'随堂笔记',84,83,45);
+      for(let j=0;j<4;j++){
+        chalk((j+1)+' .',78,168+105*j);
+        for(let k=0;k<12;k++){
+          const x=156+k*44,y=165+105*j;
+          path(c,j%2?blue:cream,4,[[x,y],[x+9,y-next()*21],[x+21,y+next()*9],[x+19,y-20]]);
+        }
+      }
+      path(c,yellow,4,[[67,126],[706,123]]);
+      c.restore();
+      if(active){
+        c.save();c.lineCap='round';
+        for(let j=0;j<29;j++){
+          const y=44+19*j;
+          path(c,'#1f4945cf',43+next()*19,[[1017,y-17],[644,y+12],[207+next()*215,y-9]]);
+        }
+        c.restore();
+      }
+      for(let j=0;j<16;j++){
+        const y=57+next()*510;
+        c.lineCap='round';
+        const x=45+next()*220;
+        path(c,j%3?'#e0f5dc0b':'#142f304b',28+next()*71,[[x,y],[456,y+next()*26],[822+next()*135,y-19]]);
+      }
+    }else if(mode==='review'){
+      const lines=right?['温馨提示','请保持安静，轻声翻书。','离开前收好文具，摆正座椅。']:
+        ['自习    /    今日回顾','整理课堂笔记，再做一道错题。','合上书，写出今天记住的三个要点。'];
+      lines.forEach((line,i)=>chalk(line,69,87+124*i,i?39:51,i===1?blue:cream));
+      path(c,yellow,4,[[67,143],[689,140]]);
+      if(right){
+        c.strokeStyle=blue;c.lineWidth=4;
+        c.beginPath();c.arc(742,446,77,.51,Math.PI*1.64);c.stroke();
+        c.beginPath();c.arc(794,418,90,1.32,Math.PI*1.38);c.stroke();
+        for(const [x,y] of [[563,477],[795,286],[882,425]]){path(c,yellow,4,[[x-13,y],[x+13,y]]);path(c,yellow,4,[[x,y-13],[x,y+13]])}
+      }
+    }else if(lesson>=3){
+      if(right){
+        chalk(topics[lesson][1],72,76,52);
+        classFigure(c,lesson,chalk);
+        chalk(topics[lesson][2],73,565,lesson===4?34:39,yellow);
+      }else{
+        chalk(topics[lesson][0]+'    /    课堂笔记',55,80,51);
+        path(c,yellow,4,[[52,132],[653,129]]);
+        studyNotes[lesson].forEach((line,i)=>chalk(line,65,196+i*88,i?40:47,i===0?blue:i===4?yellow:cream));
+      }
+    }else if(lesson===1){
       if(!right){
         chalk('物理    /    匀变速直线运动',59,83,52);
         path(c,yellow,4,[[57,132],[735,129]]);
@@ -84,25 +229,25 @@ export function chalkboard(right,lesson=0){
       chalk('开口向右',712,405,38,blue);
       chalk('关于 x 轴对称',709,470,36,blue);
     }
-    for(let i=0;i<38000;i++)rect(c,next()>.75?'#c1d6c514':'#16373154',next()*w,next()*h,next()*3,1.5);
+    for(let i=0;i<12000;i++)rect(c,next()>.75?'#c1d6c514':'#16373154',next()*w,next()*h,next()*3,1.5);
   });
 }
 
-export const subjects=['数 学','物 理','语 文'];
 export function exercise(lesson=0){
   return surface(512,640,(c,w,h)=>{
     rect(c,'#fffbee',0,0,w,h);
     text(c,subjects[lesson]+'  /  课堂练习',36,53,22,'#355775');
     for(let i=0;i<17;i++)rect(c,'#98b5c6',35,87+30*i,442,1);
-    const notes=[
-      ['一、曲线与方程','P (x, y)     F (1, 0)','| PF |  =  x + 1','(x − 1)² + y²  =  (x + 1)²','∴  y²  =  4x'],
-      ['一、匀加速直线运动','v₀ = 2 m/s     a = 3 m/s²','t = 4 s','v = v₀ + at = 14 m/s','x = v₀t + at²/2 = 32 m'],
-      ['《使至塞上》    王维','大漠孤烟直，长河落日圆。','近景    孤烟落日','远景    大漠长河','直与圆    线条和形状']
-    ];
+    const notes=studyNotes;
     for(const [i,v] of notes[lesson].entries()){
       text(c,v,54,132+i*60,23,'#374462');
     }
     rect(c,'#c7baa4',0,0,5,h);
+    if(lesson>2){
+      text(c,topics[lesson][2],42,446,lesson===4?17:20,'#ab543f');
+      for(let j=0;j<4;j++)rect(c,'#a35b48',51+j*41,531,28,3);
+      return;
+    }
     if(lesson===2){
       path(c,'#b46746',3,[[55,203],[240,203]]);
       path(c,'#34477a',2,[[67,485],[178,462],[328,483],[439,478]]);
@@ -172,8 +317,8 @@ export function exhibit(n){
 }
 
 export function textbooks(){
-  return ['语 文','数 学','物 理','地 理'].map((name,i)=>surface(256,352,c=>{
-    const color=['#9b4a3d','#20665f','#394a72','#2c636e'][i];
+  return subjects.map((name,i)=>surface(256,352,c=>{
+    const color=['#20665f','#394a72','#9b4a3d','#2c636e','#85475f','#865c3c','#326478','#405b4a'][i];
     rect(c,color,0,0,256,352);
     rect(c,'#fff3cc',0,38,256,120);
     text(c,'高中 · 课堂笔记',27,66,14,color);

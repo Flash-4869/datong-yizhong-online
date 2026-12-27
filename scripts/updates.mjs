@@ -40,9 +40,10 @@ export function validateUpdates(rows){
     for(const v of story.views){
       const fields=['name','image'];
       if(!community)fields.push('place','text','camera');
-      if(lighting)fields.push('season','weather','hour','snowHour','moment','angle');
+      if(lighting)fields.push('season','weather','hour','snowHour','moment','angle','school');
       only(v,fields);
       if(lighting){
+        if(v.school!==undefined&&(v.school!=='sample'||v.moment))throw Error('作息回放只能使用示例上学日或指定校园一日片段。');
         if(v.angle!==undefined&&(!v.moment||v.angle!=='second'))throw Error('校园一日机位无效。');
         if(v.moment!==undefined){
           const m=findMoment(v.moment);

@@ -1,5 +1,8 @@
 import * as T from './three.js';
-import {roomField,probeGLSL} from './indoor-light.js?v=32';
+import {roomField} from './indoor-light.js?v=34';
+import {indoorFinish} from './interior-finish.js?v=34';
+import {glaze} from './window-light.js?v=34';
+import {roomSetting} from './indoor-routine.js?v=34';
 
 export function randomStream(seed){
   return ()=> (seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296;
@@ -79,92 +82,45 @@ function softContact(){
 // The local coordinates of each kit are stable across instances of a room.
 // Add diffuse light from the windows and fittings, keeping the real directional
 // shadow and moving sun. Passages have stacked floors and shared stair volumes.
-export function roomKit(group,teaching=true,sharedField){
-  const light={value:new T.Vector2()};
+export function roomKit(group,teaching=true,sharedField,zone=teaching?'teaching':'passage',mirror=null){
   const commons=typeof teaching==='object';
-  const field=sharedField||(commons&&roomField(group));
-  function finish(map=null,roughness=.72){
+  const field=sharedField||((commons||!teaching)&&roomField(group));
+  const roomSky={value:new T.Vector3(1,0,0)},roomPower={value:new T.Vector3(.4,0,0)};
+  const windowSun={value:new T.Vector3()};
+  const env={field,roomSky,roomPower,windowSun};
+  function finish(map=null,roughness=.72,type=map?'print':'solid'){
     const m=new T.MeshStandardMaterial({map,roughness,envMapIntensity:.15});
-    if(teaching==='outside'){
-      m.envMapIntensity=.63;
-      return m;
-    }
-    if(!teaching)m.defines={...m.defines,PASSAGE:1};
-    if(commons)m.defines={...m.defines,READING_HALL:1};
-    if(field)m.defines={...m.defines,ROOM_FIELD:1};
-    m.onBeforeCompile=shader=>{
-      if(field)Object.assign(shader.uniforms,field());
-      shader.uniforms.roomLight=light;
-      if(commons)shader.uniforms.hallDimensions={value:teaching};
-      shader.vertexShader='varying vec3 vRoom;\n'+shader.vertexShader.replace('#include <project_vertex>',`
-        vec4 pRoom=vec4(transformed,1.);
-        #ifdef USE_INSTANCING
-          pRoom=instanceMatrix*pRoom;
-        #endif
-        vRoom=pRoom.xyz;
-        #include <project_vertex>`);
-      shader.fragmentShader=probeGLSL+'uniform vec2 roomLight; uniform vec3 hallDimensions; varying vec3 vRoom;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
-        vec3 nRoom=inverseTransformDirection(normal,viewMatrix);
-        float yRoom=vRoom.y;
-        float edge,ceilingGap,windowLight,lamp,falloff;
-        #ifdef PASSAGE
-          yRoom=mod(yRoom-.919+.19,3.9)-.19;
-          float lane=1.-smoothstep(.08,.83,abs(nRoom.y));
-          float glow=.5+.5*cos(vRoom.x*2.18)*cos(vRoom.z*2.14);
-          lamp=.48+.6*glow+.27*glow*smoothstep(2.3,3.1,yRoom);
-          edge=1.;
-          ceilingGap=abs(3.08-yRoom);
-          windowLight=.09+.18*smoothstep(59.,69.,vRoom.z);
-          falloff=.82-.13*lane;
-        #elif defined(READING_HALL)
-          // x=0 is the entrance facade. The tables sit in successive pools
-          // of lamplight, with cooler daylight extending in from the doors.
-          edge=min(hallDimensions.y-abs(vRoom.z),min(vRoom.x+hallDimensions.x,-vRoom.x));
-          ceilingGap=hallDimensions.z-yRoom;
-          float glow=(.5+.5*cos((vRoom.x+2.)*1.570796))*(.5+.5*cos(vRoom.z*1.570796));
-          lamp=.59+.65*glow+.48*glow*smoothstep(.8,3.,yRoom);
-          windowLight=smoothstep(-11.,1.,vRoom.x)*(.54+.38*nRoom.x);
-          falloff=.51+.21*windowLight;
-        #else
-          edge=min(min(vRoom.x-1.17,10.23-vRoom.x),min(vRoom.z-60.61,68.45-vRoom.z));
-          float pane=smoothstep(60.5,69.,vRoom.z);
-          float stripe=.5+.5*cos(2.756*(vRoom.z-64.5));
-          float band=.5+.5*cos(2.26*(vRoom.x-5.86));
-          lamp=.51+.29*stripe+.36*band+.33*stripe*band*smoothstep(1.8,3.,yRoom);
-          windowLight=(.08+.88*pane)*(.76+.53*nRoom.z);
-          falloff=.65+.22*pane;
-          ceilingGap=3.075-yRoom;
-        #endif
-        float baseFade=mix(.54,1.,smoothstep(.015,.48,yRoom));
-        float foot=mix(baseFade,1.,smoothstep(.52,.95,nRoom.y));
-        float border=.68+.32*smoothstep(-.17,.57,edge);
-        float cornice=mix(.73+.27*smoothstep(-.04,.38,ceilingGap),1.,max(0.,-nRoom.y));
-        float bounce=.69+.33*nRoom.y+.12*smoothstep(.5,1.84,yRoom);
-        vec3 fill=vec3(1.,.842,.655)*bounce*lamp*roomLight.y+
-          vec3(.27,.346,.42)*windowLight*roomLight.x;
-        vec3 sunBeam=reflectedLight.directDiffuse+reflectedLight.directSpecular;
-        vec3 indirect=(outgoingLight-sunBeam)*falloff+diffuseColor.rgb*fill;
-        #ifdef ROOM_FIELD
-          vec2 visibility=indoorVisibility(vRoom,nRoom);
-          indirect*=visibility.x;
-          indirect+=diffuseColor.rgb*vec3(.782,.62,.398)*visibility.y*(.49+.51*max(0.,nRoom.y));
-        #endif
-        outgoingLight=(sunBeam+indirect)*border*foot*cornice;
-        #include <opaque_fragment>`);
-    };
-    return m;
+    if(teaching!=='outside')m.userData.finish=type;
+    return indoorFinish(m,teaching,env,type);
   }
-  const solid=finish(),wood=finish(woodgrain(),.45);
-  const fabric=finish(null,.94);fabric.side=T.DoubleSide;
+  const solid=finish(),wood=finish(woodgrain(),.45,'wood');
+  const metal=finish(null,.36,'metal');
+  const fabric=finish(null,.94,'cloth');fabric.side=T.DoubleSide;
   const glow=new T.MeshBasicMaterial({color:0xffffff});
+  const deskGlow=new T.MeshBasicMaterial({color:0xffffff});
+  glow.userData.fixture='ceiling';
+  deskGlow.userData.fixture='task';
   const glass=new T.MeshStandardMaterial({color:0x90b2bd,envMapIntensity:.45,roughness:.12,
     transparent:true,opacity:.105,side:T.DoubleSide,depthWrite:false});
+  if(teaching!=='outside')glaze(glass,roomSky,roomPower,mirror);
   const cube=new T.BoxGeometry(),plank=plywood(),tube=new T.CylinderGeometry(1,1,1,12);
   const drum=commons||teaching==='outside'?new T.CylinderGeometry(1,1,1,64):null;
   const leaf=new T.SphereGeometry(1,9,6),sheet=new T.PlaneGeometry();
-  const batches=new Map(),transform=new T.Object3D(),v=new T.Vector3(),up=new T.Vector3(0,1,0);
+  const layers=new Map(),transform=new T.Object3D(),v=new T.Vector3(),up=new T.Vector3(0,1,0);
   const materialMaps=new Map();
+  let staging='',desk=-1;
+  function stage(name,render){
+    const old=staging;
+    staging=name;
+    try{render()}finally{staging=old}
+  }
+  function atDesk(slot,render){
+    desk=slot;
+    try{render()}finally{desk=-1}
+  }
   function add(geometry,material,color,x,y,z,w,h,d,rx=0,ry=0,rz=0){
+    if(!layers.has(staging))layers.set(staging,new Map());
+    const batches=layers.get(staging);
     if(!batches.has(geometry))batches.set(geometry,new Map());
     const paints=batches.get(geometry);
     if(!paints.has(material))paints.set(material,[]);
@@ -172,12 +128,14 @@ export function roomKit(group,teaching=true,sharedField){
     if(rx?.isQuaternion)transform.quaternion.copy(rx);
     else transform.rotation.set(rx,ry,rz,'YXZ');
     transform.updateMatrix();
-    paints.get(material).push([transform.matrix.clone(),new T.Color(color)]);
+    paints.get(material).push([transform.matrix.clone(),new T.Color(color),desk]);
   }
   function rod(color,r,a,b){
     v.set(...b).sub(new T.Vector3(...a));
     const h=v.length();
-    add(tube,solid,color,(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,r,h,r,
+    const brushed=teaching!=='outside'&&[0x7d9195,0x929d99,0xa9afad,0x78848a,0xb3babe,0xb9b8ad,
+      0x899697,0x859297,0x979c9b,0x9a9c99,0x637377,0x65747b].includes(color);
+    add(tube,brushed?metal:solid,color,(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,r,h,r,
       new T.Quaternion().setFromUnitVectors(up,v.normalize()));
   }
   function print(geometry,map,x,y,z,w,h,d,rx=0,ry=0,roll=0){
@@ -192,29 +150,58 @@ export function roomKit(group,teaching=true,sharedField){
     print(sheet,map,x,y,z,w,h,1,rx,ry,roll);
   }
   function build(){
-    for(const [geometry,paints] of batches)for(const [material,list] of paints){
+    const pieces=[];
+    for(const [staging,batches] of layers)for(const [geometry,paints] of batches)for(const [material,list] of paints){
       const mesh=new T.InstancedMesh(geometry,material,list.length);
-      list.forEach(([matrix,color],i)=>{
+      if(teaching!=='outside')mesh.userData.zone=zone;
+      if(staging)mesh.userData.staging=staging;
+      if(list.some(item=>item[2]>=0))mesh.userData.slots=new Int8Array(list.length);
+      list.forEach(([matrix,color,slot],i)=>{
+        if(mesh.userData.slots)mesh.userData.slots[i]=slot;
         mesh.setMatrixAt(i,matrix);
         mesh.setColorAt(i,color);
       });
-      mesh.castShadow=material!==glass&&material!==glow&&geometry!==sheet;
-      mesh.receiveShadow=material!==glass&&material!==glow&&material!==contactPaint;
+      mesh.castShadow=material!==glass&&!material.isMeshBasicMaterial&&geometry!==sheet;
+      mesh.receiveShadow=material!==glass&&!material.isMeshBasicMaterial;
       group.add(mesh);
+      if(staging)pieces.push(mesh);
     }
-    batches.clear();
-    return (_hour,day,sky)=>{
-      const ceiling=commons?.66-.25*day:teaching?.56-day*(.442-.13*sky.clouds):.52-.31*day;
-      light.value.set(day,ceiling);
-      glow.color.setRGB(3.6,3.56,3.26).multiplyScalar(1-.64*day);
+    layers.clear();
+    return (_hour,day,sky,state)=>{
+      if(teaching==='outside'){
+        glow.color.setRGB(3.6,3.56,3.26).multiplyScalar(1-.64*day);
+        return;
+      }
+      const status=state||{phase:'lesson',minute:500,regular:true,meal:false,cloud:sky.clouds||0,
+        light:day,direct:day,daylight:day,warmth:0,wet:0,frost:0,sun:{}};
+      const setting=roomSetting(zone,status);
+      const {ceiling,task,quiet}=setting;
+      const {east=0,south=0,up=0}=status.sun;
+      windowSun.value.set(east/Math.max(.05,south),up/Math.max(.05,south),
+        status.direct*T.MathUtils.smoothstep(south,.06,.29));
+      roomSky.value.set(status.daylight,status.warmth,status.wet>.06?-status.wet:status.frost);
+      roomPower.value.set(ceiling,task,quiet?.68:.16*(1-status.light));
+      glow.color.setRGB(1.01,.957,.843).multiplyScalar(.18+ceiling*4.19);
+      deskGlow.color.setRGB(1,.82,.57).multiplyScalar(.16+task*5.8);
+      for(const mesh of pieces)applyStage(mesh,setting);
     };
   }
   return {
+    stage,atDesk,
+    upholstery:add.bind(null,plank,fabric),
     contact:(x,y,z,w,d,ry=0,rx=-Math.PI/2)=>add(sheet,softContact(),0xffffff,x,y+(commons&&y===0?.0046:.0009),z,w,d,1,rx,ry),
     cloth:(geo,color,x,y,z)=>add(geo,fabric,color,x,y,z,1,1,1),
     build,rod,panel,print,box:add.bind(null,cube,solid),board:add.bind(null,plank,wood),
     timber:add.bind(null,cube,wood),disc:add.bind(null,drum,solid),
-    round:add.bind(null,plank,solid),light:add.bind(null,cube,glow,0xffffff),
+    round:add.bind(null,plank,solid),metal:add.bind(null,cube,metal),
+    light:(x,y,z,...args)=>add(cube,y>.92&&y<1.53?deskGlow:glow,0xffffff,x,y,z,...args),
     glass:add.bind(null,cube,glass,0xffffff),sphere:add.bind(null,leaf,solid)
   };
+}
+
+export function applyStage(mesh,setting){
+  const key=mesh.userData.staging;
+  if(key==='chairs'){
+    mesh.position.x=setting.props.packed?-.112:0;
+  }else if(key)mesh.visible=setting.props[key];
 }

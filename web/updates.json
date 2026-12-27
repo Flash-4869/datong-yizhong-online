@@ -1,5 +1,304 @@
 [
   {
+    "at": "2026-12-27 13:16",
+    "kind": "建模",
+    "title": "从上课到静校，教室随作息变化",
+    "detail": "实景里的 40 间教室有各自的桌面布置和八种示例板书。站在南窗前能看到教室倒影，顶灯、台灯和窗边光线随时间、天气与作息变化。食堂、图书馆、录播教室、公寓和场馆也会切换陈设。在「校园一日」或同机位对比中进入实景。未获照片证实的细节均为示意，简约模式保持原样。",
+    "lighting": {
+      "title": "室内一日 · 16 组对比",
+      "views": [
+        {
+          "name": "晚自习",
+          "image": "study-review",
+          "place": "teaching",
+          "text": "19:40，二层东一。自习提示替换了课堂板书，桌面和靠窗的地砖映出顶灯的暖光。",
+          "camera": [
+            -2.02,
+            -0.171,
+            67,
+            9.41,
+            1.65,
+            61.45
+          ],
+          "season": "winter",
+          "hour": 19.66667,
+          "weather": "clear",
+          "moment": "evening"
+        },
+        {
+          "name": "上课",
+          "image": "study-lesson",
+          "place": "teaching",
+          "text": "08:20，从同一扇后门看讲台。桌套、书立、笔记和书包按教室固定，换个时间回来仍能认出原先的座位。",
+          "camera": [
+            -2.02,
+            -0.171,
+            67,
+            9.41,
+            1.65,
+            61.45
+          ],
+          "season": "winter",
+          "hour": 8.33333,
+          "weather": "clear",
+          "moment": "lesson"
+        },
+        {
+          "name": "课间",
+          "image": "study-break",
+          "place": "teaching",
+          "text": "10:05，值日生正在擦黑板。走到前排能看到粉笔字和板擦留下的痕迹。",
+          "camera": [
+            -2.02,
+            -0.171,
+            67,
+            9.41,
+            1.65,
+            61.45
+          ],
+          "season": "winter",
+          "hour": 10.08333,
+          "weather": "clear",
+          "moment": "break"
+        },
+        {
+          "name": "静校",
+          "image": "study-quiet",
+          "place": "teaching",
+          "text": "22:33，教室主灯熄灭，桌下的椅子往里收，随身物品带走，仍有几本书留在桌上。",
+          "camera": [
+            -2.02,
+            -0.171,
+            67,
+            9.41,
+            1.65,
+            61.45
+          ],
+          "season": "winter",
+          "hour": 22.55,
+          "weather": "clear",
+          "school": "sample"
+        },
+        {
+          "name": "南窗",
+          "image": "study-glass",
+          "place": "teaching",
+          "text": "晚自习时从过道看向南窗。进入实景后左右移动，玻璃里的教室、顶灯和同学会随视角变化。",
+          "camera": [
+            2.704,
+            -0.058,
+            68,
+            3.045,
+            1.65,
+            64.308
+          ],
+          "season": "winter",
+          "hour": 19.66667,
+          "weather": "clear",
+          "moment": "evening"
+        },
+        {
+          "name": "后墙",
+          "image": "study-rear",
+          "place": "teaching",
+          "text": "从讲台附近回望，留意有图钉的学习园地、房间小卡和书架。窗边的木面比内侧更亮。",
+          "camera": [
+            1.151,
+            -0.084,
+            72,
+            2.944,
+            1.65,
+            67.439
+          ],
+          "season": "winter",
+          "hour": 16.31,
+          "weather": "clear",
+          "school": "sample"
+        },
+        {
+          "name": "历史",
+          "image": "study-history",
+          "place": "teaching",
+          "text": "二层西二。北魏与平城的示例板书用屋檐和时间线串起两个年份。课程分配仅用于区分虚拟教室。",
+          "camera": [
+            -1.86,
+            -0.035,
+            52,
+            -42.11,
+            1.65,
+            65.298
+          ],
+          "season": "winter",
+          "hour": 8.33333,
+          "weather": "clear",
+          "moment": "lesson"
+        },
+        {
+          "name": "生物",
+          "image": "study-biology",
+          "place": "teaching",
+          "text": "二层西四。黑板上是植物细胞结构。八种课堂示例在每一层轮换，门牌和学生人数不对应真实班级。",
+          "camera": [
+            -1.86,
+            -0.035,
+            52,
+            -60.93,
+            1.65,
+            69.118
+          ],
+          "season": "winter",
+          "hour": 8.33333,
+          "weather": "clear",
+          "moment": "lesson"
+        },
+        {
+          "name": "圆厅",
+          "image": "study-rotunda",
+          "place": "library",
+          "text": "图书馆圆厅的顶灯照亮书架，桌灯在翻开的书页上投下更集中的光。",
+          "camera": [
+            -2.735,
+            -0.077,
+            68,
+            -121.162,
+            1.65,
+            126.465
+          ],
+          "season": "winter",
+          "hour": 19.66667,
+          "weather": "clear",
+          "moment": "evening"
+        },
+        {
+          "name": "阅览",
+          "image": "study-atlas",
+          "place": "library",
+          "text": "19:40，地方文献区的台灯独立补光，桌上的图册、笔记和常设展板都能近看。",
+          "camera": [
+            -2.575,
+            -0.064,
+            70,
+            -132.436,
+            1.65,
+            90.725
+          ],
+          "season": "winter",
+          "hour": 19.66667,
+          "weather": "clear",
+          "moment": "evening"
+        },
+        {
+          "name": "收书",
+          "image": "study-shelves",
+          "place": "library",
+          "text": "22:36，回到同一张阅览桌。摊开的书页已经收起，灯罩下不再有光斑。",
+          "camera": [
+            -2.575,
+            -0.064,
+            70,
+            -132.436,
+            1.65,
+            90.725
+          ],
+          "season": "winter",
+          "hour": 22.6,
+          "weather": "clear",
+          "school": "sample"
+        },
+        {
+          "name": "录播室",
+          "image": "study-studio",
+          "place": "boshi",
+          "text": "博士楼的录播教室进入待机，投影、板书和散放的讲义一起收起，保留话筒与讲台。",
+          "camera": [
+            2.261796,
+            -0.295,
+            76,
+            -9.731,
+            1.65,
+            -61.787
+          ],
+          "season": "winter",
+          "hour": 19.66667,
+          "weather": "clear",
+          "school": "sample"
+        },
+        {
+          "name": "午饭",
+          "image": "study-lunch",
+          "place": "canteen",
+          "text": "12:06，食堂开餐。桌面摆有餐盘，窗口里可以看到菜盆和取餐用具。",
+          "camera": [
+            -1.204,
+            -0.114,
+            68,
+            -107.695,
+            1.65,
+            -15.577
+          ],
+          "season": "winter",
+          "hour": 12.1,
+          "weather": "clear",
+          "moment": "lunch"
+        },
+        {
+          "name": "收餐",
+          "image": "study-counter",
+          "place": "canteen",
+          "text": "14:30，收餐后的取餐窗口落下卷帘，一层和二层都收起餐盘。",
+          "camera": [
+            -1.95,
+            -0.057,
+            68,
+            -117.83,
+            1.65,
+            -12.37
+          ],
+          "season": "winter",
+          "hour": 14.5,
+          "weather": "clear",
+          "school": "sample"
+        },
+        {
+          "name": "晚饭后",
+          "image": "study-dining",
+          "place": "canteen",
+          "text": "从午饭时的同一张餐桌回看，桌面已经清理，窗口不再供餐，室内仍留有照明。",
+          "camera": [
+            -1.204,
+            -0.114,
+            68,
+            -107.695,
+            1.65,
+            -15.577
+          ],
+          "season": "winter",
+          "hour": 19.66,
+          "weather": "clear",
+          "school": "sample"
+        },
+        {
+          "name": "公寓",
+          "image": "study-bunk",
+          "place": "dorm-south",
+          "text": "南楼寝室夜间展开被褥，白天恢复叠放。铺位和时间均为示意，尚无实拍依据核对细节。",
+          "camera": [
+            -3.160796,
+            -0.125,
+            78,
+            -127.93,
+            1.65,
+            -64.078
+          ],
+          "season": "winter",
+          "hour": 22.4,
+          "weather": "clear",
+          "school": "sample"
+        }
+      ]
+    }
+  },
+  {
     "at": "2026-12-26 23:43",
     "kind": "问题修复",
     "title": "缩短首次进入实景时的等待",

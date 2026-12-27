@@ -1,8 +1,8 @@
-import {surface,randomStream} from './classroom-kit.js?v=33';
-import {sign} from './classroom-art.js?v=33';
+import {surface,randomStream} from './classroom-kit.js?v=34';
+import {sign} from './classroom-art.js?v=34';
 import {bookRows,archiveTables} from './indoor-plan.js?v=32';
 import {half,oak,walnut,pine,ivory,iron,gold,railCeiling,seatChair,picture,poster,
-  notebook} from './room-craft.js?v=33';
+  notebook} from './room-craft.js?v=34';
 
 const bronze=0x725433,dark=0x283c39,plum=0x814239;
 function portico({timber,box,light,panel}){
@@ -109,10 +109,16 @@ function localReading(kit){
     for(let i=-1;i<=1;i++){
       const u=v+i*.987;
       seatChair(kit,-14.682,u,half,i===0?plum:pine);
-      contact(-15.182,.81,u,.617,.823);
-      box(0xffefd6,-15.196,.833,u,.332,.047,.53);
-      panel(pages[(1+i+k)%3],-15.196,.859,u,.535,.334,half,-half);
-      notebook(kit,-15.26,.811,u-.39,half+.123,i===0?iron:plum);
+      kit.stage('reading',()=>{
+        contact(-15.182,.81,u,.617,.823);
+        box(0xffefd6,-15.196,.833,u,.332,.047,.53);
+        panel(pages[(1+i+k)%3],-15.196,.859,u,.535,.334,half,-half);
+        notebook(kit,-15.26,.811,u-.39,half+.123,i===0?iron:plum);
+      });
+      if(i===1)kit.stage('shelved',()=>{
+        contact(-15.205,.81,u,.379,.342);
+        notebook(kit,-15.205,.811,u,half,plum);
+      });
       rod(bronze,.106,[-15.589,.811,u],[-15.589,.848,u]);
       rod(gold,.016,[-15.589,.846,u],[-15.589,1.18,u]);
       rod(gold,.013,[-15.589,1.182,u],[-15.413,1.271,u]);

@@ -159,3 +159,26 @@ test('eleven indoor comparisons use full-size distinct frames at the same viewpo
   const entry=readUpdates().find(row=>row.lighting?.views.some(v=>v.image==='rooms-meals'));
   verifyPairs(entry,11);
 });
+
+test('indoor time comparisons keep their school-day context and the same back-door camera',()=>{
+  const row=readUpdates().find(r=>r.lighting?.views.some(v=>v.image==='study-review'));
+  verifyPairs(row,16);
+  const byImage=new Map(row.lighting.views.map(v=>[v.image,v]));
+  const door=byImage.get('study-lesson');
+  for(const image of ['study-lesson','study-break','study-review','study-quiet']){
+    const other=byImage.get(image);
+    for(const field of ['season','weather','camera'])assert.deepEqual(other[field],door[field]);
+  }
+  for(const view of row.lighting.views){
+    const p=new URLSearchParams(replay(view));
+    if(view.moment){
+      assert.equal(p.get('moment'),view.moment);
+      assert(!p.has('school'));
+    }else assert.equal(p.get('school'),'sample');
+  }
+  for(const key of ['actual','sample']){
+    const changed=structuredClone(row);
+    changed.lighting.views[0].school=key;
+    assert.throws(()=>validateUpdates([changed]),/作息回放/);
+  }
+});

@@ -1,7 +1,7 @@
-import {studyProps,teachingRig} from './study-props.js?v=33';
+import {studyProps,teachingRig} from './study-props.js?v=34';
 import {desks} from './classroom-layout.js?v=30';
-import {randomStream} from './classroom-kit.js?v=33';
-import {exercise,subjects,sign,textbooks} from './classroom-art.js?v=33';
+import {randomStream} from './classroom-kit.js?v=34';
+import {exercise,subjects,sign,textbooks} from './classroom-art.js?v=34';
 
 const graphite=0x344448,steel=0x7d9195,cream=0xe6ded1;
 const spines=[0x364d67,0xaccacc,0x397c77,0xb95b3e,0xc8924f,0xf3dcad,0x699ca6];
@@ -9,8 +9,10 @@ const bags=[0x23334d,0x33453e,0x923c36,0x2e4659,0x443846,0x716158];
 const half=Math.PI/2;
 
 export function furnish(kit,variant=0){
-  const {box,round,board,rod,panel,sphere,contact}=kit;
+  const {box,round,board,rod,panel,sphere,contact,metal,upholstery}=kit;
   const {files,stationery,satchel,bookBag}=studyProps(kit,variant);
+  const woven=[[0x3f628b,0x5278a5,0x4d698c,0x385578],[0x305075,0x3b6996,0x4c7394,0x375e88],
+    [0x576c8c,0x456383,0x4a678f,0x5d7e99]][variant%3];
   const next=randomStream(3956+variant*793),page=exercise(variant),books=textbooks(),title=sign(subjects[variant],'#447778');
   const pick=xs=>xs[Math.floor(next()*xs.length)];
 
@@ -30,15 +32,15 @@ export function furnish(kit,variant=0){
     const tone=pick([0xe7c28c,0xeac68e,0xe4b988,0xf1cd99]);
     // 600 × 450 top, 760 writing height, 440 seat height (millimetres).
     box(0x677c80,x,.708,z,.427,.058,.582);
-    const cloth=(i*7+Math.floor(i/6)*3+variant*4)%11<5;
+    const cloth=(i*7+Math.floor(i/6)*3+variant*4)%11<4+variant%4;
     board(tone,x,cloth?.7415:.744,z,.45,cloth?.027:.032,.6);
     board(0xb48659,x,.726,z,.449,.008,.598);
     if(cloth){
-      const tint=[0x3f628b,0x5278a5,0x4d698c,0x385578][(i+variant)%4];
-      round(tint,x,.757,z,.453,.006,.603);
+      const tint=woven[(i+variant)%4];
+      upholstery(tint,x,.757,z,.453,.006,.603);
       for(const s of [-1,1]){
-        round(tint,x+.224*s,.735,z,.008,.048,.593);
-        round(tint,x,.735,z+s*.301,.441,.047,.007);
+        upholstery(tint,x+.224*s,.735,z,.008,.048,.593);
+        upholstery(tint,x,.735,z+s*.301,.441,.047,.007);
         box(0x95acc0,x+.219*s,.7602,z,.001,.0004,.554);
         box(0x95acc0,x,.7602,z+s*.287,.434,.0004,.001);
       }
@@ -50,71 +52,86 @@ export function furnish(kit,variant=0){
       }
       box(0x9f764a,x-.169,.76,z,.018,.002,.29);
     }
-    if((i*5+3*variant)%9<2)bookBag(x-.063,z,i%2?1:-1,bags[(i+variant)%bags.length]);
+    if((i*5+3*variant)%9<2)kit.stage('study',()=>bookBag(x-.063,z,i%2?1:-1,bags[(i+variant)%bags.length]));
     round(steel,x-.015,.556,z,.391,.019,.556);
-    box(steel,x-.193,.626,z,.029,.139,.559);
+    metal(steel,x-.193,.626,z,.029,.139,.559);
     if(next()>.2)stack(x+.015,.566,z-.113,1+Math.floor(next()*3));
     const cx=x+.389+next()*.058;
     for(const s of [-1,1]){
-      const u=z+.26*s,v=z+.164*s;
-      box(steel,x-.064,.398,u,.039,.586,.029);
-      box(steel,x-.071,.624,u,.369,.133,.017);
-      box(steel,x-.064,.217,u,.05,.359,.039);
+      const u=z+.26*s;
+      metal(steel,x-.064,.398,u,.039,.586,.029);
+      metal(steel,x-.071,.624,u,.369,.133,.017);
+      metal(steel,x-.064,.217,u,.05,.359,.039);
       for(let j=0;j<5;j++)box(0x46585a,x-.062,.144+j*.048,u+.021*s,.01,.009,.003);
       box(graphite,x-.064,.397,u,.055,.024,.044);
-      box(steel,x,.042,u,.379,.035,.041);
+      metal(steel,x,.042,u,.379,.035,.041);
       for(const end of [-1,1]){
         box(graphite,x+end*.193,.031,u,.064,.06,.054);
-        rod(steel,.014,[cx+end*.168,.029,v],[cx+end*.125,.426,v]);
-        rod(graphite,.018,[cx+end*.168,.003,v],[cx+end*.166,.04,v]);
       }
-      rod(steel,.013,[cx-.15,.159,v],[cx+.15,.159,v]);
-      rod(steel,.014,[cx+.125,.422,v],[cx+.203,.835,v]);
-      // Rivets of the pressed plywood back.
-      rod(0x78848a,.008,[cx+.147,.742,v],[cx+.192,.742,v]);
     }
-    box(steel,x-.116,.251,z,.034,.033,.52);
-    rod(steel,.012,[cx-.135,.29,z-.164],[cx-.135,.29,z+.164]);
-    board(tone,cx,.427,z,.357,.026,.383);
-    board(tone,cx+.161,.737,z,.22,.024,.4,0,0,1.39);
-    if(i%7===4||i===7||i===19)satchel(cx+.182,z,pick(bags));
+    metal(steel,x-.116,.251,z,.034,.033,.52);
+    kit.stage('chairs',()=>{
+      for(const s of [-1,1]){
+        const v=z+.164*s;
+        for(const end of [-1,1]){
+          rod(steel,.014,[cx+end*.168,.029,v],[cx+end*.125,.426,v]);
+          rod(graphite,.018,[cx+end*.168,.003,v],[cx+end*.166,.04,v]);
+        }
+        rod(steel,.013,[cx-.15,.159,v],[cx+.15,.159,v]);
+        rod(steel,.014,[cx+.125,.422,v],[cx+.203,.835,v]);
+        // Rivets of the pressed plywood back.
+        rod(0x78848a,.008,[cx+.147,.742,v],[cx+.192,.742,v]);
+      }
+      rod(steel,.012,[cx-.135,.29,z-.164],[cx-.135,.29,z+.164]);
+      board(tone,cx,.427,z,.357,.026,.383);
+      board(tone,cx+.161,.737,z,.22,.024,.4,0,0,1.39);
+    });
+    if(i%7===4||i===7||i===19)kit.stage('study',()=>satchel(cx+.182,z,pick(bags)));
     if((i+variant)%5===1||i===34)files(x-.101,.761,z+.167);
     else if(next()<.61){
       contact(x-.074,.76,z+.175,.385,.283);
       stack(x-.074,.761,z+.175,1+Math.floor(next()*5));
     }
-    stationery(x,z,i);
-    if(i%4!==2){
-      const r=(next()-.5)*.2;
-      const open=i%3!==0;
-      contact(x+.055,.76,z-.065,.367,.299,r);
-      box(0xfff5da,x+.059,.772,z-.065,.236,.021,.191,0,r);
-      if(!open)box(0x477675,x+.059,.783,z-.065,.239,.002,.194,0,r);
-      if(open){
-        panel(page,x+.059,.784,z-.065,.186,.235,half+r,-half);
-        const pen=pick([0x232f40,0xdc8554,0x344895]),k=i%2?1:-1;
-        contact(x+.071,.784,z-.061,.175,.029,half*.5*k);
-        rod(pen,.005,[x+.123,.791,z-.065-.052*k],[x+.026,.791,z-.065+.039*k]);
-        rod(0xb3babe,.0053,[x+.026,.791,z-.065+.039*k],[x+.016,.791,z-.065+.048*k]);
-        rod(0x2e3541,.006,[x+.123,.791,z-.065-.052*k],[x+.096,.791,z-.065-.027*k]);
-      }else panel(title,x+.036,.785,z-.065,.134,.031,half+r,-half);
-    }
-    if(i%4===1||i===16){
-      const zc=z-.227,body=pick([0xa2bfba,0x426584,0xede8d6,0xc27c62,0x394343]);
-      contact(x-.162,.76,zc,.157,.145);
-      rod(body,.037,[x-.162,.761,zc],[x-.162,.962,zc]);
-      rod(0xb9b8ad,.036,[x-.162,.948,zc],[x-.162,.963,zc]);
-      rod(graphite,.038,[x-.162,.962,zc],[x-.162,.996,zc]);
-      rod(0xc7c3bc,.026,[x-.162,.996,zc],[x-.162,.998,zc]);
-      box(graphite,x-.125,.979,zc,.012,.018,.019);
-      box(0xd6d3c6,x-.125,.913,zc,.004,.02,.018);
-    }else if(i%3===0){
-      contact(x-.148,.76,z-.138,.138,.311);
-      round(pick(bags),x-.148,.79,z-.138,.076,.057,.214);
-      box(0xc9a97e,x-.132,.818,z-.132,.005,.003,.18);
-      box(graphite,x-.128,.821,z-.054,.012,.005,.032,0,.15);
-      box(cream,x-.107,.788,z-.076,.003,.015,.038);
-    }
+    // A few workbooks stay behind, the rest go home or into the desk.
+    if(i%6===3)kit.stage('packed',()=>{
+      contact(x+.011,.76,z-.088,.36,.253);
+      box(0xefdfbc,x+.011,.773,z-.088,.247,.021,.179);
+      panel(books[i%books.length],x+.011,.784,z-.088,.179,.247,half,-half);
+    });
+    kit.stage('study',()=>{
+      stationery(x,z,i);
+      if(i%4!==2){
+        const r=(next()-.5)*.2;
+        const open=i%3!==0;
+        contact(x+.055,.76,z-.065,.367,.299,r);
+        box(0xfff5da,x+.059,.772,z-.065,.236,.021,.191,0,r);
+        if(!open)box(0x477675,x+.059,.783,z-.065,.239,.002,.194,0,r);
+        if(open){
+          panel(page,x+.059,.784,z-.065,.186,.235,half+r,-half);
+          const pen=pick([0x232f40,0xdc8554,0x344895]),k=i%2?1:-1;
+          contact(x+.071,.784,z-.061,.175,.029,half*.5*k);
+          rod(pen,.005,[x+.123,.791,z-.065-.052*k],[x+.026,.791,z-.065+.039*k]);
+          rod(0xb3babe,.0053,[x+.026,.791,z-.065+.039*k],[x+.016,.791,z-.065+.048*k]);
+          rod(0x2e3541,.006,[x+.123,.791,z-.065-.052*k],[x+.096,.791,z-.065-.027*k]);
+        }else panel(title,x+.036,.785,z-.065,.134,.031,half+r,-half);
+      }
+      if(i%4===1||i===16){
+        const zc=z-.227,body=pick([0xa2bfba,0x426584,0xede8d6,0xc27c62,0x394343]);
+        contact(x-.162,.76,zc,.157,.145);
+        rod(body,.037,[x-.162,.761,zc],[x-.162,.962,zc]);
+        rod(0xb9b8ad,.036,[x-.162,.948,zc],[x-.162,.963,zc]);
+        rod(graphite,.038,[x-.162,.962,zc],[x-.162,.996,zc]);
+        rod(0xc7c3bc,.026,[x-.162,.996,zc],[x-.162,.998,zc]);
+        box(graphite,x-.125,.979,zc,.012,.018,.019);
+        box(0xd6d3c6,x-.125,.913,zc,.004,.02,.018);
+      }else if(i%3===0){
+        contact(x-.148,.76,z-.138,.138,.311);
+        round(pick(bags),x-.148,.79,z-.138,.076,.057,.214);
+        box(0xc9a97e,x-.132,.818,z-.132,.005,.003,.18);
+        box(graphite,x-.128,.821,z-.054,.012,.005,.032,0,.15);
+        box(cream,x-.107,.788,z-.076,.003,.015,.038);
+      }
+    });
   }
 
   function rostrum(){
@@ -158,9 +175,20 @@ export function furnish(kit,variant=0){
         z+=w+.003;
       }
     }
-    stack(10,.884,65.72,5);
-    for(const [x,y,z,s] of [[9.87,0,67.78,1],[10,.884,63.07,.51]]){
-      const p=0xab5638;
+    const end=variant%2?1:-1;
+    stack(10,.884,64.5-end*1.22,3+variant%4);
+    // Paper files, labelled boxes or notebooks help distinguish the room
+    // even when the chalkboard is empty and school bags have gone home.
+    for(let j=0;j<2+variant%3;j++){
+      const u=64.29+j*.18,h=.216+(j+variant)%3*.036;
+      box(0xb89972,9.986,.885+h*.5,u,.314,h,.177);
+      box(0x504940,9.99,.886+h,u,.28,.004,.154);
+      box(pick(spines),9.827,.886+h*.47,u,.007,h*.89,.163);
+      box(0xf3ebcf,9.822,.886+h*.64,u,.007,.063,.112);
+      for(let k=0;k<3;k++)box(0x7d755d,9.816,.886+h*.64+(k-1)*.013,u,.003,.004,.067+k*.01);
+    }
+    for(const [x,y,z,s] of [[9.87,0,67.78,1],[10,.884,64.5+end*1.43,.48+.035*(variant%4)]]){
+      const p=[0xab5638,0xa07047,0x467067,0xc7b485][variant%4];
       rod(p,.185*s,[x,y,z],[x,y+.323*s,z]);
       rod(p,.212*s,[x,y+.292*s,z],[x,y+.36*s,z]);
       rod(0x372c22,.189*s,[x,y+.357*s,z],[x,y+.364*s,z]);
@@ -174,7 +202,7 @@ export function furnish(kit,variant=0){
     }
   }
   teachingRig(kit);
-  desks.forEach(desk);
+  desks.forEach((place,i)=>kit.atDesk(i,()=>desk(place,i)));
   rostrum();
   bookcase();
 }
