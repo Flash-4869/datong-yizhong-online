@@ -1,4 +1,4 @@
-import {surface,randomStream} from './classroom-kit.js?v=33';
+import {surface,randomStream} from './classroom-kit.js?v=34';
 
 const half=Math.PI/2;
 const ink=0x293845,linen=0xf8edd5,metal=0x929d99;
@@ -21,7 +21,7 @@ function spineArt(){
   return titles;
 }
 
-// Small desk accessories share a set of printed spines across all three lessons.
+// Small desk accessories share a set of printed spines across all lessons.
 export function studyProps({box,round,rod,panel,contact},variant){
   const next=randomStream(3256+variant*747),titles=spineArt();
   function files(x,y,z){

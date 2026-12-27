@@ -1,7 +1,7 @@
 import {lunchTables,serviceWindows,benchX,benchZ} from './commons-layout.js?v=32';
-import {surface,randomStream} from './classroom-kit.js?v=33';
-import {sign,tiles} from './classroom-art.js?v=33';
-import {buildStair,upperRoom,columnCover,returnStation} from './meal-wing.js?v=33';
+import {surface,randomStream} from './classroom-kit.js?v=34';
+import {sign,tiles} from './classroom-art.js?v=34';
+import {buildStair,upperRoom,columnCover,returnStation,serviceShutter} from './meal-wing.js?v=34';
 
 const half=Math.PI/2,china=0xe9e7dc,oak=0xc18a52,iron=0x435354;
 const steel=0xaeb8b6,base=0x526962,teal=0x285951,brass=0xd5ab63;
@@ -149,7 +149,8 @@ function counter(kit){
     panel(servingSign(i),-18.366,3.301,z,4.111,.746,half);
     box(iron,-19.251,1.894,z+2.224,.084,.608,.849);
     panel(menu(i),-19.207,1.894,z+2.224,.784,.565,half);
-    light(-19.764,2.37,z,.238,.055,3.77);
+    serviceShutter(kit,-19.379,z,3.262,2.434);
+    kit.stage('meal',()=>light(-19.764,2.37,z,.238,.055,3.77));
     light(-18.499,4.563,z,.052,.025,4.847);
     box(steel,-21.027,.798,z,.773,1.552,4.219);
     box(steelBlue,-21.009,1.604,z,.818,.074,4.248);
@@ -181,13 +182,15 @@ function counter(kit){
       }
     }
     // Stainless food pans and serving utensils are behind the glass.
-    for(let j=0;j<6;j++){
-      const v=z+(j-2.5)*.495;
-      box(iron,-19.624,1.061,v,.456,.051,.384);
-      box(steel,-19.624,1.093,v,.401,.036,.354);
-      box([0xbd8045,0x669149,0xede0c2,0xd1a66e][(i+j)%4],-19.624,1.115,v,.363,.015,.323);
-      rod(steel,.012,[-19.53,1.121,v],[-19.813,1.345,v+.085]);
-    }
+    kit.stage('meal',()=>{
+      for(let j=0;j<6;j++){
+        const v=z+(j-2.5)*.495;
+        box(iron,-19.624,1.061,v,.456,.051,.384);
+        box(steel,-19.624,1.093,v,.401,.036,.354);
+        box([0xbd8045,0x669149,0xede0c2,0xd1a66e][(i+j)%4],-19.624,1.115,v,.363,.015,.323);
+        rod(steel,.012,[-19.53,1.121,v],[-19.813,1.345,v+.085]);
+      }
+    });
     box(iron,-19.187,1.124,z-1.959,.314,.181,.284);
     box(0x164446,-19.02,1.139,z-1.959,.025,.081,.206);
   }
@@ -269,7 +272,7 @@ function tables(kit,list=lunchTables){
         disc(0xb85824,u,.421,v,.206,.042,.206);
         disc(i%3?0xf28b30:0xee822b,u,.448,v,.222,.045,.222);
         disc(0xf6973d,u,.468,v,.208,.016,.208);
-        if((i*11+s*5+k*3)%5===0||i===3&&k>0)serve(x+.198*k,v,(i+3+s)%3,k);
+        if((i*11+s*5+k*3)%5===0||i===3&&k>0)kit.stage('meal',()=>serve(x+.198*k,v,(i+3+s)%3,k));
       }
     }
     if(i%3!==1){

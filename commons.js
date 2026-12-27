@@ -1,18 +1,19 @@
 // Public interiors are illustrative. Steps and doors follow the existing
 // facade, with all dimensions relative to the top of the last tread.
 import * as T from './three.js';
-import {roomKit,surface} from './classroom-kit.js?v=33';
-import {sign} from './classroom-art.js?v=33';
+import {roomKit,surface} from './classroom-kit.js?v=34';
+import {sign} from './classroom-art.js?v=34';
 import {library,canteen,commonsPath} from './commons-layout.js?v=32';
-import {buildLibrary} from './library.js?v=33';
-import {buildCanteen,buildUpperCanteen} from './dining-room.js?v=33';
+import {buildLibrary} from './library.js?v=34';
+import {buildCanteen,buildUpperCanteen} from './dining-room.js?v=34';
 
 import {buildings,studio,arena,bridge,mealRise} from './indoor-plan.js?v=32';
-import {gateLeaves} from './room-craft.js?v=33';
-import {buildStudio} from './recording-room.js?v=33';
-import {buildBridge} from './teaching-bridge.js?v=33';
-import {buildArena} from './venue.js?v=33';
-import {buildResidence} from './residence.js?v=33';
+import {gateLeaves} from './room-craft.js?v=34';
+import {buildStudio} from './recording-room.js?v=34';
+import {buildBridge} from './teaching-bridge.js?v=34';
+import {buildArena} from './venue.js?v=34';
+import {interiorState} from './indoor-routine.js?v=34';
+import {buildResidence} from './residence.js?v=34';
 
 function doors(kit,isLibrary){
   const {box,glass,rod,panel,light}=kit;
@@ -93,7 +94,7 @@ export function addCommons(root,school){
     const group=new T.Group();
     group.name=isLibrary?'图书馆 · 二层连廊与圆厅（示意）':'学生食堂 · 一层用餐区（示意）';
     group.position.set(room.x,room.y,room.z);
-    const kit=roomKit(group,new T.Vector3(isLibrary?17.61:room.depth,isLibrary?30:16.74,room.height));
+    const kit=roomKit(group,new T.Vector3(isLibrary?17.61:room.depth,isLibrary?30:16.74,room.height),null,room.id);
     kit.plant=(x,z,s)=>foyerPlant(kit,x,z,s);
     doors(kit,isLibrary);
     if(isLibrary)buildLibrary(kit,room);
@@ -106,7 +107,7 @@ export function addCommons(root,school){
     const group=new T.Group();
     group.position.set(canteen.x,canteen.y+mealRise,canteen.z);
     group.name='学生食堂 · 二层用餐区（示意）';
-    const kit=roomKit(group,new T.Vector3(22.01,28.72,5.018));
+    const kit=roomKit(group,new T.Vector3(22.01,28.72,5.018),null,'canteen');
     kit.plant=(x,z,s)=>foyerPlant(kit,x,z,s);
     buildUpperCanteen(kit);
     updates.push(kit.build());
@@ -119,7 +120,7 @@ export function addCommons(root,school){
     group.position.set(r.x,r.y,r.z);
     group.rotation.y=r.angle;
     group.name=rooms[r.id]+'（示意）';
-    const kit=roomKit(group,new T.Vector3(r.length,r.width/2,r.height));
+    const kit=roomKit(group,new T.Vector3(r.length,r.width/2,r.height),null,r.id);
     kit.plant=(x,z,s)=>foyerPlant(kit,x,z,s);
     if(r!==bridge)gateLeaves(kit,r);
     const assemble=r===studio?buildStudio:r===arena?buildArena:r===bridge?buildBridge:buildResidence;
@@ -129,9 +130,10 @@ export function addCommons(root,school){
   }
   return {...school,
     path:(x,z,level)=>commonsPath(x,z,level)??school.path(x,z,level),
-    update(hour,day,sky){
-      school.update(hour,day,sky);
-      for(const update of updates)update(hour,day,sky);
+    update(hour,day,sky,climate){
+      const state=interiorState(climate);
+      school.update(hour,day,sky,state);
+      for(const update of updates)update(hour,day,sky,state);
     }
   };
 }

@@ -1,8 +1,8 @@
-import {surface,randomStream} from './classroom-kit.js?v=33';
-import {sign,tiles,chalkboard,exercise} from './classroom-art.js?v=33';
+import {surface,randomStream} from './classroom-kit.js?v=34';
+import {sign,tiles,chalkboard,exercise} from './classroom-art.js?v=34';
 import {lectureRows,lecturePairs} from './indoor-plan.js?v=32';
 import {half,oak,walnut,steel,pine,ivory,iron,gold,wall,openFrame,railCeiling,
-  seatChair,picture,poster,notebook} from './room-craft.js?v=33';
+  seatChair,picture,poster,notebook} from './room-craft.js?v=34';
 
 const blue=0x345574,ash=0xbb9060,edge=0x192e3b;
 function floorPaint(){
@@ -41,7 +41,9 @@ function presentation(kit){
   for(const y of [.195,.764,2.596,3.307])box(walnut,-15.843,y,z,.047,.039,9.46);
   for(const s of [-1,1]){
     box(iron,-15.76,1.749,z+1.951*s,.174,1.5,2.246);
-    panel(chalkboard(s<0,1),-15.659,1.749,z+1.951*s,2.17,1.431,half);
+    for(const key of ['practical','standby']){
+      kit.stage(key,()=>panel(chalkboard(s<0,1,key==='practical'?'writing':'wiped'),-15.659,1.749,z+1.951*s,2.17,1.431,half));
+    }
     round(edge,-15.697,2.304,z+3.841*s,.305,.567,.367);
     for(const y of [2.229,2.433])rod(0x526066,.107,[-15.544,y,z+3.841*s],[-15.529,y,z+3.841*s]);
     const v=z+2.263*s;
@@ -65,7 +67,11 @@ function presentation(kit){
     c.fillStyle='#dae4e1';c.fillRect(40,401,912,111);
     c.fillStyle='#183653';c.font='bold 31px "Noto Sans CJK SC",sans-serif';c.fillText('观察    相邻两次记录之间的位移有什么规律？',77,471);
   });
-  panel(screen,-15.61,1.758,z,2.29,1.289,half);
+  kit.stage('practical',()=>panel(screen,-15.61,1.758,z,2.29,1.289,half));
+  kit.stage('standby',()=>{
+    box(0x1d2d35,-15.61,1.758,z,.012,1.289,2.29);
+    box(0xaf493b,-15.602,1.124,z-1.097,.004,.016,.027);
+  });
   box(steel,-15.574,.992,z,.207,.064,6.213);
   box(0x9d542e,-15.55,1.059,z+1.181,.093,.071,.191);
   for(let j=0;j<5;j++)rod(j%2?ivory:gold,.011,[-15.55+.019*j,1.035,z-1.818],[-15.55+.019*j,1.035,z-1.736]);
@@ -114,11 +120,13 @@ function lecture(kit){
       box(iron,x-.041,.392,v+.689*s,.091,.736,.061);
       box(steel,x-.041,.712,v+.689*s,.423,.036,.059);
       seatChair(kit,x+.46,z,half,blue);
-      if(rnd()>.32)notebook(kit,x-.028,.795,z-.186,rnd()*.3+1.41,s<0?0x743522:blue);
-      if(rnd()>.24){
-        panel(page,x+.019,.798,z+.045,.271,.205,half,-half);
-        rod(0x234452,.005,[x-.089,.801,z+.234],[x+.047,.801,z+.218]);
-      }
+      kit.stage('practical',()=>{
+        if(rnd()>.32)notebook(kit,x-.028,.795,z-.186,rnd()*.3+1.41,s<0?0x743522:blue);
+        if(rnd()>.24){
+          panel(page,x+.019,.798,z+.045,.271,.205,half,-half);
+          rod(0x234452,.005,[x-.089,.801,z+.234],[x+.047,.801,z+.218]);
+        }
+      });
     }
     disc(edge,x-.155,.812,v,.062,.03,.062);
     rod(iron,.007,[x-.155,.828,v],[x-.134,.99,v]);

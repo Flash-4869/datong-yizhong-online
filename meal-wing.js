@@ -1,7 +1,7 @@
-import {surface} from './classroom-kit.js?v=33';
-import {sign,tiles} from './classroom-art.js?v=33';
+import {surface} from './classroom-kit.js?v=34';
+import {sign,tiles} from './classroom-art.js?v=34';
 import {upperTables,mealRise} from './indoor-plan.js?v=32';
-import {half,steel,iron,ivory,pine,oak,railCeiling,picture,poster} from './room-craft.js?v=33';
+import {half,steel,iron,ivory,pine,oak,railCeiling,picture,poster} from './room-craft.js?v=34';
 
 const mint=0x9cbab0,white=0xe8ede7,aluminum=0x82938f,grain=0xc6995d,clay=0xa7462d;
 let columnNote;
@@ -134,6 +134,26 @@ function upperWindows({box,glass,rod},h){
   }
 }
 
+// Display only: a shutter closes on the staff side of the serving ledge.
+// The rails, glass and collision boundary stay in the same place.
+export function serviceShutter(kit,x,z,width,top){
+  const {metal,panel,box}=kit,base=1.08;
+  const h=top-base;
+  for(const s of [-1,1])metal(iron,x,base+h/2,z+(width+.075)*s/2,.069,h,.076);
+  metal(steel,x,top,z,.143,.112,width+.147);
+  kit.stage('shutters',()=>{
+    const pitch=h/21;
+    for(let j=0;j<21;j++){
+      const y=base+(j+.5)*pitch;
+      metal(j%2?0xb3bdbb:0xbec7c4,x,y,z,.034,pitch-.003,width);
+      metal(0x7d8988,x+.019,y-.46*pitch,z,.012,.006,width);
+    }
+    metal(iron,x+.009,base+.022,z,.077,.06,width);
+    box(0xd9dbcb,x+.044,1.795,z,.032,.273,1.218);
+    panel(sign('暂 停 供 餐','#284f4d'),x+.063,1.795,z,1.172,.239,half);
+  });
+}
+
 function mealCounter(kit){
   const {box,panel,glass,light,rod}=kit,x=-19.677;
   for(const [i,v] of [-19.567,-25.286].entries()){
@@ -152,15 +172,18 @@ function mealCounter(kit){
     for(let k=-2;k<3;k++)box(0xbec9c2,-18.839,3.752,v+k*1.079,.093,2.491,.039);
     box(i?pine:clay,-18.792,3.115,v,.169,.882,4.917);
     panel(sign(i?'餐 具 取 用':'面 食 窗 口',i?'#24604e':'#a4422c'),-18.698,3.114,v,4.819,.806,half);
-    light(-19.655,2.472,v,.137,.061,4.288);
-    for(let j=-2;j<=2;j++){
-      const z=v+j*.661;
-      if(i===0){
-        box(steel,x,1.104,z,.589,.106,.484);
-        box(iron,x,1.15,z,.574,.046,.455);
-        for(let k=-1;k<=1;k++)rod(0xf3dda0,.072,[x+.132*k,1.166,z],[x+.132*k,1.21,z]);
-      }else for(let k=0;k<6;k++)box(k%2?steel:aluminum,x,1.083+k*.031,z,.395,.03,.485);
-    }
+    serviceShutter(kit,-19.472,v,4.568,2.504);
+    kit.stage('meal',()=>{
+      light(-19.655,2.472,v,.137,.061,4.288);
+      for(let j=-2;j<=2;j++){
+        const z=v+j*.661;
+        if(i===0){
+          box(steel,x,1.104,z,.589,.106,.484);
+          box(iron,x,1.15,z,.574,.046,.455);
+          for(let k=-1;k<=1;k++)rod(0xf3dda0,.072,[x+.132*k,1.166,z],[x+.132*k,1.21,z]);
+        }else for(let k=0;k<6;k++)box(k%2?steel:aluminum,x,1.083+k*.031,z,.395,.03,.485);
+      }
+    });
   }
 }
 export function upperRoom(kit,tables){

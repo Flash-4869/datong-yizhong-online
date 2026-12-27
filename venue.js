@@ -1,9 +1,9 @@
-import {surface} from './classroom-kit.js?v=33';
-import {sign,tiles} from './classroom-art.js?v=33';
+import {surface} from './classroom-kit.js?v=34';
+import {sign,tiles} from './classroom-art.js?v=34';
 import {gallerySections} from './indoor-plan.js?v=32';
 import {half,oak,walnut,steel,pine,ivory,iron,gold,wall,railCeiling,picture,poster,
-  notebook} from './room-craft.js?v=33';
-import {court} from './court.js?v=33';
+  notebook} from './room-craft.js?v=34';
+import {court} from './court.js?v=34';
 
 const sea=0x295763,frame=0x758888,crimson=0xa9302e,velvet=0x871d23;
 function lobby(kit,r){
@@ -126,7 +126,8 @@ function scoreboard(kit){
   });
   box(iron,-6.332,6.946,0,.314,2.692,6.813);
   box(frame,-6.49,6.946,0,.058,2.581,6.69);
-  panel(board,-6.524,6.946,0,6.592,2.528,-half);
+  kit.stage('match',()=>panel(board,-6.524,6.946,0,6.592,2.528,-half));
+  kit.stage('idle',()=>box(0x17252a,-6.524,6.946,0,.012,2.528,6.592));
   for(const s of [-1,1]){
     for(let j=0;j<26;j++)timber(j%3?0xc4a275:0xae8857,-6.223,6.9,s*(3.795+j*.363),.092,3.208,.334);
     box(sea,-6.222,5.196,s*8.328,.108,.129,9.484);

@@ -168,7 +168,8 @@ function daylight(scene,sky,renderer,lightweight,simple,syncSun,air){
   const tint=(color,first,second,k)=>color.setHex(first).lerp(new T.Color(second),k);
   let groundHaze;
   const smooth=T.MathUtils.smoothstep;
-  function setClimate({hour,sun:position,sky:conditions,season}){
+  function setClimate(state){
+    const {hour,sun:position,sky:conditions,season}=state;
     const {elevation,east,up,south}=position;
     const {clouds,rain,snow,fog}=conditions;
     const day=smooth(elevation,-8,7);
@@ -194,7 +195,7 @@ function daylight(scene,sky,renderer,lightweight,simple,syncSun,air){
     for(const m of leaves)tint(m.color,0x41527d,0xffffff,day).lerp(new T.Color(0xffbd97),warm*.75);
     for(const [m,[green,straw]] of lawns)m.color.copy(green).lerp(straw,season.dry);
     air?.update(position,conditions,day,warm);
-    syncSun?.(hour,day,conditions,lamps,warm,season.dry);
+    syncSun?.(hour,day,conditions,lamps,warm,season.dry,state);
     renderer.shadowMap.needsUpdate=true;
   }
   function positionSky(position,time,inside){
@@ -272,22 +273,22 @@ async function detailed(scene,data,software,lightweight,onProgress){
   const water=optics.mirrorState();
   const finish=bake&&finishCampus(gltf.scene,bake,water);
   const {addArchitecture}=await import('./architecture.js?v=32');
-  const {addClassroom}=await import('./classroom.js?v=33');
-  const {addCommons}=await import('./commons.js?v=33');
+  const {addClassroom}=await import('./classroom.js?v=34');
+  const {addCommons}=await import('./commons.js?v=34');
   const school=addCommons(gltf.scene,addClassroom(gltf.scene));
   const halos=(await import('./lamplight.js?v=26')).lamps(scene);
   const lights=addArchitecture(gltf.scene,!entrance,facadeMaterials);
-  const {fitGrounds}=await import('./grounds.js?v=33');
+  const {fitGrounds}=await import('./grounds.js?v=34');
   fitGrounds(gltf.scene);
   const fittings=(await import('./patina.js?v=30')).fitWeather(gltf.scene);
   if(entrance)gltf.scene.add(entrance.group);
   const banks=finish&&(await import('./snowbanks.js?v=20')).snowbanks(gltf.scene,bake.exposure);
-  function syncSun(hour,day,sky,lamps,warm,dry){
+  function syncSun(hour,day,sky,lamps,warm,dry,state){
     finish?.(hour,day,sky,warm,dry);
     banks?.(sky);
     fittings(sky);
     lights(lamps);
-    school.update(hour,day,sky);
+    school.update(hour,day,sky,state);
     halos(lamps,sky);
     entrance?.lighting(lamps,day,sky);
   }
@@ -427,6 +428,8 @@ export async function makeWorld(canvas){
     current.garden?.(camera.position,time,climate.sky,climate.season);
     if(current.name==='real')current.life.update(time,{x,y,z,level,floor},current.sun,camera);
     else current.life.update(time,false,current.sun);
+    if(current.name==='real')
+      current.school.reflect(renderer,camera,current.life.group,time,width,height);
     if(current.compose)current.compose(current.scene,camera,climate,time,width,height);
     else renderer.render(current.scene,camera);
     if(motion&&current.name==='real')drawBody(renderer,camera,motion,climate,current.sun);

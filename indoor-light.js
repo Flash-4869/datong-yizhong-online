@@ -7,16 +7,35 @@ export function roomField(...groups){
   let cached;
   return function uniforms(){
     if(cached)return cached;
-    const extents=new T.Box3(),boxes=[],lamps=[],part=new T.Box3(),matrix=new T.Matrix4();
+    const extents=new T.Box3(),boxes=[],lamps=[],fittings=[],panes=[],part=new T.Box3(),matrix=new T.Matrix4();
     const lo=new T.Vector3(),hi=new T.Vector3();
     for(const group of groups)for(const mesh of group.children){
-      if(!mesh.isInstancedMesh||mesh.material.transparent)continue;
+      if(!mesh.isInstancedMesh||mesh.userData.staging)continue;
+      if(mesh.material.transparent){
+        if(mesh.geometry.type==='BoxGeometry'){
+          if(!mesh.geometry.boundingBox)mesh.geometry.computeBoundingBox();
+          for(let i=0;i<mesh.count;i++){
+            mesh.getMatrixAt(i,matrix);
+            part.copy(mesh.geometry.boundingBox).applyMatrix4(matrix);
+            part.getSize(hi);
+            if(hi.y>1.32&&Math.max(hi.x,hi.z)>.74)
+              panes.push([matrix.elements[12],matrix.elements[14],hi.x,hi.z]);
+          }
+        }
+        continue;
+      }
       if(mesh.material.isMeshBasicMaterial){
         // Small task lights supply a second, independent mask at desk height.
         for(let i=0;i<mesh.count;i++){
           mesh.getMatrixAt(i,matrix);
           const [x,y,z]=matrix.elements.slice(12,15);
           if(y>.92&&y<1.53)lamps.push([x,y,z]);
+          else if(y>2.05){
+            if(!mesh.geometry.boundingBox)mesh.geometry.computeBoundingBox();
+            part.copy(mesh.geometry.boundingBox).applyMatrix4(matrix);
+            part.getSize(hi);
+            fittings.push([x,z,hi.x,hi.z,y]);
+          }
         }
         continue;
       }
@@ -27,6 +46,9 @@ export function roomField(...groups){
         mesh.getMatrixAt(i,matrix);
         part.copy(geo.boundingBox).applyMatrix4(matrix);
         part.getSize(hi);
+        // Movable desk accessories change place between classrooms. Bake
+        // the common furniture profile only, to avoid stains at a former seat.
+        if(mesh.userData.slots?.[i]>=0&&part.max.y>.763)continue;
         // Ignore pencils, hinges, stems and thin wire. Diagonal cylinder
         // bounds overestimate their opacity and would leave a dark box.
         if(hi.x*hi.y+hi.y*hi.z+hi.z*hi.x<.079)continue;
@@ -50,11 +72,48 @@ export function roomField(...groups){
     field.minFilter=field.magFilter=T.LinearFilter;
     field.unpackAlignment=1;field.needsUpdate=true;
     const rot=groups[0].rotation.y;
-    cached={shadeGrid:{value:field},shadeMin:{value:lo},
+    cached={fixtureField:{value:lightMap(lo,dims,step,panes,fittings)},shadeGrid:{value:field},shadeMin:{value:lo},
       shadeScale:{value:new T.Vector3(1,1,1).divide(dims.multiplyScalar(step))},
       shadePose:{value:new T.Vector3(Math.cos(rot),Math.sin(rot),step)}};
     return cached;
   };
+}
+
+// Bake a small plan of the actual luminaires and windows. Each cell holds
+// ceiling spill, diffuse skylight, lamp shape and height for glossy surfaces.
+// Separating this from the 3D visibility volume keeps weather changes cheap.
+function lightMap(lo,dims,step,panes,fittings){
+  const w=Math.min(320,dims.x*2),h=Math.min(320,dims.z*2);
+  const dx=dims.x*step/w,dz=dims.z*step/h;
+  const pixels=new Uint8Array(w*h*4);
+  function footprint([x,z,sx,sz,y],lamp){
+    const u=(x-lo.x)/dx-.5,v=(z-lo.z)/dz-.5;
+    const radius=lamp?Math.max(1.45,Math.min(y*.83,4.5)):4.85;
+    const mx=(radius+sx/2)/dx,mz=(radius+sz/2)/dz;
+    for(let j=Math.max(0,Math.floor(v-mz));j<Math.min(h,v+mz+1);j++){
+      const b=Math.max(0,Math.abs((j-v)*dz)-sz/2);
+      for(let i=Math.max(0,Math.floor(u-mx));i<Math.min(w,u+mx+1);i++){
+        const a=Math.max(0,Math.abs((i-u)*dx)-sx/2),d=a*a+b*b;
+        const q=Math.max(0,1-d/(radius*radius));
+        const p=(i+j*w)*4;
+        const c=lamp?p:p+1;
+        pixels[c]=Math.max(pixels[c],Math.round(255*q*q*q));
+        if(lamp){
+          const f=Math.round(255*Math.exp(-d/.038));
+          if(f>pixels[p+2]){
+            pixels[p+2]=f;
+            pixels[p+3]=Math.min(255,Math.round(y*16));
+          }
+        }
+      }
+    }
+  }
+  for(const item of panes)footprint(item,false);
+  for(const item of fittings)footprint(item,true);
+  const t=new T.DataTexture(pixels,w,h,T.RGBAFormat);
+  t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;
+  t.generateMipmaps=true;t.needsUpdate=true;
+  return t;
 }
 
 function occlusion(boxes,lo,{x:w,y:h,z:d},step){
@@ -117,9 +176,14 @@ function deskLights(shadow,lamps,lo,{x:w,y:h,z:d},step){
 export const probeGLSL=`
 #ifdef ROOM_FIELD
   uniform highp sampler3D shadeGrid;
+  uniform sampler2D fixtureField;
+  vec3 inRoomAxes(vec3 direction);
   uniform vec3 shadeMin,shadeScale,shadePose;
+  vec3 inRoomAxes(vec3 n){
+    return vec3(shadePose.x*n.x-shadePose.y*n.z,n.y,shadePose.y*n.x+shadePose.x*n.z);
+  }
   vec2 indoorVisibility(vec3 point,vec3 n){
-    vec3 normalLocal=vec3(shadePose.x*n.x-shadePose.y*n.z,n.y,shadePose.y*n.x+shadePose.x*n.z);
+    vec3 normalLocal=inRoomAxes(n);
     vec3 uv=(point+normalLocal*shadePose.z*1.58-shadeMin)*shadeScale;
     vec2 light=texture(shadeGrid,uv).rg;
     float offset=.123-.041*normalLocal.y+.144*max(0.,-normalLocal.y);
