@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {readUpdates,validateUpdates,checkContext,checkRelease,localMinute} from '../scripts/updates.mjs';
-import {groupUpdates,categories} from '../web/updates.js';
+import {groupUpdates,categories,replay} from '../web/updates.js';
 
 const rows=readUpdates();
 test('ledger matches the latest published note by time and title',()=>{
@@ -56,4 +56,19 @@ test('release checks catch missing notes, lost history and invalid public data',
   assert.throws(()=>validateUpdates([{...base[0],community}]),/缺少对比/);
   community.views[0].image='../private';
   assert.throws(()=>validateUpdates([{...base[0],community}]),/文件名/);
+});
+
+test('teaching comparisons restore a floor without changing older replay links',()=>{
+  const original=rows.find(r=>r.lighting?.views.some(v=>v.image==='fit-room'));
+  const view=original.lighting.views.find(v=>v.image==='fit-room');
+  const check=patch=>validateUpdates([{...original,lighting:{title:'主楼',views:[{...view,...patch}]}}]);
+  assert.equal(new URLSearchParams(replay(view)).has('floor'),false);
+  for(let floor=1;floor<=5;floor++){
+    check({floor});
+    const url=new URLSearchParams(replay({...view,floor}));
+    assert.equal(url.get('floor'),String(floor));
+    assert.equal(url.get('v'),view.camera.join(','));
+  }
+  for(const floor of [0,2.5,6,'3'])assert.throws(()=>check({floor}),/楼层/);
+  assert.throws(()=>check({floor:2,place:'canteen'}),/楼层/);
 });

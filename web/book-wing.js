@@ -1,8 +1,8 @@
 import {surface,randomStream} from './classroom-kit.js?v=35';
-import {sign} from './classroom-art.js?v=35';
+import {sign} from './classroom-art.js?v=36';
 import {bookRows,archiveTables} from './indoor-plan.js?v=32';
 import {half,oak,walnut,pine,ivory,iron,gold,railCeiling,seatChair,picture,poster,
-  notebook} from './room-craft.js?v=35';
+  notebook} from './room-craft.js?v=36';
 
 const bronze=0x725433,dark=0x283c39,plum=0x814239;
 function portico({timber,box,light,panel}){

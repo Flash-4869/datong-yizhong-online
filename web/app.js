@@ -1,5 +1,5 @@
 import {findMoment,moments,momentView,schoolDay} from './school-day.js?v=31';
-import {deskOccupied,commonOccupied} from './campus-scenes.js?v=35';
+import {deskOccupied,commonOccupied} from './campus-scenes.js?v=36';
 import {hhmm} from './climate.js?v=17';
 import {weatherControls} from './weather.js?v=31';
 import {seasonAt} from './seasons.js?v=19';
@@ -9,7 +9,7 @@ import {phone,setupPhone,setExpanded,showSummary} from './phone.js?v=31';
 import {aerialStop,streetStop,firstPersonPose} from './ground.js?v=13';
 import {insideCommons,roomVisits,commonSeatAt,savedCommonSeat,nextVisit} from './commons-layout.js?v=32';
 import {levels,colors,wings,stairs,belowStairs,entryView,roomView,stairView,currentRoom,staircase,
-  inRoom,inHall,nearbySeat,seatedAt,savedSeat} from './classroom-layout.js?v=35';
+  inRoom,inHall,nearbySeat,seatedAt,savedSeat} from './classroom-layout.js?v=36';
 import {Walker,eyeHeight} from './walk.js?v=9';
 
 const $=id=>document.getElementById(id);
@@ -720,7 +720,7 @@ function useRoom(){
   if(seat===undefined)return;
   resetInput({keepMouse:true});
   standAt={x:pose.x,z:pose.z};
-  const bay=currentRoom(pose.x,pose.z),eye=seatedAt(seat,bay,pose.level);
+  const bay=currentRoom(pose.x,pose.z),eye=seatedAt(seat,bay);
   Object.assign(pose,eye,{yaw:Math.atan2(bay.dx+1.28-eye.x,eye.z-bay.dz-64.5),pitch:-.107,fov:64});
   draw();
 }
@@ -1251,7 +1251,7 @@ async function enableWorld(restore=false){
   $('progress').lastChild.textContent='正在加载校园';
   try{
     if(!world){
-      const {makeWorld}=await import('./world.js?v=35');
+      const {makeWorld}=await import('./world.js?v=36');
       world=await makeWorld(canvas);
     }
     try{

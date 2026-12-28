@@ -1,15 +1,15 @@
 import {studyProps,teachingRig} from './study-props.js?v=35';
-import {desks,standard} from './classroom-layout.js?v=35';
-import {chair,fanSet} from './school-fittings.js?v=35';
+import {desks,furniture as size} from './classroom-layout.js?v=36';
+import {chair} from './school-fittings.js?v=36';
 import {randomStream} from './classroom-kit.js?v=35';
-import {exercise,subjects,sign,textbooks} from './classroom-art.js?v=35';
+import {exercise,subjects,sign,textbooks} from './classroom-art.js?v=36';
 
 const graphite=0x344448,steel=0x7d9195,cream=0xe6ded1;
 const spines=[0x364d67,0xaccacc,0x397c77,0xb95b3e,0xc8924f,0xf3dcad,0x699ca6];
 const bags=[0x23334d,0x33453e,0x923c36,0x2e4659,0x443846,0x716158];
 const half=Math.PI/2;
 
-export function furnish(kit,variant=0,size=standard){
+export function furnish(kit,variant=0){
   const {box,round,board,rod,panel,sphere,contact,metal,upholstery}=kit;
   const {files,stationery,satchel,bookBag}=studyProps(kit,variant);
   const woven=[[0x3f628b,0x5278a5,0x4d698c,0x385578],[0x305075,0x3b6996,0x4c7394,0x375e88],
@@ -75,7 +75,7 @@ export function furnish(kit,variant=0,size=standard){
       }
     }
     metal(steel,x-.116,.251,z,.034,.033,2*rail);
-    kit.stage('chairs',()=>chair(kit,size,cx,z,tone));
+    kit.stage('chairs',()=>chair(kit,cx,z,tone));
     if(pack)kit.stage('study',()=>satchel(x-.035,z,i%2?1:-1,edge,pick(bags)));
     if((i+variant)%5===1||i===34)files(x-.101,.761,z+.167);
     else if(next()<.61){
@@ -192,7 +192,6 @@ export function furnish(kit,variant=0,size=standard){
     }
   }
   teachingRig(kit);
-  if(size.model)fanSet(kit);
   desks.forEach((place,i)=>kit.atDesk(i,()=>desk(place,i)));
   rostrum();
   bookcase();

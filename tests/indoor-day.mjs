@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from '../web/three.js';
 import {classroomProfile,interiorState,roomSetting} from '../web/indoor-routine.js';
-import {classrooms,desks,levels,baseBay,roomStart,fittings} from '../web/classroom-layout.js';
+import {classrooms,desks,levels,baseBay,roomStart,furniture} from '../web/classroom-layout.js';
 import {subjects} from '../web/classroom-art.js';
 import {addClassroom} from '../web/classroom.js';
 import {addCommons} from '../web/commons.js';
@@ -142,14 +142,28 @@ test('the assembled school stages every near room and keeps world seats fixed ac
       const [near,far]=group.children;
       assert.ok(near.visible&&!far.visible);
       assert.equal(near.children.filter(o=>o.userData.classCard===room.code).length,1);
-      const tops=new Set(),size=fittings(room);
+      const tops=new Set(),chairs=new Set(),size=furniture;
       assert.equal(group.userData.classroom.furniture,size.model);
       const fans=near.children.filter(o=>o.geometry?.type==='LatheGeometry');
-      assert.equal(fans.reduce((n,o)=>n+o.count,0),size.model?4:0);
+      assert.equal(fans.reduce((n,o)=>n+o.count,0),4,room.code);
+      const blades=near.children.filter(o=>o.geometry?.type==='ExtrudeGeometry'&&!o.userData.slots&&
+        o.material.userData.finish==='metal');
+      assert.equal(blades.reduce((n,o)=>n+o.count,0),12,room.code);
+      assert.equal(group.userData.classroom.subject,classroomProfile(room).subject);
+      assert.deepEqual(group.userData.classroom.seats,classroomProfile(room).seats);
       for(const o of near.children){
         if(!o.userData.slots||o.material.userData.finish!=='wood')continue;
         o.userData.slots.forEach((slot,i)=>{
           const a=o.instanceMatrix.array,ix=i*16;
+          if(o.userData.staging==='chairs'&&a[ix+13]<.5){
+            if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();
+            const bounds=o.geometry.boundingBox;
+            close(a[ix+13]+bounds.max.y,size.seat);
+            close(bounds.max.z-bounds.min.z,size.width);
+            close(bounds.max.x-bounds.min.x,size.length);
+            close(a[ix+14],desks[slot].z,1e-5);
+            chairs.add(slot);
+          }
           // Both the bare slab and the thinner slab under a fabric cover
           // have the same finished height. Include the bevel in all bounds.
           if(slot<0||a[ix+13]<.74||a[ix+13]>.745)return;
@@ -164,6 +178,7 @@ test('the assembled school stages every near room and keeps world seats fixed ac
         });
       }
       assert.equal(tops.size,36,room.code);
+      assert.deepEqual(chairs,tops,room.code);
     }
   }finally{
     if(doc===undefined)delete globalThis.document;else globalThis.document=doc;

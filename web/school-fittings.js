@@ -1,6 +1,7 @@
 // HXYKZY-021 dimensions come from the procurement result. The grip, corner
 // radii, finish, rake, fasteners and the location of each fan are illustrative.
 import * as T from './three.js';
+import {furniture as size} from './classroom-layout.js?v=36';
 
 const half=Math.PI/2, steel=0x84949a, rubber=0x33414a;
 function outline(shape,w,h,r,y=0){
@@ -29,19 +30,12 @@ function tube(){
   section.holes.push(rect(new T.Path(),.0188,.0088));
   return new T.ExtrudeGeometry(section,{depth:1,bevelEnabled:false}).center().rotateX(-half);
 }
-const parts=new Map();
-function panels(size){
-  if(!parts.has(size)){
-    const seat=board(size.width,size.length,.019).rotateX(-half).rotateY(-half);
-    const back=board(size.back,size.rise,.018,true).rotateY(-half);
-    parts.set(size,{seat,back,section:size.model?tube():null});
-  }
-  return parts.get(size);
-}
+const seat=board(size.width,size.length,.019).rotateX(-half).rotateY(-half);
+const back=board(size.back,size.rise,.018,true).rotateY(-half);
+const section=tube();
 
-export function chair(kit,size,x,z,tone){
+export function chair(kit,x,z,tone){
   const {metal,box,casting,joinery,rod}=kit;
-  const {seat,back,section}=panels(size);
   const h=size.seat,rake=.13,depth=size.length/2,span=size.width/2-.04;
   const centre=h+.096+size.rise/2;
   const post=y=>depth+.024+(y-h)*Math.tan(rake);
@@ -51,14 +45,13 @@ export function chair(kit,size,x,z,tone){
   for(const s of [-1,1]){
     const v=z+s*span;
     function frame(a,b,c,d){
-      if(section)casting(section,steel,x+(a+c)/2,(b+d)/2,v,1,Math.hypot(c-a,d-b),1,0,0,-Math.atan2(c-a,d-b));
-      else rod(steel,.014,[x+a,b,v],[x+c,d,v]);
+      casting(section,steel,x+(a+c)/2,(b+d)/2,v,1,Math.hypot(c-a,d-b),1,0,0,-Math.atan2(c-a,d-b));
     }
     const leg=depth-.052;
     for(const end of [-1,1]){
       const u=end*(leg+.025);
       frame(u,.015,end*leg,h-.04);
-      box(rubber,x+u,.019,v,section?.046:.035,.036,.035);
+      box(rubber,x+u,.019,v,.046,.036,.035);
       rod(0xa9afad,.0055,[x+end*leg,h-.001,v],[x+end*leg,h+.001,v]);
     }
     // Under-seat rail, rear upright, capped ends and two through bolts.
@@ -78,7 +71,7 @@ export function chair(kit,size,x,z,tone){
   metal(steel,x+depth+.024,h-.064,z,.024,.034,span*2);
 }
 
-// Stationary fans in the sample classroom. Each stamped blade and the spun
+// Shared set of four stationary fans. Each stamped blade and the spun
 // housing are solid geometry so the same shape survives the Blender export.
 export function fanSet({casting,rod,metal}){
   const profile=[[0,-.075],[.076,-.075],[.103,-.064],[.119,-.033],[.119,.024],

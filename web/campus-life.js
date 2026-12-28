@@ -1,11 +1,11 @@
 // Only the detailed first-person world imports this module.
 import * as T from './three.js';
 import {frame,peopleKit} from './people-kit.js?v=31';
-import {pupil} from './pupil.js?v=35';
-import {gameBall} from './school-props.js?v=35';
+import {pupil} from './pupil.js?v=36';
+import {gameBall} from './school-props.js?v=36';
 import {schoolDay} from './school-day.js?v=31';
-import {campusCast,footballAt} from './campus-scenes.js?v=35';
-import {seatedHeight} from './classroom-layout.js?v=35';
+import {campusCast,footballAt} from './campus-scenes.js?v=36';
+import {seatedHeight} from './classroom-layout.js?v=36';
 import {footfall} from './footfall.js?v=31';
 
 function outdoorShadows(group){

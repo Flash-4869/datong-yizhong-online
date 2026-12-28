@@ -45,7 +45,7 @@ function timeline([date,rows]){
 // the fixed light, location and snow state used for the pair.
 export function replay(view){
   const {place,camera,season,hour,weather,snowHour,moment}=view;
-  const base='?mode=real&start='+place+'&v='+camera.join(',');
+  const base='?mode=real&start='+place+(view.floor?'&floor='+view.floor:'')+'&v='+camera.join(',');
   if(!season)return base;
   const sky=new URLSearchParams({season,hour,weather});
   if(moment)sky.set('moment',moment);

@@ -35,12 +35,11 @@ export const wings=teachingBays.map(([x,z,w],i)=>{
 export const classrooms=levels.flatMap(level=>wings.map(bay=>({...bay,level,code:level+bay.id})));
 export const baseBay=wings.find(b=>b.id==='E1');
 // School purchase 1402992022ACS00394. Its allocation by campus is unknown.
-// Only the starting classroom is a specimen. Keep seat centres and old links.
-export const specimen={model:'HXYKZY-021',top:.65,depth:.45,height:.76,seat:.42,width:.425,length:.375,back:.415,rise:.345};
-export const standard={top:.60,depth:.45,height:.76,seat:.44,width:.383,length:.357,back:.40,rise:.22};
-export const fittings=(bay,level=bay.level??2)=>bay.id==='E1'&&level===2?specimen:standard;
-const eyeAt=size=>size.seat+.75;
-export const seatedHeight=y=>Math.abs(y-eyeAt(standard))<=.001||Math.abs(y-eyeAt(specimen))<=.001;
+// Use the same model in all forty rooms. Counts and placement are illustrative.
+export const furniture={model:'HXYKZY-021',top:.65,depth:.45,height:.76,seat:.42,width:.425,length:.375,back:.415,rise:.345};
+const seatedEye=furniture.seat+.75;
+// Earlier classroom links and current public-area seats use 1.19 m.
+export const seatedHeight=y=>Math.abs(y-seatedEye)<=.001||Math.abs(y-1.19)<=.001;
 export const desks=Array.from({length:36},(_,i)=>{
   const row=Math.floor(i/6),col=i%6;
   return {x:3.52+row*.95,z:64.5+(Math.floor(col/2)-1)*2.28+(col%2-.5)*.65};
@@ -207,21 +206,18 @@ export function nearbySeat(x,z,available){
   });
   return seat;
 }
-export function seatedAt(i,bay=baseBay,level=bay.level??2){
+export function seatedAt(i,bay=baseBay){
   const {x,z}=desks[i];
-  return {x:x+.38+bay.dx,y:eyeAt(fittings(bay,level)),z:z+bay.dz};
+  return {x:x+.38+bay.dx,y:seatedEye,z:z+bay.dz};
 }
 
 export function savedSeat(view){
-  if(!Number.isFinite(view?.y))return;
+  if(!Number.isFinite(view?.y)||!seatedHeight(view.y))return;
   const bay=currentRoom(view.x,view.z);
   if(!bay)return;
-  // Pre-sample links used 1.19 m in all forty rooms.
-  const y=eyeAt(fittings(bay,view.level));
-  if(Math.abs(view.y-1.19)>.001&&Math.abs(view.y-y)>.001)return;
   const i=nearbySeat(view.x,view.z);
   if(i===undefined)return;
-  const {x,z}=seatedAt(i,bay,view.level);
+  const {x,y,z}=seatedAt(i,bay);
   if(Math.hypot(view.x-x,view.z-z)>.001)return;
   return {x,y,z:z+(i%2?.65:-.65)};
 }

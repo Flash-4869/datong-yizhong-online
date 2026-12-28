@@ -1,5 +1,111 @@
 [
   {
+    "at": "2026-12-28 19:30",
+    "kind": "建模",
+    "title": "博学楼 40 间教室统一桌椅和吊扇",
+    "detail": "实景中，其余 39 间教室也换上了二层东一的桌椅和吊扇。每间 36 套桌椅、4 台吊扇，各班保留自己的板书和桌面布置。这些数量和位置是模型设定。下方每层选了一间教室，点「进入实景」即可到达对应楼层。简约模式保持原样。",
+    "lighting": {
+      "title": "博学楼五层 · 同机位对比",
+      "views": [
+        {
+          "name": "一层西一",
+          "image": "floor-one",
+          "place": "teaching",
+          "floor": 1,
+          "text": "从后门看向讲台。四台三叶吊扇分列在灯管之间，前排投影机保留原位。",
+          "camera": [
+            -2.013,
+            -0.135,
+            69,
+            -28.34,
+            1.65,
+            61.46
+          ],
+          "season": "winter",
+          "hour": 12.05,
+          "weather": "clear",
+          "school": "sample"
+        },
+        {
+          "name": "二层东二",
+          "image": "floor-two",
+          "place": "teaching",
+          "floor": 2,
+          "text": "从后排看双桌。每张桌面宽 65 厘米，座面高 42 厘米。走近空位即可坐下。",
+          "camera": [
+            -1.488,
+            -0.869,
+            57,
+            18.929,
+            1.65,
+            66.35
+          ],
+          "season": "winter",
+          "hour": 12.1,
+          "weather": "clear",
+          "school": "sample"
+        },
+        {
+          "name": "三层西三",
+          "image": "floor-three",
+          "place": "teaching",
+          "floor": 3,
+          "text": "站在窗边抬头看，能分辨吊扇的三片扇叶、机壳和吊杆。数量与位置沿用样板间的示意方案。",
+          "camera": [
+            1.078,
+            0.135,
+            72,
+            -53.6,
+            1.65,
+            71.32
+          ],
+          "season": "winter",
+          "hour": 12.05,
+          "weather": "clear",
+          "school": "sample"
+        },
+        {
+          "name": "四层东四",
+          "image": "floor-four",
+          "place": "teaching",
+          "floor": 4,
+          "text": "从过道看向桌边，书包挂在双桌外侧。各间教室仍有自己的课本、文具和座位布置。",
+          "camera": [
+            -1.1,
+            -0.656,
+            61,
+            37.59,
+            1.65,
+            71.41
+          ],
+          "season": "winter",
+          "hour": 12.1,
+          "weather": "clear",
+          "school": "sample"
+        },
+        {
+          "name": "五层西四",
+          "image": "floor-five",
+          "place": "teaching",
+          "floor": 5,
+          "text": "晚自习时从后排看向黑板。坐姿随新椅面降低了 2 厘米，之前分享的座位链接仍可使用。",
+          "camera": [
+            -1.129,
+            -0.108,
+            71,
+            -56.64,
+            1.65,
+            73.32
+          ],
+          "season": "winter",
+          "hour": 19.66667,
+          "weather": "clear",
+          "school": "sample"
+        }
+      ]
+    }
+  },
+  {
     "at": "2026-12-28 18:15",
     "kind": "建模",
     "title": "博学楼样板教室与食堂打饭窗口",

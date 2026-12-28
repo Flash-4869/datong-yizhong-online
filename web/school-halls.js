@@ -1,10 +1,10 @@
 import * as T from './three.js';
 import {gallery} from './school-gallery.js?v=35';
 import {roomKit,surface,randomStream} from './classroom-kit.js?v=35';
-import {lowerEntry} from './lower-entry.js?v=35';
-import {tiles} from './classroom-art.js?v=35';
+import {lowerEntry} from './lower-entry.js?v=36';
+import {tiles} from './classroom-art.js?v=36';
 import {wings,levels,stairs,steps,run,turn,halfWidth,rise,elevation,axis,colors,
-  frontDoor,classDoors} from './classroom-layout.js?v=35';
+  frontDoor,classDoors} from './classroom-layout.js?v=36';
 
 const ivory=0xf1ede1,cream=0xede8db,base=0x514f48,steel=0x9aa6a7,walnut=0x73462d;
 const half=Math.PI/2;

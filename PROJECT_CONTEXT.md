@@ -1,6 +1,6 @@
 # 大同一中 · 向阳街校本部项目台账
 
-**最近核对** 2026-12-28 18:15 · 博学楼样板教室与食堂打饭窗口
+**最近核对** 2026-12-28 19:30 · 博学楼 40 间教室统一桌椅和吊扇
 
 [进入校园](https://flash-4869.github.io/datong-yizhong-online/) · [实景南门](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=gate) · [校园地图](https://flash-4869.github.io/datong-yizhong-online/?plan) · [更新日志](https://flash-4869.github.io/datong-yizhong-online/?updates) · [源码历史](https://github.com/Flash-4869/datong-yizhong-online/commits/main/)
 
@@ -63,8 +63,8 @@
 | [一楼入口](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=classroom&entrance=lower) | 从大台阶任一侧转入梯下通道，经同一道中轴玻璃门，过六级短阶到中厅，前方为中央楼梯。两侧均通、门型、门位和六级台阶均为推定。 |
 | [二楼入口](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=classroom&entrance=upper) | 正面大台阶通往约 4.82 米高的平台，经最右侧敞开门进入。与一楼通道上下重叠，须按楼层判断高度、碰撞和雨雪遮挡。 |
 | 楼层与楼梯 | 沿用原模型五层窗带，每层两翼共八间，共四十间。估算层高 3.9 米，逐间向南错开 1.91 米。三处双跑折返楼梯贯通五层，面向楼梯右上左下，半层绕扶手转身。 |
-| 教室与座位 | 东西各从中厅向外编号 1 至 4，前后门均可进。每间约 9.1 × 8 米，听课时窗在左边。六排、每排三组双桌，每间 36 套，全楼 1,440 套。其中 39 间保留示意尺寸，桌面 60 × 45 厘米，高 76 厘米，椅面高 44 厘米。 |
-| [二层东一样板](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=classroom&floor=2&room=E1) | [2022 年校级采购结果](https://www.ggzy.gov.cn/his/information/deal/html/b/140000/0202/20220920/00145241dbbf2b0e4b9089a5c354dccd1000.html)列出宏欣源 HXYKZY-021。此处单桌宽 65 厘米、深 45 厘米、高 76 厘米，座面高 42 厘米。座板、靠背、椅架按[公告规格](docs/classroom.md#二层东一的桌椅和吊扇)制作。未见分校区清单，选这间教室便于体验。4 台三叶吊扇仅依据[高中部安装工程公告](https://www.ccgp.gov.cn/cggg/dfgg/jzxcs/202409/t20240909_23108535.htm)作示意，数量、安装结果、位置和型号待核。[八组同机位对比](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-28&view=fit-room)。 |
+| 教室与座位 | 东西各从中厅向外编号 1 至 4，前后门均可进。每间约 9.1 × 8 米，听课时窗在左边。六排、每排三组双桌，每间 36 套，全楼 1,440 套。全楼统一沿用二层东一样板桌椅，座面高 42 厘米，入座视高 1.17 米。原有座位编号、各班板书和桌面陈设保留。 |
+| [二层东一样板](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=classroom&floor=2&room=E1) | [2022 年校级采购结果](https://www.ggzy.gov.cn/his/information/deal/html/b/140000/0202/20220920/00145241dbbf2b0e4b9089a5c354dccd1000.html)列出宏欣源 HXYKZY-021。桌面 65 × 45 厘米，高 76 厘米，座板、靠背和椅架见[规格说明](docs/classroom.md#二层东一的桌椅和吊扇)。按项目负责人要求推广到全楼，每间沿用 4 台三叶吊扇，共 160 台。[高中部吊扇安装工程公告](https://www.ccgp.gov.cn/cggg/dfgg/jzxcs/202409/t20240909_23108535.htm)未附安装点位。全楼统一配置为建模决定，实际桌椅分配、风扇数量和位置待核。[逐层同机位对比](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-28&view=floor-one)。 |
 | 陈设 | 黑板与教具、讲台、悬吊灯管、投影机与幕布、蓝色桌套、书包文具、褶帘、暖气管、走廊图文展板、楼梯扶手和防滑踏步均为示意。每层轮换数学、物理、语文、地理、英语、历史、化学、生物八种示例板书和练习本。挂钟跟随校园时间，窗外与室外共用天气及日照。 |
 
 五层、开间和层高属于复原设定。门牌与座位仅用于定位，不能推断实际班额或班级分布。办公室、卫生间等用房位置尚无依据，暂未划设。详见[室内尺度和来源](docs/classroom.md)。
@@ -107,7 +107,7 @@
 | 实景人物 | [时段与 12 个机位](web/school-day.js)、[教室和公共空间动线](web/campus-scenes.js)、[人物调度](web/campus-life.js)、[姿态](web/pupil.js)、[批量绘制](web/people-kit.js)、[书页与餐具等](web/school-props.js)。 [校园一日同机位对比](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-26&view=day-lesson)。 |
 | 交互和环境 | [行走](web/walk.js)、[身体](web/body.js)、[简约人物](web/students.js)、[手机](web/phone.js)、[日照](web/climate.js)、[天气](web/weather.js)、[季节](web/seasons.js)、[积雪](web/snow.js)。 |
 | 运行与数据 | GitHub Pages 将 `main` 的 `web/` 发布到 `gh-pages` 根目录。[连接配置](web/config.js)指向 Sites 照片后台。照片接口见 [server](server/)，数据库结构见 [drizzle](drizzle/)。实际照片、历史数据和授权配置在仓库外。 |
-| 可编辑工程 | 独立私有仓库用 Git LFS 保存 Campus.blend。00 是当前总装，含 24 个室内机位（静帧 1016 至 1039，原动画在 1015 帧结束）和可分组编辑的样板教室吊扇、桌椅、床架、书柜、连廊沙盘与看台。首帧保留建筑原貌，另有可隐藏的「校园一日」集合和动作片段，01 是原始校园，02 至 07 保留门窗试修、分区外景和旧室内版本。编辑前检查共享网格。实时人物行为、日期、天气和程序化光影继续在网页维护。Blender 烘焙主要动作与机位，背景人物保留静态姿态。首版总装对应[梯下入口版](https://github.com/Flash-4869/datong-yizhong-online/commit/529a85414d6c67b519d631e3246ecf6ea43d9634)。 |
+| 可编辑工程 | 独立私有仓库用 Git LFS 保存 Campus.blend。00 是当前总装，含 24 个室内机位（静帧 1016 至 1039，原动画在 1015 帧结束）和可分组编辑的全楼教室吊扇、桌椅、床架、书柜、连廊沙盘与看台。首帧保留建筑原貌，另有可隐藏的「校园一日」集合和动作片段，01 是原始校园，02 至 07 保留门窗试修、分区外景和旧室内版本。编辑前检查共享网格。实时人物行为、日期、天气和程序化光影继续在网页维护。Blender 烘焙主要动作与机位，背景人物保留静态姿态。首版总装对应[梯下入口版](https://github.com/Flash-4869/datong-yizhong-online/commit/529a85414d6c67b519d631e3246ecf6ea43d9634)。 |
 
 ## 下一轮优先核实
 
