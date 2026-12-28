@@ -176,7 +176,9 @@ npm run dev -- --owner
 
 ## 部署与维护
 
-每次迭代核对[项目台账](PROJECT_CONTEXT.md)，同步修订当前判断和页首核对信息。在 [更新日志](web/updates.json) 中增加面向访客的中文说明，并与改动一同提交。两处站点共用这份文件。可运行 `npm run record -- 分类 "更新标题" "更新说明"` 自动填写北京时间。发布前执行 `npm run preflight`，详见[日志维护与发布检查](docs/GitHub-Pages.md#维护更新日志)。
+按[发布决策](PROJECT_CONTEXT.md#发布决策)，校园前端和更新日志只发布到 [GitHub Pages](https://flash-4869.github.io/datong-yizhong-online/)。ChatGPT Sites 仅作为照片后台，负责收图、存储、审核和授权取图。
+
+每次迭代核对[项目台账](PROJECT_CONTEXT.md)，同步修订当前判断和页首核对信息。在[更新日志](web/updates.json)中增加面向访客的中文说明，并与改动一同提交。可运行 `npm run record -- 分类 "更新标题" "更新说明"` 自动填写北京时间。发布前执行 `npm run preflight`，详见[日志维护与发布检查](docs/GitHub-Pages.md#维护更新日志)。
 
 | 部分 | 源码与职责 |
 | --- | --- |
@@ -186,7 +188,7 @@ npm run dev -- --owner
 | 照片对照 | [web/workbench.js](web/workbench.js) 管理机位和标记。[web/inspection.js](web/inspection.js) 做本地分类、对齐及轮廓比较。 |
 | 建模校对 | [web/evidence.js](web/evidence.js) 生成补拍清单与校对包。[model/import_references.py](model/import_references.py) 将参考图和机位导入 Blender 工程副本。 |
 
-GitHub Pages 可独立提供校园浏览。要接收他人投稿，还需部署照片服务，并按[发布指南](docs/GitHub-Pages.md)配置前端的 `web/config.js` 与服务端的 `PAGES_ORIGIN`。服务端应只允许自己的网页来源。上线前请用两个浏览器分别检查投稿人的私人记录和其他访客的公开相册。
+GitHub Pages 可独立提供校园浏览。本项目已连接照片服务，常规网页更新沿用现有连接。自行部署收图功能时，按[发布指南](docs/GitHub-Pages.md)配置前端的 `web/config.js` 与服务端的 `PAGES_ORIGIN`。服务端应只允许自己的网页来源。上线前请用两个浏览器分别检查投稿人的私人记录和其他访客的公开相册。
 
 审核操作应在受保护的服务端入口完成。仅在托管平台能验证身份并覆盖外部身份请求头时使用 `MODERATOR_EMAIL`。自行托管时，应将 `ADMIN_KEY` 作为服务端机密供可信管理工具调用。不要把密钥放进网页、GitHub 公开变量或仓库。原始 Blender 工程、投稿、内部校对包及带参考图的工程副本也不应进入公开仓库。
 

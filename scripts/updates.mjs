@@ -1,4 +1,4 @@
-// Single public log for both hosting targets. All dates are local to Datong.
+// The public log is published on GitHub Pages. All dates are local to Datong.
 import {existsSync,readFileSync,writeFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {findMoment} from '../web/school-day.js';

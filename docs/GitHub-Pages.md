@@ -1,5 +1,7 @@
 # 发布与维护
 
+按[项目台账的发布决策](../PROJECT_CONTEXT.md#发布决策)，校园网页只发布到 GitHub Pages。常规建模、漫游、界面和日志更新到此完成。ChatGPT Sites 仅作为照片后台，旧版漫游页不再同步，也不作为发布验收依据。
+
 [线上校园](https://flash-4869.github.io/datong-yizhong-online/) 使用 GitHub Pages 的分支发布方式。仓库的 **Settings → Pages → Deploy from a branch** 选择 `gh-pages` 和 `/ (root)`。`main` 保存全部源码，`gh-pages` 只保存 `web/` 内容。照片、Blender 原件和管理凭证都在仓库以外。
 
 ## 在本项目更新网页
@@ -7,7 +9,7 @@
 1. 克隆 `main` 分支，在 `web/` 修改。推荐 Node.js 22.13 或更新版本。用 `npm run dev` 检查三维与全景，用 `npm test` 测试照片流程。
 2. 使用 `npm run preflight` 核对文件名单。运行 `git status` 和 `git diff` 检查修改，确认所有提交均可公开，没有原始投稿、个人身份信息和密钥。把需要发布的更改提交至本地 `main`。
 3. 使用有推送权限的 GitHub 账户并设置 Git 提交身份。运行 `node scripts/publish.mjs --publish`。该命令只支持原项目 HTTPS 远程地址，不强推。它把 `main` 的源码及 `web/` 对应的静态网页一起推送。若远端主分支已变化，请先拉取核对并合并。
-4. 在 [Actions](https://github.com/Flash-4869/datong-yizhong-online/actions) 核对 Pages 构建，确认线上首页、模型、全景及照片接口均正常。若仅改了服务端文件，需单独部署服务端。
+4. 在 [Actions](https://github.com/Flash-4869/datong-yizhong-online/actions) 核对 Pages 构建，确认线上首页、模型、全景及照片接口均正常。核对 [Pages 更新日志](https://flash-4869.github.io/datong-yizhong-online/?updates)与本次提交的 `web/updates.json`。
 
 ## 维护更新日志
 
@@ -21,15 +23,17 @@
 
 公开资料建模用 `fieldwork`，与投稿的 `community` 分开。每组机位填写 `name`、`image`、`place`、`text` 和 `camera`。相机参数按水平角、俯仰角、视场角、X、Y、Z 排列，前两项为弧度，视场角为度，坐标为米。同步补充[图文出处与未确认项](fieldwork.md)。
 
-在本地查看 `?updates`，测试按日期和分类筛选、拖动对比与返回漫游。将日志和本次代码一起提交。`npm run preflight` 使用本地跟踪分支检查记录，正式发布脚本还会获取远端主分支和 Pages 分支，检查新增记录、历史留存和对比资源。纯文档或测试维护无需新增记录。同步 Sites 时复制同一份 `web/` 到 `dist/client/`，两个站点都要核对 `?updates`。
+在本地查看 `?updates`，测试按日期和分类筛选、拖动对比与返回漫游。将日志和本次代码一起提交。`npm run preflight` 使用本地跟踪分支检查记录，正式发布脚本还会获取远端主分支和 Pages 分支，检查新增记录、历史留存和对比资源。纯文档或测试维护无需新增记录。
 
 ## 照片服务
 
-使用支持静态资源与 Cloudflare Worker 的 Sites。打包 `server/worker.js` 为 ESM，放入 `dist/server/index.js`，将 `web/` 复制到 `dist/client/`。归档根保留 `drizzle/` 迁移和站点自己的 `.openai/hosting.json`。存储绑定为 D1 的 `DB` 和 R2 的 `BUCKET`。已应用的 SQL 文件应保留，新的表结构调整追加迁移。
+仅在照片服务本身变更时单独维护原 Sites 项目。保留原域名、登录与[审核入口](https://datong-campus-archive.misty-pika-6829.chatgpt.site/?review)、投稿中转页、备用上传页、修模队列和 `/mcp` 授权取图服务。保留 `dist/client/` 中这些功能所依赖的资源，按需更新，避免用整个 `web/` 覆盖。若网页依赖新的后台接口，先核实后台已支持，再发布 Pages。
+
+更新 Worker 时将 `server/worker.js` 打包为 ESM，放入 `dist/server/index.js`。归档根保留 `drizzle/` 迁移和站点自己的 `.openai/hosting.json`。存储绑定为 D1 的 `DB` 和 R2 的 `BUCKET`。已应用的 SQL 文件应保留，新的表结构调整追加迁移。
 
 校模功能需要先发布带有 `drizzle/0002_worksheets.sql` 的照片服务，再发布 Pages。该迁移为原表新增两个可空字段，旧记录仍可访问。打包 Worker 时保留 `web/worksheet.js` 和 `web/inspection.js` 的相对路径和依赖。检查授权、标记隔离及撤回行为可运行 `node --test server/api.test.mjs tests/workbench.mjs tests/evidence.mjs`。
 
-- `PAGES_ORIGIN` 为允许的网页来源，本项目为 `https://flash-4869.github.io`。公开前端在 `web/config.js` 设置照片服务的完整 HTTPS 来源，无路径。只有该项目的 Pages 网页跨域请求此服务，开发版和 Sites 版访问各自的同源接口。
+- `PAGES_ORIGIN` 为允许的网页来源，本项目为 `https://flash-4869.github.io`。公开前端在 `web/config.js` 设置照片服务的完整 HTTPS 来源，无路径。Pages 网页跨域请求此服务，开发环境和 Sites 照片工具访问各自的同源接口。
 - 审核人员在照片服务网站完成 ChatGPT 登录，再进入「影像档案 → 照片审核」。仅在 Sites 注入可信身份的环境中配置 `MODERATOR_EMAIL`。该值仅存于服务端。其他部署平台不能信任用户传入的同名头，需自行接入身份认证。独立维护工具可选用服务端机密 `ADMIN_KEY`，网页中不保存此值。
 - 投稿限制为单设备每日最多 20 张、全站每日 200 张、相册总数 2000 张。公开相册只展示单独授权且审核通过的照片。处理已撤回投稿时也要清理曾导出的内部副本。
 - 私有或离线服务不可达时请检查页面是否提示「本机草稿模式」。草稿只存在当前浏览器，恢复后需手动提交。

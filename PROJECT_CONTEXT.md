@@ -1,12 +1,19 @@
 # 大同一中 · 向阳街校本部项目台账
 
-**最近核对** 2026-12-27 13:16 · 从上课到静校，教室随作息变化
+**最近核对** 2026-12-28 16:33 · 校园漫游统一在 GitHub Pages 更新
 
 [进入校园](https://flash-4869.github.io/datong-yizhong-online/) · [实景南门](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=gate) · [校园地图](https://flash-4869.github.io/datong-yizhong-online/?plan) · [更新日志](https://flash-4869.github.io/datong-yizhong-online/?updates) · [源码历史](https://github.com/Flash-4869/datong-yizhong-online/commits/main/)
 
 这里记录当前采用的判断和依据。查某天改了什么，请看[逐次记录](web/updates.json)。查照片出处、曾经排除的判断和固定机位，请看[外景考证](docs/fieldwork.md)、[主楼室内考证](docs/classroom.md)、[图书馆与食堂初版](docs/interiors.md)和[室内资料及 24 个机位](docs/interior-evidence.md)。本项目为校友共建的向阳街高中部复原，供回忆和虚拟漫游。现实路线和场地使用以学校指引为准。
 
 [校园一日](https://flash-4869.github.io/datong-yizhong-online/?mode=real&moment=lesson) · [预演短片](https://flash-4869.github.io/datong-yizhong-online/updates/campus-day.mp4) · [作息依据、机位和维护](docs/school-day.md)
+
+## 发布决策
+
+2026 年 12 月 28 日，项目负责人确认采用一个校园入口，避免两份漫游页面版本不一致。
+
+- **GitHub Pages 是唯一持续更新的校园前端。** [校园漫游](https://flash-4869.github.io/datong-yizhong-online/)、模型、照片投稿界面和[更新日志](https://flash-4869.github.io/datong-yizhong-online/?updates)只发布到这里。对外分享和验收都用这个网址。
+- **ChatGPT Sites 仅作为照片后台。** 保留原域名、收图与存储、[照片审核](https://datong-campus-archive.misty-pika-6829.chatgpt.site/?review)和按授权读取建模资料的服务。旧漫游页停止同步，不再核对两站日志。只有照片服务本身需要变更时，才单独维护 Sites。
 
 ## 接手时先看
 
@@ -81,7 +88,7 @@
 ## 照片怎样进入模型
 
 1. 投稿可填地点、角度、年份、说明及平面位置，附相应的三维机位。先遮挡人脸、车牌、证件等信息。浏览器重新编码并剥离元数据，原文件上限 32 MiB，上传 JPEG 上限 3 MiB。
-2. 两个域名共用收图服务。Pages 先经内嵌页面连接，再尝试跨域接口。云端不可用时可存本机草稿，联网后从「影像档案 → 上传记录」提交。草稿和记录凭证随浏览器及域名保存。管理员状态为 false 仅表示无审核身份，不能单独证明上传故障。
+2. [Pages 投稿页](https://flash-4869.github.io/datong-yizhong-online/?upload)先经 Sites 的内嵌页面连接照片服务，再尝试跨域接口。云端不可用时可存本机草稿，联网后从「影像档案 → 上传记录」提交。草稿和记录凭证随浏览器及域名保存。管理员状态为 false 仅表示无审核身份，不能单独证明上传故障。
 3. 建模授权与公开展示分开。默认由项目负责人审核，只有同时获得展示许可并审核公开的内容才进入公开相册。不得把投稿、身份凭证、审核备注或带私有参考图的工程放进源码、台账和对比图。
 4. **只在负责人发起迭代时批量处理**。平时仅收集保存。不安排定时取图，不自动发布。获得原服务权限后可按地点、时间和进度读取已收录照片，核对撤回及授权状态，去重后在工程副本中比较机位、标记与轮廓。详见[模型修订指南](model/README.md)。
 5. 自动化可辅助分类、对齐、识别校牌轮廓或量测横窗。单图无法确定遮挡面与进深。候选件先看同机位前后对比，再人工核对、修模和发布。证据不足保留旧版并补拍。新会话仅有代码权限时不能假定已有取图或审核权限。
@@ -98,7 +105,7 @@
 | 建筑内部 | [局部坐标、碰撞与室内座位](web/indoor-plan.js)共用于[连廊](web/teaching-bridge.js)、[录播教室](web/recording-room.js)、[食堂北梯与二层](web/meal-wing.js)、[开架书库](web/book-wing.js)、[演运中心](web/venue.js)和[公寓](web/residence.js)。[局部遮光](web/indoor-light.js)据房间实体和灯具位置估算。[室内静态贴图](web/classroom-kit.js)用适合回读的二维画布绘制，减少软件图形环境下首次进入实景时的长时间等待。只改贴图生成方式时，保留几何和相机。参见[11 组渲染对比](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-26&view=rooms-meals)。 |
 | 实景人物 | [时段与 12 个机位](web/school-day.js)、[教室和公共空间动线](web/campus-scenes.js)、[人物调度](web/campus-life.js)、[姿态](web/pupil.js)、[批量绘制](web/people-kit.js)、[书页与餐具等](web/school-props.js)。 [校园一日同机位对比](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-26&view=day-lesson)。 |
 | 交互和环境 | [行走](web/walk.js)、[身体](web/body.js)、[简约人物](web/students.js)、[手机](web/phone.js)、[日照](web/climate.js)、[天气](web/weather.js)、[季节](web/seasons.js)、[积雪](web/snow.js)。 |
-| 运行与数据 | [GitHub Pages](https://flash-4869.github.io/datong-yizhong-online/) 发布 main 的 web 目录到 gh-pages 根目录。[校园站点](https://datong-campus-archive.misty-pika-6829.chatgpt.site/) 同步前端并托管服务。照片接口见 [server](server/)，数据库结构见 [drizzle](drizzle/)。实际照片、历史数据和授权配置在仓库外。 |
+| 运行与数据 | GitHub Pages 将 `main` 的 `web/` 发布到 `gh-pages` 根目录。[连接配置](web/config.js)指向 Sites 照片后台。照片接口见 [server](server/)，数据库结构见 [drizzle](drizzle/)。实际照片、历史数据和授权配置在仓库外。 |
 | 可编辑工程 | 独立私有仓库用 Git LFS 保存 Campus.blend。00 是当前总装，含 24 个室内机位（静帧 1016 至 1039，原动画在 1015 帧结束）和可分组编辑的桌椅、床架、书柜、连廊沙盘与看台。首帧保留建筑原貌，另有可隐藏的「校园一日」集合和动作片段，01 是原始校园，02 至 07 保留门窗试修、分区外景和旧室内版本。编辑前检查共享网格。实时人物行为、日期、天气和程序化光影继续在网页维护。Blender 烘焙主要动作与机位，背景人物保留静态姿态。首版总装对应[梯下入口版](https://github.com/Flash-4869/datong-yizhong-online/commit/529a85414d6c67b519d631e3246ecf6ea43d9634)。 |
 
 ## 下一轮优先核实
@@ -113,4 +120,4 @@
 - 先读本页及[最新日志](web/updates.json)，再检查两仓的版本记录。台账修订当前结论，旧判断的来龙去脉留在考证文档和 Git 历史里。
 - 按[发布说明](docs/GitHub-Pages.md)新增面向访客的日志。修订受影响的条目和待核项，将页首「最近核对」改成最新日志的北京时间和标题。即使校园事实无变化也核对一次。
 - 对固定机位保持相同日期、光照与天气，检查新旧效果、手机与桌面、简约模式和分享回放。主楼另测两侧进出、一二楼不串层、三处楼梯、前后门及入座。室内另测 7 个分区、24 个机位、239 个公共座位、二层连廊两端、食堂上下楼和舞台高差。运行测试与发布预检。
-- 公开仓库提交台账、日志和相关改动，两个站点核对同一份日志。私有仓库引用本页，在维护记录中写入对应公开提交。几何变化同步修订总装并用 Blender 重开验证，无几何变化明确注明。推送后独立克隆，验证 LFS 文件和校验和。任一环节未通过需明确记录。
+- 公开仓库提交台账、日志和相关改动。按[发布决策](#发布决策)核对 GitHub Pages 与公开仓库的版本。私有仓库引用本页，在维护记录中写入对应公开提交。几何变化同步修订总装并用 Blender 重开验证，无几何变化明确注明。推送后独立克隆，验证 LFS 文件和校验和。任一环节未通过需明确记录。
