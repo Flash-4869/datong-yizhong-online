@@ -1,10 +1,10 @@
 import * as T from './three.js';
 import {gallery} from './school-gallery.js?v=35';
 import {roomKit,surface,randomStream} from './classroom-kit.js?v=35';
-import {lowerEntry} from './lower-entry.js?v=36';
-import {tiles} from './classroom-art.js?v=36';
+import {lowerEntry} from './lower-entry.js?v=38';
+import {tiles} from './classroom-art.js?v=38';
 import {wings,levels,stairs,steps,run,turn,halfWidth,rise,elevation,axis,colors,
-  frontDoor,classDoors} from './classroom-layout.js?v=36';
+  frontDoor,classDoors,hallWindows} from './classroom-layout.js?v=38';
 
 const ivory=0xf1ede1,cream=0xede8db,base=0x514f48,steel=0x9aa6a7,walnut=0x73462d;
 const half=Math.PI/2;
@@ -183,6 +183,51 @@ function endLobby(kit,s,n,wall,deck,fixture,sign,art){
   panel(sign('消 火 栓',0x9c3426),x+dir*5.086,y+1.285,65.531,.757,.234,-dir*half);
 }
 
+function hallFront(kit,n,y,wall,deck,fixture,art){
+  const {half:w,plane:z,bays,sill}=hallWindows[n];
+  const {box,metal,glass,rod,panel}=kit;
+  const depth=z-57.3,mid=57.3+depth/2,pitch=w*2/bays;
+  // Continue the corridor to the actual window plane, closing the jambs
+  // and slab ends so the opening works from the plaza as well as indoors.
+  deck(axis,mid,w*2,depth);
+  for(const side of [-1,1]){
+    wall(axis+side*(14.15+w)/2,57.277,14.15-w);
+    wall(axis+side*w,mid,depth,false);
+    if(n===5){
+      const x=axis+side*w;
+      for(const dz of [-2.54,0,2.54]){
+        box(walnut,x-side*.104,y+1.81,mid+dz,.059,1.15,1.65);
+        panel(art[dz<0?0:dz>0?2:1],x-side*.137,y+1.81,mid+dz,1.55,1.06,-side*half);
+      }
+    }
+  }
+  if(n===5){
+    for(const dz of [-3.15,0,3.15])for(let i=-2;i<=2;i++)fixture(axis+i*3.123,mid+dz);
+  }
+  box(0xc3d2c8,axis,y+sill/2,z-.134,w*2,sill,.235);
+  box(base,axis,y+.056,z-.14,w*2,.112,.251);
+  box(0xc9c1ab,axis,y+sill,z-.152,w*2,.051,.322);
+  box(cream,axis,y+3.151,z-.093,w*2,.249,.186);
+  const rail=z-.251;
+  rod(0x899697,.032,[axis-w,y+1.064,rail],[axis+w,y+1.064,rail]);
+  for(let i=0;i<=bays;i++){
+    const x=axis-w+i*pitch;
+    if(i<bays)glass(x+pitch/2,y+(sill+3.06)/2,z,pitch,3.06-sill,.009);
+    const h=3.06-sill,cy=y+sill+h/2;
+    metal(0x242e34,x,cy,z-.02,n===4?.123:.096,h,.03);
+    if(n===4)metal(0x74838d,x,cy,z,.098,h,.133);
+    else metal(0x33414b,x,cy,z-.062,.068,h,.092);
+    if(i&&i<bays){
+      rod(0x899697,.021,[x,y+sill,rail],[x,y+1.064,rail]);
+      metal(0x5b6263,x,y+sill+.035,rail,.094,.029,.092);
+    }
+  }
+  if(n===4){
+    metal(0x242e34,axis,y+1.897,z-.02,w*2,.118,.03);
+    metal(0x74838d,axis,y+1.897,z,w*2,.093,.127);
+  }
+}
+
 export function buildHalls(root,art){
   const group=new T.Group(),cache=new Map();
   group.name='三座楼梯 · 东西走廊和门厅';
@@ -243,21 +288,27 @@ export function buildHalls(root,art){
     }else if(n===2){
       wall((-27.3+frontDoor-.74)/2,57.277,frontDoor-.74+27.3);
       wall((1+frontDoor+.74)/2,57.277,1-frontDoor-.74);
-    }else wall(axis,57.277,28.3);
+    }else if(hallWindows[n])hallFront(kit,n,y,wall,deck,fixture,art);
+    else wall(axis,57.277,28.3);
     for(let i=-4;i<=4;i++)fixture(axis+3.123*i,56.13);
     for(const dir of [-1,1]){
       const x=axis+dir*4.514;
       const arrow=dir===1?'东翼  1 – 4   →':'←   西翼  4 – 1';
       if(n===2)panel(sign('博 学 楼（2）  ↑',color),x,y+2.83,54.417,2.059,.374);
       else panel(sign(arrow,color),x,y+1.775,54.333,2.868,.697);
-      panel(sign(n<=2?(dir===1?'←    广场出口':'广场出口    →'):'中央楼梯',color),axis-8*dir,y+1.763,57.189,2.613,.622,Math.PI);
+      if(hallWindows[n]){
+        const u=axis-dir*(14.15+hallWindows[n].half)/2;
+        box(color,u,y+1.731,57.171,3.28,1.066,.095);
+        panel(sign('博 学 楼   /   '+n+' F',color),u,y+1.733,57.113,3.06,.815,Math.PI);
+        panel(sign(dir===1?'←   中央楼梯':'中央楼梯   →',color),u,y+.821,57.189,1.721,.434,Math.PI);
+      }else panel(sign(n<=2?(dir===1?'←    广场出口':'广场出口    →'):'中央楼梯',color),axis-8*dir,y+1.763,57.189,2.613,.622,Math.PI);
       for(let j=0;j<3;j++){
         const u=axis+dir*(7.506+j*2.509);
         box(walnut,u,y+1.832,54.336,1.54,1.1,.058);
         panel(art[(j+n)%3],u,y+1.832,54.369,1.47,1.044);
       }
     }
-    if(n>1){
+    if(n>1&&!hallWindows[n]){
       box(color,axis,y+1.711,57.171,3.871,1.21,.095);
       panel(sign('博 学 楼   /   '+n+' F',color),axis,y+1.703,57.113,3.423,.914,Math.PI);
     }

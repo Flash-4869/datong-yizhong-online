@@ -1,5 +1,5 @@
 import {findMoment,moments,momentView,schoolDay} from './school-day.js?v=31';
-import {deskOccupied,commonOccupied} from './campus-scenes.js?v=36';
+import {deskOccupied,commonOccupied} from './campus-scenes.js?v=38';
 import {hhmm} from './climate.js?v=17';
 import {weatherControls} from './weather.js?v=31';
 import {seasonAt} from './seasons.js?v=19';
@@ -8,8 +8,8 @@ import {loadPanorama} from './panorama.js';
 import {phone,setupPhone,setExpanded,showSummary} from './phone.js?v=31';
 import {aerialStop,streetStop,firstPersonPose} from './ground.js?v=13';
 import {insideCommons,roomVisits,commonSeatAt,savedCommonSeat,nextVisit} from './commons-layout.js?v=32';
-import {levels,colors,wings,stairs,belowStairs,entryView,roomView,stairView,currentRoom,staircase,
-  inRoom,inHall,nearbySeat,seatedAt,savedSeat} from './classroom-layout.js?v=36';
+import {levels,colors,wings,stairs,belowStairs,entryView,roomView,stairView,hallView,currentRoom,staircase,
+  inRoom,inHall,nearbySeat,seatedAt,savedSeat} from './classroom-layout.js?v=38';
 import {Walker,eyeHeight} from './walk.js?v=9';
 
 const $=id=>document.getElementById(id);
@@ -566,6 +566,7 @@ function openFloors(){
   function select(n){
     selected=n;
     dialog.style.setProperty('--tone','#'+colors[n-1].toString(16));
+    windowStop.hidden=!hallView(n);
     for(const b of $('chooseFloor').children)b.setAttribute('aria-pressed',String(+b.dataset.floor===n));
     for(const b of dialog.querySelectorAll('[data-room]')){
       b.setAttribute('aria-current',String(n===here&&room?.id===b.dataset.room));
@@ -582,6 +583,9 @@ function openFloors(){
     b.dataset.stairs=s.id;
     b.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h5v-5h5v-5h5V5h4M3 11l7-7H5m5 0v5"/></svg>');
   }
+  const windowStop=option('chooseStairs','中厅窗前',()=>go(hallView(selected)));
+  windowStop.className='hall-window';
+  windowStop.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v16H3zM12 3v16M3 9h18M1 21h22"/></svg>');
   for(const b of [...wings].sort((a,b)=>a.x-b.x)){
     const button=option(b.east?'eastRooms':'westRooms',b.label,()=>go(roomView(selected,b.id)));
     button.dataset.room=b.id;
@@ -1251,7 +1255,7 @@ async function enableWorld(restore=false){
   $('progress').lastChild.textContent='正在加载校园';
   try{
     if(!world){
-      const {makeWorld}=await import('./world.js?v=37');
+      const {makeWorld}=await import('./world.js?v=38');
       world=await makeWorld(canvas);
     }
     try{

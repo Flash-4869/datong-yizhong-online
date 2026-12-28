@@ -2,18 +2,18 @@
 // facade, with all dimensions relative to the top of the last tread.
 import * as T from './three.js';
 import {roomKit,surface} from './classroom-kit.js?v=35';
-import {sign} from './classroom-art.js?v=36';
+import {sign} from './classroom-art.js?v=38';
 import {library,canteen,commonsPath} from './commons-layout.js?v=32';
-import {buildLibrary} from './library.js?v=36';
-import {buildCanteen,buildUpperCanteen} from './dining-room.js?v=36';
+import {buildLibrary} from './library.js?v=38';
+import {buildCanteen,buildUpperCanteen} from './dining-room.js?v=38';
 
 import {buildings,studio,arena,bridge,mealRise} from './indoor-plan.js?v=32';
-import {gateLeaves} from './room-craft.js?v=36';
-import {buildStudio} from './recording-room.js?v=36';
-import {buildBridge} from './teaching-bridge.js?v=36';
-import {buildArena} from './venue.js?v=36';
+import {gateLeaves} from './room-craft.js?v=38';
+import {buildStudio} from './recording-room.js?v=38';
+import {buildBridge} from './teaching-bridge.js?v=38';
+import {buildArena} from './venue.js?v=38';
 import {interiorState} from './indoor-routine.js?v=34';
-import {buildResidence} from './residence.js?v=36';
+import {buildResidence} from './residence.js?v=38';
 
 function doors(kit,isLibrary){
   const {box,glass,rod,panel,light}=kit;

@@ -49,6 +49,17 @@
 
 拖动分隔线查看更新前后的模型，点「进入实景」可到达对应楼层和机位。上方二层东一的对比保留样板间首次更新时的画面。
 
+## 四、五层中厅
+
+在实景的「主楼导览」中选 4F 或 5F，再点「中厅窗前」。也可以从中央楼梯上楼，转身朝南走。楼层牌移到了玻璃两侧，护栏前可以驻足，无法穿过窗户。
+
+| 楼层 | 窗前实景 | 更新前后 |
+| --- | --- | --- |
+| 四层 | [从门廊内侧看广场](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=teaching&floor=4&v=3.14,-0.192,74,-12.17,1.65,55.42) | [中央楼梯口](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-28&view=hall-four) · [走廊斜看](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-28&view=hall-corner) |
+| 五层 | [在校徽下方俯看南门](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=teaching&floor=5&v=3.08,-0.29,71,-12.64,1.65,66.6) | [中央楼梯口](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-28&view=hall-wide) · [台阶仰看](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-28&view=hall-out) |
+
+校友确认这两层正面中央是玻璃，室内能望向室外。原模型中两层玻璃沿南北方向相距约 9.7 米。四层采用内凹处两侧砖柱之间的八格窗，横梁略高于漫游视线。五层保留校徽下十八格横窗，将楼面和顶棚延伸到窗前。进深、室内是否另有隔断、护栏和窗框尺寸尚待现场资料核实。对比图采用相同机位、天气和时间。五层更新前无法走到窗前，所以从两版都能抵达的楼梯口比较。
+
 ## 制作与复核
 
 - 以原有 Blender 导出模型的台阶和二层窗带为基准，平台高约 4.82 米。估算层高 3.9 米，两翼逐间向南错开 1.91 米。仅在实景装载时裁开窗洞、内部隔墙和楼梯空间。原始 GLB 和简约沙盘不变。

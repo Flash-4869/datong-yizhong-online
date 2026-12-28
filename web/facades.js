@@ -501,6 +501,8 @@ function portico({box,tube,strip}){
     // horizontal-window overlay independent of the new pieces.
     for(const dx of [5.83,6.745]){
       const x=-13.15+s*dx;
+      box(iron,x,15.802,66.895,.217,.068,.211);
+      tube(iron,.035,[x,15.437,66.895],[x,15.78,66.895]);
       box(iron,x,15.315,66.895,.395,.25,.48);
       strip(x,15.296,67.152,.331,.166,.032);
     }

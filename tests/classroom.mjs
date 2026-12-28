@@ -3,8 +3,10 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import * as T from '../web/three.js';
 import {openClassroom} from '../web/classroom-openings.js';
+import {buildHalls} from '../web/school-halls.js';
 import {classrooms,classDoors,levels,wings,stairs,run,axis,elevation,nextLevel,roomView,stairView,currentRoom,
-  lower,entryView,inHall,desks,frontDoor,roomStart,schoolPath,schoolFloor,landing,seatedAt,nearbySeat,savedSeat} from '../web/classroom-layout.js';
+  lower,entryView,inHall,desks,frontDoor,roomStart,schoolPath,schoolFloor,landing,seatedAt,nearbySeat,savedSeat,
+  hallView,hallWindows} from '../web/classroom-layout.js';
 
 function walk(...points){return walkLevel(2,...points)}
 function walkLevel(level,...points){
@@ -71,6 +73,14 @@ test('the GLB admits light through the chosen windows and keeps adjacent walls i
   assert.ok(hit(3.46,5,67,0,1,3));
   assert.ok(hit(3.46,8,67,0,1,3));
   assert.ok(hit(-10.4,6.4,60,0,-1,5));
+  // Both views cross the full shell, including the original opaque inserts.
+  for(const level of [4,5]){
+    const y=elevation(level)+1.65;
+    for(const dx of [-4.59,-.68,.68,4.59])assert.equal(hit(axis+dx,y,55.52,0,1,12.8),false);
+  }
+  assert.ok(hit(axis,elevation(5)+1.65,55.52,0,1,12.8)); // retained central post
+  assert.ok(hit(axis+.68,elevation(3)+1.65,55.52,0,1,3));
+  assert.ok(hit(axis+9.41,elevation(5)+1.65,55.52,0,1,12.8));
   // Walk under the original treads. Verify the soffit cut from both sides,
   // the single door through the foundation and the retained staircase above.
   for(const z of [68.57,70.26,71.67]){
@@ -89,6 +99,37 @@ test('the GLB admits light through the chosen windows and keeps adjacent walls i
       // The old end window and its projecting sill were separate meshes.
       const end=wings.find(b=>b.number===4&&b.east===(side>0));
       for(const h of [.39,1.6])assert.equal(hit(end.x,y+h,64.55,side,0,9),false);
+    }
+  }
+});
+
+test('both upper halls have clear glazing, solid rails and a continuous route from the stairs',t=>{
+  const ctx=new Proxy({},{get:()=>()=>ctx});
+  globalThis.document={createElement:()=>({getContext:()=>ctx})};
+  t.after(()=>{delete globalThis.document});
+  const halls=new T.Group();
+  buildHalls(halls,[new T.Texture(),new T.Texture(),new T.Texture()]);
+  halls.updateMatrixWorld(true);
+  for(const level of [1,2,3])assert.equal(hallView(level),undefined);
+  for(const level of [4,5]){
+    const {plane,half,bays}=hallWindows[level],view=hallView(level);
+    const stop=[view.x,view.z],stair=stairView(level);
+    assert.ok(inHall(...stop,level));
+    const route=[[stair.x,stair.z],[view.x,stair.z],stop,[view.x,plane-.56]];
+    assert.equal(walkLevel(level,...route,...route.toReversed()),level);
+    for(const side of [-1,1]){
+      assert.equal(schoolPath(axis+side*(half-.3),plane-.53,level),false);
+      assert.equal(schoolPath(axis+side*.7,plane-.31,level),false);
+      assert.equal(schoolPath(axis+side*.7,plane+.08,level),false);
+    }
+    for(let i=0;i<bays;i++){
+      const x=axis-half+(i+.5)*half*2/bays;
+      const ray=new T.Raycaster(new T.Vector3(x,elevation(level)+1.65,55.72),new T.Vector3(0,0,1),0,12.5);
+      const hits=ray.intersectObject(halls,true);
+      assert.ok(hits.length&&hits.every(h=>h.object.material.defines?.ROOM_GLASS&&
+        h.object.material.transparent&&!h.object.material.depthWrite&&Math.abs(h.point.z-plane)<.01));
+      ray.ray.origin.y=elevation(level)+1.064;
+      assert.ok(ray.intersectObject(halls,true).some(h=>!h.object.material.transparent));
     }
   }
 });
@@ -112,7 +153,7 @@ test('all three staircases support continuous ascent, reversal and descent, with
 
 test('each floor connects both ends to the central landing and all eight front and rear doors',()=>{
   for(const n of levels){
-    assert.equal(schoolPath(frontDoor,57.6,n),n===2);
+    assert.equal(schoolPath(frontDoor,57.6,n),n===2||n===5);
     for(const east of [false,true]){
       const end=east?stairs[2]:stairs[0];
       const road=[[axis,56.24]];
@@ -173,7 +214,8 @@ test('walk around either flank to the same ground door, through the lobby and ba
   assert.equal(schoolPath(axis,lower.door,1),true);
   assert.equal(schoolPath(axis+1.51,lower.door,1),false);
   assert.equal(schoolPath(axis,lower.back,1),false);
-  for(const level of [2,3,4,5])assert.equal(schoolPath(axis,57.37,level),false);
+  for(const level of [2,3,4])assert.equal(schoolPath(axis,57.37,level),false);
+  assert.equal(schoolFloor(axis,57.37,5),elevation(5));
 });
 
 test('the exterior steps and sheltered walk can overlap without switching floors or teleporting',()=>{

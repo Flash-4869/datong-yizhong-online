@@ -117,6 +117,11 @@ test('published layout is bounded and matches the actual Blender GLB component v
   assert.equal(json.buffers[0].uri,undefined);
   const {scene}=await new T.GLTFLoader().parseAsync(raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.byteLength),'');
   const generated=makeComponent(report);
+  assert.equal(generated.getObjectByName('Bridge.back').visible,false);
+  for(const type of ['pane','blue','slate','shade']){
+    const m=generated.getObjectByName('Bridge.'+type).material;
+    assert.ok(m.transparent&&m.opacity<.5&&!m.depthWrite);
+  }
   function allVertices(root){
     const map={};root.updateMatrixWorld(true);
     for(const o of root.children){

@@ -209,14 +209,14 @@ function daylight(scene,sky,renderer,lightweight,simple,syncSun,air){
 }
 
 async function detailed(scene,data,software,lightweight,onProgress){
-  const update=import('./patch.js?v=14').then(m=>m.component(location.search)).catch(e=>{
+  const update=import('./patch.js?v=38').then(m=>m.component(location.search)).catch(e=>{
     console.warn('Using existing entrance',e);
     return null;
   });
   const texCache=new Map();
   const glb=new T.GLTFLoader().setMeshoptDecoder(T.MeshoptDecoder);
-  const {loadFinishes,finishCampus}=await import('./finishes.js?v=37');
-  const {prepareFacades,facadeObstacle,floorHeight,extraPlants}=await import('./facades.js?v=37');
+  const {loadFinishes,finishCampus}=await import('./finishes.js?v=38');
+  const {prepareFacades,facadeObstacle,floorHeight,extraPlants}=await import('./facades.js?v=38');
   const [gltf,sky,materials,garden,bake,entrance]=await Promise.all([
     glb.loadAsync('./campus.glb?v=3',e=>onProgress(Math.round(80*Math.min(1,e.loaded/(e.total||8540916))))),
     software?null:texture('./sky.jpg'),readJSON('./maps.json'),
@@ -272,15 +272,15 @@ async function detailed(scene,data,software,lightweight,onProgress){
   const optics=await import('./optics.js?v=26');
   const water=optics.mirrorState();
   const finish=bake&&finishCampus(gltf.scene,bake,water,facadeMaterials.stone);
-  const {addArchitecture}=await import('./architecture.js?v=37');
-  const {addClassroom}=await import('./classroom.js?v=36');
-  const {addCommons}=await import('./commons.js?v=36');
+  const {addArchitecture}=await import('./architecture.js?v=38');
+  const {addClassroom}=await import('./classroom.js?v=38');
+  const {addCommons}=await import('./commons.js?v=38');
   const school=addCommons(gltf.scene,addClassroom(gltf.scene));
   const halos=(await import('./lamplight.js?v=26')).lamps(scene);
   const lights=addArchitecture(gltf.scene,!entrance,facadeMaterials);
   const {fitGrounds}=await import('./grounds.js?v=35');
   fitGrounds(gltf.scene);
-  const fittings=(await import('./patina.js?v=37')).fitWeather(gltf.scene,bake?.reflection);
+  const fittings=(await import('./patina.js?v=38')).fitWeather(gltf.scene,bake?.reflection);
   if(entrance)gltf.scene.add(entrance.group);
   const banks=finish&&(await import('./snowbanks.js?v=37')).snowbanks(gltf.scene,bake.exposure);
   function syncSun(hour,day,sky,lamps,warm,dry,state){
@@ -350,14 +350,14 @@ export async function makeWorld(canvas){
       addFacilities(model,simple);
       scene.add(model);
       const resolution=simple?null:(await import('./regions.js?v=12')).motionResolution(lightweight,software);
-      const population=simple?null:(await import('./campus-life.js?v=36')).campusLife();
+      const population=simple?null:(await import('./campus-life.js?v=38')).campusLife();
       const wardrobe=new Map();
       function dress(uniform){
         if(population)return population;
         if(!wardrobe.has(uniform))wardrobe.set(uniform,students(undefined,uniform));
         return wardrobe.get(uniform);
       }
-      const air=simple?null:(await import('./atmosphere.js?v=37')).atmosphere(scene);
+      const air=simple?null:(await import('./atmosphere.js?v=38')).atmosphere(scene);
       const compose=optics?.cameraPass(renderer,lightweight,water);
       cache.set(name,{compose,scene,model,name,garden,resolution,dress,entrance,facadeObstacle,school,floorHeight,...daylight(scene,sky,renderer,lightweight,simple,syncSun,air)});
     }
