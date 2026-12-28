@@ -1,19 +1,19 @@
 // Public interiors are illustrative. Steps and doors follow the existing
 // facade, with all dimensions relative to the top of the last tread.
 import * as T from './three.js';
-import {roomKit,surface} from './classroom-kit.js?v=34';
-import {sign} from './classroom-art.js?v=34';
+import {roomKit,surface} from './classroom-kit.js?v=35';
+import {sign} from './classroom-art.js?v=35';
 import {library,canteen,commonsPath} from './commons-layout.js?v=32';
-import {buildLibrary} from './library.js?v=34';
-import {buildCanteen,buildUpperCanteen} from './dining-room.js?v=34';
+import {buildLibrary} from './library.js?v=35';
+import {buildCanteen,buildUpperCanteen} from './dining-room.js?v=35';
 
 import {buildings,studio,arena,bridge,mealRise} from './indoor-plan.js?v=32';
-import {gateLeaves} from './room-craft.js?v=34';
-import {buildStudio} from './recording-room.js?v=34';
-import {buildBridge} from './teaching-bridge.js?v=34';
-import {buildArena} from './venue.js?v=34';
+import {gateLeaves} from './room-craft.js?v=35';
+import {buildStudio} from './recording-room.js?v=35';
+import {buildBridge} from './teaching-bridge.js?v=35';
+import {buildArena} from './venue.js?v=35';
 import {interiorState} from './indoor-routine.js?v=34';
-import {buildResidence} from './residence.js?v=34';
+import {buildResidence} from './residence.js?v=35';
 
 function doors(kit,isLibrary){
   const {box,glass,rod,panel,light}=kit;

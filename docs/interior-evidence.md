@@ -29,11 +29,19 @@
 | 二层连廊 | [教学楼之间的窗列与挑梁](https://pic3.zhimg.com/505edca35cfe47cdd0b2a5899e8061b2_r.jpg)、[楼群外观核对](fieldwork.md) | 照片支持成对分窗和浅色窗框，无法判断拍的是哪一组。暂按模型南侧连廊与主楼二层标高，在中央梯的两侧开门，通向博学楼（2）的局部门厅。沙盘、展柜和休息长凳为模型设计。 |
 | 博士楼 | [华东师范大学生命医学系赴大同开展教育筑梦活动](https://dwgk.ecnu.edu.cn/smkx/38/5f/c20582a407647/page.htm)的 9 月 17 日教研记录、[楼名近照](https://q3.itc.cn/q_70/images03/20260710/6e6a76c8725d43ff99c169ef9d963954.png) | 记录明确提到高中部博士楼录播教室。外景有金字、白色双柱和深色雨棚。文章的文字索引没有定位分栋、楼层、座位或设备型号。根据原三维体量暂放在庭院侧首层。 |
 | 科学教学 | [陕西师范大学招生办公室对学校的介绍](https://zsb.snnu.edu.cn/info/1480/3955.htm)、[2026 年两校仪器采购结果](https://www.yfbzb.com/winbid/detail/20261013_638093679.html) | 学校有理化生实验和电教设施。采购涉及两校，未据此给本部指定设备清单。物理教具和展示方式均为设计示例。 |
-| 学生食堂 | [餐饮服务纪实](https://daydaynews.cc/zh-cn/hotcomm/3156581.html)与其中[就餐照片](https://p6.toutiaoimg.com/large/pgc-image/57c4e63ac6ee408ead93946778a8841c?from=article.detail&_iz=31825&index=4) | 文字记有上下两层、不锈钢用具、分餐、消毒和公示管理。照片可见浅白色长桌、橙色圆凳、灰色斜撑、竖向木条包柱、浅绿色竖牌和浅色分格玻璃。按活动时的局部样貌取材，照片不能判断层次和全厅布局。 |
+| 学生食堂 | [餐饮服务纪实](https://daydaynews.cc/zh-cn/hotcomm/3156581.html)与其中[就餐照片](https://p6.toutiaoimg.com/large/pgc-image/57c4e63ac6ee408ead93946778a8841c?from=article.detail&_iz=31825&index=4) | 文字记有上下两层、不锈钢用具、分餐、消毒和公示管理。照片可见浅白色长桌、橙色圆凳、灰色斜撑、竖向木条包柱、绿色竖牌、浅色分格玻璃、浅色台面和立式终端。照片不能判断拍摄楼层和全厅布局。 |
 | 图书馆 | [2019 年图书馆二层平台改造公告转载](https://ylqx.qgyyzs.net/zhaobiao/view46565.htm)、[楼名及侧阶照片](https://q7.itc.cn/q_70/images03/20260710/f4d785bd79664ee78b12a7cc3b332cf3.png) | 二层平台有工程记录，金字、外阶和弧窗有图片参照。工程公告仅证明改造事项。未获得竣工图，书库与圆厅用途、座位、书目、借阅位置仍为示意。 |
 | 演运中心 | [2026 级报到说明](https://www.sohu.com/a/1048315728_121123766)及[示意图](https://q3.itc.cn/q_70/images03/20260710/95018c529ede448393801f531bfcecd5.png)、[北京理工大学 2025 年 11 月 17 日科普活动](https://ltx.bit.edu.cn/xwzx/9aa6185bf0c24f7d815ef5115ffef74e.htm) | 前者支持楼位和西侧入口。后者涉及多所学校，[一中署名的会场图](https://ltx.bit.edu.cn/images/2025-11/8196975c26d74f54b10d94855c0ee14a.png)有圆形博字校徽、木饰面、深色长桌、红色椅背和电子横屏，仅供同校陈设风格参考，不能确认是哪个校区或场馆。 |
 | 学生公寓 | [2014 年门廊照片](https://img.zqy.com/upload/schoolImags/2014-05-06/06114415597.JPG)、[相邻校道](https://img.zqy.com/upload/schoolImags/2014-05-06/06114417130.JPG)及校友对两栋宿舍的说明 | 两楼在食堂以北，外观可参考白檐、蓝字和方孔墙。按方位称呼两楼。没有得到房型、床位、家具或住宿安排的可靠内景资料。模型不对应真实寝室，未使用房号或人员名单。 |
 | 博学楼（1） | [主楼两张广场近照和校友核对](classroom.md)、[650 班开放日记录](https://www.meipian.cn/587wn6ia) | 沿用校友确认的梯下一层门、中央和两端楼梯以及每翼四间教室。开放日文字有道法课，图片有悬吊日光灯、投影机、灰色桌架、桌套和分格窗，不能当作高中部原室实拍。 |
+
+## 学生食堂窗口与餐位
+
+[打饭时段](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-28&view=fit-trays) · [桌凳支架](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-28&view=fit-table) · [二楼用餐区](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-28&view=fit-hall)
+
+按上表同一张报道照片细化窗口边框、立式显示屏、桌凳斜撑和包柱。四个窗口的排布、菜单、示范菜品、设备款式和屏幕文字均为场景设计。供餐时亮屏并摆出菜盘，收餐后熄屏、撤盘和落帘。显示屏仅为陈设。
+
+报道描述上下两层就餐空间。校友记得当年三楼封闭，未进入过。漫游保持一楼和二楼可达，楼梯止于二楼，保留「学生食堂」这一通用名称。楼宇总层数、其他楼层用途、楼名及今天的开放情况仍待核对。
 
 ## 设计范围和核对方法
 

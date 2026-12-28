@@ -1,9 +1,9 @@
-import {surface} from './classroom-kit.js?v=34';
-import {sign,tiles} from './classroom-art.js?v=34';
+import {surface} from './classroom-kit.js?v=35';
+import {sign,tiles} from './classroom-art.js?v=35';
 import {upperTables,mealRise} from './indoor-plan.js?v=32';
-import {half,steel,iron,ivory,pine,oak,railCeiling,picture,poster} from './room-craft.js?v=34';
+import {half,steel,iron,ivory,pine,oak,railCeiling,picture,poster} from './room-craft.js?v=35';
 
-const mint=0x9cbab0,white=0xe8ede7,aluminum=0x82938f,grain=0xc6995d,clay=0xa7462d;
+const mint=0x9cbab0,white=0xe8ede7,aluminum=0x82938f,grain=0xe2bc87,clay=0xa7462d;
 let columnNote;
 export function columnCover({box,timber,panel},x,z,h){
   columnNote??=surface(208,682,(c,w,h)=>{
@@ -17,18 +17,21 @@ export function columnCover({box,timber,panel},x,z,h){
       c.beginPath();c.ellipse(103+k*13,613-Math.abs(k)*7,5,15,.15*k,0,Math.PI*2);c.stroke();
     }
   });
-  box(0x845637,x,h*.5,z,.436,h,.436);
+  box(0x916544,x,h*.5,z,.449,h,.449);
   for(const s of [-1,1]){
-    for(let i=-4;i<=4;i++){
-      timber(grain,x+i*.053,h*.5,z+s*.23,.036,h,.031);
-      timber(i%2?0xc69b69:grain,x+s*.23,h*.5,z+i*.053,.031,h,.036);
+    for(let i=-5;i<=5;i++){
+      timber(grain,x+i*.043,h*.5,z+s*.23,.035,h,.031);
+      timber(i%2?0xd9af76:grain,x+s*.23,h*.5,z+i*.043,.031,h,.035);
     }
     box(white,x+s*.253,2.095,z,.031,1.324,.419);
     panel(columnNote,x+s*.272,2.095,z,.399,1.285,s*half);
     box(white,x,2.095,z+s*.253,.419,1.324,.031);
     panel(columnNote,x,2.095,z+s*.272,.399,1.285,s===1?0:Math.PI);
   }
-  for(const y of [.15,h-.12])box(steel,x,y,z,.526,.246,.526);
+  for(const y of [.114,h-.086]){
+    box(steel,x,y,z,.512,.208,.512);
+    box(iron,x,y+.095,z,.517,.017,.517);
+  }
 }
 
 export function returnStation({box,rod,round,panel,light}){

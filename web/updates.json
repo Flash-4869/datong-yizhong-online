@@ -1,5 +1,160 @@
 [
   {
+    "at": "2026-12-28 18:15",
+    "kind": "建模",
+    "title": "博学楼样板教室与食堂打饭窗口",
+    "detail": "到博学楼二层东一试坐新桌椅，抬头能看到吊扇。桌椅尺寸来自学校采购公告，分配到哪些校区和教室仍待核实。食堂参照报道照片细化了餐桌、圆凳、包柱和打饭窗口。打开对比图，点「进入实景」可走到同一位置。简约模式保持原样。",
+    "lighting": {
+      "title": "教室与食堂 · 8 组同机位对比",
+      "views": [
+        {
+          "name": "后排双桌",
+          "image": "fit-room",
+          "place": "teaching",
+          "text": "从后排看向讲台。两张桌子并在一起正好宽 1.30 米，书包移到了外侧挂钩，椅背前留出了入座空间。",
+          "camera": [
+            -1.1,
+            -0.656,
+            61,
+            9.36,
+            1.65,
+            65.68
+          ],
+          "season": "winter",
+          "hour": 12.1,
+          "weather": "clear",
+          "school": "sample"
+        },
+        {
+          "name": "靠背与椅架",
+          "image": "fit-chair",
+          "place": "teaching",
+          "text": "座面高 42 厘米，靠背板高 34.5 厘米。椅架按 20 × 40 毫米矩形钢管制作，提手、紧固件和木纹为示意。",
+          "camera": [
+            -1.488,
+            -0.869,
+            57,
+            9.519,
+            1.65,
+            64.44
+          ],
+          "season": "winter",
+          "hour": 12.1,
+          "weather": "clear",
+          "school": "sample"
+        },
+        {
+          "name": "吊扇",
+          "image": "fit-fans",
+          "place": "teaching",
+          "text": "站在南窗旁回头，灯管之间能看到三叶吊扇。高中部有吊扇安装工程公告，数量、造型和位置按这间教室示意。",
+          "camera": [
+            1.078,
+            0.135,
+            72,
+            2.93,
+            1.65,
+            67.5
+          ],
+          "season": "winter",
+          "hour": 12.05,
+          "weather": "clear",
+          "school": "sample"
+        },
+        {
+          "name": "后门看讲台",
+          "image": "fit-class",
+          "place": "teaching",
+          "text": "二层东一用校级采购尺寸试做了 36 套桌椅。其余 39 间保留原有尺寸，统一细化椅架和书包挂法。",
+          "camera": [
+            -2.013,
+            -0.135,
+            69,
+            9.37,
+            1.65,
+            61.46
+          ],
+          "season": "winter",
+          "hour": 12.05,
+          "weather": "clear",
+          "school": "sample"
+        },
+        {
+          "name": "打饭窗口",
+          "image": "fit-window",
+          "place": "canteen",
+          "text": "一层午餐时段。参考食堂报道配图，补上立式刷卡屏、绿色竖牌、分格玻璃的滑轨和锁扣。",
+          "camera": [
+            -1.413,
+            -0.067,
+            65,
+            -118.26,
+            1.65,
+            -12.54
+          ],
+          "season": "winter",
+          "hour": 12.1,
+          "weather": "clear",
+          "school": "sample"
+        },
+        {
+          "name": "取餐台",
+          "image": "fit-trays",
+          "place": "canteen",
+          "text": "凑近能看到餐盘边沿、分菜勺和台面收边。收餐后菜盘撤下，刷卡屏熄灭。菜品和屏幕内容为示意。",
+          "camera": [
+            -1.257,
+            -0.47,
+            65,
+            -121.43,
+            1.65,
+            -10.55
+          ],
+          "season": "winter",
+          "hour": 12.1,
+          "weather": "clear",
+          "school": "sample"
+        },
+        {
+          "name": "一层餐桌",
+          "image": "fit-table",
+          "place": "canteen",
+          "text": "从餐桌旁望向窗口。白桌下是成对的橙色圆凳，灰色斜撑、底脚和固定件可以从过道看清。",
+          "camera": [
+            -1.819,
+            -0.417,
+            66,
+            -111.28,
+            1.65,
+            -16.93
+          ],
+          "season": "winter",
+          "hour": 12.1,
+          "weather": "clear",
+          "school": "sample"
+        },
+        {
+          "name": "二层用餐区",
+          "image": "fit-hall",
+          "place": "canteen",
+          "text": "沿北侧楼梯上来，能看到延续到二层的浅木色包柱和桌凳。照片只能辨认局部做法，两层的排布仍为示意。",
+          "camera": [
+            1.29,
+            -0.15,
+            71,
+            -120.71,
+            1.65,
+            -35.61
+          ],
+          "season": "winter",
+          "hour": 12.08,
+          "weather": "clear",
+          "school": "sample"
+        }
+      ]
+    }
+  },
+  {
     "at": "2026-12-28 16:33",
     "kind": "功能",
     "title": "校园漫游统一在 GitHub Pages 更新",

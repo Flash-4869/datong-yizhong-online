@@ -1,5 +1,5 @@
 import * as T from './three.js';
-import {wings,stairs,run,turn,halfWidth,axis,lower,soffit} from './classroom-layout.js?v=30';
+import {wings,stairs,run,turn,halfWidth,axis,lower,soffit} from './classroom-layout.js?v=35';
 
 // The GLB is batched by material. Clip the original triangles against each
 // opening after the AO bake. Keep the same holes for rendering, picking and

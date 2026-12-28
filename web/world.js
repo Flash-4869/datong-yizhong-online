@@ -273,12 +273,12 @@ async function detailed(scene,data,software,lightweight,onProgress){
   const water=optics.mirrorState();
   const finish=bake&&finishCampus(gltf.scene,bake,water);
   const {addArchitecture}=await import('./architecture.js?v=32');
-  const {addClassroom}=await import('./classroom.js?v=34');
-  const {addCommons}=await import('./commons.js?v=34');
+  const {addClassroom}=await import('./classroom.js?v=35');
+  const {addCommons}=await import('./commons.js?v=35');
   const school=addCommons(gltf.scene,addClassroom(gltf.scene));
   const halos=(await import('./lamplight.js?v=26')).lamps(scene);
   const lights=addArchitecture(gltf.scene,!entrance,facadeMaterials);
-  const {fitGrounds}=await import('./grounds.js?v=34');
+  const {fitGrounds}=await import('./grounds.js?v=35');
   fitGrounds(gltf.scene);
   const fittings=(await import('./patina.js?v=30')).fitWeather(gltf.scene);
   if(entrance)gltf.scene.add(entrance.group);
@@ -350,7 +350,7 @@ export async function makeWorld(canvas){
       addFacilities(model,simple);
       scene.add(model);
       const resolution=simple?null:(await import('./regions.js?v=12')).motionResolution(lightweight,software);
-      const population=simple?null:(await import('./campus-life.js?v=32')).campusLife();
+      const population=simple?null:(await import('./campus-life.js?v=35')).campusLife();
       const wardrobe=new Map();
       function dress(uniform){
         if(population)return population;

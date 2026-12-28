@@ -77,13 +77,15 @@ test('40 rooms share the exact seat geometry, the visitor always has priority',(
     assert.equal(people.filter(p=>p.seated).length,26);
     assert.equal(people.filter(p=>p.kind==='teach').length,1);
     for(let i=0;i<36;i++){
-      const chair=seatedAt(i,bay);
+      const chair=seatedAt(i,bay,level);
       const present=people.find(p=>p.seat&&Math.hypot(p.seat.x-chair.x,p.seat.z-chair.z)<.1);
       assert.equal(deskOccupied(day,bay,level,i),!!present);
       const pick=nearbySeat(chair.x,chair.z,(b,j)=>!deskOccupied(day,b,level,j));
       assert.ok(pick===undefined||!deskOccupied(day,bay,level,pick));
       if(!present)continue;
       assert.equal(present.y,elevation(level));
+      assert.equal(present.seated,level===2&&bay.id==='E1'?.42:.44);
+      assert.equal(present.seat.y,chair.y);
       const skip=campusCast(day,2.18,v,{...chair,floor:elevation(level)});
       assert.ok(!skip.some(p=>p.id===present.id));
     }

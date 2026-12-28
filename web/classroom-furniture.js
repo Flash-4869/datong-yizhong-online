@@ -1,14 +1,15 @@
-import {studyProps,teachingRig} from './study-props.js?v=34';
-import {desks} from './classroom-layout.js?v=30';
-import {randomStream} from './classroom-kit.js?v=34';
-import {exercise,subjects,sign,textbooks} from './classroom-art.js?v=34';
+import {studyProps,teachingRig} from './study-props.js?v=35';
+import {desks,standard} from './classroom-layout.js?v=35';
+import {chair,fanSet} from './school-fittings.js?v=35';
+import {randomStream} from './classroom-kit.js?v=35';
+import {exercise,subjects,sign,textbooks} from './classroom-art.js?v=35';
 
 const graphite=0x344448,steel=0x7d9195,cream=0xe6ded1;
 const spines=[0x364d67,0xaccacc,0x397c77,0xb95b3e,0xc8924f,0xf3dcad,0x699ca6];
 const bags=[0x23334d,0x33453e,0x923c36,0x2e4659,0x443846,0x716158];
 const half=Math.PI/2;
 
-export function furnish(kit,variant=0){
+export function furnish(kit,variant=0,size=standard){
   const {box,round,board,rod,panel,sphere,contact,metal,upholstery}=kit;
   const {files,stationery,satchel,bookBag}=studyProps(kit,variant);
   const woven=[[0x3f628b,0x5278a5,0x4d698c,0x385578],[0x305075,0x3b6996,0x4c7394,0x375e88],
@@ -30,35 +31,39 @@ export function furnish(kit,variant=0){
 
   function desk({x,z},i){
     const tone=pick([0xe7c28c,0xeac68e,0xe4b988,0xf1cd99]);
-    // 600 × 450 top, 760 writing height, 440 seat height (millimetres).
-    box(0x677c80,x,.708,z,.427,.058,.582);
+    // The rounded plank has a 1% bevel beyond either edge of its unit
+    // outline. Include it inside the finished width so paired tops meet.
+    const width=size.top,edge=width/2,rail=edge-.04;
     const cloth=(i*7+Math.floor(i/6)*3+variant*4)%11<4+variant%4;
-    board(tone,x,cloth?.7415:.744,z,.45,cloth?.027:.032,.6);
-    board(0xb48659,x,.726,z,.449,.008,.598);
+    metal(0x687f84,x,.704,z,.42,.05,width-.04);
+    board(tone,x,cloth?.741:.744,z,size.depth/1.02,cloth?.026:.032,width/1.02);
+    board(0xb48659,x,.725,z,.448/1.02,.008,(width-.003)/1.02);
     if(cloth){
       const tint=woven[(i+variant)%4];
-      upholstery(tint,x,.757,z,.453,.006,.603);
+      upholstery(tint,x,.757,z,.452/1.02,.006,width/1.02);
       for(const s of [-1,1]){
-        upholstery(tint,x+.224*s,.735,z,.008,.048,.593);
-        upholstery(tint,x,.735,z+s*.301,.441,.047,.007);
-        box(0x95acc0,x+.219*s,.7602,z,.001,.0004,.554);
-        box(0x95acc0,x,.7602,z+s*.287,.434,.0004,.001);
+        upholstery(tint,x+.224*s,.735,z,.008,.048,(width-.01)/1.02);
+        // Sewn hems stay on the upper surface at the join of two desks.
+        box(0x95acc0,x+.211*s,.7603,z,.001,.0005,width-.044);
+        box(0x95acc0,x,.7603,z+s*(edge-.013),.42,.0005,.001);
       }
-      box(0xe3ddd2,x+.2278,.734,z-.229,.001,.017,.066);
+      box(0xe3ddd2,x+.2285,.734,z-.229,.001,.017,.066);
     }else{
       for(const s of [-1,1]){
         box(0x859297,x-.169,.761,z+s*.147,.019,.002,.008);
-        rod(0x6b7471,.006,[x+.187,.759,z+s*.269],[x+.187,.761,z+s*.269]);
+        rod(0x6b7471,.006,[x+.187,.759,z+s*rail],[x+.187,.761,z+s*rail]);
       }
       box(0x9f764a,x-.169,.76,z,.018,.002,.29);
     }
-    if((i*5+3*variant)%9<2)kit.stage('study',()=>bookBag(x-.063,z,i%2?1:-1,bags[(i+variant)%bags.length]));
-    round(steel,x-.015,.556,z,.391,.019,.556);
-    metal(steel,x-.193,.626,z,.029,.139,.559);
+    const pack=i%7===4||i===7||i===19;
+    if(!pack&&(i*5+3*variant)%9<2)kit.stage('study',()=>bookBag(x-.063,z,i%2?1:-1,bags[(i+variant)%bags.length],edge));
+    metal(steel,x-.015,.556,z,.391,.019,width-.045);
+    metal(steel,x+.18,.559,z,.013,.026,width-.044);
+    metal(steel,x-.193,.626,z,.029,.139,width-.044);
     if(next()>.2)stack(x+.015,.566,z-.113,1+Math.floor(next()*3));
-    const cx=x+.389+next()*.058;
+    const cx=x+.382+next()*.046;
     for(const s of [-1,1]){
-      const u=z+.26*s;
+      const u=z+rail*s;
       metal(steel,x-.064,.398,u,.039,.586,.029);
       metal(steel,x-.071,.624,u,.369,.133,.017);
       metal(steel,x-.064,.217,u,.05,.359,.039);
@@ -69,24 +74,9 @@ export function furnish(kit,variant=0){
         box(graphite,x+end*.193,.031,u,.064,.06,.054);
       }
     }
-    metal(steel,x-.116,.251,z,.034,.033,.52);
-    kit.stage('chairs',()=>{
-      for(const s of [-1,1]){
-        const v=z+.164*s;
-        for(const end of [-1,1]){
-          rod(steel,.014,[cx+end*.168,.029,v],[cx+end*.125,.426,v]);
-          rod(graphite,.018,[cx+end*.168,.003,v],[cx+end*.166,.04,v]);
-        }
-        rod(steel,.013,[cx-.15,.159,v],[cx+.15,.159,v]);
-        rod(steel,.014,[cx+.125,.422,v],[cx+.203,.835,v]);
-        // Rivets of the pressed plywood back.
-        rod(0x78848a,.008,[cx+.147,.742,v],[cx+.192,.742,v]);
-      }
-      rod(steel,.012,[cx-.135,.29,z-.164],[cx-.135,.29,z+.164]);
-      board(tone,cx,.427,z,.357,.026,.383);
-      board(tone,cx+.161,.737,z,.22,.024,.4,0,0,1.39);
-    });
-    if(i%7===4||i===7||i===19)kit.stage('study',()=>satchel(cx+.182,z,pick(bags)));
+    metal(steel,x-.116,.251,z,.034,.033,2*rail);
+    kit.stage('chairs',()=>chair(kit,size,cx,z,tone));
+    if(pack)kit.stage('study',()=>satchel(x-.035,z,i%2?1:-1,edge,pick(bags)));
     if((i+variant)%5===1||i===34)files(x-.101,.761,z+.167);
     else if(next()<.61){
       contact(x-.074,.76,z+.175,.385,.283);
@@ -202,6 +192,7 @@ export function furnish(kit,variant=0){
     }
   }
   teachingRig(kit);
+  if(size.model)fanSet(kit);
   desks.forEach((place,i)=>kit.atDesk(i,()=>desk(place,i)));
   rostrum();
   bookcase();

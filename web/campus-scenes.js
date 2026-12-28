@@ -1,7 +1,7 @@
 // Positions are measured from the same chairs, stairs, thresholds and sports
 // grounds as the first-person walker. No student is tied to a real person.
 import {routes} from './routes.js?v=11';
-import {currentRoom,inHall,desks,wings,elevation,seatedAt} from './classroom-layout.js?v=31';
+import {currentRoom,inHall,desks,wings,elevation,seatedAt,fittings} from './classroom-layout.js?v=35';
 import {library,canteen,commonSeats,lunchTables,benchX,benchZ,serviceWindows} from './commons-layout.js?v=32';
 
 const half=Math.PI/2;
@@ -78,14 +78,14 @@ function teaching(emit,day,t,view){
       // Only build the room you are in, or the nearest rooms visible through
       // the corridor doors. The same seating plan is used to offer vacancies.
       if(here?b!==here:Math.abs(b.x-x)>7.3||Math.abs(z-b.dz-64.5)>10.8)continue;
-      const seed=level*157+b.number*47+Number(b.east)*23;
+      const seed=level*157+b.number*47+Number(b.east)*23,size=fittings(b,level);
       desks.forEach((d,i)=>{
         if(!deskOccupied(day,b,level,i))return;
-        const seat=seatedAt(i,b),id=seed+i;
+        const seat=seatedAt(i,b,level),id=seed+i;
         const pair=pause&&i%6<2;
         const kind=pair?'talk':i%3===0||i%4===2?'read':'write';
         emit({id,kind,x:seat.x+.021,y:floor,z:seat.z,yaw:-half,indoor:true,
-          seated:.44,desk:.76,seat,listen:phase==='lesson',turn:pair?(i%2?-1:1):0});
+          seated:size.seat,desk:size.height,seat,listen:phase==='lesson',turn:pair?(i%2?-1:1):0});
       });
       if(phase==='lesson'||pause){
         const a=t+seed*.2;

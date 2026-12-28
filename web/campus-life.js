@@ -1,10 +1,11 @@
 // Only the detailed first-person world imports this module.
 import * as T from './three.js';
 import {frame,peopleKit} from './people-kit.js?v=31';
-import {pupil} from './pupil.js?v=32';
-import {gameBall} from './school-props.js?v=32';
+import {pupil} from './pupil.js?v=35';
+import {gameBall} from './school-props.js?v=35';
 import {schoolDay} from './school-day.js?v=31';
-import {campusCast,footballAt} from './campus-scenes.js?v=32';
+import {campusCast,footballAt} from './campus-scenes.js?v=35';
+import {seatedHeight} from './classroom-layout.js?v=35';
 import {footfall} from './footfall.js?v=31';
 
 function outdoorShadows(group){
@@ -73,7 +74,7 @@ export function campusLife(){
       origin??=t;
       t=cue+(t-origin);
     }
-    if(y===1.19)reserved={x,z,floor};
+    if(seatedHeight(y))reserved={x,z,floor};
     else if(reserved&&Math.hypot(reserved.x-x,reserved.z-z)>1.1)reserved=null;
     const people=campusCast(day,t,view,reserved);
     poseCast(kit,day,t,people,view,shadows,camera);

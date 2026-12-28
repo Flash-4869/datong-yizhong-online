@@ -4,6 +4,12 @@
 
 2026 年 12 月 26 日补记　图书馆二层和食堂一层各开放了部分室内，详见[两处示意复原](interiors.md)。下文保留当时对外观的核对过程。
 
+## 2026 年 12 月 28 日 · 从采购规格到室内模型
+
+[校级采购桌椅与高中部吊扇项目](classroom.md#二层东一的桌椅和吊扇) · [学生食堂的报道配图和窗口](interior-evidence.md#学生食堂窗口与餐位) · [八组同机位对比](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-28&view=fit-room)
+
+[2017 年高中部维修改造公告](https://www.ggzy.gov.cn/his/information/deal/html/b/140000/0101/20170724/0014099638a2f3f94cab8894817341f7c576.html)第 2.2 至 2.4 条列有工程量并提到施工图，公开条目未附可量取的平面图。维修面积不能换算成建筑轮廓、轴网或楼层高度。本次保留原有楼体、门洞和楼梯坐标。家具规格可独立应用，照片仅用于核对能辨认的陈设。
+
 ## 第二轮 · 图书馆、博士楼、连廊与看台
 
 [拖动查看五组新旧渲染](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-23)　｜　[走到图书馆二层平台](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=library&v=1.09,-0.268,70,-114.99,1.65,113.56)　｜　[从看台顶排望向操场](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=track&v=1.47,-0.124,70,68.29,1.65,-65.63)
