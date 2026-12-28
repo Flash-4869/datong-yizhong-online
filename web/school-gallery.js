@@ -99,34 +99,34 @@ export function gallery(kit,sign){
   const {box,rod,glass,panel,contact}=kit,boards=[0,1,2,3].map(display);
   return ({x,dz,east,number},n,y,color,art)=>{
     const z=54.32+dz,wood=0x916444;
-    const u=x-1.908;
-    box(0x754b34,u,y+1.834,z+.047,4.073,1.475,.089);
-    box(0xd4b887,u,y+1.834,z+.095,3.973,1.389,.014);
-    panel(boards[(n+number+Number(east))%4],u,y+1.834,z+.108,3.802,1.311);
-    glass(u,y+1.834,z+.118,3.906,1.341,.007);
-    for(const s of [-1,1])box(wood,u,y+1.834+s*.724,z+.081,4.151,.061,.128);
+    const u=x-3.102;
+    box(0x754b34,u,y+1.834,z+.047,2.833,1.093,.089);
+    box(0xd4b887,u,y+1.834,z+.095,2.764,1.011,.014);
+    panel(boards[(n+number+Number(east))%4],u,y+1.834,z+.108,2.695,.984);
+    glass(u,y+1.834,z+.118,2.713,.998,.007);
+    for(const s of [-1,1])box(wood,u,y+1.834+s*.534,z+.081,2.898,.061,.128);
     // Feed and return pipes stop at the wing's joints.
     const pipe=0xb5b6a3;
-    for(const h of [.188,.763]){
-      rod(pipe,.034,[x-4.65,y+h,z+.105],[x+.519,y+h,z+.105]);
+    for(const h of [.158,.683]){
+      rod(pipe,.034,[x-4.65,y+h,z+.105],[x+1.534,y+h,z+.105]);
       for(let i=0;i<3;i++)rod(0x858b7e,.044,[x-4.4+i*2.34,y+h,z+.105],[x-4.362+i*2.34,y+h,z+.105]);
     }
     rod(pipe,.038,[x-4.414,y,z+.105],[x-4.414,y+3.046,z+.105]);
     for(const a of [-1,1]){
-      const cx=u+a*.934;
+      const cx=x+a*.834;
       contact(cx,y,z+.131,2.408,.518);
       box(0x929584,cx,y+.483,z+.123,1.577,.534,.098);
       for(let i=-9;i<=9;i++)box(0xd8d4c2,cx+i*.085,y+.488,z+.151,.073,.599,.147);
       for(const s of [-1,1])box(pipe,cx+s*.622,y+.109,z+.126,.057,.219,.077);
       rod(0x965849,.045,[cx+.826,y+.763,z+.09],[cx+.826,y+.763,z+.2]);
     }
-    fireBox(kit,sign,x+3.81,y,z);
-    const cx=x+1.754;
-    box(color,cx,y+1.88,z+.032,2.592,1.369,.048);
-    panel(sign((east?'东':'西')+'翼   /   '+n+' F',color),cx,y+2.103,z+.061,2.026,.6);
+    fireBox(kit,sign,x+4.128,y,z);
+    const cx=x+2.49;
+    box(color,cx,y+1.88,z+.032,1.761,1.103,.048);
+    panel(sign((east?'东':'西')+'翼   /   '+n+' F',color),cx,y+2.103,z+.061,1.645,.464);
     const direction=east?'← 中央楼梯     东楼梯 →':'← 西楼梯     中央楼梯 →';
-    panel(sign(direction,color),cx,y+1.547,z+.061,2.287,.373);
-    box(0xebddbe,cx,y+1.785,z+.063,2.237,.009,.006);
+    panel(sign(direction,color),cx,y+1.547,z+.061,1.658,.321);
+    box(0xebddbe,cx,y+1.785,z+.063,1.651,.009,.006);
     // Pinboard on the classroom side, set back from both door swings.
     const v=60.443+dz;
     box(0x714428,x,y+1.692,v,4.617,1.048,.058);

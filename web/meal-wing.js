@@ -1,7 +1,8 @@
+import {glazedBay} from './window-bays.js?v=39';
 import {surface} from './classroom-kit.js?v=35';
-import {sign,tiles} from './classroom-art.js?v=38';
+import {sign,tiles} from './classroom-art.js?v=39';
 import {upperTables,mealRise} from './indoor-plan.js?v=32';
-import {half,steel,iron,ivory,pine,oak,railCeiling,picture,poster} from './room-craft.js?v=38';
+import {half,steel,iron,ivory,pine,oak,railCeiling,picture,poster} from './room-craft.js?v=39';
 
 const mint=0x9cbab0,white=0xe8ede7,aluminum=0x82938f,grain=0xe2bc87,clay=0xa7462d;
 let columnNote;
@@ -84,10 +85,15 @@ export function buildStair(kit){
     box(surface,-(a+b)/2,y/2,mid,b-a,y,4.417);
     box(0xd7d7cc,-(a+b)/2,y-.024,mid,b-a,.048,4.417);
   }
-  for(const d of [front,back]){
-    box(ivory,-d,high/2,mid,.182,high,4.483);
-    const up=d===back;
-    const y=up?mealRise+2.161:2.148,u=up?-18.735:-2.648;
+  // The stair spans two aligned windows, with the floor band between.
+  const width=4.054;
+  for(const s of [-1,1])box(ivory,-front,high/2,mid+s*(4.483+width)/4,.182,high,(4.483-width)/2);
+  for(const [y,height,lo,hi] of [[0,5.31,.634,4.266],[5.31,high-5.31,.994,5.168]]){
+    glazedBay(kit,{u:mid,wall:-front,face:-.738,width,side:true,outerGrid:true,y,height,lo,hi});
+  }
+  box(ivory,-back,high/2,mid,.182,high,4.483);
+  for(const up of [false,true]){
+    const y=up?mealRise+2.161:5.15,u=up?-18.735:-2.906;
     box(pine,u,y,mid,.102,.551,2.403);
     panel(sign(up?'二 层 餐 厅   ←':'一 层 餐 厅   ←','#21554a'),u+(up?.061:-.061),y,mid,2.346,.485,up?half:-half);
   }

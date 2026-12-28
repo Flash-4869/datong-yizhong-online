@@ -1,6 +1,6 @@
 # 大同一中 · 向阳街校本部项目台账
 
-**最近核对** 2026-12-28 21:20 · 博学楼四、五层中厅可以透过玻璃看校园了
+**最近核对** 2026-12-28 21:50 · 从楼梯、走廊和书架之间看校园
 
 [进入校园](https://flash-4869.github.io/datong-yizhong-online/) · [实景南门](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=gate) · [校园地图](https://flash-4869.github.io/datong-yizhong-online/?plan) · [更新日志](https://flash-4869.github.io/datong-yizhong-online/?updates) · [源码历史](https://github.com/Flash-4869/datong-yizhong-online/commits/main/)
 
@@ -65,6 +65,7 @@
 | [二楼入口](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=classroom&entrance=upper) | 正面大台阶通往约 4.82 米高的平台，经最右侧敞开门进入。与一楼通道上下重叠，须按楼层判断高度、碰撞和雨雪遮挡。 |
 | 楼层与楼梯 | 沿用原模型五层窗带，每层两翼共八间，共四十间。估算层高 3.9 米，逐间向南错开 1.91 米。三处双跑折返楼梯贯通五层，面向楼梯右上左下，半层绕扶手转身。 |
 | [四层中厅](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=teaching&floor=4&v=3.14,-0.192,74,-12.17,1.65,55.42)与[五层中厅](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=teaching&floor=5&v=3.08,-0.29,71,-12.64,1.65,66.6) | 校友确认正面中央两层为玻璃，从里面可以望向校园。四层对准门廊内侧，五层对准「博」字校徽下的横窗。保留窗框分格，中央楼梯可走到窗前。五层中厅进深按原窗带位置推定，实际隔断、窗台、护栏、灯位和楼层牌位置待核。见[中厅复核](docs/classroom.md#四五层中厅)。 |
+| [从楼梯、走廊和书架之间看校园](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-28&view=pane-west) | 按原模型窗格复查已开放室内。博学楼两翼四十处走廊窗、东西楼梯、中厅及北侧连廊，图书馆内院和书库、食堂楼梯、演运中心西侧、南北公寓一层的部分窗位已打通视线。保留三楼显示屏、外侧砖砌挡墙和楼板。窗洞深度、室内窗台、护栏、书柜及标牌位置为推定，未增加出入口。见[窗位复核](docs/classroom.md#室内外窗位复核)。 |
 | 教室与座位 | 东西各从中厅向外编号 1 至 4，前后门均可进。每间约 9.1 × 8 米，听课时窗在左边。六排、每排三组双桌，每间 36 套，全楼 1,440 套。全楼统一沿用二层东一样板桌椅，座面高 42 厘米，入座视高 1.17 米。原有座位编号、各班板书和桌面陈设保留。 |
 | [二层东一样板](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=classroom&floor=2&room=E1) | [2022 年校级采购结果](https://www.ggzy.gov.cn/his/information/deal/html/b/140000/0202/20220920/00145241dbbf2b0e4b9089a5c354dccd1000.html)列出宏欣源 HXYKZY-021。桌面 65 × 45 厘米，高 76 厘米，座板、靠背和椅架见[规格说明](docs/classroom.md#二层东一的桌椅和吊扇)。按项目负责人要求推广到全楼，每间沿用 4 台三叶吊扇，共 160 台。[高中部吊扇安装工程公告](https://www.ccgp.gov.cn/cggg/dfgg/jzxcs/202409/t20240909_23108535.htm)未附安装点位。全楼统一配置为建模决定，实际桌椅分配、风扇数量和位置待核。[逐层同机位对比](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-28&view=floor-one)。 |
 | 陈设 | 黑板与教具、讲台、悬吊灯管、投影机与幕布、蓝色桌套、书包文具、褶帘、暖气管、走廊图文展板、楼梯扶手和防滑踏步均为示意。每层轮换数学、物理、语文、地理、英语、历史、化学、生物八种示例板书和练习本。挂钟跟随校园时间，窗外与室外共用天气及日照。 |

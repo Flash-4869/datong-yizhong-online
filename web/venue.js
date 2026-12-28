@@ -1,9 +1,10 @@
+import {glazedBay,arenaSlits,slitRows} from './window-bays.js?v=39';
 import {surface} from './classroom-kit.js?v=35';
-import {sign,tiles} from './classroom-art.js?v=38';
+import {sign,tiles} from './classroom-art.js?v=39';
 import {gallerySections} from './indoor-plan.js?v=32';
 import {half,oak,walnut,steel,pine,ivory,iron,gold,wall,railCeiling,picture,poster,
-  notebook} from './room-craft.js?v=38';
-import {court} from './court.js?v=38';
+  notebook} from './room-craft.js?v=39';
+import {court} from './court.js?v=39';
 
 const sea=0x295763,frame=0x758888,crimson=0xa9302e,velvet=0x871d23;
 function lobby(kit,r){
@@ -129,8 +130,38 @@ function scoreboard(kit){
   kit.stage('match',()=>panel(board,-6.524,6.946,0,6.592,2.528,-half));
   kit.stage('idle',()=>box(0x17252a,-6.524,6.946,0,.012,2.528,6.592));
   for(const s of [-1,1]){
-    for(let j=0;j<26;j++)timber(j%3?0xc4a275:0xae8857,-6.223,6.9,s*(3.795+j*.363),.092,3.208,.334);
-    box(sea,-6.222,5.196,s*8.328,.108,.129,9.484);
+    kit.rod(iron,.046,[-6.337,8.256,s*2.879],[-6.337,11.44,s*2.879]);
+    for(let j=0;j<12;j++)timber(j%3?0xc4a275:0xae8857,-6.223,6.9,s*(5.12+j*.396),.092,3.208,.368);
+    box(sea,-6.222,5.196,s*7.294,.108,.129,4.68);
+  }
+}
+
+// Local z runs north. The lobby stays open beneath the scoreboard, and the
+// return of the projecting corner stays clear on both sides of the facade.
+function westWall(kit){
+  const {box}=kit,wall=-6.087,height=11.43;
+  for(const [a,b,lo=0] of [[-14.9,-13.715],[-9.805,-8.54],[-8.54,-4.85,4.36],
+    [4.85,8.54,4.36],[8.54,10.24],[13.92,14.9]]){
+    box(ivory,wall,(lo+height)/2,(a+b)/2,.196,height-lo,b-a);
+  }
+  const bay={wall,side:true,paint:ivory,outerGrid:true,height};
+  glazedBay(kit,{...bay,u:0,face:-.225,width:9.7,y:4.36,lo:0,hi:6.82,height:height-4.36});
+  glazedBay(kit,{...bay,u:-11.76,face:-.845,width:3.91,lo:.649,hi:11.15});
+  // A single light well for the nine small windows, with masonry between
+  // them at the facade only. Each square keeps its own metal liner.
+  const face=-.685;
+  glazedBay(kit,{...bay,u:12.08,face,width:3.68,lo:2.726,hi:6.47});
+  for(const z of arenaSlits){
+    const u=51.65-z;
+    if(u<13)box(ivory,face-.145,4.598,u+.74,.237,3.744,.78);
+    for(const y of slitRows){
+      const b=y-.371;
+      if(b<6)box(ivory,face-.145,b+.78,u,.237,.952,.708);
+      for(const s of [-1,1]){
+        box(frame,face-.122,b,u+.344*s,.259,.638,.042);
+        box(frame,face-.122,b+.301*s,u,.259,.04,.71);
+      }
+    }
   }
 }
 
@@ -138,9 +169,8 @@ function vault(kit){
   const {box,rod,timber,disc,light}=kit;
   box(0xd4d4c9,-24.981,11.516,0,37.732,.168,29.815);
   box(0xced4d0,-24.981,-.096,0,37.732,.192,29.815);
-  box(ivory,-6.087,7.863,0,.196,7.117,29.805);
+  westWall(kit);
   for(const s of [-1,1]){
-    box(ivory,-6.087,2.208,11.691*s,.196,4.416,6.301);
     box(ivory,-24.959,5.722,s*14.86,37.729,11.445,.179);
     box(0x223f51,-24.959,1.558,s*14.723,37.68,3.116,.205);
     box(0xb68d58,-24.959,3.093,s*14.661,37.68,.1,.197);

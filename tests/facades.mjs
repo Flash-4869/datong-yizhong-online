@@ -89,7 +89,8 @@ test('replacing west facades preserves the original AO stream, roofs and stairs'
   const panes=find('教学连廊').children.filter(m=>m.name.endsWith(' · 玻璃'));
   assert.equal(panes.length,2);
   for(const sign of [-1,1])for(const side of [-1,1]){
-    let count=0,clear=0;
+    let count=0;
+    const clear=[0,0];
     for(const m of panes){
       const pos=m.geometry.attributes.position;
       for(let i=0;i<pos.count;i++){
@@ -97,13 +98,14 @@ test('replacing west facades preserves the original AO stream, roofs and stairs'
         count++;
         if(m.material!==glazing.window){
           assert.ok(m.material.transparent&&m.material.opacity<.5);
-          assert.ok(pos.getY(i)>5.1&&pos.getY(i)<8.4);
-          clear++;
+          const y=pos.getY(i);
+          assert.ok(y>5.1&&y<8.4||y>16.8&&y<20);
+          clear[y>16?1:0]++;
         }
       }
     }
     assert.equal(count,5*4*4);
-    assert.equal(clear,sign===1?4*4:0);
+    assert.deepEqual(clear,sign===1?[16,16]:[0,0]);
   }
 });
 

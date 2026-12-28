@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import * as T from '../web/three.js';
+import {addCommons} from '../web/commons.js';
 import {addArchitecture} from '../web/architecture.js';
 import {openClassroom} from '../web/classroom-openings.js';
 import {schoolFloor,schoolPath,elevation} from '../web/classroom-layout.js';
@@ -120,7 +121,7 @@ test('arrive through each porch, climb the canteen stair with a half landing and
   assert.equal(commonsPath(studio.x-2.49,studio.z-10),false);
 });
 
-test('the original GLB and new facade details do not seal doors, stairs or interior passages',async()=>{
+test('the original GLB and new facade details do not seal doors, stairs or interior passages',async t=>{
   const data=readFileSync(new URL('../web/campus.glb',import.meta.url));
   const {scene}=await new T.GLTFLoader().setMeshoptDecoder(T.MeshoptDecoder)
     .parseAsync(data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength),'');
@@ -142,6 +143,32 @@ test('the original GLB and new facade details do not seal doors, stairs or inter
   }
   through({x:library.x-2.751,z:library.z-2},{x:library.x-2.751,z:library.z-19.8},library.y+1.65);
   through({x:canteen.x-17.34,z:canteen.z-14},{x:canteen.x-17.34,z:canteen.z-26.3},canteen.y+mealRise+1.65);
+
+  // Cast through the combined facade, old GLB and interior kit. Opaque
+  // backings on either side of a good pane must fail this check.
+  const stub=new Proxy({},{get:(_,k)=>k==='measureText'?()=>({width:100}):()=>stub});
+  globalThis.document={createElement:()=>({getContext:()=>stub})};
+  t.after(()=>{delete globalThis.document});
+  addCommons(scene,{});
+  scene.updateMatrixWorld(true);
+  function pane(x,y,z,dx,dz,limit){
+    const ray=new T.Raycaster(new T.Vector3(x,y,z),new T.Vector3(dx,0,dz),0,limit);
+    const hits=ray.intersectObject(scene,true);
+    assert.ok(hits.length&&hits.every(({object:{material:m}})=>m.transparent&&m.opacity<.5&&!m.depthWrite),
+      'blocked or missing pane at '+[x,y,z]);
+  }
+  for(const x of [-135.11,-131.65,-126.68])pane(x,6.17,100.1,0,1,2.36);
+  for(const z of [104.42,110.36,116.23])pane(-124.78,6.235,z,-1,0,2);
+  for(const y of [2.66,6.98])pane(-108.81,y,-27.12,1,0,6);
+  for(const [x,z,d] of [[-127.75,-69.4,-1],[-127.55,-130.97,1]]){
+    for(const side of [-1,1]){
+      pane(x+side*6.21,2.04,z,0,d,4);
+      pane(x+side*2.93,2.04,d===1?-144.6:-54.4,0,-d,1.6);
+    }
+  }
+  for(const z of [38.09,39.57,41.05])for(const y of [3.41,4.97,6.53])pane(80.1,y,z,-1,0,8);
+  for(const z of [63.27,48.41])for(const y of [5.65,9.82])pane(80.1,y,z,-1,0,9);
+  for(const d of [-1,1])for(const y of [6.459,18.195])pane(-13.15+d*8.408,y,41.063,d,0,1.82);
 });
 
 test('light probes use bounded local coordinates and exclude glass and unlit overlays',()=>{

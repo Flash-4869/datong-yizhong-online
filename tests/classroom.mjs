@@ -72,7 +72,11 @@ test('the GLB admits light through the chosen windows and keeps adjacent walls i
   assert.ok(hit(5.69,6.29,67,0,1,3));
   assert.ok(hit(3.46,5,67,0,1,3));
   assert.ok(hit(3.46,8,67,0,1,3));
-  assert.ok(hit(-10.4,6.4,60,0,-1,5));
+  // The fixed door no longer has a baked opaque insert. Its collision
+  // boundary stays closed and the neighbouring open leaf remains usable.
+  assert.equal(hit(-10.4,6.4,60,0,-1,5),false);
+  assert.equal(schoolPath(-10.4,57.59,2),false);
+  assert.equal(schoolPath(frontDoor,57.59,2),true);
   // Both views cross the full shell, including the original opaque inserts.
   for(const level of [4,5]){
     const y=elevation(level)+1.65;
@@ -95,6 +99,13 @@ test('the GLB admits light through the chosen windows and keeps adjacent walls i
   for(const level of levels){
     const y=elevation(level);
     assert.equal(hit(axis-17,y+1.65,55.71,1,0,34),false);
+    for(const {x,dz} of wings){
+      assert.equal(hit(x+.232,y+1.65,55.41+dz,0,-1,3.19),false);
+      for(const d of [-1,1])assert.equal(hit(x+2.31*d,y+1.65,67+dz,0,1,2.3),false);
+    }
+    if(level>=2&&level<=4){
+      for(const d of [-1,1])assert.equal(hit(axis+d*6.64,y+1.65,56.1,0,1,3),false);
+    }
     for(const side of [-1,1]){
       // The old end window and its projecting sill were separate meshes.
       const end=wings.find(b=>b.number===4&&b.east===(side>0));
@@ -110,6 +121,29 @@ test('both upper halls have clear glazing, solid rails and a continuous route fr
   const halls=new T.Group();
   buildHalls(halls,[new T.Texture(),new T.Texture(),new T.Texture()]);
   halls.updateMatrixWorld(true);
+  // Check the procedural room walls too. A hole alone cannot pass.
+  function pane(x,y,z,dx,dz,distance){
+    const ray=new T.Raycaster(new T.Vector3(x,y,z),new T.Vector3(dx,0,dz),0,distance);
+    const hits=ray.intersectObject(halls,true);
+    assert.ok(hits.length&&hits.every(h=>h.object.material.transparent&&!h.object.material.depthWrite),
+      'blocked or missing pane at '+[x,y,z]);
+  }
+  for(const level of levels){
+    const y=elevation(level)+1.65;
+    for(const {x,dz} of wings){
+      pane(x+.232,y,55.41+dz,0,-1,3.19);
+      assert.equal(schoolPath(x,54.24+dz,level),false);
+    }
+    for(const d of [-1,1]){
+      const x=stairs[d+1].x;
+      pane(x-3.19*d,y,65,0,-1,8);
+      pane(x-3.27*d,y,73,0,1,3.1);
+      pane(x+4*d,y,64.23,d,0,1.91);
+      pane(axis+d*12.25,y,55.616,0,1,11.9);
+      pane(axis+d*12.25,y,55.616,0,-1,5.3);
+      if(level===2||level===3)pane(axis+d*6.64,y,56.1,0,1,3);
+    }
+  }
   for(const level of [1,2,3])assert.equal(hallView(level),undefined);
   for(const level of [4,5]){
     const {plane,half,bays}=hallWindows[level],view=hallView(level);

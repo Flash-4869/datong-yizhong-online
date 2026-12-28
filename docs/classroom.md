@@ -58,7 +58,16 @@
 | 四层 | [从门廊内侧看广场](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=teaching&floor=4&v=3.14,-0.192,74,-12.17,1.65,55.42) | [中央楼梯口](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-28&view=hall-four) · [走廊斜看](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-28&view=hall-corner) |
 | 五层 | [在校徽下方俯看南门](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=teaching&floor=5&v=3.08,-0.29,71,-12.64,1.65,66.6) | [中央楼梯口](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-28&view=hall-wide) · [台阶仰看](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-28&view=hall-out) |
 
-校友确认这两层正面中央是玻璃，室内能望向室外。原模型中两层玻璃沿南北方向相距约 9.7 米。四层采用内凹处两侧砖柱之间的八格窗，横梁略高于漫游视线。五层保留校徽下十八格横窗，将楼面和顶棚延伸到窗前。进深、室内是否另有隔断、护栏和窗框尺寸尚待现场资料核实。对比图采用相同机位、天气和时间。五层更新前无法走到窗前，所以从两版都能抵达的楼梯口比较。
+校友确认这两层正面中央是玻璃，室内能望向室外。原模型中两层玻璃沿南北方向相距约 9.7 米。四层按原窗带补齐两端，内凹处共十格窗，横梁略高于漫游视线。五层保留校徽下十八格横窗，将楼面和顶棚延伸到窗前。进深、室内是否另有隔断、护栏和窗框尺寸尚待现场资料核实。对比图采用相同机位、天气和时间。五层更新前无法走到窗前，所以从两版都能抵达的楼梯口比较。
+
+## 室内外窗位复核
+
+从[七组固定机位](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-28&view=pane-west)看同一个夏日上午的更新前后。只有博学楼四、五层正面中央玻璃来自校友确认。其余位置依据外壳的窗带与已建室内的交集推定，窗洞进深、窗台、护栏和家具位置仍待现场资料核实。
+
+- 博学楼一至五层每层两翼各四处走廊北窗，东西楼梯和门厅依窗格留洞。中厅两侧狭长窗洞通向原立面，二层保留原东侧开门，三层保留室外显示屏。五层北窗可望入连廊，通行仍在二层。楼梯厅外的矮墙、柱、窗框和楼板会挡住部分视线。
+- 图书馆书库南侧三组窗和阅览走道西侧窗对着内院。靠窗两组高书架降低，紧邻楼体的墙段保留。食堂楼梯东窗分上下两层。演运中心西侧高窗、转角窗和九扇小窗按场地范围开洞，计分牌仍在。南北公寓仅调整一层门厅与后排房间边缘的窄窗。
+- 复核范围是现有可进入的室内和从这些室内可见的窗格。未建室内的外立面维持原状。实景在装载时裁开原来的砖面和不透明窗片，补窗台、透明玻璃和窗框。窗户保留碰撞边界。
+- 用 `node --test tests/classroom.mjs tests/interiors.mjs tests/facades.mjs` 复查。沿视线分别检查原始外壳、室内墙体和外立面构件，确保窗内有玻璃、窗后无封墙，另测门、楼梯和护栏。
 
 ## 制作与复核
 

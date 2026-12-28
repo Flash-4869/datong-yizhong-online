@@ -1,8 +1,9 @@
+import {glazedBay} from './window-bays.js?v=39';
 import {surface,randomStream} from './classroom-kit.js?v=35';
-import {exercise,textbooks,sign} from './classroom-art.js?v=38';
+import {exercise,textbooks,sign} from './classroom-art.js?v=39';
 import {readingSeats,rotunda,stacks,chairOffset,windowStools} from './commons-layout.js?v=32';
 
-import {bookWingRoom} from './book-wing.js?v=38';
+import {bookWingRoom} from './book-wing.js?v=39';
 const half=Math.PI/2;
 const oak=0xbb8351,cherry=0x815138,green=0x1d5045,pine=0x315d51;
 const aged=0xc09759,bronze=0x625840,cream=0xeae4d4,leaf=0xf1e4cb;
@@ -90,13 +91,15 @@ function link(kit,{depth:d,height:h}){
   box(cherry,-d/2,-.084,3.57,d,.158,21.716);
   panel(parquet(),-d/2,-.001,3.57,d,21.714,0,-half);
   box(cream,-d/2,h+.036,3.57,d,.073,21.716);
-  {
-    const x=-d+.072;
-    box(green,x,1.87,3.58,.14,3.76,21.686);
-    box(0xf8f0d7,x,2.193,3.58,.156,3.332,21.686);
-    box(cherry,x,.102,3.58,.184,.201,21.686);
-  }
-  for(const [a,b] of [[0,1.514],[4.014,d]]){
+  // The west curtain wall looks across the courtyard. Retain the masonry
+  // return at the round reading room and the original exterior mullions.
+  const west=-d+.072;
+  glazedBay(kit,{u:-.295,wall:west,face:-7.488,width:13.91,lo:.37,hi:3.808,height:h,side:true,frame:black});
+  box(cream,west,h/2,10.54,.14,h,7.76);
+  box(cherry,west,.102,10.54,.184,.201,7.76);
+  glazedBay(kit,{u:-(d+6.12)/2,wall:-7.284,face:-7.38,width:d-6.12,
+    lo:.934,hi:2.992,height:h,bars:[2.395],frame:black});
+  for(const [a,b] of [[0,1.514],[4.014,6.12]]){
     box(cream,-(a+b)/2,h/2,-7.284,b-a,h,.169);
     box(cherry,-(a+b)/2,.102,-7.193,b-a,.201,.046);
   }
@@ -151,9 +154,9 @@ function link(kit,{depth:d,height:h}){
 
 function circulation(kit,stack){
   const {box,timber,panel,contact,rod,board}=kit;
-  // Solid bookcases along the inner courtyard, keeping the void behind.
-  stack(-6.925,0,half,4.853,5,'馆 藏 推 荐');
-  stack(-6.921,8.036,half,7.952,8,'人 文 社 科',6);
+  // Keep sightlines over the low shelves along the courtyard.
+  stack(-6.925,0,half,4.853,5,'馆 藏 推 荐',2);
+  stack(-6.921,8.036,half,7.952,8,'人 文 社 科',2);
   for(const [i,z] of stacks.entries()){
     stack(-5.272,z,0,2.918,3,i?'文 学':'历 史');
     stack(-5.272,z-.384,Math.PI,2.918,3,'');

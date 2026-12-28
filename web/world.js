@@ -215,8 +215,8 @@ async function detailed(scene,data,software,lightweight,onProgress){
   });
   const texCache=new Map();
   const glb=new T.GLTFLoader().setMeshoptDecoder(T.MeshoptDecoder);
-  const {loadFinishes,finishCampus}=await import('./finishes.js?v=38');
-  const {prepareFacades,facadeObstacle,floorHeight,extraPlants}=await import('./facades.js?v=38');
+  const {loadFinishes,finishCampus}=await import('./finishes.js?v=39');
+  const {prepareFacades,facadeObstacle,floorHeight,extraPlants}=await import('./facades.js?v=39');
   const [gltf,sky,materials,garden,bake,entrance]=await Promise.all([
     glb.loadAsync('./campus.glb?v=3',e=>onProgress(Math.round(80*Math.min(1,e.loaded/(e.total||8540916))))),
     software?null:texture('./sky.jpg'),readJSON('./maps.json'),
@@ -272,9 +272,9 @@ async function detailed(scene,data,software,lightweight,onProgress){
   const optics=await import('./optics.js?v=26');
   const water=optics.mirrorState();
   const finish=bake&&finishCampus(gltf.scene,bake,water,facadeMaterials.stone);
-  const {addArchitecture}=await import('./architecture.js?v=38');
-  const {addClassroom}=await import('./classroom.js?v=38');
-  const {addCommons}=await import('./commons.js?v=38');
+  const {addArchitecture}=await import('./architecture.js?v=39');
+  const {addClassroom}=await import('./classroom.js?v=39');
+  const {addCommons}=await import('./commons.js?v=39');
   const school=addCommons(gltf.scene,addClassroom(gltf.scene));
   const halos=(await import('./lamplight.js?v=26')).lamps(scene);
   const lights=addArchitecture(gltf.scene,!entrance,facadeMaterials);
@@ -350,14 +350,14 @@ export async function makeWorld(canvas){
       addFacilities(model,simple);
       scene.add(model);
       const resolution=simple?null:(await import('./regions.js?v=12')).motionResolution(lightweight,software);
-      const population=simple?null:(await import('./campus-life.js?v=38')).campusLife();
+      const population=simple?null:(await import('./campus-life.js?v=39')).campusLife();
       const wardrobe=new Map();
       function dress(uniform){
         if(population)return population;
         if(!wardrobe.has(uniform))wardrobe.set(uniform,students(undefined,uniform));
         return wardrobe.get(uniform);
       }
-      const air=simple?null:(await import('./atmosphere.js?v=38')).atmosphere(scene);
+      const air=simple?null:(await import('./atmosphere.js?v=39')).atmosphere(scene);
       const compose=optics?.cameraPass(renderer,lightweight,water);
       cache.set(name,{compose,scene,model,name,garden,resolution,dress,entrance,facadeObstacle,school,floorHeight,...daylight(scene,sky,renderer,lightweight,simple,syncSun,air)});
     }
