@@ -1,9 +1,9 @@
-import {surface} from './classroom-kit.js?v=34';
-import {sign,tiles} from './classroom-art.js?v=34';
+import {surface} from './classroom-kit.js?v=35';
+import {sign,tiles} from './classroom-art.js?v=35';
 import {gallerySections} from './indoor-plan.js?v=32';
 import {half,oak,walnut,steel,pine,ivory,iron,gold,wall,railCeiling,picture,poster,
-  notebook} from './room-craft.js?v=34';
-import {court} from './court.js?v=34';
+  notebook} from './room-craft.js?v=35';
+import {court} from './court.js?v=35';
 
 const sea=0x295763,frame=0x758888,crimson=0xa9302e,velvet=0x871d23;
 function lobby(kit,r){

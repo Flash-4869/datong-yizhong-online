@@ -1,5 +1,5 @@
 import {findMoment,moments,momentView,schoolDay} from './school-day.js?v=31';
-import {deskOccupied,commonOccupied} from './campus-scenes.js?v=32';
+import {deskOccupied,commonOccupied} from './campus-scenes.js?v=35';
 import {hhmm} from './climate.js?v=17';
 import {weatherControls} from './weather.js?v=31';
 import {seasonAt} from './seasons.js?v=19';
@@ -9,7 +9,7 @@ import {phone,setupPhone,setExpanded,showSummary} from './phone.js?v=31';
 import {aerialStop,streetStop,firstPersonPose} from './ground.js?v=13';
 import {insideCommons,roomVisits,commonSeatAt,savedCommonSeat,nextVisit} from './commons-layout.js?v=32';
 import {levels,colors,wings,stairs,belowStairs,entryView,roomView,stairView,currentRoom,staircase,
-  inRoom,inHall,nearbySeat,seatedAt,savedSeat} from './classroom-layout.js?v=31';
+  inRoom,inHall,nearbySeat,seatedAt,savedSeat} from './classroom-layout.js?v=35';
 import {Walker,eyeHeight} from './walk.js?v=9';
 
 const $=id=>document.getElementById(id);
@@ -502,7 +502,7 @@ function visit(i,view=null,walk=false,keepZone=false){
     const start=firstPersonPose(ground(i),aisle?{...view,...aisle}:view,(x,z)=>world.free(x,z,level));
     if(aisle&&start.x===aisle.x&&start.z===aisle.z){
       standAt=aisle;
-      Object.assign(start,{x:view.x,y:view.y,z:view.z});
+      Object.assign(start,{x:view.x,y:aisle.y??view.y,z:view.z});
     }
     // The collision check uses the aisle. Restore the seat before comparing positions.
     if(level!==2&&start.x===view.x&&start.z===view.z)start.level=level;
@@ -720,7 +720,7 @@ function useRoom(){
   if(seat===undefined)return;
   resetInput({keepMouse:true});
   standAt={x:pose.x,z:pose.z};
-  const bay=currentRoom(pose.x,pose.z),eye=seatedAt(seat,bay);
+  const bay=currentRoom(pose.x,pose.z),eye=seatedAt(seat,bay,pose.level);
   Object.assign(pose,eye,{yaw:Math.atan2(bay.dx+1.28-eye.x,eye.z-bay.dz-64.5),pitch:-.107,fov:64});
   draw();
 }
@@ -1251,7 +1251,7 @@ async function enableWorld(restore=false){
   $('progress').lastChild.textContent='正在加载校园';
   try{
     if(!world){
-      const {makeWorld}=await import('./world.js?v=34');
+      const {makeWorld}=await import('./world.js?v=35');
       world=await makeWorld(canvas);
     }
     try{

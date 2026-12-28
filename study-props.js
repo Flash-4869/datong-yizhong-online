@@ -1,4 +1,4 @@
-import {surface,randomStream} from './classroom-kit.js?v=34';
+import {surface,randomStream} from './classroom-kit.js?v=35';
 
 const half=Math.PI/2;
 const ink=0x293845,linen=0xf8edd5,metal=0x929d99;
@@ -75,31 +75,31 @@ export function studyProps({box,round,rod,panel,contact},variant){
       }
     }
   }
-  function satchel(x,z,color){
-    // Tilt the rounded front and back together to rest against the seat.
-    const zip=0x232935;
-    round(color,x+.085,.581,z,.374,.167,.321,0,0,1.476);
-    round(zip,x+.109,.579,z,.383,.016,.33,0,0,1.476);
-    round(color,x+.161,.529,z,.218,.093,.269,0,0,1.476);
-    round(zip,x+.203,.599,z,.017,.012,.249,0,0,1.476);
-    box(0xc9b18e,x+.211,.541,z,.005,.041,.069,0,0,-.091);
-    box(0x735942,x+.214,.544,z,.003,.006,.047,0,0,-.091);
-    for(const s of [-1,1]){
-      rod(zip,.015,[x-.042,.757,z+.05*s],[x+.102,.789,z+.092*s]);
-      rod(zip,.013,[x-.042,.757,z+.05*s],[x-.056,.56,z+.108*s]);
-      rod(zip,.011,[x-.056,.56,z+.108*s],[x+.024,.471,z+.129*s]);
-      round(zip,x+.078,.49,z+s*.155,.156,.04,.125,0,half,1.51);
-      rod(metal,.005,[x+.21,.6,z+s*.031],[x+.224,.568,z+s*.042]);
-      box(0xa79375,x+.224,.563,z+s*.043,.007,.024,.014);
+  function satchel(x,z,side,edge,color){
+    // Keep the pack below the tabletop, outside the pair and clear of a
+    // moving chair. Even the front pocket stays within the .495 m collider.
+    const v=d=>z+(edge+d)*side,zip=0x263240;
+    box(metal,x,.641,v(-.032),.042,.081,.023);
+    rod(metal,.007,[x,.615,v(-.032)],[x,.615,v(.044)]);
+    rod(metal,.007,[x,.615,v(.044)],[x,.65,v(.044)]);
+    for(const k of [-1,1]){
+      rod(zip,.013,[x,.632,v(.025)],[x+.069*k,.525,v(.032)]);
+      round(zip,x+.081*k,.346,v(.018),.045,.324,.035);
     }
-    for(let i=0;i<10;i++)box(0x808b8b,x+.214,.485,z+.095-i*.021,.002,.002,.012);
+    round(color,x,.334,v(.076),.295,.397,.115);
+    round(zip,x,.338,v(.107),.298,.387,.008);
+    round(color,x,.277,v(.14),.262,.195,.043);
+    box(zip,x,.329,v(.163),.219,.006,.004);
+    box(0xe7dabb,x,.276,v(.163),.093,.042,.005);
+    rod(metal,.005,[x+.077,.331,v(.164)],[x+.068,.294,v(.162)]);
+    for(const k of [-1,1])box(0xa79375,x+k*.103,.445,v(.138),.017,.103,.008);
   }
-  function bookBag(x,z,side,tint){
+  function bookBag(x,z,side,tint,edge){
     // A textile tote supported by the hook under the desktop. Keep it on
     // the outer edge of a pair of desks so it never touches the next chair.
-    const v=z+.321*side;
-    box(metal,x,.626,z+.278*side,.04,.056,.019);
-    rod(metal,.006,[x,.604,z+.278*side],[x,.604,v]);
+    const v=z+(edge+.026)*side,hook=z+(edge-.036)*side;
+    box(metal,x,.626,hook,.04,.056,.019);
+    rod(metal,.006,[x,.604,hook],[x,.604,v]);
     rod(metal,.006,[x,.604,v],[x,.638,v]);
     for(const s of [-1,1]){
       rod(tint,.008,[x,.622,v-.008*side],[x+.081*s,.413,v+.034*s]);
