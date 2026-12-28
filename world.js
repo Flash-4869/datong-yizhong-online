@@ -1,5 +1,5 @@
-import {exposureMap} from './snow-cover.js?v=20';
-import {miniature} from './miniature.js?v=20';
+import {exposureMap} from './snow-cover.js?v=37';
+import {miniature} from './miniature.js?v=37';
 import {inShelter} from './landmarks.js?v=11';
 import {addFacilities,onCourt,occupied} from './facilities.js?v=30';
 import {students} from './students.js?v=19';
@@ -16,7 +16,7 @@ async function texture(path){
   return t;
 }
 async function surroundings(scene,[trees,houses],lightweight){
-  const {grove}=await import('./grove.js?v=26');
+  const {grove}=await import('./grove.js?v=37');
   const garden=await grove(scene,trees,texture,lightweight);
   // Distant residential facades follow the footprints and heights in the source.
   const canvas=document.createElement('canvas');
@@ -215,8 +215,8 @@ async function detailed(scene,data,software,lightweight,onProgress){
   });
   const texCache=new Map();
   const glb=new T.GLTFLoader().setMeshoptDecoder(T.MeshoptDecoder);
-  const {loadFinishes,finishCampus}=await import('./finishes.js?v=32');
-  const {prepareFacades,facadeObstacle,floorHeight,extraPlants}=await import('./facades.js?v=32');
+  const {loadFinishes,finishCampus}=await import('./finishes.js?v=37');
+  const {prepareFacades,facadeObstacle,floorHeight,extraPlants}=await import('./facades.js?v=37');
   const [gltf,sky,materials,garden,bake,entrance]=await Promise.all([
     glb.loadAsync('./campus.glb?v=3',e=>onProgress(Math.round(80*Math.min(1,e.loaded/(e.total||8540916))))),
     software?null:texture('./sky.jpg'),readJSON('./maps.json'),
@@ -267,12 +267,12 @@ async function detailed(scene,data,software,lightweight,onProgress){
   alignSurfaces(gltf.scene);
   addLandscape(gltf.scene);
   entrance?.removeOriginal(gltf.scene);
-  const fadeGrass=(await import('./understory.js?v=26')).lawn(scene,gltf.scene,lightweight);
+  const fadeGrass=(await import('./understory.js?v=37')).lawn(scene,gltf.scene,lightweight);
   const facadeMaterials=prepareFacades(gltf.scene);
   const optics=await import('./optics.js?v=26');
   const water=optics.mirrorState();
-  const finish=bake&&finishCampus(gltf.scene,bake,water);
-  const {addArchitecture}=await import('./architecture.js?v=32');
+  const finish=bake&&finishCampus(gltf.scene,bake,water,facadeMaterials.stone);
+  const {addArchitecture}=await import('./architecture.js?v=37');
   const {addClassroom}=await import('./classroom.js?v=36');
   const {addCommons}=await import('./commons.js?v=36');
   const school=addCommons(gltf.scene,addClassroom(gltf.scene));
@@ -280,13 +280,13 @@ async function detailed(scene,data,software,lightweight,onProgress){
   const lights=addArchitecture(gltf.scene,!entrance,facadeMaterials);
   const {fitGrounds}=await import('./grounds.js?v=35');
   fitGrounds(gltf.scene);
-  const fittings=(await import('./patina.js?v=30')).fitWeather(gltf.scene);
+  const fittings=(await import('./patina.js?v=37')).fitWeather(gltf.scene,bake?.reflection);
   if(entrance)gltf.scene.add(entrance.group);
-  const banks=finish&&(await import('./snowbanks.js?v=20')).snowbanks(gltf.scene,bake.exposure);
+  const banks=finish&&(await import('./snowbanks.js?v=37')).snowbanks(gltf.scene,bake.exposure);
   function syncSun(hour,day,sky,lamps,warm,dry,state){
     finish?.(hour,day,sky,warm,dry);
     banks?.(sky);
-    fittings(sky);
+    fittings(sky,day,warm,dry);
     lights(lamps);
     school.update(hour,day,sky,state);
     halos(lamps,sky);
@@ -357,7 +357,7 @@ export async function makeWorld(canvas){
         if(!wardrobe.has(uniform))wardrobe.set(uniform,students(undefined,uniform));
         return wardrobe.get(uniform);
       }
-      const air=simple?null:(await import('./atmosphere.js?v=32')).atmosphere(scene);
+      const air=simple?null:(await import('./atmosphere.js?v=37')).atmosphere(scene);
       const compose=optics?.cameraPass(renderer,lightweight,water);
       cache.set(name,{compose,scene,model,name,garden,resolution,dress,entrance,facadeObstacle,school,floorHeight,...daylight(scene,sky,renderer,lightweight,simple,syncSun,air)});
     }

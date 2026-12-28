@@ -1,6 +1,8 @@
 // Measurements are offsets from the four exported walls, in metres.
 // See docs/fieldwork.md for the photographs and the limits of each inference.
 import * as T from './three.js';
+import {stoneMaterial} from './stonework.js?v=37';
+import {avenue as street} from './avenue.js?v=37';
 import {avenueTrees,avenueLamps,streetObstacle} from './street-layout.js?v=30';
 import {commonsHeight,commonsPath} from './commons-layout.js?v=32';
 import {separate} from './surfaces.js?v=22';
@@ -77,6 +79,11 @@ export function prepareFacades(root){
       return;
     }
     if(mesh.isMesh&&mesh.material.name==='road')road=mesh.material;
+    // The old lawn edge cuts through the new pavement and tree grates.
+    // Preserve the shared vertices so the baked occlusion stream stays aligned.
+    if(mesh.isMesh&&mesh.material.name==='stone'){
+      separate(mesh,({x,y,z})=>x> -96.61&&x< -96.39&&y<.16&&z>25.87&&z<81.13);
+    }
     if(mesh.isMesh&&mesh.material.name==='schoolbrick')brick=mesh.material;
     if(!mesh.isMesh||!(fittings.has(mesh.material.name)||
       ['metal','stone','darkstone','lightstone','window2','window3'].includes(mesh.material.name)))return;
@@ -115,7 +122,7 @@ export function prepareFacades(root){
       return name!=='concrete'||y>.51||x>-105&&hall||!hall&&Math.abs(x-south.x)<6;
     });
   });
-  return {window:glass,road,brick};
+  return {window:glass,road,brick,stone:stoneMaterial()};
 }
 
 // One batch of outward-facing panes per building. Vertices are in campus
@@ -147,11 +154,13 @@ export function glazingBatch(group,material){
   return {quad,finish};
 }
 
-export function skylight(group){
-  return glazingBatch(group,new T.MeshStandardMaterial({
+export function skylight(group,linkPane=false){
+  const material=new T.MeshStandardMaterial({
     color:0x94b6bd,roughness:.26,metalness:.16,side:T.DoubleSide,
     transparent:true,opacity:.32,depthWrite:false
-  }));
+  });
+  material.userData.linkPane=linkPane;
+  return glazingBatch(group,material);
 }
 
 // Local coordinates are left to right as seen from outside, height and
@@ -433,7 +442,7 @@ function hall(kit,group,materials){
 // The grey carriageway between the two tree rows. Share the campus asphalt
 // material to retain its snow, runoff, reflected sky and time of day.
 function avenue({box,tube,strip},group,{road}){
-  const l=-96.238,r=-90.679,start=-80.6,end=86.4;
+  const {west:l,east:r,from:start,to:end}=street;
   const geom=new T.PlaneGeometry(r-l,end-start,1,28);
   geom.rotateX(-Math.PI/2).translate((l+r)/2,.033,(start+end)/2);
   const {position,uv}=geom.attributes;
@@ -441,19 +450,6 @@ function avenue({box,tube,strip},group,{road}){
   geom.setAttribute('siteCavity',new T.Uint8BufferAttribute(new Uint8Array(position.count).fill(247),1,true));
   const path=new T.Mesh(geom,road);path.name='西侧校道 · 路面';path.receiveShadow=true;
   group.add(path);
-  for(const x of [l,r]){
-    const side=x===l?-1:1;
-    for(let i=0;i<83;i++){
-      const z=start+(i+.5)*2;
-      if([[-51,3],[-13,6],[0,3],[20,5],[44,4],[80,6]].some(([mid,span])=>Math.abs(z-mid)<span))continue;
-      box(i%3?0xa9a296:0x9d958a,x+.088*side,.063,z,.2,.104,1.994);
-      box(0x975953,x+.25*side,.044,z,.134,.043,1.99);
-      if(i%7===1){
-        box(dark,x-.237*side,.04,z,.38,.019,.677);
-        for(let j=-4;j<=4;j++)box(iron,x-.237*side,.058,z+.072*j,.38,.021,.026);
-      }
-    }
-  }
   for(const z of avenueTrees){
     // A metal tree grate with an open centre.
     for(const s of [-1,1]){

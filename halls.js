@@ -1,7 +1,7 @@
 // The two signed entrances in the 2026 registration album. See docs/fieldwork.md.
 // Projecting letters and handrails are solids. No photography is used as a map.
 import * as T from './three.js';
-import {facade,glazingBatch,skylight,libraryTrees} from './facades.js?v=32';
+import {facade,glazingBatch,skylight,libraryTrees} from './facades.js?v=37';
 import {letters} from './letters.js?v=25';
 
 const chalk=0xe2e0da, stone=0xcebfaa, trim=0xb6bbb8, dark=0x373b3c;
@@ -88,7 +88,6 @@ export function boshi(kit,group,materials){
   block(iron,0,9.658,3.715,14.6,.323,.244);
   block(dark,0,9.936,4,14.619,.178,.128);
   roof.quad(pt(-7.257,9.998,.272),pt(-7.257,9.998,4.02),pt(7.257,9.998,4.02),pt(7.257,9.998,.272));
-  for(let j=0;j<3;j++)block(trim,0,.185+j*.155,1.114-j*.39,13.48,.016,.049);
   wall.finish();glass.finish();roof.finish();
 }
 
@@ -197,6 +196,8 @@ export function readingRoom(kit,group,materials){
   box(brick,-115.44,6.589,124.771,.41,4.516,2.751);
   const pier=facade(kit,wall,-115.208,122.61,angle);
   pier.pane(0,.019,13.735,0,7.139);
+  // Carry the grey brick around the exposed corner beside the round room.
+  facade(kit,wall,-116.647,126.166).pane(0,.015,13.728,0,2.836);
   const returnWall=facade(kit,wall,-120.99,119.031,Math.PI);
   returnWall.pane(0,.018,4.371,0,11.684);
   returnWall.pane(0,8.329,13.713,0,11.684);

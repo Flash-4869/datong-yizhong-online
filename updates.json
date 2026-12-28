@@ -1,5 +1,161 @@
 [
   {
+    "at": "2026-12-28 20:48",
+    "kind": "建模",
+    "title": "细化四处建筑外立面，重铺西侧校道",
+    "detail": "实景里可以沿西侧红灰砖校道走到图书馆，近看圆厅弧窗，也可以沿博学楼走向连廊和博士楼，看看窗沿、柱脚和雨棚的变化。八组对比都固定了视角、季节、时间和天气。照片可辨的建筑特征和铺装配色作为依据，细部尺寸、五金和排水位置为示意。简约模式保持原样。",
+    "lighting": {
+      "title": "窗前与路边 · 八组同机位对比",
+      "views": [
+        {
+          "name": "主楼台阶",
+          "image": "skin-main",
+          "place": "teaching",
+          "text": "沿博学楼大台阶往上看。踏步前缘补了防滑条，梯脚有分段排水沟。中央花台、白栏杆和「博」字校徽留在原位。",
+          "camera": [
+            0,
+            0.31,
+            56,
+            -13.15,
+            1.65,
+            92
+          ],
+          "season": "summer",
+          "hour": 9.5,
+          "weather": "clear",
+          "school": "sample"
+        },
+        {
+          "name": "雪后窗前",
+          "image": "skin-snow",
+          "place": "teaching",
+          "text": "雪停三小时后，窗楣向外挑出，红色窗间板两侧有金属收边。靠近花池能看到压顶的接缝，透过玻璃仍能看到教室。",
+          "camera": [
+            0,
+            0.18,
+            66,
+            6.4,
+            1.65,
+            76.8
+          ],
+          "season": "winter",
+          "hour": 10,
+          "weather": "clear",
+          "school": "sample",
+          "snowHour": 3
+        },
+        {
+          "name": "图书馆",
+          "image": "skin-books",
+          "place": "library",
+          "text": "从校道望向图书馆，灰砖基座、竖排金字和右侧外阶沿用照片中的关系。留意墙脚的分段石材、楼梯立柱和踏步边缘。",
+          "camera": [
+            -1.27,
+            0.199,
+            48,
+            -93.29,
+            1.65,
+            124.2
+          ],
+          "season": "spring",
+          "hour": 9.5,
+          "weather": "clear",
+          "school": "sample"
+        },
+        {
+          "name": "圆厅弧窗",
+          "image": "skin-drum",
+          "place": "library",
+          "text": "站在圆厅下方仰看，沿玻璃弧面可以找到倾斜压条和扣件。挑檐下沿加了滴水边，灰砖沿楼名墙转角延伸。",
+          "camera": [
+            -1.48,
+            0.42,
+            68,
+            -108.7,
+            1.65,
+            127.7
+          ],
+          "season": "summer",
+          "hour": 9.5,
+          "weather": "clear",
+          "school": "sample"
+        },
+        {
+          "name": "博士楼",
+          "image": "skin-tower",
+          "place": "boshi",
+          "text": "从中央庭院看向博士楼，白色双柱下方是分层石座，上方能看到钢梁、承托板和螺栓。玻璃门前的排水槽横贯三级台阶。",
+          "camera": [
+            0.407,
+            0.31,
+            59,
+            -19.7,
+            1.65,
+            -33
+          ],
+          "season": "summer",
+          "hour": 9.5,
+          "weather": "clear",
+          "school": "sample"
+        },
+        {
+          "name": "教学连廊",
+          "image": "skin-foot",
+          "place": "corridor",
+          "text": "从北侧庭院看连廊。浅色窗套有了进深，柱脚落在散水坡上，墙边接着窄排水沟。南侧连廊也保留了可通行的二层。",
+          "camera": [
+            -1.92,
+            0.21,
+            68,
+            4.35,
+            1.65,
+            -74.37
+          ],
+          "season": "summer",
+          "hour": 9.5,
+          "weather": "clear",
+          "school": "sample"
+        },
+        {
+          "name": "林荫校道",
+          "image": "skin-path",
+          "place": "library",
+          "text": "西侧校道重新铺了红灰砖，砖缝绕过树池和长椅。路边的石槽通向排水箅子，路口处降低了路缘。",
+          "camera": [
+            -0.505,
+            -0.22,
+            71,
+            -94.34,
+            1.65,
+            69.39
+          ],
+          "season": "summer",
+          "hour": 14,
+          "weather": "clear",
+          "school": "sample"
+        },
+        {
+          "name": "雨中路口",
+          "image": "skin-wet",
+          "place": "library",
+          "text": "在同一场秋雨中看路面。砖面、石槽和沥青各有不同的反光，靠近路缘能分辨出石材的倒角和接缝。",
+          "camera": [
+            -0.32,
+            -0.22,
+            64,
+            -89,
+            1.65,
+            74
+          ],
+          "season": "autumn",
+          "hour": 10,
+          "weather": "rain",
+          "school": "sample"
+        }
+      ]
+    }
+  },
+  {
     "at": "2026-12-28 19:30",
     "kind": "建模",
     "title": "博学楼 40 间教室统一桌椅和吊扇",
