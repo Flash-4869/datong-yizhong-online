@@ -1,8 +1,8 @@
 // Ground-level details for the detailed campus only. Locations and dimensions
 // come from the base mesh. The photo evidence is recorded in docs/fieldwork.md.
 import * as T from './three.js';
-import {facade,glazingBatch,skylight,standBanks,standAisles} from './facades.js?v=32';
-import {readingRoom,boshi} from './halls.js?v=32';
+import {facade,glazingBatch,skylight,standBanks,standAisles} from './facades.js?v=37';
+import {readingRoom,boshi} from './halls.js?v=37';
 
 const ivory=0xe2ded0, silver=0xb4b8b5, zinc=0x899394, graphite=0x38373a;
 const bronze=0x604139,seal=0x2b2a28,limestone=0xc1baab;
@@ -10,9 +10,10 @@ const axis=-13.15;
 
 // Two sets of teaching blocks. The bay width changes between the two courts.
 // Each pair of recessed lights sits inside a single projecting pale surround.
+export const linkFaces=[[43.402,14.4],[-71.98,15.74]];
 function links(kit,group,materials){
-  const glass=glazingBatch(group,materials.window),clear=skylight(group);
-  for(const [z,width] of [[43.402,14.4],[-71.98,15.74]]){
+  const glass=glazingBatch(group,materials.window),clear=skylight(group,true);
+  for(const [z,width] of linkFaces){
     for(const side of [-1,1]){
       const {block,grid,strip,rod}=facade(kit,glass,axis+side*9.77,z,side*Math.PI/2);
       const clearGrid=facade(kit,clear,axis+side*9.77,z,side*Math.PI/2).grid;

@@ -2,7 +2,7 @@
 // landscape.js and recede with the neighbouring snow, including in shade.
 import * as T from './three.js';
 import {beds,outline} from './layout.js?v=11';
-import {snowField,snowShader} from './snow-cover.js?v=20';
+import {snowField,snowShader} from './snow-cover.js?v=37';
 
 export function snowbanks(root,exposure){
   const field=snowField(exposure);

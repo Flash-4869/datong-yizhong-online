@@ -2,8 +2,11 @@
 // fittings, separate from the original mesh, the AO stream and the photo overlay.
 import * as T from './three.js';
 import {teachingBays} from './landmarks.js?v=11';
-import {facadeBuilders} from './facades.js?v=32';
-import {precinctBuilders} from './precincts.js?v=32';
+import {facadeBuilders} from './facades.js?v=37';
+import {precinctBuilders} from './precincts.js?v=37';
+
+import {stonework} from './stonework.js?v=37';
+import {exteriorBuilders} from './exterior.js?v=37';
 
 const steel=0x59636a,aluminium=0xbec6c7,shadow=0x28353a,stone=0xc5c0b1,brass=0xcda667;
 const up=new T.Vector3(0,1,0);
@@ -81,7 +84,6 @@ function teaching({box,tube,strip}){
     // Pipes are attached to the brick return, not the glass.
     const pipe=x+sign*4.36;
     tube(0x899295,.058,[pipe,.47,z+.205],[pipe,19.6,z+.205]);
-    tube(steel,.061,[pipe,.47,z+.205],[pipe,.23,z+.4]);
     tube(0x48545a,.078,[pipe,.41,z+.205],[pipe,1.52,z+.205]);
     for(let i=0;i<10;i++){
       const y=1.22+i*1.946;
@@ -217,6 +219,15 @@ export function addArchitecture(root,originalGate=true,facadeMaterials){
     group.name=name+' · 近景构件';
     const kit=fittings(group,light);
     build(kit,group,facadeMaterials);
+    kit.finish();
+    root.add(group);
+  }
+  if(facadeMaterials)for(const [name,build] of exteriorBuilders){
+    const group=new T.Group();
+    group.name=name;
+    const kit=fittings(group,light),stone=stonework(group,facadeMaterials.stone);
+    build({...kit,slab:stone.slab});
+    stone.finish();
     kit.finish();
     root.add(group);
   }

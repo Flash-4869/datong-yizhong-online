@@ -1,7 +1,7 @@
 // Simplified campus. All lengths use the same metre grid as the Blender export.
 // One printed ground plane keeps paint, paths and contact shadows coplanar.
 import * as T from './three.js';
-import {snowField,snowOnPaper} from './snow-cover.js?v=20';
+import {snowField,snowOnPaper} from './snow-cover.js?v=37';
 import {bareWood} from './branches.js?v=19';
 import {deciduous} from './seasons.js?v=19';
 import {footprint,roofs,teachingBays,shelter,tennisCourts} from './landmarks.js?v=11';

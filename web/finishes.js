@@ -1,11 +1,11 @@
 // Real mode only. Units and the order of the baked vertex stream match
 // campus.glb after the existing surface corrections and landscape strips.
 import * as T from './three.js';
-import {exposureMap,snowField,snowShader} from './snow-cover.js?v=20';
+import {exposureMap,snowField,snowShader} from './snow-cover.js?v=37';
 import {partition} from './regions.js?v=12';
-import {entranceCover} from './facades.js?v=32';
+import {entranceCover} from './facades.js?v=37';
 
-import {finishDetail,ripple,puddle,spill,roomView} from './patina.js?v=30';
+import {finishDetail,ripple,puddle,spill,roomView} from './patina.js?v=37';
 
 const loader=new T.TextureLoader();
 const surfaces={
@@ -14,7 +14,7 @@ const surfaces={
   concrete:['facade',.61],stone:['stone',.57],lightstone:['stone',.53],
   blackstone:['stone',.51],plaza:['granite',.86]
 };
-const ground=new Set(['plaza','concrete','grass','paving','court','courtred','track','turf','turf2','road','sand','earth','stone']);
+const ground=new Set(['plaza','concrete','grass','paving','court','courtred','track','turf','turf2','road','sand','earth','stone','cutstone']);
 const glass=new Set(['window','window2','window3','glass','awning','awning2']);
 async function vertexStream(){
   const im=new Image();
@@ -74,6 +74,21 @@ const paneShader=`
   vec2 room=vec2(floor((lateral+.8)/4.72),level);
   float id=siteHash(room);
   bounced.y+=.004*sin(lateral*2.96+level)+.002*cos(vSite.y*4.2+id);
+  // Slight variations in the pitch of individual curtain-wall panels break
+  // the continuous sky reflection at the actual spacing of the bronze bars.
+  bool studio=abs(vSite.z+46.4)<.12 && abs(vSite.x+13.15)<5.35;
+  bool link=abs(abs(vSite.x+13.15)-9.77)<.16 && (abs(vSite.z-43.402)<7.21 || abs(vSite.z+71.98)<7.88);
+  float joint=0.;
+  if(studio||link){
+    float n=studio ? .88 : (vSite.z>0. ? .9 : .98375);
+    vec2 module=vec2(studio?(lateral+18.43)/n:(lateral-(vSite.z>0.?43.402:-71.98))/n,
+      studio?(vSite.y-4.37)/1.38:(vSite.y-1.29)/3.9);
+    float pressure=siteHash(floor(module))-.5;
+    bounced.y+=.032*pressure;
+    bounced.xz+=wallN.zx*(.019*pressure);
+    vec2 gap=abs(fract(module)-.5);
+    joint=smoothstep(.415,.493,max(gap.x,gap.y));
+  }
   float floorID=vSite.x< -96.?2.:vSite.z<32.?1.:0.;
   vec2 observer=vec2(.5+atan(bounced.x,-bounced.z)/6.2831853,
                 (.5-asin(clamp(bounced.y,-.998,.998))*.3183099+floorID)/3.);
@@ -88,6 +103,8 @@ const paneShader=`
   vec3 roomColour=mix(vec3(.033,.051,.057)*(.65+id),blind,shade*.63);
   ${roomView}
   vec3 reflected=outside*vec3(.78,.95,1.)*(.25+.68*pow(1.-face,3.)+.091*id);
+  reflected*=1.-joint*.35;
+  roomColour*=1.-joint*.51;
   float skyPart=smoothstep(-.12,.26,bounced.y);
   reflected=mix(reflected,vec3(dot(reflected,vec3(.24,.61,.15)))*vec3(.65,.76,.87),siteLight.y*.78);
   reflected*=mix(vec3(1.),vec3(1.21,.65,.47),siteLight.x*skyPart);
@@ -192,7 +209,7 @@ const common=`
   uniform sampler2D campusGround;
   uniform sampler2D campusProbe;
   uniform sampler2D campusTile;
-  uniform float siteDay,siteDry,siteFrost;
+  uniform float siteDay,siteDry,siteFrost,siteRain;
   vec3 seasonalReflection(vec3 photo){
     float plant=smoothstep(.007,.055,photo.g-max(photo.r,photo.b));
     return mix(photo,vec3(1.12,.89,.54)*photo.g,siteDry*plant);
@@ -279,7 +296,21 @@ function finish(m,bake,shared){
   }
   if(name==='#827e76'){m.metalness=.42;m.roughness=.45}
   if(name==='#16181b'){m.color.setHex(0x36414a);m.roughness=.38}
-  const grain=name==='grass'?`
+  const grain=name==='cutstone'?`
+    vec3 side=abs(normalize(cross(dFdx(vSite.xyz),dFdy(vSite.xyz))));
+    vec2 grainUV=side.y>.7?vSite.xz:vec2(side.x>side.z?vSite.z:vSite.x,vSite.y);
+    float quartz=texture2D(campusTile,grainUV*2.72).g;
+    float grit=texture2D(campusTile,grainUV*.79).r;
+    float patina=siteNoise(grainUV*vec2(4.6,1.72));
+    float wetEdge=(1.-smoothstep(.06,.41+.11*patina,vSite.y))*(1.-side.y);
+    diffuseColor.rgb*=vec3(.96,.973,.981)*(.18+1.19*grit+.79*quartz+.25*patina-.23*wetEdge);
+    // A little soil trapped in the low gutter stays dark after rain.
+    float edgeDist=abs(abs(vSite.x+93.4585)-2.574);
+    if(vSite.y<.067&&abs(vSite.z-2.9)<83.5){
+      float sediment=(1.-smoothstep(.045,.201,edgeDist))*(.4+.56*patina);
+      diffuseColor.rgb*=1.-vec3(.18,.26,.33)*sediment;
+    }
+  `:name==='grass'?`
     float tuft=siteNoise(vSite.xz*vec2(5.7,9.8))*.31+siteNoise(vSite.xz*.81)*.69;
     diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.68,.72,.57),vec3(1.35,1.19,1.07),tuft),siteDry);
   `:name==='plaza'?tileShader:name==='concrete'?courtyardShader:
@@ -293,6 +324,12 @@ function finish(m,bake,shared){
       float dusting=smoothstep(.17,.79,siteFrost+.46*(siteNoise(vSite.xz*3.5)-.5));
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.77,.851,.925),openSky*dusting*smoothstep(.6,.95,upFace));
     }`:'';
+  if(name==='cutstone')m.defines={...m.defines,PAVED_SURFACE:1};
+  const stoneFinish=name==='cutstone'?`
+    #ifdef STANDARD
+      roughnessFactor=clamp(.64+.42*quartz-.22*snowWater.x,.32,.96);
+    #endif
+  `:'';
   const finishID=[isGround,isPane,!!entry,rim].map(Number).join('')+(grain||detail?name:'');
   m.customProgramCacheKey=()=>'campus26-'+finishID;
   m.onBeforeCompile=shader=>{
@@ -302,7 +339,7 @@ function finish(m,bake,shared){
       vSite=vec4((modelMatrix*vec4(transformed,1.)).xyz,siteCavity);`);
     shader.fragmentShader=common+(isGround?snowShader+entranceCover+ripple:'')+shader.fragmentShader
       .replace('#include <color_fragment>','#include <color_fragment>\n'+(isGround?floorShader:'')+grain+detail)
-      .replace('#include <normal_fragment_maps>',(entry?slopeShader:'#include <normal_fragment_maps>')+frost)
+      .replace('#include <normal_fragment_maps>',(entry?slopeShader:'#include <normal_fragment_maps>')+frost+stoneFinish)
       .replace('#include <aomap_fragment>',`#include <aomap_fragment>
         float visibleSky=mix(.40,1.,pow(vSite.w,1.18));
         if(vSite.z>68.5 && vSite.z<79.1 && abs(vSite.x+13.15)<10.86 && vSite.y<5.1){
@@ -316,10 +353,10 @@ function finish(m,bake,shared){
   m.needsUpdate=true;
 }
 
-export function finishCampus(root,bake,water){
+export function finishCampus(root,bake,water,stone){
   const field=snowField(bake.exposure);
   const shared={...field.uniforms,...water,campusTile:{value:bake.granite},campusGround:{value:bake.light},campusProbe:{value:bake.reflection},
-    siteLight:{value:new T.Vector2()},siteDry:{value:0},siteFrost:{value:0},siteDay:{value:1}};
+    siteLight:{value:new T.Vector2()},siteDry:{value:0},siteFrost:{value:0},siteRain:{value:0},siteDay:{value:1}};
   const seen=new Map(),meshes=[];
   let offset=0;
   root.traverse(o=>{
@@ -340,9 +377,11 @@ export function finishCampus(root,bake,water){
     g.setAttribute('siteCavity',seen.get(g.attributes.position));
     finish(o.material,bake,shared);
   }
+  if(stone)finish(stone,bake,shared);
   partition(meshes);
   return (_hour,day,sky={},warm=0,dry=0)=>{
     shared.siteDry.value=dry;
+    shared.siteRain.value=sky.rain||0;
     shared.siteFrost.value=sky.cover?.canopy||0;
     shared.siteLight.value.set(warm,sky.clouds||0);
     field.update(sky);

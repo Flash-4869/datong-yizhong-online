@@ -56,7 +56,12 @@ export const snowShader=`
     if(abs(g.x+8.4)<33.1 && abs(g.y+147.44)<11.3 && pos.y<3.8)openAir=0.;
     if(abs(g.x+13.15)<10.6 && g.y<67.6 && g.y>50. && pos.y<16.)openAir=0.;
     if(openAir<.01)return vec3(0.);
-    float lawn=smoothstep(.33,.66,field.b);
+    // The new brick footway replaces part of the lawn in the old bake.
+    #ifdef PAVED_SURFACE
+      float lawn=0.;
+    #else
+      float lawn=smoothstep(.33,.66,field.b);
+    #endif
     float shade=1.-smoothstep(.08,.88,field.r);
     vec2 stock=mix(snowRoad,snowLawn,lawn);
     float cover=mix(stock.x,stock.y,shade);

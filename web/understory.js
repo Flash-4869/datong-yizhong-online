@@ -130,6 +130,7 @@ export function lawn(scene,root,lightweight){
         p.copy(tri.a).multiplyScalar(1-r).addScaledVector(tri.b,r*u).addScaledVector(tri.c,r*(1-u));
         if(Math.abs(p.x)>170||Math.abs(p.z)>166)continue;
         if(p.x> -96.38&&p.x< -90.5&&p.z> -81&&p.z<87)continue;
+        if(p.x> -99.88&&p.x< -96.35&&p.z>21.95&&p.z<81.23)continue;
         tufts.add(p.x,p.y-.016,p.z,.53+.61*rng(),j%3?0x81933d:0x909849);
       }
     }

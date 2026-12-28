@@ -26,7 +26,8 @@ test('replacing west facades preserves the original AO stream, roofs and stairs'
       assert.equal(m.geometry.index?.count,before[i][1]);
     }
     if(['stone','darkstone','lightstone'].includes(keys[i])&&before[i][1]!==m.geometry.index?.count){
-      // Only the obsolete library entrance may lose existing stonework.
+      // Only the obsolete library entrance and the former straight lawn
+      // kerb through the new west sidewalk may lose existing stonework.
       const prev=before[i][2],kept=m.geometry.index.array,pt=new T.Vector3();
       let cursor=0;
       for(let j=0;j<prev.length;j+=3){
@@ -35,7 +36,10 @@ test('replacing west facades preserves the original AO stream, roofs and stairs'
         }
         for(let k=0;k<3;k++){
           pt.fromBufferAttribute(before[i][0],prev[j+k]).applyMatrix4(m.matrixWorld);
-          assert.ok(pt.x> -133&&pt.x< -112.8&&pt.z>101.77&&pt.z<140.61);
+          const entrance=pt.x> -133&&pt.x< -112.8&&pt.z>101.77&&pt.z<140.61;
+          const oldKerb=keys[i]==='stone'&&Math.abs(pt.x+96.5)<.101&&
+            pt.z>=25.89&&pt.z<=81.11&&pt.y>=0&&pt.y<.16;
+          assert.ok(entrance||oldKerb,pt.toArray().join(','));
         }
       }
       assert.equal(cursor,kept.length);

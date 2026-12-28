@@ -1,3 +1,6 @@
+import {Vector4} from './three.js';
+import {coatGlass} from './exterior-glass.js?v=37';
+
 // World-space detail across the original GLB and the recent facade inserts.
 // Distances here and in the drainage/lighting layout are in metres.
 const masonry=`
@@ -17,7 +20,11 @@ const brick=`
   kiln.x+=.5*mod(floor(kiln.y),2.);
   float block=siteHash(floor(kiln));
   float relief=1.-smoothstep(.48,1.37,fwidth(kiln.y));
-  diffuseColor.rgb*=mix(vec3(1.),vec3(.78,.81,.85)+vec3(.45,.38,.33)*block,relief);
+  diffuseColor.rgb*=mix(vec3(1.),vec3(.72,.77,.84)+vec3(.53,.46,.39)*block,relief);
+  float saltsEdge=siteNoise(faceUV*vec2(2.8,9.2));
+  float wash=smoothstep(.67,.87,saltsEdge+rainTrack*.12)*(.32+.68*splash);
+  diffuseColor.rgb+=vec3(.018,.017,.014)*wash*relief;
+  diffuseColor.rgb*=1.-.22*siteRain*(.38+.62*drip+.26*splash);
 `;
 const road=`
   vec2 street=vSite.xz;
@@ -33,9 +40,16 @@ const road=`
     float border=smoothstep(2.33,2.82,abs(u)+chip*.8);
     diffuseColor.rgb*=.97-.21*track-.36*border;
     diffuseColor.rgb+=border*vec3(.040,.027,.014)*silt;
+    // Coarser aggregate in the verge, broken sealant at old repair edges.
+    float verge=smoothstep(1.79,2.61,abs(u));
+    float grit=siteNoise(street*28.2);
+    float freckle=smoothstep(.64,.92,grit+.27*chip)*verge;
+    diffuseColor.rgb+=vec3(.064,.052,.037)*freckle;
     float sealLine=abs(fract((street.y+.13*silt+.032*chip)/13.7)-.43)*13.7;
     float tar=1.-smoothstep(.006,.013+fwidth(sealLine),sealLine);
-    diffuseColor.rgb*=1.-tar*.41;
+    diffuseColor.rgb*=1.-tar*(.26+.36*grit);
+    float repair=1.-smoothstep(.19,.32,abs(sealLine-.164)+silt*.109);
+    diffuseColor.rgb*=1.-repair*(.12+.25*verge)*smoothstep(.21,.72,chip+silt*.53);
     // A recessed cast-iron lid with a worn lip and two lifting sockets.
     vec2 lid=vec2(u+1.07,mod(street.y-68.6+16.,32.)-16.);
     float radius=length(lid);
@@ -224,9 +238,11 @@ export const roomView=`
 // Painted metal, sill caps and the infill between the imported facades.
 // Apply after instancing so grains continue over long rails. Exclude lit
 // strips, handles near ground level and glass from the snow accumulation.
-export function fitWeather(model){
+export function fitWeather(model,probe){
+  const light={value:new Vector4(1,0,0,0)};
   const snow={value:0},rain={value:0};
   model.traverse(o=>{
+    if(o.isMesh)coatGlass(o,probe,light);
     if(!o.isInstancedMesh||!o.name.endsWith(' · box')&&!o.name.endsWith(' · tube'))return;
     const m=o.material;
     m.customProgramCacheKey=()=>'field-metal-26';
@@ -262,5 +278,9 @@ export function fitWeather(model){
       `);
     };
   });
-  return sky=>{snow.value=sky.cover?.canopy||0;rain.value=sky.rain||0};
+  return (sky,day=1,warm=0,dry=0)=>{
+    snow.value=sky.cover?.canopy||0;
+    rain.value=sky.rain||0;
+    light.value.set(day,warm,rain.value,dry);
+  };
 }
