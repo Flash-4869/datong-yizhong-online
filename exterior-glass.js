@@ -13,6 +13,11 @@ const reflection=`
     #ifdef SOUTH_GLASS
       float stepOut=1.91*floor((abs(p.x+13.15)-14.15)/9.41);
       if(abs(p.z-68.871-stepOut)>.024||eye.z>0.||abs(n.z)<.95)return;
+    #elif defined(HALL_GLASS)
+      // The stair windows and entry doors share this glass material.
+      // Restrict the exterior reflection to the two new south-facing rows.
+      if(eye.z>0.||abs(n.z)<.95||p.y<12.9||abs(p.x+13.15)>9.12||
+        abs(p.z-(p.y<16.?57.55:67.26))>.012)return;
     #elif defined(LIBRARY_GLASS)
       vec2 radial=p.xz-vec2(-123.,131.);
       bool drum=abs(length(radial)-(7.36+.1375*(p.y-4.236)))<.15;
@@ -51,11 +56,12 @@ export function coatGlass(mesh,probe,light){
   if(!m?.transparent||!probe||m.defines?.STREET_GLASS)return;
   const zone=mesh.userData.zone;
   if(m.defines?.ROOM_GLASS){
-    if(!m.defines.SOUTH_GLASS&&zone!=='library'&&zone!=='boshi')return;
+    if(!m.defines.SOUTH_GLASS&&zone!=='library'&&zone!=='boshi'&&zone!=='passage')return;
   }else if(!m.userData.linkPane)return;
   m.defines={...m.defines,STREET_GLASS:1};
   if(zone==='library')m.defines.LIBRARY_GLASS=1;
   if(zone==='boshi')m.defines.BOSHI_GLASS=1;
+  if(zone==='passage')m.defines.HALL_GLASS=1;
   const base=m.onBeforeCompile;
   m.onBeforeCompile=function(shader,renderer){
     base.call(this,shader,renderer);

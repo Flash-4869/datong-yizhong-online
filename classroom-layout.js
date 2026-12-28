@@ -5,6 +5,12 @@ import {teachingBays} from './landmarks.js?v=11';
 export const levels=[1,2,3,4,5],landing=4.819,rise=3.9,axis=-13.15;
 export const elevation=level=>landing+(level-2)*rise;
 export const frontDoor=-8.692;
+// The recessed curtain wall and the projecting ribbon under the crest
+// occupy different planes. Half widths follow the original outer mullions.
+export const hallWindows={
+  4:{half:5.756,plane:57.55,bays:8,sill:.32},
+  5:{half:9.108,plane:67.26,bays:18,sill:.53}
+};
 // The exterior stair and the covered walk share the same XZ footprint.
 // Enter from either flank at ground height, then use one door on the axis.
 export const lower={edge:11.24,door:67.39,back:72.43,ground:.069,
@@ -63,7 +69,11 @@ export function inHall(x,z,level=2){
   if(staircase(x,z))return true;
   const b=section(x);
   if(b)return z>=54.22+b.dz&&z<=60.55+b.dz;
-  if(x>=-27.3&&x<=1)return z>=54.24&&z<57.91;
+  if(x>=-27.3&&x<=1){
+    const front=hallWindows[level];
+    if(front&&Math.abs(x-axis)<front.half)return z>=54.24&&z<front.plane;
+    return z>=54.24&&z<57.91;
+  }
   return stairs.some(s=>s.id!=='center'&&Math.abs(x-s.x)<5.49&&z>=s.z&&z<75);
 }
 
@@ -74,6 +84,10 @@ export function roomView(level=2,id='E1'){
 export function stairView(level=2,id='center'){
   const s=stairs.find(s=>s.id===id)??stairs[1];
   return {level,x:s.x+(level===5?-1.15:1.15),y:1.65,z:s.z+1.91,yaw:0,pitch:level===5?-.4:.09,fov:74};
+}
+export function hallView(level){
+  if(level===4)return {level,x:-12.17,y:1.65,z:55.42,yaw:3.14,pitch:-.192,fov:74};
+  if(level===5)return {level,x:-12.64,y:1.65,z:66.6,yaw:3.08,pitch:-.29,fov:71};
 }
 
 function classroomPath(x,z){
@@ -162,6 +176,8 @@ export function schoolPath(x,z,level=2){
   }
   const u=Math.abs(x-axis);
   if(level===1)return lowerPath(u,z);
+  const front=hallWindows[level];
+  if(front)return u<front.half-.44&&z<front.plane-.52;
   if(level!==2)return false;
   if(plazaSide(u,z)){
     // The two lamppost bases at the foot of the steps remain solid.

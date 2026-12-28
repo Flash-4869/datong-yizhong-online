@@ -1,5 +1,5 @@
 import * as T from './three.js';
-import {wings,stairs,run,turn,halfWidth,axis,lower,soffit} from './classroom-layout.js?v=36';
+import {wings,stairs,run,turn,halfWidth,axis,lower,soffit,hallWindows,elevation} from './classroom-layout.js?v=38';
 
 // The GLB is batched by material. Clip the original triangles against each
 // opening after the AO bake. Keep the same holes for rendering, picking and
@@ -50,6 +50,19 @@ const openings=[
 ];
 const panes=['window','window2','window3','glass','shadow','#756f66','#756e5d','#494443','#71695b','#9e9584',
   '#7b7367','#81766b','#736d63'];
+for(const level of [4,5]){
+  const {half,plane,sill}=hallWindows[level],y=elevation(level);
+  // Replace only the opaque inserts. The upper ribbon keeps its original
+  // dark grid and tilting lights. Its brick backing also returns into the hall.
+  const materials=['window','window2','window3'];
+  if(level===5){
+    openings.push({box:[axis-half,axis+half,y-.01,y+3.08,57.3,plane],materials:['schoolbrick']});
+  }else{
+    // Rebuild the recessed silver crossbar above standing eye height.
+    materials.push('silver');
+  }
+  openings.push({box:[axis-half,axis+half,y+sill-.02,y+3.08,plane-.14,plane+.12],materials});
+}
 for(const bay of wings){
   const {dx,dz,east,number}=bay;
   openings.push({box:[dx+1.9,dx+9.5,1.26,19.26,dz+68.45,dz+69.24],materials:['brick',...panes]});

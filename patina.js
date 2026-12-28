@@ -1,5 +1,5 @@
 import {Vector4} from './three.js';
-import {coatGlass} from './exterior-glass.js?v=37';
+import {coatGlass} from './exterior-glass.js?v=38';
 
 // World-space detail across the original GLB and the recent facade inserts.
 // Distances here and in the drainage/lighting layout are in metres.

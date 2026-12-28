@@ -15,9 +15,13 @@ export function makeComponent(value){
     }
     if(!boxes.length)continue;
     const glass=['pane','blue','slate','shade'].includes(key);
-    const material=new T.MeshStandardMaterial({color,metalness:glass ? .19 : .37,roughness:glass ? .21 : .39});
+    const material=new T.MeshStandardMaterial({color,metalness:glass ? .19 : .37,roughness:glass ? .21 : .39,
+      transparent:glass,opacity:glass?(key==='shade'?.47:.12):1,depthWrite:!glass});
     const mesh=new T.Mesh(T.mergeGeometries(boxes),material);
     mesh.name='Bridge.'+key;
+    // Keep the old calibration geometry for measurement, but a published
+    // adjustment must never put its opaque backing across the occupied hall.
+    if(key==='back')mesh.visible=false;
     group.add(mesh);
     for(const box of boxes)box.dispose();
   }
