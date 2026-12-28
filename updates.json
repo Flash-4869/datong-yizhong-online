@@ -1,5 +1,145 @@
 [
   {
+    "at": "2026-12-28 21:50",
+    "kind": "建模",
+    "title": "从楼梯、走廊和书架之间看校园",
+    "detail": "实景里，博学楼一至五层的走廊和楼梯厅、图书馆、食堂、演运中心及两栋公寓的部分窗户，从里面看曾是实墙。现在可以透过玻璃看到窗外。博学楼三层窗外仍有显示屏。窗位沿用原模型，内侧构造为示意。简约模式保持原样。",
+    "lighting": {
+      "title": "走到窗前 · 七组同机位对比",
+      "views": [
+        {
+          "name": "西楼梯",
+          "image": "pane-west",
+          "place": "teaching",
+          "text": "在博学楼二层西楼梯口向南看。原来挡在窗前的楼层牌挪到了窗间墙上，现在能看到广场西侧的树和校道。",
+          "camera": [
+            3.01,
+            -0.12,
+            71,
+            -67.33,
+            1.65,
+            71.93
+          ],
+          "season": "summer",
+          "hour": 10,
+          "weather": "clear",
+          "school": "sample",
+          "floor": 2
+        },
+        {
+          "name": "二楼中厅",
+          "image": "pane-lobby",
+          "place": "teaching",
+          "text": "沿二楼中厅朝南望，透过关着的玻璃门能看到旗杆和校门。进出仍走东侧打开的那扇门。",
+          "camera": [
+            3.03,
+            -0.084,
+            71,
+            -14.96,
+            1.65,
+            55.45
+          ],
+          "season": "summer",
+          "hour": 10,
+          "weather": "clear",
+          "school": "sample",
+          "floor": 2
+        },
+        {
+          "name": "东翼走廊",
+          "image": "pane-wing",
+          "place": "teaching",
+          "text": "从三楼东翼走廊望向北侧的教学楼。两翼五层共四十处走廊窗都对齐了原立面，展板和楼层牌分列两侧。",
+          "camera": [
+            0.06,
+            -0.079,
+            65,
+            5.3,
+            1.65,
+            57.6
+          ],
+          "season": "summer",
+          "hour": 10,
+          "weather": "clear",
+          "school": "sample",
+          "floor": 3
+        },
+        {
+          "name": "书架之间",
+          "image": "pane-library",
+          "place": "library",
+          "text": "在图书馆上层沿着书架往西看，透过金属窗格可以看到内院另一侧的楼房。",
+          "camera": [
+            -1.71,
+            -0.075,
+            71,
+            -123.33,
+            1.65,
+            105.13
+          ],
+          "season": "summer",
+          "hour": 10,
+          "weather": "clear",
+          "school": "sample"
+        },
+        {
+          "name": "内院长窗",
+          "image": "pane-shelf",
+          "place": "library",
+          "text": "沿窗的两排高书架改成了矮书柜，站在走道可以越过书柜看到内院。左侧为相邻楼体和墙柱。",
+          "camera": [
+            -1.85,
+            -0.07,
+            72,
+            -122.02,
+            1.65,
+            113.63
+          ],
+          "season": "summer",
+          "hour": 10,
+          "weather": "clear",
+          "school": "sample"
+        },
+        {
+          "name": "食堂楼梯",
+          "image": "pane-dining",
+          "place": "canteen",
+          "text": "从食堂楼梯转身看东侧校道，窗下能看到树影。抬头还能看到上层窗，两层之间保留楼板和指示牌。",
+          "camera": [
+            1.586,
+            -0.18,
+            68,
+            -111.47,
+            1.65,
+            -27.69
+          ],
+          "season": "summer",
+          "hour": 10,
+          "weather": "clear",
+          "school": "sample"
+        },
+        {
+          "name": "场馆高窗",
+          "image": "pane-tower",
+          "place": "hall",
+          "text": "从演运中心场地望向西门旁的转角窗。高窗、角窗和另一侧的小方窗都能透光，计分牌仍悬在中间。",
+          "camera": [
+            -1.96,
+            0.256,
+            75,
+            88.04,
+            1.65,
+            58.23
+          ],
+          "season": "summer",
+          "hour": 10,
+          "weather": "clear",
+          "school": "sample"
+        }
+      ]
+    }
+  },
+  {
     "at": "2026-12-28 21:20",
     "kind": "建模",
     "title": "博学楼四、五层中厅可以透过玻璃看校园了",

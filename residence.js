@@ -1,15 +1,18 @@
-import {sign,tiles,exercise} from './classroom-art.js?v=38';
+import {glazedBay} from './window-bays.js?v=39';
+import {sign,tiles,exercise} from './classroom-art.js?v=39';
 import {southHome,studyDesks} from './indoor-plan.js?v=32';
 import {half,oak,walnut,steel,pine,ivory,iron,gold,wall,openFrame,railCeiling,
-  seatChair,picture,poster,notebook} from './room-craft.js?v=38';
+  seatChair,picture,poster,notebook} from './room-craft.js?v=39';
 
 const birch=0xc3a57d,sea=0x43837c,linen=0xf7f0df,navy=0x334b6c;
 
 function entry(kit,r,south){
   const {plant,box,timber,board,rod,round,light,panel,contact}=kit;
   const hue=south?pine:navy,h=r.height;
-  wall(kit,1.221,-6.48,6.48,h,[[0,4.201,2.83]],ivory,hue);
+  wall(kit,1.221,-5.9,5.9,h,[[0,4.201,2.83]],ivory,hue);
   for(const s of [-1,1]){
+    glazedBay(kit,{u:s*6.155,wall:-1.221,face:-.935,side:true,width:.51,
+      lo:.63,hi:3.106,height:h,frame:walnut,paint:ivory});
     box(ivory,-.6,1.59,s*2.114,1.26,3.18,.114);
     box(hue,-.6,.979,s*2.114,1.26,.043,.163);
     box(hue,-.6,.096,s*2.114,1.26,.192,.159);
@@ -202,9 +205,11 @@ function reading(kit){
 }
 function windowBay(kit,r){
   const {box,timber,glass,rod,board}=kit;
-  const x=-r.length,w=r===southHome?1.834:1.804,span=6.202;
+  const x=-r.length,w=r===southHome?1.834:1.804,span=5.55;
   const lo=.7,hi=2.825;
   for(const s of [-1,1]){
+    glazedBay(kit,{u:s*2.907,wall:x,face:-r.length-.19,side:true,width:.264,
+      lo,hi,height:r.height,frame:walnut,paint:ivory});
     const v=s*(span+w)*.25;
     box(ivory,x,1.59,v,.164,3.18,(span-w)/2);
     box(pine,x,.105,v,.227,.21,(span-w)/2);

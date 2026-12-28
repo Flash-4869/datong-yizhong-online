@@ -1,5 +1,6 @@
+import {windowCuts} from './window-bays.js?v=39';
 import * as T from './three.js';
-import {wings,stairs,run,turn,halfWidth,axis,lower,soffit,hallWindows,elevation} from './classroom-layout.js?v=38';
+import {wings,stairs,run,turn,halfWidth,axis,lower,soffit,hallWindows,elevation} from './classroom-layout.js?v=39';
 
 // The GLB is batched by material. Clip the original triangles against each
 // opening after the AO bake. Keep the same holes for rendering, picking and
@@ -50,6 +51,7 @@ const openings=[
 ];
 const panes=['window','window2','window3','glass','shadow','#756f66','#756e5d','#494443','#71695b','#9e9584',
   '#7b7367','#81766b','#736d63'];
+openings.push(...windowCuts({axis,elevation,stairs,wings,panes,hallWindows}));
 for(const level of [4,5]){
   const {half,plane,sill}=hallWindows[level],y=elevation(level);
   // Replace only the opaque inserts. The upper ribbon keeps its original

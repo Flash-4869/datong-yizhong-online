@@ -8,7 +8,7 @@ export const frontDoor=-8.692;
 // The recessed curtain wall and the projecting ribbon under the crest
 // occupy different planes. Half widths follow the original outer mullions.
 export const hallWindows={
-  4:{half:5.756,plane:57.55,bays:8,sill:.32},
+  4:{half:7.188,plane:57.55,bays:10,sill:.32},
   5:{half:9.108,plane:67.26,bays:18,sill:.53}
 };
 // The exterior stair and the covered walk share the same XZ footprint.
@@ -104,7 +104,7 @@ function classroomPath(x,z){
 function corridorPath(x,z,b){
   if(z<54.59+b.dz||z>60.18+b.dz)return false;
   // Radiator fins, feed pipes and the cabinet sit proud of the north wall.
-  if(z<54.87+b.dz&&(x<b.x+.82||x>b.x+3.02))return false;
+  if(z<54.87+b.dz&&(x<b.x+1.72||x>b.x+3.6))return false;
   // On either side of a jog the walking circle must clear both returns.
   for(const edge of [b.left,b.right]){
     if(Math.abs(x-edge)>.31)continue;

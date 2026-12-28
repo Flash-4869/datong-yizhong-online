@@ -1,8 +1,8 @@
 // Ground-level details for the detailed campus only. Locations and dimensions
 // come from the base mesh. The photo evidence is recorded in docs/fieldwork.md.
 import * as T from './three.js';
-import {facade,glazingBatch,skylight,standBanks,standAisles} from './facades.js?v=38';
-import {readingRoom,boshi} from './halls.js?v=38';
+import {facade,glazingBatch,skylight,standBanks,standAisles} from './facades.js?v=39';
+import {readingRoom,boshi} from './halls.js?v=39';
 
 const ivory=0xe2ded0, silver=0xb4b8b5, zinc=0x899394, graphite=0x38373a;
 const bronze=0x604139,seal=0x2b2a28,limestone=0xc1baab;
@@ -34,7 +34,7 @@ function links(kit,group,materials){
         block(0x877f74,0,base+.614,.077,width,.043,.396);
         for(let i=-2;i<2;i++){
           const u=(i+.5)*span;
-          (level===1&&z>0?clearGrid:grid)(u,lo,hi,0,span-.38,4,[lo+.634,lo+1.431,hi-.625],bronze,.052);
+          ((level===1||level===4)&&z>0?clearGrid:grid)(u,lo,hi,0,span-.38,4,[lo+.634,lo+1.431,hi-.625],bronze,.052);
           block(limestone,u,(lo+hi)/2,.117,.204,hi-lo+.08,.28);
           block(silver,u,lo-.056,.085,span-.31,.118,.488);
           block(seal,u,hi+.033,.093,span-.35,.09,.342);

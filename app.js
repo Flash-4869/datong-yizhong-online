@@ -1,5 +1,5 @@
 import {findMoment,moments,momentView,schoolDay} from './school-day.js?v=31';
-import {deskOccupied,commonOccupied} from './campus-scenes.js?v=38';
+import {deskOccupied,commonOccupied} from './campus-scenes.js?v=39';
 import {hhmm} from './climate.js?v=17';
 import {weatherControls} from './weather.js?v=31';
 import {seasonAt} from './seasons.js?v=19';
@@ -9,7 +9,7 @@ import {phone,setupPhone,setExpanded,showSummary} from './phone.js?v=31';
 import {aerialStop,streetStop,firstPersonPose} from './ground.js?v=13';
 import {insideCommons,roomVisits,commonSeatAt,savedCommonSeat,nextVisit} from './commons-layout.js?v=32';
 import {levels,colors,wings,stairs,belowStairs,entryView,roomView,stairView,hallView,currentRoom,staircase,
-  inRoom,inHall,nearbySeat,seatedAt,savedSeat} from './classroom-layout.js?v=38';
+  inRoom,inHall,nearbySeat,seatedAt,savedSeat} from './classroom-layout.js?v=39';
 import {Walker,eyeHeight} from './walk.js?v=9';
 
 const $=id=>document.getElementById(id);
@@ -1255,7 +1255,7 @@ async function enableWorld(restore=false){
   $('progress').lastChild.textContent='正在加载校园';
   try{
     if(!world){
-      const {makeWorld}=await import('./world.js?v=38');
+      const {makeWorld}=await import('./world.js?v=39');
       world=await makeWorld(canvas);
     }
     try{

@@ -1,7 +1,7 @@
 // The two signed entrances in the 2026 registration album. See docs/fieldwork.md.
 // Projecting letters and handrails are solids. No photography is used as a map.
 import * as T from './three.js';
-import {facade,glazingBatch,skylight,libraryTrees} from './facades.js?v=38';
+import {facade,glazingBatch,skylight,libraryTrees} from './facades.js?v=39';
 import {letters} from './letters.js?v=25';
 
 const chalk=0xe2e0da, stone=0xcebfaa, trim=0xb6bbb8, dark=0x373b3c;

@@ -176,10 +176,13 @@ export function facade(kit,glass,x,z,angle=0){
   }
   function grid(u,lo,hi,v,w,n,bars,colour=oxide,t=.064){
     pane(u,lo,hi,v,w);
+    grille(u,lo,hi,v,w,n,bars,colour,t);
+  }
+  function grille(u,lo,hi,v,w,n,bars,colour,t=.064){
     for(let i=0;i<=n;i++)block(colour,u+w*(i/n-.5),(lo+hi)/2,v+.036,t,hi-lo+.06,.108);
     for(const y of [lo,...bars,hi])block(colour,u,y,v+.032,w+t,t,.097);
   }
-  return {pt,block,strip,rod,pane,grid};
+  return {pt,block,strip,rod,pane,grid,grille};
 }
 
 // Two levels in the dining hall report. The door photograph gives us the
@@ -188,6 +191,7 @@ function canteen(kit,group,materials){
   const glass=glazingBatch(group,materials.window),{x,z,w,d}=dining;
   const roof=skylight(group);
   const wall=facade(kit,glass,x+w/2,z,Math.PI/2);
+  const stairGlass=facade(kit,roof,x+w/2,z,Math.PI/2);
   for(const [face,width] of [[wall,d],[facade(kit,glass,x-w/2,z,-Math.PI/2),d],
     [facade(kit,glass,x,z+d/2),w],[facade(kit,glass,x,z-d/2,Math.PI),w]]){
     const span=width/10;
@@ -197,8 +201,9 @@ function canteen(kit,group,materials){
       for(const [lo,hi] of [[1,4.65],[6.67,10.98]]){
         if(face===wall&&(lo===1&&Math.abs(center)<span*2||lo>6&&center>span*3))continue;
         const opening=span-1.08;
-        face.block(ink,center,(hi+lo)/2,.06,opening+.14,hi-lo+.15,.12);
-        face.grid(center,lo,hi,.145,opening,4,[lo+.93,hi-.9]);
+        const stair=face===wall&&j===7;
+        if(!stair)face.block(ink,center,(hi+lo)/2,.06,opening+.14,hi-lo+.15,.12);
+        (stair?stairGlass:face).grid(center,lo,hi,.145,opening,4,[lo+.93,hi-.9]);
         face.block(sill,center,lo-.12,.21,opening+.36,.17,.54);
         face.block(zinc,center,hi+.112,.14,opening+.31,.139,.41);
         for(const side of [-1,1]){
@@ -300,7 +305,14 @@ function residence(b,kit,group,materials){
         const y=3.6*i;
         const lo=y+(broad?.99:1.07),hi=y+(broad?3.49:3.2);
         if(face===back&&j===0&&i===0)continue; // glazed opening in the occupied apartment bay
-        face.grid(u,lo,hi,.101,opening,broad?3:2,[hi-.64],0x654439);
+        const edge=i===0&&(face===front&&Math.abs(j)===2?6.41:face===back&&Math.abs(j)===1?3.04:0);
+        if(edge){
+          // The clear returns are glazed by the interior kit. Only the part
+          // of the adjacent bay beyond the partition keeps the opaque pane.
+          const end=Math.abs(u)+opening/2;
+          face.pane(Math.sign(u)*(edge+end)/2,lo,hi,.101,end-edge);
+          face.grille(u,lo,hi,.101,opening,broad?3:2,[hi-.64],0x654439);
+        }else face.grid(u,lo,hi,.101,opening,broad?3:2,[hi-.64],0x654439);
         if(broad||landing){
           face.block(white,u,lo-.343,.222,opening+.47,.61,.467);
           face.block(zinc,u,lo-.043,.314,opening+.55,.104,.582);
@@ -380,11 +392,13 @@ export const facadeBuilders=[
 function hall(kit,group,materials){
   const glass=glazingBatch(group,materials.window),roof=skylight(group);
   const wall=facade(kit,glass,74.199,51.65,-Math.PI/2);
+  const clear=facade(kit,roof,74.199,51.65,-Math.PI/2);
   for(let row=0;row<3;row++){
     for(let col=0;col<4;col++){
       const u=-15.04+col*1.48,y=3.41+row*1.56;
-      wall.block(ink,u,y,.077,.858,.755,.155);
-      wall.pane(u,y-.306,y+.302,.16,.706);
+      // The first column lies outside the playable hall, behind the pier.
+      if(!col)wall.block(ink,u,y,.077,.858,.755,.155);
+      (col?clear:wall).pane(u,y-.306,y+.302,.16,.706);
     }
   }
   // Turn the corner with real glazing on both returns.
@@ -392,18 +406,17 @@ function hall(kit,group,materials){
   wall.block(jamb,center,.552,depth/2,4.025,.91,depth);
   for(let i=0;i<3;i++){
     const lo=1.01+3.78*i,hi=lo+3.44;
-    wall.grid(center,lo,hi,depth,3.933,3,[lo+1.94],0x564841,.085);
+    clear.grid(center,lo,hi,depth,3.933,3,[lo+1.94],0x564841,.085);
     wall.block(white,center,hi+.171,depth/2,4.214,.34,depth+.38);
     wall.grid(16.48,lo,hi,.21,2.91,3,[lo+1.94]);
     wall.block(sill,16.48,hi+.16,.188,3.148,.32,.545);
     for(const s of [-1,1]){
-      const side=facade(kit,glass,74.199-depth/2,51.65+center+s*1.961,s<0?Math.PI:0);
+      const side=facade(kit,roof,74.199-depth/2,51.65+center+s*1.961,s<0?Math.PI:0);
       side.grid(0,lo,hi,0,depth,2,[lo+1.94]);
     }
   }
   wall.block(white,center,12.475,.94,4.398,.301,2.354);
-  wall.block(ink,0,7.852,.22,10.67,7.456,.49);
-  wall.grid(0,4.294,11.598,.62,9.71,7,[5.88,7.21,8.77,10.37],iron);
+  clear.grid(0,4.294,11.598,.62,9.71,7,[5.88,7.21,8.77,10.37],iron);
   wall.block(zinc,0,4.071,.5,10.507,.38,1.15);
   for(const s of [-1,1]){
     wall.block(white,s*4.95,2.1,.662,.612,3.67,1.325);

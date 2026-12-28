@@ -2,7 +2,7 @@
 // environment reflections has a baked sun, so it must not be a visible second sun.
 import * as T from './three.js';
 import {shelter} from './landmarks.js?v=11';
-import {entranceCover} from './facades.js?v=38';
+import {entranceCover} from './facades.js?v=39';
 
 const skyVertex=`
   varying vec3 ray;

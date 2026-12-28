@@ -1,8 +1,9 @@
+import {bookBays,glazedBay} from './window-bays.js?v=39';
 import {surface,randomStream} from './classroom-kit.js?v=35';
-import {sign} from './classroom-art.js?v=38';
+import {sign} from './classroom-art.js?v=39';
 import {bookRows,archiveTables} from './indoor-plan.js?v=32';
 import {half,oak,walnut,pine,ivory,iron,gold,railCeiling,seatChair,picture,poster,
-  notebook} from './room-craft.js?v=38';
+  notebook} from './room-craft.js?v=39';
 
 const bronze=0x725433,dark=0x283c39,plum=0x814239;
 function portico({timber,box,light,panel}){
@@ -165,10 +166,20 @@ export function bookWingRoom(kit,room,stack,parquet){
     box(pine,u,.092,z,.203,.184,depth);
   }
   libraryWall(kit,h);
-  for(const [a,b] of [[.44,1.514],[4.019,17.621]]){
-    box(ivory,-(a+b)/2,h/2,-8.74,b-a,h,.157);
-    box(pine,-(a+b)/2,.109,-8.74,b-a,.218,.181);
+  function pier(a,b){
+    box(ivory,(a+b)/2,h/2,-8.74,b-a,h,.157);
+    box(pine,(a+b)/2,.109,-8.74,b-a,.218,.181);
   }
+  let left=-17.621;
+  for(const [cx,width] of bookBays){
+    const u=cx-room.x;
+    pier(left,u-width/2);
+    glazedBay(kit,{u,wall:-8.74,face:-8.371,width,lo:.934,hi:2.992,
+      height:h,columns:width>3?3:2,bars:[2.395]});
+    left=u+width/2;
+  }
+  pier(left,-4.019);
+  pier(-1.514,-.44);
   box(ivory,-2.768,3.334,-8.74,2.54,1.082,.157);
   const labels=['中 外 文 学','历 史 地 理','自 然 科 学','艺 术 设 计'];
   const sides=['I','K','N','J'];
