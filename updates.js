@@ -1,4 +1,4 @@
-// Static release notes shared by Pages and Sites. No photo or reviewer API calls.
+// Static release notes for GitHub Pages. No photo or reviewer API calls.
 export const categories={model:'建模',feature:'功能',interaction:'交互',environment:'环境',fix:'问题修复'};
 const source='https://github.com/Flash-4869/datong-yizhong-online';
 const dateOf=entry=>entry.at.slice(0,10);
