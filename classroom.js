@@ -6,11 +6,12 @@ import {rota,chalkTools} from './study-props.js?v=35';
 import {classroomMirror} from './window-light.js?v=34';
 import {classroomProfile,roomSetting,courseCount} from './indoor-routine.js?v=34';
 import {roomKit,surface,applyStage} from './classroom-kit.js?v=35';
-import {chalkboard,classCard,exhibit,sign,tiles,subjects} from './classroom-art.js?v=35';
-import {furnish} from './classroom-furniture.js?v=35';
-import {openClassroom} from './classroom-openings.js?v=35';
-import {classrooms,currentRoom,classDoors,desks,fittings,standard,specimen,elevation,schoolFloor,schoolPath,nextLevel} from './classroom-layout.js?v=35';
-import {buildHalls} from './school-halls.js?v=35';
+import {chalkboard,classCard,exhibit,sign,tiles,subjects} from './classroom-art.js?v=36';
+import {fanSet} from './school-fittings.js?v=36';
+import {furnish} from './classroom-furniture.js?v=36';
+import {openClassroom} from './classroom-openings.js?v=36';
+import {classrooms,currentRoom,classDoors,desks,furniture,elevation,schoolFloor,schoolPath,nextLevel} from './classroom-layout.js?v=36';
+import {buildHalls} from './school-halls.js?v=36';
 
 const half=Math.PI/2,ivory=0xf1ede1,cream=0xf1eee4,sage=0xc1d1c4,trim=0x789990;
 const base=0x56564f,frame=0x684334,black=0x293538,silver=0xa9afad;
@@ -270,9 +271,10 @@ export function addClassroom(root){
   const boards=Object.fromEntries(['wiped','review','erasing'].map(mode=>[mode,[false,true].map(side=>chalkboard(side,0,mode))]));
   const lessons=topics.map(n=>template(kit=>chalkWall(kit,art,n,boards)));
   const places=topics.map(n=>template(kit=>furnish(kit,n)));
-  let sample;
+  const fans=template(fanSet);
   shared=roomField(shell,sashes[0],lessons[0],places[0]);
-  const distant=size=>template(({box})=>{
+  const distant=template(({box})=>{
+    const size=furniture;
     for(const {x,z} of desks){
       box(0xe4be87,x,.734,z,size.depth,.052,size.top);
       box(0x8fa09e,x,.47,z,.27,.48,.53);
@@ -281,7 +283,6 @@ export function addClassroom(root){
     box(0x925f43,2.16,.524,64.5,.63,.927,1.65);
     box(0x855840,9.99,.45,64.5,.412,.856,4);
   });
-  const proxies=new Map([standard,specimen].map(size=>[size,distant(size)]));
   // The clock hands use the same minute across all floors.
   const hands=new T.Group();
   const dial=template(kit=>updates.push(clock(kit,hands)));
@@ -289,8 +290,7 @@ export function addClassroom(root){
     const {dx,dz,level,code}=room;
     const profile=classroomProfile(room),variant=profile.subject;
     const group=new T.Group(),near=new T.Group(),far=new T.Group();
-    const size=fittings(room);
-    group.userData.classroom={...profile,furniture:size.model};
+    group.userData.classroom={...profile,furniture:furniture.model};
     group.name='教室 '+code;
     group.position.set(dx,elevation(level),dz);
     group.add(near,far);
@@ -298,15 +298,15 @@ export function addClassroom(root){
     copyMeshes(sashes[Number(level===1||level===5)],group);
     copyMeshes(lessons[variant],near);
     copyMeshes(dial,near);
-    if(size.model)sample??=template(kit=>furnish(kit,variant,size));
-    copyMeshes(size.model?sample:places[variant],near,profile);
+    copyMeshes(fans,near);
+    copyMeshes(places[variant],near,profile);
     const card=template(({panel})=>panel(classCard(room,profile),10.216,1.744,67.332,.647,.878,-half));
     card.children[0].userData.classCard=code;
     copyMeshes(card,near);
     const needles=hands.clone();
     updates.push(()=>hands.children.forEach((hand,i)=>needles.children[i].rotation.copy(hand.rotation)));
     near.add(needles);
-    copyMeshes(proxies.get(size),far);
+    copyMeshes(distant,far);
     building.add(group);
     rooms.push({room,near,far,group});
   }
