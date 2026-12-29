@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import * as T from '../web/three.js';
-import {foyers,lanes,leafWidth,entryLevel,librarySide,backSchool} from '../web/entry-layout.js';
+import {foyers,lanes,leafWidth,entryLevel,librarySide,backSchool,innerDoor} from '../web/entry-layout.js';
+import {passages} from '../web/passage-plan.js';
 import {buildHalls} from '../web/school-halls.js';
 import {addCommons} from '../web/commons.js';
 import {addArchitecture} from '../web/architecture.js';
@@ -126,7 +127,7 @@ test('arrive through each porch, climb the canteen stair with a half landing and
 test('ground entrances work in both directions and stay separate from overlapping floors',()=>{
   assert.equal(foyers.length,15);
   for(const r of foyers){
-    const level=r.link||r===backSchool||r===librarySide?1:2;
+    const level=['corridor','library'].includes(r.zone)?1:2;
     for(const v of lanes(r)){
       const point=d=>campusPoint(r,d,v);
       const start=-r.steps-.015,last=r.link?4.97:r.depth-1.57;
@@ -152,7 +153,9 @@ test('ground entrances work in both directions and stay separate from overlappin
       }
       if(!r.link){
         const end=point(r.depth-.16);
-        assert.equal(free(end.x,end.z,level),false,r.label+' rear wall');
+        assert.equal(free(end.x,end.z,level),innerDoor(r,r.depth-.16,v),r.label+' rear wall');
+        const side=campusPoint(r,r.depth-.16,r.offset+r.width*.398);
+        assert.equal(free(side.x,side.z,level),false,r.label+' fixed end');
       }
     }
   }
@@ -171,8 +174,8 @@ test('the original GLB and new facade details do not seal doors, stairs or inter
   openClassroom(scene);addArchitecture(scene,false,facades);
   scene.updateMatrixWorld(true);
   scene.traverse(o=>{if(o.isMesh)o.material.side=T.DoubleSide});
-  function through(p,q,y){
-    const origin=new T.Vector3(p.x,y,p.z),delta=new T.Vector3(q.x,y,q.z).sub(origin);
+  function through(p,q,y,endY=y){
+    const origin=new T.Vector3(p.x,y,p.z),delta=new T.Vector3(q.x,endY,q.z).sub(origin);
     const far=delta.length();
     const hit=new T.Raycaster(origin,delta.normalize(),0,far).intersectObject(scene,true)[0];
     assert.ok(!hit,'blocked at '+JSON.stringify(hit?.point)+' by '+hit?.object.material.name);
@@ -204,6 +207,17 @@ test('the original GLB and new facade details do not seal doors, stairs or inter
       for(const dy of [.195,1.65,2.08])through(outside,inside,r.y+dy);
     }
   }
+  for(const {doors,cells} of passages){
+    for(const {axis,line,at,y} of doors){
+      const point=d=>axis==='x'?{x:line+d,z:at}:{x:at,z:line+d};
+      for(const dy of [.32,1.65,2.08])through(point(-.72),point(.72),y+dy);
+    }
+    for(const {flight:f,x0,x1,z0,z1,y} of cells){
+      if(!f)continue;
+      const point=d=>f.axis==='x'?{x:d,z:(z0+z1)/2}:{x:(x0+x1)/2,z:d};
+      for(const dy of [.32,1.65,2.08])through(point(f.from),point(f.to),y+dy,f.top+dy);
+    }
+  }
   for(const z of mealDoors)through({x:-100,z:canteen.z+z},{x:-106,z:canteen.z+z},2.021);
   for(const x of plazaDoors)through({x,z:62},{x,z:56.2},elevation(2)+1.65);
   function pane(x,y,z,dx,dz,limit){
@@ -212,6 +226,7 @@ test('the original GLB and new facade details do not seal doors, stairs or inter
     assert.ok(hits.length&&hits.every(({object:{material:m}})=>m.transparent&&m.opacity<.5&&!m.depthWrite),
       'blocked or missing pane at '+[x,y,z]);
   }
+  for(const s of [-1,1])pane(-13.15+s*8.25,2.19,-74.44,s,0,2.42);
   for(const x of [-135.11,-131.65,-126.68])pane(x,6.17,100.1,0,1,2.36);
   for(const z of [104.42,110.36,116.23])pane(-124.78,6.235,z,-1,0,2);
   for(const y of [2.66,6.98])pane(-108.81,y,-27.12,1,0,6);

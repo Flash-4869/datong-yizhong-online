@@ -1,10 +1,10 @@
 import {glazedBay,arenaSlits,slitRows} from './window-bays.js?v=39';
 import {surface} from './classroom-kit.js?v=35';
 import {sign,tiles} from './classroom-art.js?v=40';
-import {gallerySections} from './indoor-plan.js?v=40';
+import {gallerySections} from './indoor-plan.js?v=41';
 import {half,oak,walnut,steel,pine,ivory,iron,gold,wall,railCeiling,picture,poster,
-  notebook} from './room-craft.js?v=40';
-import {court} from './court.js?v=40';
+  notebook} from './room-craft.js?v=41';
+import {court} from './court.js?v=41';
 
 const sea=0x295763,frame=0x758888,crimson=0xa9302e,velvet=0x871d23;
 function lobby(kit,r){
@@ -171,13 +171,22 @@ function vault(kit){
   box(0xced4d0,-24.981,-.096,0,37.732,.192,29.815);
   westWall(kit);
   for(const s of [-1,1]){
-    box(ivory,-24.959,5.722,s*14.86,37.729,11.445,.179);
-    box(0x223f51,-24.959,1.558,s*14.723,37.68,3.116,.205);
+    // Use the south aisle beside the first bank. Keep all spectator seats.
+    for(const [a,b] of s===1?[[6.095,43.823]]:[[6.095,7.425],[9.355,43.823]]){
+      box(ivory,-(a+b)/2,5.722,s*14.86,b-a,11.445,.179);
+      box(0x223f51,-(a+b)/2,1.558,s*14.723,b-a,3.116,.205);
+    }
+    if(s<0){
+      box(ivory,-8.39,6.952,-14.86,1.93,8.984,.179);
+      box(0x223f51,-8.39,2.788,-14.723,1.93,.656,.205);
+    }
     box(0xb68d58,-24.959,3.093,s*14.661,37.68,.1,.197);
     for(let i=0;i<112;i++)timber(i%2?0xd3bb98:0xbe986f,-6.35-i*.334,4.819,14.717*s,.317,3.27,.051);
     for(let i=0;i<10;i++){
       const x=-8.04-i*3.758;
-      box(frame,x,6.963,14.721*s,.306,8.604,.444);
+      // End the pier at the header, above the sign on the south aisle.
+      const bottom=s<0&&i===0?3.055:2.661;
+      box(frame,x,(11.265+bottom)/2,14.721*s,.306,11.265-bottom,.444);
       box(0x536770,x,6.98,14.49*s,.453,.22,.611);
       for(let j=0;j<7;j++){
         const y=7.117+j*.369;

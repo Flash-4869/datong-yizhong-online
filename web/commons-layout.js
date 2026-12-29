@@ -1,6 +1,7 @@
-import {foyerAt,entryHeight,entryPath} from './entry-layout.js?v=40';
+import {passageAt} from './passage-plan.js?v=41';
+import {foyerAt,entryHeight,entryPath} from './entry-layout.js?v=41';
 import {buildingAt,buildingPath,buildingFloor,bookWing,archivePath,diningWing,stairElevation,stairPath,
-  mealRise,extendSeating,specialViews} from './indoor-plan.js?v=40';
+  mealRise,extendSeating,specialViews} from './indoor-plan.js?v=41';
 // Metres relative to the actual east thresholds. Both reconstructions occupy
 // only part of the existing buildings. Perimeters remain solid on all sides
 // except the same open door leaves used to build the scene.
@@ -64,7 +65,10 @@ export const roomVisits={
 
 export function insideCommons(x,z,level=2){
   if(foyerAt(x,z,level))return;
-  const wing=buildingAt(x,z);
+  const passage=passageAt(x,z,level);
+  if(passage)return passage.zone;
+  if(level!==2)return;
+  const wing=buildingAt(x,z,level);
   if(wing&&wing.d>=0)return wing.r.id;
   if(bookWing(library.x-x,z-library.z))return library.id;
   if(diningWing(canteen.x-x,z-canteen.z))return canteen.id;
@@ -119,6 +123,9 @@ function diningPath(x,z){
 export function commonsPath(x,z,level=2){
   const entry=foyerAt(x,z,level);
   if(entry)return entryPath(entry);
+  const passage=passageAt(x,z,level);
+  if(passage)return passage.path;
+  if(level!==2)return;
   const wing=buildingAt(x,z,level);
   if(wing)return buildingPath(wing);
   if(bookWing(library.x-x,z-library.z))return archivePath(library.x-x,z-library.z);
@@ -130,6 +137,9 @@ export function commonsPath(x,z,level=2){
 export function commonsHeight(x,z,level=2){
   const entry=foyerAt(x,z,level);
   if(entry)return entryHeight(entry);
+  const passage=passageAt(x,z,level);
+  if(passage)return passage.height;
+  if(level!==2)return;
   const wing=buildingAt(x,z,level);
   if(wing)return buildingFloor(wing);
   if(bookWing(library.x-x,z-library.z))return library.y;

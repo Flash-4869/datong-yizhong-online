@@ -125,7 +125,7 @@
   .wingMap h3{margin-bottom:3px}
 }
 
-/* Illustrated stops for the two sample interiors. */
+/* Illustrated rooms and walking entrances. */
 #commonsGuide{
   color:var(--ink);background:#fffdf7;color-scheme:light;width:min(562px,92vw);
   padding:clamp(17px,4vw,25px);border:0;max-height:92dvh
@@ -140,6 +140,15 @@
 }
 #indoorTabs button{min-height:36px;font-size:15px;font-weight:600;color:#244846;border-radius:10px}
 #indoorTabs button[aria-pressed=true]{background:#154944;color:#fff8e5;box-shadow:0 1px 4px #152d3d29}
+#walkStarts:not([hidden]){
+  display:flex;align-items:center;flex-wrap:wrap;gap:7px 12px;margin-top:12px;
+  font-size:14px;font-weight:600;color:#315851
+}
+#walkChoices{display:flex;flex-wrap:wrap;gap:6px}
+#walkChoices button{
+  padding:0 12px;min-height:37px;background:#fffaf0;color:#184a42;
+  border:1px solid #adc0b7;border-radius:10px;font-size:14px;font-weight:600
+}
 #commonsStops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}
 #commonsStops button{
   overflow:hidden;display:grid;grid-template-columns:1fr auto;gap:0;align-items:center;

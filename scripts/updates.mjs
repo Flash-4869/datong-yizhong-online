@@ -43,8 +43,10 @@ export function validateUpdates(rows){
       if(lighting)fields.push('season','weather','hour','snowHour','moment','angle','school','floor');
       only(v,fields);
       if(lighting){
-        if(v.floor!==undefined&&(v.place!=='teaching'||!Number.isInteger(v.floor)||v.floor<1||v.floor>5))
-          throw Error('主楼教室回放需要 1 至 5 之间的整数楼层。');
+        const teaching=v.place==='teaching'&&Number.isInteger(v.floor)&&v.floor>=1&&v.floor<=5;
+        const entrance=['library','corridor'].includes(v.place)&&v.floor===1;
+        if(v.floor!==undefined&&!teaching&&!entrance)
+          throw Error('回放楼层可选主楼 1 至 5 层，或图书馆、后楼的一层。');
         if(v.school!==undefined&&(v.school!=='sample'||v.moment))throw Error('作息回放只能使用示例上学日或指定校园一日片段。');
         if(v.angle!==undefined&&(!v.moment||v.angle!=='second'))throw Error('校园一日机位无效。');
         if(v.moment!==undefined){

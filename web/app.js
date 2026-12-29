@@ -1,5 +1,5 @@
 import {findMoment,moments,momentView,schoolDay} from './school-day.js?v=31';
-import {deskOccupied,commonOccupied} from './campus-scenes.js?v=40';
+import {deskOccupied,commonOccupied} from './campus-scenes.js?v=41';
 import {hhmm} from './climate.js?v=17';
 import {weatherControls} from './weather.js?v=31';
 import {seasonAt} from './seasons.js?v=19';
@@ -7,8 +7,9 @@ import {glyph} from './icons.js';
 import {loadPanorama} from './panorama.js';
 import {phone,setupPhone,setExpanded,showSummary} from './phone.js?v=31';
 import {aerialStop,streetStop,firstPersonPose} from './ground.js?v=13';
-import {foyerAt,lowerEntry} from './entry-layout.js?v=40';
-import {insideCommons,roomVisits,commonSeatAt,savedCommonSeat,nextVisit} from './commons-layout.js?v=40';
+import {passageAt} from './passage-plan.js?v=41';
+import {foyerAt,lowerEntry,legacyGroundEntry,walkingStarts} from './entry-layout.js?v=41';
+import {insideCommons,roomVisits,commonSeatAt,savedCommonSeat,nextVisit} from './commons-layout.js?v=41';
 import {levels,colors,wings,stairs,belowStairs,entryView,roomView,stairView,hallView,currentRoom,staircase,
   inRoom,inHall,nearbySeat,seatedAt,savedSeat} from './classroom-layout.js?v=40';
 import {Walker,eyeHeight} from './walk.js?v=9';
@@ -278,22 +279,22 @@ function identify({x,y,z}){
 }
 const realNotes={
   boshi:{short:'博士楼',links:['回教室','看讲台','去展柜','看教具'],
-    info:'从庭院一侧进门，右边是录播教室，左边是物理演示区。沿展柜走到中段能看到摆球和光具座。',
+    info:'从北门穿过玻璃展廊，在尽头左转去录播教室，右转去物理演示区。两侧的走廊也通往东西门。',
     note:'教研报道提到高中部博士楼录播教室。分栋、楼层、教具和布置为示意。',
     source:['华东师大教研记录','https://dwgk.ecnu.edu.cn/smkx/38/5f/c20582a407647/page.htm']},
   corridor:{short:'教学连廊',links:['去连廊','看沙盘','去窗边','去后楼'],
-    info:'从博学楼（1）二层中央楼梯两侧进入，穿过玻璃连廊可到博学楼（2）窗边，向北看中央庭院。',
-    note:'成对分窗参考楼间照片。二层通道位置为推定，沙盘与展柜为模型增设。'},
+    info:'从博学楼（2）北门进来，向两侧走都能上二楼。在长凳之间穿出楼梯间，沿玻璃连廊可回到主楼。',
+    note:'成对分窗参考楼间照片。后楼通道、楼梯、沙盘和展柜为示意。'},
   library:{short:'图书馆',links:['去借阅台','去圆厅','去书库','看文献'],
-    info:'沿东侧外阶上二层。进门左转通往圆厅，右转穿过门洞进入开架书库。地方文献区的桌上有大同图文手册。',
-    note:'外阶、弧窗有照片，二层平台有工程记录。室内分区和书目为示意。',
+    info:'从一楼东门直走，左转上楼，或从侧门进来向右找楼梯。在半层平台右转，上二楼进书库后左转，经借阅台到圆厅。',
+    note:'外阶、弧窗有照片，二层平台有工程记录。室内楼梯、分区和书目为示意。',
     source:['图书馆近照','https://q7.itc.cn/q_70/images03/20260710/f4d785bd79664ee78b12a7cc3b332cf3.png']},
   canteen:{short:'食堂',links:['去一楼','去窗口','去楼梯','去二楼'],
     info:'从东门进入一层，穿过中间过道去打饭。进门右转沿北墙的楼梯上二层，餐桌旁可以入座。',
     note:'报道记载上下两层。白桌、橙色圆凳和木条包柱参考历史照片，楼梯位置、餐区和菜品为示意。'},
   hall:{short:'演运中心',links:['去球场','去看台','去舞台','去门厅'],
-    info:'从西门进报到厅，穿过玻璃隔断到主场地。两侧可入座，沿场地走到另一端可以上台回望。',
-    note:'报到图确认楼位和西门。球场、看台和舞台均为设想，配色参考同校会场照片。'},
+    info:'演运中心西门通往报到厅。从东南片区的三个门厅出发，沿红棕色指示牌可到南侧看台，再走到主场地。',
+    note:'报到图确认楼位和西门。东南片区用途待核，通往场馆的路线、球场和舞台为示意。'},
   'dorm-south':{short:'宿舍南楼',links:['回门厅','看寝室'],
     info:'从两楼之间的院子进南楼，在值班台旁穿过门厅，看看上下铺、储物柜和靠窗的长桌。',
     note:'南北按方位命名。只有门廊外观有旧照，寝室陈设、位置和床位数为示意。'},
@@ -485,6 +486,9 @@ function transition(next,duration=960){
   }
   draw();
 }
+function lowerAccess(x,z){
+  return lowerEntry(x,z)||passageAt(x,z,1)?.path;
+}
 function visit(i,view=null,walk=false,keepZone=false){
   if(!tour||engine==='loading')return;
   standAt=undefined;
@@ -499,7 +503,7 @@ function visit(i,view=null,walk=false,keepZone=false){
   if(realWorld()){
     const aisle=i===teaching?savedSeat(view):savedCommonSeat(view,stages[i]);
     const interior=view&&(i===teaching&&(inRoom(view.x,view.z)||inHall(view.x,view.z,view.level))||
-      view.level===1&&lowerEntry(view.x,view.z));
+      view.level===1&&lowerAccess(view.x,view.z));
     const level=interior&&levels.includes(view.level)?view.level:2;
     const start=firstPersonPose(ground(i),aisle?{...view,...aisle}:view,(x,z)=>world.free(x,z,level));
     if(aisle&&start.x===aisle.x&&start.z===aisle.z){
@@ -601,7 +605,7 @@ function openFloors(){
 function localFacility(){
   if(!inPerson()||!pose||insideSchool())return;
   const entry=foyerAt(pose.x,pose.z,pose.level);
-  if(entry)return entry.r.zone;
+  if(entry)return entry.r.link?undefined:entry.r.zone;
   const place=stages[index];
   return insideCommons(pose.x,pose.z,pose.level)??(roomVisits[place]?place:undefined);
 }
@@ -624,6 +628,16 @@ function openFacilities(initial){
     $('commonsWalk').textContent=details.info;
     $('commonsBasis').textContent=details.note;
     for(const b of tabs.children)b.setAttribute('aria-pressed',String(b.dataset.place===place));
+    const starts=walkingStarts(place),choices=$('walkChoices');
+    $('walkStarts').hidden=!starts.length;
+    $('walkArea').textContent=place==='hall'?'东南片区入口':'从一楼步行';
+    choices.replaceChildren();
+    for(const {label,view} of starts){
+      const button=document.createElement('button');
+      button.textContent=label;
+      button.onclick=()=>{dialog.close();visit(stages.indexOf(place),{...view,y:eyeHeight})};
+      choices.append(button);
+    }
     list.replaceChildren();
     roomVisits[place].forEach(({label},n)=>{
       const b=document.createElement('button');
@@ -659,7 +673,7 @@ function vacantChair(){
 function roomAction(){
   if(!inPerson()||!pose)return '';
   if(standAt)return '起身';
-  if(foyerAt(pose.x,pose.z,pose.level))return '';
+  if(foyerAt(pose.x,pose.z,pose.level)||passageAt(pose.x,pose.z,pose.level))return '';
   if(inRoom(pose.x,pose.z)){
     if(vacantDesk()!==undefined)return '入座';
     return nearbySeat(pose.x,pose.z)!==undefined?'此处有人':'';
@@ -692,7 +706,11 @@ function updateRoom(){
   if(show){
     const bay=currentRoom(pose.x,pose.z),stairsHere=staircase(pose.x,pose.z);
     const hall=belowStairs(pose.x,pose.z,pose.level)?(pose.z>=67?'梯下入口':'门厅'):'走廊';
-    const location=entry?entry.r.label+' · 示意':place?realNotes[place].short+' · 示意':inside?(pose.level??2)+'F · '+(bay?.label||stairsHere?.name||hall):'主楼导览';
+    const passage=passageAt(pose.x,pose.z,pose.level);
+    const label=passage?.cell?.shaft?'楼梯':passage?.cell?.glazed?'展廊':'通道';
+    const building=passage?.zone==='corridor'?'后楼':passage?.zone==='hall'?'东南区':realNotes[passage?.zone]?.short;
+    const room=entry?.r.label??(passage?building+label:realNotes[place]?.short);
+    const location=room?room+' · 示意':inside?(pose.level??2)+'F · '+(bay?.label||stairsHere?.name||hall):'主楼导览';
     const span=$('floorButton').querySelector('span');
     if(span.textContent!==location){
       span.textContent=location;
@@ -970,10 +988,13 @@ function move(dt){
     if(index!==teaching){index=teaching;display()}
     return;
   }
-  const facility=inPerson()&&insideCommons(pose.x,pose.z,pose.level);
-  if(facility){
-    if(stages[index]!==facility){index=stages.indexOf(facility);display()}
-    return;
+  if(inPerson()){
+    const entry=foyerAt(pose.x,pose.z,pose.level);
+    const facility=entry?(entry.r.link?'teaching':entry.r.zone):insideCommons(pose.x,pose.z,pose.level);
+    if(facility){
+      if(stages[index]!==facility){index=stages.indexOf(facility);display()}
+      return;
+    }
   }
   const near=nearest(pose.x,pose.z),i=realWorld()?groundStop(near):near;
   if(i!==index&&Math.hypot(pose.x-sites[i].x,pose.z-sites[i].z)<40){index=i;display()}
@@ -1183,7 +1204,7 @@ $('share').onclick=async()=>{
     if(engine==='pano')link.searchParams.set('mode','pano');
     else if(look==='real'){
       link.searchParams.set('mode','real');
-      if(insideSchool()||pose.level===1&&lowerEntry(x,z))link.searchParams.set('floor',pose.level??2);
+      if(insideSchool()||pose.level===1&&lowerAccess(x,z))link.searchParams.set('floor',pose.level??2);
       if(['study','base'].includes(args.get('panel')))link.searchParams.set('panel',args.get('panel'));
     }
   }
@@ -1242,7 +1263,10 @@ function savedPose(){
   if(Math.abs(pitch)>1.58||fov<16||fov>110||Math.abs(yaw)>1e5)return;
   if(y<=0||y>1200||Math.abs(x)>=1200||Math.abs(z)>=1200)return;
   const view={x,y,z,yaw,pitch,fov};
-  if(realWorld()&&(index===teaching||linkedLevel===1&&lowerEntry(x,z)))view.level=linkedLevel;
+  if(realWorld()){
+    if(!args.has('floor')&&legacyGroundEntry(x,z))view.level=1;
+    else if(index===teaching||linkedLevel===1&&lowerAccess(x,z))view.level=linkedLevel;
+  }
   return view;
 }
 function enablePanorama(restore=false){
@@ -1261,7 +1285,7 @@ async function enableWorld(restore=false){
   $('progress').lastChild.textContent='正在加载校园';
   try{
     if(!world){
-      const {makeWorld}=await import('./world.js?v=40');
+      const {makeWorld}=await import('./world.js?v=41');
       world=await makeWorld(canvas);
     }
     try{
@@ -1281,7 +1305,9 @@ async function enableWorld(restore=false){
     pose=mode==='walk'?ground(index):focus(index);
     if(mode==='walk'){infoOpen=false;directory(false)}
     weather.render();
+    const entrance=restore&&realWorld()&&args.has('via')&&walkingStarts(stages[index]).find(stop=>stop.id===args.get('via'));
     if(saved)visit(index,saved);
+    else if(entrance)visit(index,{...entrance.view,y:eyeHeight});
     else if(restore&&linkedShot&&realWorld()&&!classroomLink&&stages[index]===linkedShot.place)visit(index,momentView(linkedShot));
     else if(restore&&classroomLink&&realWorld()){
       const stair=stairs.find(s=>s.id===args.get('stairs'));

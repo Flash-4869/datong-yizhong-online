@@ -2,11 +2,11 @@
 // fittings, separate from the original mesh, the AO stream and the photo overlay.
 import * as T from './three.js';
 import {teachingBays} from './landmarks.js?v=11';
-import {facadeBuilders} from './facades.js?v=40';
-import {precinctBuilders} from './precincts.js?v=40';
+import {facadeBuilders} from './facades.js?v=41';
+import {precinctBuilders} from './precincts.js?v=41';
 
 import {stonework} from './stonework.js?v=37';
-import {exteriorBuilders} from './exterior.js?v=40';
+import {exteriorBuilders} from './exterior.js?v=41';
 
 const steel=0x59636a,aluminium=0xbec6c7,shadow=0x28353a,stone=0xc5c0b1,brass=0xcda667;
 const up=new T.Vector3(0,1,0);

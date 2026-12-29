@@ -47,11 +47,29 @@
 | 位置 | 处数 | 进门后可走到哪里 |
 | --- | --- | --- |
 | 博学楼（1）东西两端 | 2 | 进入原有一层楼梯厅，可走向走廊、教室和其他楼层。保留一楼梯下入口及二楼广场入口。 |
-| 博学楼（2）、博士楼两栋的东西两端 | 6 | 沿用被砖面遮挡的门框和踏步位置。门后仅复原一段示意门厅。 |
-| 博学楼后楼、博士楼北侧 | 2 | 从北侧台阶穿过门廊进入一层门厅。博学楼后楼的二层连廊仍从主楼二层进入。 |
-| 图书馆大台阶旁与东侧 | 2 | 进一层门厅。阅览区仍从大台阶上二层进入。 |
-| 东南片区 | 3 | 两处向西、一处向南。保留围栏，从围栏内侧绕到南门厅。用方位区分，楼栋用途待核。 |
+| 图书馆大台阶旁与东侧 | 2 | 进入一层走廊，登折梯到二层书库，向南可到借阅台和圆厅。仍可走室外大台阶。 |
+| 博学楼（2）北门及东西两端 | 3 | 两端下短阶接一楼走廊。北门厅左右两侧通东西楼梯，二层在长凳之间接入玻璃连廊，可走回主楼。 |
+| 博士楼北门及两栋楼的东西两端 | 5 | 北楼的三门可经玻璃展廊到南侧前厅。南楼两端也接到前厅，可进录播教室和物理演示区。 |
+| 东南片区 | 3 | 两处门向西、一处向南。沿示意通道从南侧看台旁进入演运中心主场地。南门的起点在围栏内侧。 |
 
-后四行共 13 处门厅可从原门返回，暂未连通未知房间。门厅内的长椅、展板、木饰面和灯具均为示意。另将主楼二层平台、食堂、博士楼朝庭院一侧和演运中心西门各开放到三组。图书馆二层平台仍从中柱两侧进入，南北公寓仍从正中进入。固定玻璃保留边框和横条，去掉容易被误认成门的拉手。
+主楼二层平台、食堂、博士楼朝庭院一侧和演运中心西门各有三组门可走。图书馆二层平台从中柱两侧进入，南北公寓从正中进入。固定玻璃保留边框和横条。
 
-门洞位置、门扇净宽、踏步高度和可走范围见[入口尺寸](../web/entry-layout.js)。[门厅](../web/entry-halls.js)与[通行规则](../web/commons-layout.js)共用坐标。主楼两端、图书馆侧门、博学楼后楼一层与楼上空间重叠，过台阶时切换楼层，分享保留一层标记。固定玻璃、立柱和门后界墙须继续阻挡行人。改动后运行 `node --test tests/classroom.mjs tests/commons.mjs tests/interiors.mjs`，分别检查从室外进出、同一平面坐标上下分层和模型净空。
+## 从门厅步行到室内
+
+12 月 29 日第二次修订将后四行共 13 处门厅接到已有室内空间。下列入口直接落在门外，打开后可连续步行，沿途不用切换机位。在电脑上按 F，或在手机上点下方地点名，切换到相应的室内导览也可选入口。
+
+**图书馆**　从[东门](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=library&via=east)穿过门厅直走，左转上楼。从[侧门](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=library&via=side)进来先右转，沿绿色路牌走到尽头，在右手边找楼梯。两条路线汇入同一座楼梯。在半层平台右转，上二楼进书库后左转，经过借阅台到圆厅。
+
+**教学连廊**　从后楼[北门](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=corridor&via=north)进门左转到东梯，右转到西梯。从[东门](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=corridor&via=east)或[西门](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=corridor&via=west)进来，下短阶，走到靠近楼梯的路口后转向南侧走廊。上二楼，走到玻璃连廊的南端，从沙盘两侧进入主楼。
+
+**博士楼**　[北楼东门](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=boshi&via=north-east)与[北楼西门](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=boshi&via=north-west)通向[北门厅](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=boshi&via=north)。面向展廊直行到尽头，左转去录播教室，右转去物理演示区。两侧也可从[东门](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=boshi&via=east)与[西门](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=boshi&via=west)出入。
+
+**东南片区**　从[西侧门厅](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=hall&via=west)穿过内门向左，从[东侧门厅](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=hall&via=east)进来左转，或从[南门](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=hall&via=south)直行，沿红棕色路牌到看台旁边。出门后可以穿过主场地，到原有的西门报到厅。
+
+[十组同机位对比](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-29&view=link-side)记录模型的变化。新增内门、楼梯、展廊、展柜、座椅和指示牌只用于示意。现有资料没有确认这些内部走向。东南片区的用途和建筑之间是否相通，仍需图纸或实景照片核对。模型中的路线不可用作现实通行或疏散指引。
+
+### 维护和复核
+
+- [入口尺寸](../web/entry-layout.js)定义门扇、踏步和出入方向。[通道平面](../web/passage-plan.js)定义内门、墙体、平台、楼梯及展柜。它们同时供[门厅](../web/entry-halls.js)、[通道](../web/passage-interiors.js)、[原模型开口](../web/classroom-openings.js)及[通行规则](../web/commons-layout.js)使用。
+- 图书馆与博学楼后楼的上下层独立判定。跨过室外踏步起点进入一层，在室内楼梯上端切换到二层，反向行走按原路切回。分享一层和楼梯位置保留 `floor=1`。旧版图书馆东门与后楼端门链接没有楼层参数，仍按一层恢复。
+- 运行 `node --test tests/classroom.mjs tests/commons.mjs tests/interiors.mjs tests/passages.mjs`。检查 13 条双向路线、上下层重叠、旧链接、固定玻璃和立柱、门洞与楼梯净空。实景改动还需在相同条件下比对简约画面。

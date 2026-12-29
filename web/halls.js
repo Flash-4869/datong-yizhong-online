@@ -1,8 +1,8 @@
-import {librarySide} from './entry-layout.js?v=40';
+import {librarySide} from './entry-layout.js?v=41';
 // The two signed entrances in the 2026 registration album. See docs/fieldwork.md.
 // Projecting letters and handrails are solids. No photography is used as a map.
 import * as T from './three.js';
-import {facade,glazingBatch,skylight,libraryTrees} from './facades.js?v=40';
+import {facade,glazingBatch,skylight,libraryTrees} from './facades.js?v=41';
 import {letters} from './letters.js?v=25';
 
 const chalk=0xe2e0da, stone=0xcebfaa, trim=0xb6bbb8, dark=0x373b3c;
@@ -228,8 +228,10 @@ export function readingRoom(kit,group,materials){
     box(brick,-118.972,(4.26+base)/2,v,.184,4.26-base,hi-lo);
     side.pane(110.525-v,base+.006,4.292,0,hi-lo);
   }
-  // Keep the exposed return and the solid part below the terrace.
-  box(brick,-122.689,2.13,107.66,7.25,4.26,11.57);
+  // Leave a northbound aisle beneath the original library terrace.
+  for(const [a,b] of [[-126.314,-124.112],[-120.614,-119.064]])
+    box(brick,(a+b)/2,2.13,107.66,b-a,4.26,11.57);
+  box(brick,-122.363,4.133,107.66,3.542,.254,11.57);
   for(let i=0;i<3;i++)box(stone,-117.78-.378*i,.086*(i+1),117.455,.404,.172*(i+1),2.71);
   for(const s of [-1,1]){
     const u=117.455+s*1.277;

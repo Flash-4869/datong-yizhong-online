@@ -9,7 +9,7 @@ import {roomKit,surface,applyStage} from './classroom-kit.js?v=35';
 import {chalkboard,classCard,exhibit,sign,tiles,subjects} from './classroom-art.js?v=40';
 import {fanSet} from './school-fittings.js?v=40';
 import {furnish} from './classroom-furniture.js?v=40';
-import {openClassroom} from './classroom-openings.js?v=40';
+import {openClassroom} from './classroom-openings.js?v=41';
 import {classrooms,currentRoom,classDoors,desks,furniture,elevation,schoolFloor,schoolPath,nextLevel} from './classroom-layout.js?v=40';
 import {buildHalls} from './school-halls.js?v=40';
 

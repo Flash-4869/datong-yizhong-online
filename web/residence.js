@@ -1,8 +1,8 @@
 import {glazedBay} from './window-bays.js?v=39';
 import {sign,tiles,exercise} from './classroom-art.js?v=40';
-import {southHome,studyDesks} from './indoor-plan.js?v=40';
+import {southHome,studyDesks} from './indoor-plan.js?v=41';
 import {half,oak,walnut,steel,pine,ivory,iron,gold,wall,openFrame,railCeiling,
-  seatChair,picture,poster,notebook} from './room-craft.js?v=40';
+  seatChair,picture,poster,notebook} from './room-craft.js?v=41';
 
 const birch=0xc3a57d,sea=0x43837c,linen=0xf7f0df,navy=0x334b6c;
 

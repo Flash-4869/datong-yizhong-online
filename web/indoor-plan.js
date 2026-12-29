@@ -1,4 +1,4 @@
-import {throughDoor} from './entry-layout.js?v=40';
+import {throughDoor} from './entry-layout.js?v=41';
 // The measured thresholds are fixed to the exterior shell. For every room,
 // d increases into the building, v runs across the facade and the door is d=0.
 // All room layouts are illustrative, not a survey of the school.

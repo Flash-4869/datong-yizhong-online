@@ -90,7 +90,7 @@ test('replacing west facades preserves the original AO stream, roofs and stairs'
   assert.equal(panes.length,2);
   for(const sign of [-1,1])for(const side of [-1,1]){
     let count=0;
-    const clear=[0,0];
+    const clear=[0,0,0,0,0];
     for(const m of panes){
       const pos=m.geometry.attributes.position;
       for(let i=0;i<pos.count;i++){
@@ -98,14 +98,16 @@ test('replacing west facades preserves the original AO stream, roofs and stairs'
         count++;
         if(m.material!==glazing.window){
           assert.ok(m.material.transparent&&m.material.opacity<.5);
-          const y=pos.getY(i);
-          assert.ok(y>5.1&&y<8.4||y>16.8&&y<20);
-          clear[y>16?1:0]++;
+          const y=pos.getY(i),level=Math.floor((y-.57)/3.9);
+          assert.ok(level>=0&&level<5);
+          assert.ok(y>1.2+3.9*level&&y<4.45+3.9*level);
+          clear[level]++;
         }
       }
     }
     assert.equal(count,5*4*4);
-    assert.deepEqual(clear,sign===1?[16,16]:[0,0]);
+    // North: the new ground gallery. South: the existing 2F and 5F bridge.
+    assert.deepEqual(clear,sign===1?[0,16,0,0,16]:[16,0,0,0,0]);
   }
 });
 
