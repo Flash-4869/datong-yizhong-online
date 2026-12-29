@@ -2,7 +2,7 @@
 // grounds as the first-person walker. No student is tied to a real person.
 import {routes} from './routes.js?v=11';
 import {currentRoom,inHall,desks,wings,elevation,seatedAt,furniture} from './classroom-layout.js?v=43';
-import {library,canteen,commonSeats,lunchTables,benchX,benchZ,serviceWindows} from './commons-layout.js?v=43';
+import {library,canteen,commonSeats,lunchTables,benchX,benchZ,serviceWindows} from './commons-layout.js?v=44';
 
 const half=Math.PI/2;
 const mix=(a,b,u)=>a+(b-a)*u;

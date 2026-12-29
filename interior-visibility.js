@@ -2,7 +2,7 @@
 // the plaza steps and the first-floor entrance occupy the same XZ rectangle.
 import {currentRoom,inHall,axis,lower,schoolPath} from './classroom-layout.js?v=43';
 import {foyerAt} from './entry-layout.js?v=43';
-import {insideCommons} from './commons-layout.js?v=43';
+import {insideCommons} from './commons-layout.js?v=44';
 
 export function interiorView(x,z,level=2){
   const entry=foyerAt(x,z,level);

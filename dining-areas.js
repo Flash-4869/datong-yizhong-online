@@ -1,7 +1,7 @@
 // Furniture, signs and circulation beyond the photographed east room.
 // Each sector is a separate instance batch, using the same plan as walking.
 import {canteen,benchX,benchZ,centre} from './dining-plan.js?v=43';
-import {columnCover} from './meal-wing.js?v=43';
+import {columnCover} from './meal-wing.js?v=44';
 import {sign,tiles} from './classroom-art.js?v=43';
 import {half,steel,ivory,oak,iron,pine,gold,railCeiling} from './room-craft.js?v=43';
 

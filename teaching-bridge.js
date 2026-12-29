@@ -1,6 +1,6 @@
 import {tiles,sign,exhibit} from './classroom-art.js?v=43';
 import {surface} from './classroom-kit.js?v=42';
-import {bridgeDoors,bridgeBenches} from './indoor-plan.js?v=43';
+import {bridgeDoors,bridgeBenches} from './indoor-plan.js?v=44';
 import {half,oak,walnut,steel,pine,ivory,iron,gold,wall,openFrame,railCeiling,
   picture,poster,notebook} from './room-craft.js?v=43';
 
@@ -177,7 +177,7 @@ function northLanding(kit){
   panel(sign('玻 璃 连 廊','#255865'),-18.069,3.096,0,2.401,.439,-half);
   for(const s of [-1,1]){
     // Fit the stair openings in the clear spans between the bench pairs.
-    for(const [a,b] of [[17.985,28.27],[30.23,35.827]]){
+    for(const [a,b] of [[17.985,19.09],[21.13,28.27],[30.23,32.952],[34.848,35.827]]){
       const u=-(a+b)/2;
       box(ivory,u,h/2,s*6.516,b-a,h,.159);
       box(0xc9d7cb,u,.55,s*6.516,b-a,1.1,.183);
@@ -188,13 +188,13 @@ function northLanding(kit){
     box(ivory,-35.474,h/2,s*5.283,.181,h,2.553);
     box(iron,-35.474,.103,s*5.283,.227,.206,2.551);
     box(ivory,-35.724,1.934,s*4.051,.536,3.129,.085);
-    plant(-34.806,s*3.986,1.263);
-    plant(-18.783,s*5.936,1.148);
+    plant(-34.841,s*3.303,1.087);
+    plant(-18.607,s*4.682,1.057);
     for(const [i,t] of ['向阳街','四季校园'].entries()){
       picture(kit,-17.846,1.831,s*(4.241+i*2.243),half,
         poster(t,'博 学 楼    /    校 园 印 象',i===0?['南门与广场','屋脊下的博字','两翼阶梯状窗列']:['春天看新芽','秋天看金黄的树叶','冬天看雪线'],i),1.208,1.669);
     }
-    galleryCase(kit,22.125,s);
+    galleryCase(kit,22.538,s);
     for(const d of bridgeBenches){
       bench(kit,d,s);
       picture(kit,-d,1.834,6.394*s,s===1?Math.PI:0,exhibit(d<28?0:2),2.066,1.298);

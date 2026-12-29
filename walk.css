@@ -147,18 +147,20 @@ body:not(.first-person) #mini [data-via]{display:none}
 }
 #indoorTabs button{min-height:36px;font-size:15px;font-weight:600;color:#244846;border-radius:10px}
 #indoorTabs button[aria-pressed=true]{background:#154944;color:#fff8e5;box-shadow:0 1px 4px #152d3d29}
-#walkStarts:not([hidden]){
+#walkStarts:not([hidden]),#wingStarts:not([hidden]){
   display:flex;align-items:center;flex-wrap:wrap;gap:7px 12px;margin-top:12px;
   font-size:14px;font-weight:600;color:#315851
 }
-#walkChoices{display:flex;flex-wrap:wrap;gap:6px}
+#walkChoices,#wingChoices{display:flex;flex-wrap:wrap;gap:6px}
 @media(max-width:552px){
-  #walkChoices[data-place="canteen"]{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  #walkChoices[data-place="canteen"],#wingChoices{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 }
-#walkChoices button{
+#walkChoices button,#wingChoices button{
   padding:0 12px;min-height:37px;background:#fffaf0;color:#184a42;
   border:1px solid #adc0b7;border-radius:10px;font-size:14px;font-weight:600
 }
+#wingChoices button{background:#e6f1eb;border-color:#c3d9ce}
+#wingChoices button:hover,#walkChoices button:hover{background:#20554f;border-color:#20554f;color:#fff}
 #commonsStops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}
 #commonsStops button{
   overflow:hidden;display:grid;grid-template-columns:1fr auto;gap:0;align-items:center;
@@ -195,12 +197,14 @@ body:not(.first-person) #mini [data-via]{display:none}
   #commonsGuide .guide-foot{gap:7px}
   #leaveCommons{padding:9px;font-size:14px}
 }
-@media(min-width:600px) and (max-height:510px) and (orientation:landscape){
+@media(min-width:553px) and (max-height:510px) and (orientation:landscape){
   #commonsGuide{padding:12px 18px;max-height:96dvh;width:min(740px,94vw)}
   #commonsGuide h2{font-size:1.15rem}
   #commonsGuide p,#commonsGuide #commonsBasis{font-size:13px;line-height:1.45}
   #indoorTabs{grid-template-columns:repeat(8,minmax(0,1fr));margin:4px 0 6px}
   #indoorTabs button{font-size:13px;letter-spacing:0;padding:0;min-height:32px}
+  #walkStarts:not([hidden]),#wingStarts:not([hidden]){margin-top:7px;column-gap:8px}
+  #walkChoices button,#wingChoices button{padding:0 8px}
   #commonsStops{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0}
   #commonsStops button:only-child,#commonsStops button:first-child:nth-last-child(2),
   #commonsStops button:nth-child(2):last-child{grid-column:span 2}

@@ -70,8 +70,27 @@ for(const d of lectureRows)for(const v of lecturePairs)for(const s of [-1,1])
 for(const d of studyDesks)for(const side of [-1,1])for(const dv of [-.56,.56])
   seat(northHome,d+dv,side*1.485,d+dv,side*.603,side>0?-Math.PI:0,-.268);
 export const gallerySections=[12.38,19.18,25.98,32.78];
-for(const a of gallerySections)for(const s of [-1,1])for(let i=0;i<8;i++)
-  seat(arena,a+(i-3.5)*.679,s*11.207,a+(i-3.5)*.679,s*10.361,s<0?Math.PI:0,.012);
+// Leave the first bay at court level. It doubles as the south entrance
+// from the annex. Every bank has a staircase on its other side.
+export const galleryAisles=gallerySections.map(d=>d+3.4);
+export const galleryRows=[11.207,12.493,13.779],rowRise=.413;
+export const tierSeats=[];
+for(const [row,v] of galleryRows.entries())for(const a of gallerySections)
+  for(const s of [-1,1])for(let i=0;i<8;i++){
+    const d=a+(i-3.5)*.679;
+    seat(arena,d,s*v,d,s*(v-(row?.666:.846)),s<0?Math.PI:0,row?-.077:.012,row?tierSeats:newSeats);
+  }
+export function tierHeight(d,v){
+  const a=Math.abs(v);
+  if(a<10.69||a>14.4||d<9.41||d>36.84)return 0;
+  const stairs=galleryAisles.some(center=>Math.abs(center-d)<.557);
+  let height=0;
+  for(let i=1;i<galleryRows.length;i++){
+    const lip=galleryRows[i]-.849;
+    height+=rowRise*(stairs?clip((a-lip+.9)/.9):Number(a>=lip));
+  }
+  return height;
+}
 
 export const bridgeBenches=[26.79,31.746];
 for(const d of bridgeBenches)for(const s of [-1,1])for(const delta of [-.802,0,.802])
@@ -85,7 +104,7 @@ function bridgePath(d,v){
   }
   if(d<18.476)return a<2.084;
   if(d>35.119||a>6.149)return false;
-  if(d>34.039&&a>3.08||d<19.865&&a>5.191)return false;
+  if(d>34.388&&a>2.747||d<19.443&&a>4.062)return false;
   if(d<24.416&&a>5.312)return false;
   if(d>24.36&&d<25.203)return a<2.851;
   return !(a>5.089&&bridgeBenches.some(u=>Math.abs(d-u)<1.565));
@@ -107,9 +126,16 @@ function arenaPath(d,v){
   const a=Math.abs(v);
   if(d<5.61)return a<8.227&&(d>1.57||a<4.264)&&!(a>3.58&&a<7.763&&d>=3.76);
   if(d<6.389)return a<1.73||Math.abs(a-7.451)<.843;
-  if(d<37.58)return a<13.58&&!(d<7.88&&a>8.58)&&
-    !(a>10.692&&a<13.716&&gallerySections.some(x=>Math.abs(x-d)<3.04))&&
-    !(d>36.33&&a>9.398);
+  if(d<37.58){
+    if(d<7.88&&a>8.58||d>36.47&&a>9.398)return false;
+    if(a<=10.69)return true;
+    if(d<9.2)return a<13.58;
+    if(a>13.27||d<9.83)return false;
+    if(galleryAisles.some(t=>Math.abs(d-t)<.32))return true;
+    // The rows have a cross aisle in front of the seat pans. Side-step
+    // from the stairs only on the flat part of a landing.
+    return galleryRows.some((t,i)=>i&&Math.abs(a-t+.632)<.204);
+  }
   if(d<39.29)return a<2.388;
   return a<8.48&&d<42.297&&!(Math.abs(d-41.22)<.787&&a<2.879)&&
     !(Math.abs(d-40.41)<.66&&Math.abs(v-6.47)<.81);
@@ -120,7 +146,7 @@ function homePath(r,d,v){
   if(d<7.636){
     if(a>5.842||a>4.68&&d<2.38)return false;
     if(v< -2.54&&d>3.46&&d<6.675)return false;
-    return !(v>4.126&&d>2.845&&d<7.085);
+    return !(v>4.126&&d>2.469&&d<6.709);
   }
   if(d<8.51)return a<.895;
   if(d>r.length-.44||a>2.654)return false;
@@ -144,6 +170,7 @@ export function buildingFloor({r,d,v}){
   if(r===bridge)return r.y;
   const landing=r.y*clip(1+(d+.164)/(r===studio?1.245:r===arena?1.18:2.96));
   if(r===arena&&d>37.674)return r.y+.84*clip((d-37.674)/1.5);
+  if(r===arena&&d>6.389)return r.y+tierHeight(d,v);
   return landing;
 }
 
