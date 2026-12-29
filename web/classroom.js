@@ -2,16 +2,16 @@
 // and the limits of this reconstruction see docs/classroom.md.
 import * as T from './three.js';
 import {roomField} from './indoor-light.js?v=34';
-import {rota,chalkTools} from './study-props.js?v=35';
+import {rota,chalkTools} from './study-props.js?v=42';
 import {classroomMirror} from './window-light.js?v=34';
 import {classroomProfile,roomSetting,courseCount} from './indoor-routine.js?v=34';
-import {roomKit,surface,applyStage} from './classroom-kit.js?v=35';
-import {chalkboard,classCard,exhibit,sign,tiles,subjects} from './classroom-art.js?v=40';
+import {roomKit,surface,deferSurfaces,applyStage} from './classroom-kit.js?v=42';
+import {chalkboard,classCard,exhibit,sign,tiles,subjects} from './classroom-art.js?v=42';
 import {fanSet} from './school-fittings.js?v=40';
-import {furnish} from './classroom-furniture.js?v=40';
+import {furnish} from './classroom-furniture.js?v=42';
 import {openClassroom} from './classroom-openings.js?v=41';
-import {classrooms,currentRoom,classDoors,desks,furniture,elevation,schoolFloor,schoolPath,nextLevel} from './classroom-layout.js?v=40';
-import {buildHalls} from './school-halls.js?v=40';
+import {classrooms,currentRoom,classDoors,desks,furniture,elevation,schoolFloor,schoolPath,nextLevel,stairs} from './classroom-layout.js?v=40';
+import {buildHalls} from './school-halls.js?v=42';
 
 const half=Math.PI/2,ivory=0xf1ede1,cream=0xf1eee4,sage=0xc1d1c4,trim=0x789990;
 const base=0x56564f,frame=0x684334,black=0x293538,silver=0xa9afad;
@@ -250,29 +250,40 @@ function copyMeshes(template,parent,profile){
   }
 }
 
-export function addClassroom(root){
+export function addClassroom(root,stream){
   openClassroom(root);
   const building=new T.Group(),updates=[],rooms=[];
   building.name='博学楼（1） · 五层教学区';root.add(building);
   const art=[0,1,2].map(exhibit);
   const mirror=classroomMirror();
-  let shared,current;
+  let shared,current,last,setting;
+  function subscribe(fn){
+    updates.push(fn);
+    if(last)fn(...last);
+  }
   const occlusion=()=>shared();
   function template(make){
     const group=new T.Group(),kit=roomKit(group,true,occlusion,'teaching',mirror);
     make(kit);
-    updates.push(kit.build());
+    subscribe(kit.build());
     return group;
   }
   const shell=template(kit=>interior(kit,art));
   const sashes=[false,true].map(tall=>template(kit=>windows(kit,tall)));
   for(const sash of sashes)for(const mesh of sash.children)mesh.userData.sash=true;
-  const topics=Array.from({length:courseCount},(_,n)=>n);
-  const boards=Object.fromEntries(['wiped','review','erasing'].map(mode=>[mode,[false,true].map(side=>chalkboard(side,0,mode))]));
-  const lessons=topics.map(n=>template(kit=>chalkWall(kit,art,n,boards)));
-  const places=topics.map(n=>template(kit=>furnish(kit,n)));
+  const subjectsReady=new Array(courseCount);
+  const prepare=stream?deferSurfaces:build=>build();
+  const boards=prepare(()=>Object.fromEntries(['wiped','review','erasing']
+    .map(mode=>[mode,[false,true].map(side=>chalkboard(side,0,mode))])));
+  function lesson(n){
+    return subjectsReady[n]??={
+      board:template(kit=>chalkWall(kit,art,n,boards)),
+      desks:template(kit=>furnish(kit,n))
+    };
+  }
   const fans=template(fanSet);
-  shared=roomField(shell,sashes[0],lessons[0],places[0]);
+  // This one profile is also used to compute indirect lighting in the shell.
+  shared=prepare(()=>roomField(shell,sashes[0],lesson(0).board,lesson(0).desks));
   const distant=template(({box})=>{
     const size=furniture;
     for(const {x,z} of desks){
@@ -285,7 +296,7 @@ export function addClassroom(root){
   });
   // The clock hands use the same minute across all floors.
   const hands=new T.Group();
-  const dial=template(kit=>updates.push(clock(kit,hands)));
+  const dial=prepare(()=>template(kit=>subscribe(clock(kit,hands))));
   for(const room of classrooms){
     const {dx,dz,level,code}=room;
     const profile=classroomProfile(room),variant=profile.subject;
@@ -296,44 +307,64 @@ export function addClassroom(root){
     group.add(near,far);
     copyMeshes(shell,group);
     copyMeshes(sashes[Number(level===1||level===5)],group);
-    copyMeshes(lessons[variant],near);
-    copyMeshes(dial,near);
-    copyMeshes(fans,near);
-    copyMeshes(places[variant],near,profile);
-    const card=template(({panel})=>panel(classCard(room,profile),10.216,1.744,67.332,.647,.878,-half));
-    card.children[0].userData.classCard=code;
-    copyMeshes(card,near);
-    const needles=hands.clone();
-    updates.push(()=>hands.children.forEach((hand,i)=>needles.children[i].rotation.copy(hand.rotation)));
-    near.add(needles);
     copyMeshes(distant,far);
     building.add(group);
-    rooms.push({room,near,far,group});
+    function furnishRoom(){
+      const topic=lesson(variant);
+      copyMeshes(topic.board,near);
+      copyMeshes(dial,near);
+      copyMeshes(fans,near);
+      copyMeshes(topic.desks,near,profile);
+      const card=template(({panel})=>panel(classCard(room,profile),10.216,1.744,67.332,.647,.878,-half));
+      card.children[0].userData.classCard=code;
+      copyMeshes(card,near);
+      const needles=hands.clone();
+      subscribe(()=>hands.children.forEach((hand,i)=>needles.children[i].rotation.copy(hand.rotation)));
+      near.add(needles);
+      if(setting)for(const mesh of near.children)applyStage(mesh,setting);
+    }
+    const request=stream?.register(near,furnishRoom,{bounds:group});
+    if(!stream)furnishRoom();
+    rooms.push({room,near,far,group,request});
   }
   const halls=buildHalls(building,art);
-  function focus(x,z,level=2){
-    let changed=false;
+  function focus(x,z,level=2,view){
     const bay=currentRoom(x,z);
+    const atStairs=stairs.some(s=>Math.abs(x-s.x)<10&&Math.abs(z-s.z)<13);
     current=null;
     for(const item of rooms){
-      const {room,near,far}=item;
-      if(room.level===level&&room.id===bay?.id)current=item;
-      const close=level===room.level&&Math.abs(x-room.x)<13.8&&Math.abs(z-room.dz-64.5)<12;
-      if(near.visible!==close||far.visible===close)changed=true;
-      near.visible=close;
+      const {room,near,far,group,request}=item;
+      const same=level===room.level;
+      if(same&&room.id===bay?.id)current=item;
+      // Keep both stair landings, corridors and glazed galleries in the
+      // permanent shell. Only filter the classrooms behind solid slabs.
+      group.visible=!view?.teaching||same;
+      const dx=Math.abs(x-room.x),dz=Math.abs(z-room.dz-64.5);
+      const close=same&&dx<13.8&&dz<12;
+      if(request){
+        const adjacent=atStairs&&Math.abs(level-room.level)===1;
+        const ahead=dx<31&&dz<41&&(same||adjacent);
+        request(close,ahead?Math.hypot(dx,dz)+(same?0:12):Infinity);
+      }else near.visible=close;
       far.visible=!close;
     }
-    return changed;
+    // A switch several rooms away need not invalidate the whole sun map.
+    // On a direct visit, require an up-to-date shadow of the occupied room.
+    return !!current&&!current.inShadow;
+  }
+  function shadowDrawn(){
+    for(const item of rooms)item.inShadow=item.group.visible&&item.near.visible;
   }
   focus(0,140);
   function reflect(renderer,eye,actors,time,width,height){
     mirror.capture(renderer,eye,current,actors,time,width,height);
   }
   function update(hour,day,sky,state){
-    for(const update of updates)update(hour,day,sky,state);
+    last=[hour,day,sky,state];
+    for(const update of updates)update(...last);
     halls(hour,day,sky,state);
-    const setting=roomSetting('teaching',state||{phase:'lesson',regular:true});
+    setting=roomSetting('teaching',state||{phase:'lesson',regular:true});
     for(const {near} of rooms)for(const mesh of near.children)applyStage(mesh,setting);
   }
-  return {path:schoolPath,floor:schoolFloor,nextLevel,focus,reflect,update};
+  return {path:schoolPath,floor:schoolFloor,nextLevel,focus,reflect,update,shadowDrawn};
 }

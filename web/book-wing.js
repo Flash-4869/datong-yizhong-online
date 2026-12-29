@@ -1,9 +1,9 @@
 import {bookBays,glazedBay} from './window-bays.js?v=39';
-import {surface,randomStream} from './classroom-kit.js?v=35';
-import {sign} from './classroom-art.js?v=40';
+import {surface,randomStream} from './classroom-kit.js?v=42';
+import {sign} from './classroom-art.js?v=42';
 import {bookRows,archiveTables} from './indoor-plan.js?v=41';
 import {half,oak,walnut,pine,ivory,iron,gold,railCeiling,seatChair,picture,poster,
-  notebook} from './room-craft.js?v=41';
+  notebook} from './room-craft.js?v=42';
 
 const bronze=0x725433,dark=0x283c39,plum=0x814239;
 function portico({timber,box,light,panel}){

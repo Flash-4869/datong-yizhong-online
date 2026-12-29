@@ -238,8 +238,11 @@ export const roomView=`
 // Painted metal, sill caps and the infill between the imported facades.
 // Apply after instancing so grains continue over long rails. Exclude lit
 // strips, handles near ground level and glass from the snow accumulation.
-export function fitWeather(model,probe){
+export function fitWeather(model,probe,stream){
   const light={value:new Vector4(1,0,0,0)};
+  // Glazing built on approach needs the very same probe and time-of-day
+  // uniforms as panes that were in the initial scene traversal.
+  if(stream)stream.coatPane=mesh=>coatGlass(mesh,probe,light);
   const snow={value:0},rain={value:0};
   model.traverse(o=>{
     if(o.isMesh)coatGlass(o,probe,light);

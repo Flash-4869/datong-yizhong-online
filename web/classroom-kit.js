@@ -8,16 +8,59 @@ export function randomStream(seed){
   return ()=> (seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296;
 }
 
+// Prepare printed surfaces in separate time slices on an approach. Materials
+// are shared between rooms, so the pending paint belongs to the texture, not
+// to whichever room first created it. Non-streamed builders remain synchronous.
+const painters=new WeakMap();
+let stagingArt=false;
 export function surface(width,height,paint){
-  const c=document.createElement('canvas');
-  c.width=width;c.height=height;
-  // These are off-screen texture sources. Replaying thousands of small
-  // strokes on an emulated GPU before WebGL reads them can stall first paint.
-  paint(c.getContext('2d',{willReadFrequently:true}),width,height);
-  const map=new T.CanvasTexture(c);
+  const map=new T.CanvasTexture(null);
   map.colorSpace=T.SRGBColorSpace;
   map.anisotropy=4;
+  function* draw(){
+    const c=document.createElement('canvas');
+    c.width=width;c.height=height;
+    const work=paint(c.getContext('2d',{willReadFrequently:true}),width,height);
+    if(work?.next)yield* work;
+    map.image=c;
+    map.needsUpdate=true;
+    painters.delete(map);
+  }
+  const task=draw();
+  if(stagingArt)painters.set(map,task);
+  else while(!task.next().done){/* synchronous build */}
   return map;
+}
+
+export function deferSurfaces(build){
+  const before=stagingArt;
+  stagingArt=true;
+  try{return build()}finally{stagingArt=before}
+}
+
+export function* buildSurfaces(group,build,preview){
+  deferSurfaces(build);
+  const maps=new Set(),floors=new Set(),printed=new Set();
+  group.traverse(mesh=>{
+    const map=mesh.material?.map;
+    if(!painters.has(map))return;
+    // Paint the signs seen through doors before the large terrazzo overlays.
+    // Only withhold an unfinished print, never the underlying room or glass.
+    (map.userData.floor?floors:maps).add(map);
+    if(preview&&mesh.material.alphaTest>0){
+      printed.add(mesh.material);
+      mesh.material.visible=false;
+    }
+  });
+  yield;
+  for(const map of [...maps,...floors]){
+    // A nearer room may finish a shared sheet between two slices.
+    while(painters.has(map)){
+      const {done}=painters.get(map).next();
+      yield done?map:undefined;
+    }
+    for(const material of printed)if(material.map===map)material.visible=true;
+  }
 }
 
 // A small bevel catches the window on the front edge of each plywood top.

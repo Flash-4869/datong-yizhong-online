@@ -1,4 +1,4 @@
-import {surface,randomStream} from './classroom-kit.js?v=35';
+import {surface,randomStream} from './classroom-kit.js?v=42';
 import {desks} from './classroom-layout.js?v=40';
 
 function text(c,str,x,y,size,color,align='left',face='"Noto Serif CJK SC", "Songti SC", serif'){
@@ -14,11 +14,16 @@ function path(c,color,width,points){
   c.strokeStyle=color;c.lineWidth=width;c.stroke();
 }
 
+// Reuse identical public lettering and the three teaching exhibits. Only
+// the image is shared: the light, glass and time of day belong to each room.
+const signs=new Map(),exhibits=[];
 export function sign(title,bg='#164942',ink='#fff7da'){
-  return surface(768,160,c=>{
+  const key=JSON.stringify([title,bg,ink]);
+  if(!signs.has(key))signs.set(key,surface(768,160,c=>{
     rect(c,bg,0,0,768,160);
     text(c,title,384,80,Math.min(93,663/title.length),ink,'center');
-  });
+  }));
+  return signs.get(key);
 }
 
 const topics=[
@@ -118,7 +123,7 @@ function classFigure(c,index,chalk){
 }
 
 export function chalkboard(right,lesson=0,mode='writing'){
-  return surface(1024,640,(c,w,h)=>{
+  return surface(1024,640,function*(c,w,h){
     const next=randomStream(right?455:314);
     const cream='#f9f7df',yellow='#ffdd82',blue='#a1e3ea';
     rect(c,'#204844',0,0,w,h);
@@ -229,7 +234,10 @@ export function chalkboard(right,lesson=0,mode='writing'){
       chalk('开口向右',712,405,38,blue);
       chalk('关于 x 轴对称',709,470,36,blue);
     }
-    for(let i=0;i<12000;i++)rect(c,next()>.75?'#c1d6c514':'#16373154',next()*w,next()*h,next()*3,1.5);
+    for(let i=0;i<12000;i++){
+      if(i%3000===0)yield;
+      rect(c,next()>.75?'#c1d6c514':'#16373154',next()*w,next()*h,next()*3,1.5);
+    }
   });
 }
 
@@ -270,7 +278,7 @@ export function exercise(lesson=0){
 // The bulletin board and the framed prints are original drawings. No names,
 // faces or real class rosters are placed in the room.
 export function exhibit(n){
-  return surface(720,512,(c,w,h)=>{
+  return exhibits[n]??=surface(720,512,(c,w,h)=>{
     const color=['#145963','#b16336','#375f82'][n];
     rect(c,'#f8f2de',0,0,w,h);
     text(c,['大同  ·  古城印象','读书札记','校园  ·  光影'][n],37,70,48,color);
@@ -333,13 +341,14 @@ export function textbooks(){
 
 export function tiles(width,depth,classroom=false){
   const next=randomStream(841),scale=classroom?162:74;
-  return surface(Math.ceil(width*scale),Math.ceil(depth*scale),(c,w,h)=>{
+  const floor=surface(Math.ceil(width*scale),Math.ceil(depth*scale),function*(c,w,h){
     const tile=.61*scale;
     rect(c,'#a39c90',0,0,w,h);
     for(let y=0;y<h;y+=tile)for(let x=0;x<w;x+=tile){
       rect(c,['#d4cdc0','#d8d3c7','#d5d0c4','#d6cfc1'][Math.floor(next()*4)],x,y,tile-1.2,tile-1.2);
     }
     for(let i=0;i<w*h/22;i++){
+      if(i&&i%2304===0)yield;
       rect(c,next()>.5?'#8877642e':'#fff7e85c',next()*w,next()*h,1+next()*2,1+next()*1.5);
     }
     if(!classroom)return;
@@ -361,4 +370,6 @@ export function tiles(width,depth,classroom=false){
     contact(2.33,64.5,.83,1.66,.57);
     contact(9.94,67.72,.56,.47,.72);
   });
+  floor.userData.floor=true;
+  return floor;
 }

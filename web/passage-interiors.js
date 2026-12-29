@@ -1,6 +1,6 @@
-import {surface} from './classroom-kit.js?v=35';
-import {tiles,sign} from './classroom-art.js?v=40';
-import {half,oak,walnut,gold,ivory,iron,steel,wayThrough,picture} from './room-craft.js?v=41';
+import {surface} from './classroom-kit.js?v=42';
+import {tiles,sign} from './classroom-art.js?v=42';
+import {half,oak,walnut,gold,ivory,iron,steel,wayThrough,picture} from './room-craft.js?v=42';
 
 const palettes={
   library:[0x28544c,0xceb794,'#194940','阅 读','书页之间','开架书库 · 圆厅阅览区'],

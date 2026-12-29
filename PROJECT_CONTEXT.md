@@ -1,6 +1,6 @@
 # 大同一中 · 向阳街校本部项目台账
 
-**最近核对** 2026-12-29 14:42 · 从一楼门厅走到二楼阅览区
+**最近核对** 2026-12-29 18:00 · 走近教室提前准备，减少实景漫游停顿
 
 [进入校园](https://flash-4869.github.io/datong-yizhong-online/) · [实景南门](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=gate) · [校园地图](https://flash-4869.github.io/datong-yizhong-online/?plan) · [更新日志](https://flash-4869.github.io/datong-yizhong-online/?updates) · [源码历史](https://github.com/Flash-4869/datong-yizhong-online/commits/main/)
 
@@ -80,6 +80,7 @@
 | --- | --- |
 | 简约与全景 | 默认简约鸟瞰，支持地点预览、地面浏览和九站自动巡游。全景提供十七个固定机位，供 WebGL 2 不可用时环顾和切换。全景保留拍摄时的光照。 |
 | 实景 | 只用第一人称，空中分享点需落到安全地面。进入后鼠标锁定环视，Esc 释放，点击画面恢复。浏览器限制时支持拖动，向左拖时画面也跟着向左。WASD 行走，Shift 快走，空格跳跃。站立手臂自然下垂，走路交替摆臂，快走与跳跃幅度增大，低头可见脚步。 |
+| [实景渲染](docs/real-rendering.md) | 2026 年 12 月 29 日按电脑端卡顿反馈调整。保留门窗、走廊、可通行楼梯和教室远景，走近时分批准备本层，楼梯旁兼顾上下层。玻璃、敞开的门和侧楼梯仍要看得见外面。阴影跟随光照、位置和实际进入的教室刷新，湿地面不可见时可跳过地面倒影。保留室内窗面反射。简约模式和建模总装不变。 |
 | 手机 | 左侧移动、右侧转向，上滑低头，提供快走和跳跃。简约底栏保留名录、地面漫游和巡游，更多功能收进校园菜单。手机布局修改单独验证桌面端。 |
 | 主楼导览 | 在名录选主楼导览或在楼内按 F。近桌按 E 或点入座，重复操作或移动起身。分享保留楼层与机位。入口参数为 entrance=lower 或 upper，楼层 floor=1…5，教室 room=E1…E4 或 W1…W4，楼梯 stairs=west、center、east。旧教室链接默认二层东 1。 |
 | 室内导览 | 实景名录打开「室内导览」，主楼另有楼层导览和二层连廊按钮。电脑按 F 或手机点下方地点名打开当前导览。7 个分区有 24 个实景机位。图书馆、教学连廊、博士楼、演运中心另有 13 个门外起点。实景链接用 `via` 选入口，有 `v` 时优先恢复分享机位。门厅和通道内沿路牌步行，在房间内按 E 切换，近座再按 E 或点入座，移动或再次操作起身。分享落座后保留对应过道。原有 87 个公共座位，新增 152 个，连廊 12、录播室 30、看台前排 64、自习室 8、书库 6、二层餐厅 32。 |
@@ -107,6 +108,7 @@
 | 外墙与铺装 | [四处建筑](web/exterior.js)、[校道](web/avenue.js)和[石材倒角](web/stonework.js)仅在实景加载，沿用原模型门洞、路网、标高与碰撞。玻璃[室外反射](web/exterior-glass.js)使用校园环境贴图。对照图为前后两版实际渲染，机位见日志中的 `skin-` 记录，私有总装保存相同相机。 |
 | 实景组装 | [场景](web/world.js)在 campus.glb 上叠加构件、贴图、植被与照明。[南门](web/gate.js)、[立面](web/facades.js)、[门厅](web/halls.js)、[连廊与看台](web/precincts.js)按区域维护。单个 GLB 不含所有网页细节。 |
 | 主楼 | [布局与层高](web/classroom-layout.js)、[墙体开口](web/classroom-openings.js)、[梯下入口](web/lower-entry.js)、[走廊](web/school-halls.js)、[教室](web/classroom.js)。几何、可通行区域、地面高度和分享落点一起检查。 |
+| 室内绘制 | [分批准备](web/interior-stream.js)、[区域判断](web/interior-visibility.js)、[深度查询](web/ground-visibility.js)、[雨雪倒影](web/optics.js)。改动后复核直接进入、来回切换、窗口斜视和楼梯转向。实景使用网页运行时调度，独立建模和导出仍可同步组装完整场景。 |
 | 实景出入口 | [入口尺寸和通行范围](web/entry-layout.js)、[一层门厅](web/entry-halls.js)与[玻璃门扇](web/room-craft.js)共用门框与通道位置。[通道与标高](web/passage-plan.js)统一驱动墙体开口、[楼梯与陈设](web/passage-interiors.js)和碰撞。图书馆与后楼的一二层各自判断通行、座位与分享落点。保留[双向行走测试](tests/passages.mjs)与[模型净空测试](tests/interiors.mjs)。新门要同时核对原建筑、入口两面、踏步、栏杆和固定侧窗。 |
 | 公共室内与室外设施 | [门厅](web/commons.js)、[图书馆](web/library.js)、[食堂](web/dining-room.js)共用[通道和座位](web/commons-layout.js)。另见[走廊展板](web/school-gallery.js)、[运动器材](web/sports.js)、[校道与白棚](web/grounds.js)和[自行车](web/cycles.js)。[12 组同机位对比](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-26&view=detail-room)均为渲染图。 |
 | 教室与光照 | [分室陈设和时段](web/indoor-routine.js)、[局部遮挡和灯窗分布](web/indoor-light.js)、[近景表面](web/interior-finish.js)、[教室倒影](web/window-light.js)。[四时段对照](docs/indoor-day.md)与 [40 间教室检查](tests/indoor-day.mjs)随改动复核。私有 00 场景在 1040–1048 帧另设九个作息静帧。 |

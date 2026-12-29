@@ -1,8 +1,8 @@
-import {studyProps,teachingRig} from './study-props.js?v=35';
+import {studyProps,teachingRig} from './study-props.js?v=42';
 import {desks,furniture as size} from './classroom-layout.js?v=40';
 import {chair} from './school-fittings.js?v=40';
-import {randomStream} from './classroom-kit.js?v=35';
-import {exercise,subjects,sign,textbooks} from './classroom-art.js?v=40';
+import {randomStream} from './classroom-kit.js?v=42';
+import {exercise,subjects,sign,textbooks} from './classroom-art.js?v=42';
 
 const graphite=0x344448,steel=0x7d9195,cream=0xe6ded1;
 const spines=[0x364d67,0xaccacc,0x397c77,0xb95b3e,0xc8924f,0xf3dcad,0x699ca6];

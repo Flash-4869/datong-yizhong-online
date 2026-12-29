@@ -128,7 +128,9 @@ function daylight(scene,sky,renderer,lightweight,simple,syncSun,air){
     basis.lookAt(sun.position,center,sun.up).transpose();
     focus.copy(position).applyMatrix4(basis);
     const c=sun.shadow.camera;
-    const guard=inside?6:22;
+    // Keep at least 24 m of shadow coverage in every direction around the
+    // indoor camera. Reuse the rest while crossing a door or turning a corner.
+    const guard=inside?area/4:22;
     if(!renderer.shadowMap.needsUpdate&&Math.abs(c.right-c.left-area*2)<.001&&
         Math.abs(focus.x-c.left-area)<guard&&Math.abs(focus.y-c.bottom-area)<guard)return;
     sun.shadow.normalBias=inside?(lightweight?.013:.008):lightweight?.041:.027;
@@ -208,14 +210,14 @@ function daylight(scene,sky,renderer,lightweight,simple,syncSun,air){
   return {positionSky,setClimate,sun};
 }
 
-async function detailed(scene,data,software,lightweight,onProgress){
+async function detailed(scene,data,software,lightweight,onProgress,renderer){
   const update=import('./patch.js?v=38').then(m=>m.component(location.search)).catch(e=>{
     console.warn('Using existing entrance',e);
     return null;
   });
   const texCache=new Map();
   const glb=new T.GLTFLoader().setMeshoptDecoder(T.MeshoptDecoder);
-  const {loadFinishes,finishCampus}=await import('./finishes.js?v=41');
+  const {loadFinishes,finishCampus}=await import('./finishes.js?v=42');
   const {clearApproach}=await import('./entry-layout.js?v=41');
   const {prepareFacades,facadeObstacle,floorHeight,extraPlants}=await import('./facades.js?v=41');
   const [gltf,sky,materials,garden,bake,entrance]=await Promise.all([
@@ -270,18 +272,20 @@ async function detailed(scene,data,software,lightweight,onProgress){
   entrance?.removeOriginal(gltf.scene);
   const fadeGrass=(await import('./understory.js?v=41')).lawn(scene,gltf.scene,lightweight);
   const facadeMaterials=prepareFacades(gltf.scene);
-  const optics=await import('./optics.js?v=26');
+  const optics=await import('./optics.js?v=42');
   const water=optics.mirrorState();
   const finish=bake&&finishCampus(gltf.scene,bake,water,facadeMaterials.stone);
   const {addArchitecture}=await import('./architecture.js?v=41');
-  const {addClassroom}=await import('./classroom.js?v=41');
-  const {addCommons}=await import('./commons.js?v=41');
-  const school=addCommons(gltf.scene,addClassroom(gltf.scene));
+  const {addClassroom}=await import('./classroom.js?v=42');
+  const {addCommons}=await import('./commons.js?v=42');
+  const {interiorStream}=await import('./interior-stream.js?v=42');
+  const stream=interiorStream(renderer);
+  const school=addCommons(gltf.scene,addClassroom(gltf.scene,stream),stream);
   const halos=(await import('./lamplight.js?v=26')).lamps(scene);
   const lights=addArchitecture(gltf.scene,!entrance,facadeMaterials);
-  const {fitGrounds}=await import('./grounds.js?v=35');
+  const {fitGrounds}=await import('./grounds.js?v=42');
   fitGrounds(gltf.scene);
-  const fittings=(await import('./patina.js?v=38')).fitWeather(gltf.scene,bake?.reflection);
+  const fittings=(await import('./patina.js?v=42')).fitWeather(gltf.scene,bake?.reflection,stream);
   if(entrance)gltf.scene.add(entrance.group);
   const banks=finish&&(await import('./snowbanks.js?v=37')).snowbanks(gltf.scene,bake.exposure);
   function syncSun(hour,day,sky,lamps,warm,dry,state){
@@ -346,7 +350,7 @@ export async function makeWorld(canvas){
       scene.fog=new T.FogExp2(0xc5d0da,.00205);
       const [emblem,exposure]=simple?await Promise.all([texture('./bo-emblem.webp').catch(()=>null),exposureMap()]):[];
       const {optics,water,model,sky,garden,syncSun,entrance,facadeObstacle,school,floorHeight}=simple?{...miniature(data,lightweight,emblem,exposure),sky:paperSky()}:
-        await detailed(scene,data,software,lightweight,onProgress);
+        await detailed(scene,data,software,lightweight,onProgress,renderer);
       if(!simple)drawBody=(await import('./body.js?v=19')).firstPersonBody();
       addFacilities(model,simple);
       scene.add(model);
@@ -359,10 +363,12 @@ export async function makeWorld(canvas){
         return wardrobe.get(uniform);
       }
       const air=simple?null:(await import('./atmosphere.js?v=41')).atmosphere(scene);
-      const compose=optics?.cameraPass(renderer,lightweight,water);
+      const compose=optics?.cameraPass(renderer,lightweight,water,school.stream.tracks);
       cache.set(name,{compose,scene,model,name,garden,resolution,dress,entrance,facadeObstacle,school,floorHeight,...daylight(scene,sky,renderer,lightweight,simple,syncSun,air)});
     }
+    current?.school?.stream.pause(true);
     current=cache.get(name);
+    current.school?.stream.pause(false);
     renderer.shadowMap.type=name==='simple'&&lightweight?T.PCFShadowMap:T.PCFSoftShadowMap;
     renderer.shadowMap.enabled=!software||name==='real';
     renderer.toneMapping=name==='real'?T.NeutralToneMapping:T.NoToneMapping;
@@ -424,14 +430,16 @@ export async function makeWorld(canvas){
     camera.position.set(x+lean*Math.cos(yaw),floor+y+(motion?.up||0),z+lean*Math.sin(yaw));
     camera.rotation.set(pitch,-yaw,motion?.roll||0,'YXZ');
     const time=reduced.matches?0:performance.now()/1000;
-    current.positionSky(camera.position,time,current.school?.path(x,z,level)===true);
+    const inside=current.school?.path(x,z,level)===true;
+    current.positionSky(camera.position,time,inside);
+    if(renderer.shadowMap.needsUpdate)current.school?.shadowDrawn();
     current.entrance?.approach(x,z);
     current.garden?.(camera.position,time,climate.sky,climate.season);
     if(current.name==='real')current.life.update(time,{x,y,z,level,floor},current.sun,camera);
     else current.life.update(time,false,current.sun);
     if(current.name==='real')
       current.school.reflect(renderer,camera,current.life.group,time,width,height);
-    if(current.compose)current.compose(current.scene,camera,climate,time,width,height);
+    if(current.compose)current.compose(current.scene,camera,climate,time,width,height,inside);
     else renderer.render(current.scene,camera);
     if(motion&&current.name==='real')drawBody(renderer,camera,motion,climate,current.sun);
   }

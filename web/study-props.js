@@ -1,4 +1,4 @@
-import {surface,randomStream} from './classroom-kit.js?v=35';
+import {surface,randomStream} from './classroom-kit.js?v=42';
 
 const half=Math.PI/2;
 const ink=0x293845,linen=0xf8edd5,metal=0x929d99;

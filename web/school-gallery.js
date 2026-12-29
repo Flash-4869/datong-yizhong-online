@@ -1,4 +1,4 @@
-import {surface,randomStream} from './classroom-kit.js?v=35';
+import {surface,randomStream} from './classroom-kit.js?v=42';
 
 // Original student-style displays. Topics rotate across wings and floors.
 // Printed labels are examples for the reconstruction, never student data.
