@@ -9,6 +9,7 @@ import {avenueTrees,avenueLamps,streetObstacle} from './street-layout.js?v=30';
 import {foyers} from './entry-layout.js?v=43';
 import {commonsHeight,commonsPath} from './commons-layout.js?v=44';
 import {separate} from './surfaces.js?v=43';
+import {standBanks,standAisles} from './field-plan.js?v=45';
 
 const white=0xe0dfd6, zinc=0xbfc1ba, oxide=0x6a463b, ink=0x302e2c, iron=0x545454;
 const jamb=0x5b5658, sill=0xc4bfb5, dark=0x262831;
@@ -16,9 +17,7 @@ const south={x:-127.75,z:-62.668,w:55.454,d:18.648,sign:-1};
 const north={x:-127.55,z:-136.699,w:54.59,d:17.242,sign:1};
 
 const residences=[south,north];
-export const standBanks=[-80.46,-70.6,-60.74];
-// Two shared aisles between banks and a narrower one at each end.
-export const standAisles=[[-84.845,.51],[-75.53,1.059],[-65.67,1.059],[-56.355,.51]];
+export {standBanks,standAisles};
 const inStands=(x,z)=>x>67.49&&x<72.59&&z> -85.53&&z< -55.67;
 const inAisle=z=>standAisles.some(([mid,half])=>Math.abs(z-mid)<half-.212);
 

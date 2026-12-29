@@ -1,8 +1,8 @@
 # 大同一中 · 向阳街校本部项目台账
 
-**最近核对** 2026-12-29 20:25 · 走通图书馆西翼、后楼和公寓两侧，登上看台后排
+**最近核对** 2026-12-29 21:42 · 从校园总图进入各栋楼，按楼层浏览 28 张建筑图纸
 
-[进入校园](https://flash-4869.github.io/datong-yizhong-online/) · [实景南门](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=gate) · [校园地图](https://flash-4869.github.io/datong-yizhong-online/?plan) · [更新日志](https://flash-4869.github.io/datong-yizhong-online/?updates) · [源码历史](https://github.com/Flash-4869/datong-yizhong-online/commits/main/)
+[进入校园](https://flash-4869.github.io/datong-yizhong-online/) · [实景南门](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=gate) · [建筑图纸](https://flash-4869.github.io/datong-yizhong-online/?drawings) · [共建地图](https://flash-4869.github.io/datong-yizhong-online/?plan) · [更新日志](https://flash-4869.github.io/datong-yizhong-online/?updates) · [源码历史](https://github.com/Flash-4869/datong-yizhong-online/commits/main/)
 
 这里记录当前采用的判断和依据。查某天改了什么，请看[逐次记录](web/updates.json)。查照片出处、曾经排除的判断和固定机位，请看[外景考证](docs/fieldwork.md)、[主楼室内考证](docs/classroom.md)、[图书馆与食堂初版](docs/interiors.md)和[室内资料及 24 个机位](docs/interior-evidence.md)。本项目为校友共建的向阳街高中部复原，供回忆和虚拟漫游。现实路线和场地使用以学校指引为准。
 
@@ -54,6 +54,22 @@
 - **操场看台**在模型里分三段，每段六排、每排十五席，共 270 席。四条通道通往顶排，配有支座、防滑边、扶手、背栏和排水篦子。尚缺能定位到本部的近照，席数、蓝色椅面及顶棚情况不能据此认定。
 - **西侧校道**参考[绿叶期照片](https://img.zqy.com/upload/schoolImags/2014-05-06/06114417130.JPG)的灰色车行面、两侧红灰砖与树池。保留八个树池位置，西侧长椅段补铺砖，东侧保留绿带并加窄砖边，路口降低路缘。色差、铺法、边沟、磨损与雨雪响应均属示意。[八组同机位对比](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-28&view=skin-path) · [依据与边界](docs/fieldwork.md#外立面与校道)
 - **室外近景**沿用原有场地与校道。篮球架护垫、球车、球门支架、训练锥、排水篦子、草皮与塑胶磨损为示意。西侧校道补充树池、长椅、井盖和分类垃圾箱，白棚柱脚与标号沿用模型分区。数量和摆放没有实拍确认。
+
+## 建筑平面图集
+
+电脑主导航和手机校园菜单都有「建筑图纸」。从 [G001 总平面图](https://flash-4869.github.io/datong-yizhong-online/?drawings)点选建筑，或从目录选择分图。相邻楼层、校门和看台可在页顶切换。图签里的位置索引可以返回总图。漫游小地图和照片投稿的地点标注仍用原来的简图。
+
+| 图号 | 本版范围 | 读图要点 |
+| --- | --- | --- |
+| G001 | 校园总平面与图纸索引 | 按校园模型的屋顶投影和道路绘制，楼序沿用报到示意图与校友核对结果。 |
+| A101 至 A601 | 博学楼两栋、博士楼两栋、两条教学连廊、标准教室 | [主楼](https://flash-4869.github.io/datong-yizhong-online/?drawings=teaching&floor=1)共五层，每层东西各四间教室，中间和两端有楼梯。后楼画出两层，博士楼两栋各画首层。博学楼连廊画在二层，博士楼连廊画在首层。[样板详图](https://flash-4869.github.io/datong-yizhong-online/?drawings=classroom)对应主楼二层东一教室。 |
+| B101 至 B401 | 图书馆、学生食堂、南北公寓 | [图书馆](https://flash-4869.github.io/datong-yizhong-online/?drawings=library&floor=2)和[食堂](https://flash-4869.github.io/datong-yizhong-online/?drawings=canteen&floor=1)各画两层。图书馆底层用虚线表示圆厅和外阶的上方投影。食堂三层仍封闭，公寓只画已建模的首层。 |
+| C101 至 C501 | 演运中心、东南片区、田径场、西看台、篮球场和网球场 | [西看台](https://flash-4869.github.io/datong-yizhong-online/?drawings=track&floor=2)和篮球场横向排图，左侧为北。分区名称、球场划线和模型座数都待现场资料核对。 |
+| D101 至 D201 | 向阳街南门、校园西门、自行车棚 | [西门](https://flash-4869.github.io/datong-yizhong-online/?drawings=gate&floor=2)图同时标出食堂南面正中的门和连接两门的校道。北侧白棚按车棚绘制。 |
+
+**依据与边界** 共 28 张 A3 横向矢量图。图中显示的是网页实景模型已复原的部分。楼位、校友确认的结构与公开资料见上方分区核对表。墙线、开间、门扇、朝向、内梯和陈设依模型投影或示意补绘，未取得校方竣工图。尺寸数字按模型换算为毫米，图示比例尺用米。实际通行以校方指引为准，图纸不能作为实测或施工依据。
+
+**维护** [图集目录和实景链接](web/drawings/catalog.js)将可见楼层映射到漫游楼层。部分首层在引擎里使用默认值 2。二维图复用主楼开间、门厅、走廊、两翼、餐区和看台坐标。门窗分隔与局部详图还需人工校准。修改三维布局后，同步检查[绘图模块](web/drawings/)、[回归用例](tests/drawings.mjs)以及总图点击区域和实景落点。本轮只改网页图集和入口，三维几何、简约场景及照片服务保持原样。
 
 ## 博学楼（1）内部
 

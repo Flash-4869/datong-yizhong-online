@@ -2,6 +2,10 @@
 
 [**项目台账**](PROJECT_CONTEXT.md) · [维护约定](AGENTS.md) · [发布说明](docs/GitHub-Pages.md)
 
+[**建筑图纸 · 校园总平面图**](https://flash-4869.github.io/datong-yizhong-online/?drawings) · [博学楼二层](https://flash-4869.github.io/datong-yizhong-online/?drawings=teaching&floor=2) · [标准教室](https://flash-4869.github.io/datong-yizhong-online/?drawings=classroom) · [图书馆二层](https://flash-4869.github.io/datong-yizhong-online/?drawings=library&floor=2)
+
+在校园菜单打开「建筑图纸」，点总图上的建筑或从目录选图。拖动平移，滚轮或双指缩放，点详图放大。左右方向键翻页，按 0 显示整张。右上角可切换图层、复制链接、下载单张 SVG 或打印全册 28 张。打印请用 A3 横向、原始大小，以图示比例尺校验。[图集依据与范围](PROJECT_CONTEXT.md#建筑平面图集)均以虚拟校园为准，未作现场测量。
+
 [校园一日 · 进入课堂](https://flash-4869.github.io/datong-yizhong-online/?mode=real&moment=lesson) · [图书馆圆厅](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=library&v=-2.735,-0.077,68,-121.162,1.65,126.465) · [食堂一层](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=canteen&v=-1.204,-0.114,68,-107.695,1.65,-15.577) · [实景细节前后对比](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-26&view=detail-room) · [室内复原范围](docs/interior-evidence.md)
 
 [一层梯下入口](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=classroom&entrance=lower) · [博学楼五层漫游](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=classroom&floor=2&stairs=center) · [室内建模依据](docs/classroom.md) · [八组实景光影对比](https://flash-4869.github.io/datong-yizhong-online/?updates=environment&day=2026-12-24) · [更新日志](https://flash-4869.github.io/datong-yizhong-online/?updates) · [实景建模调研与图文出处](docs/fieldwork.md) · [建模前后对比](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-23)

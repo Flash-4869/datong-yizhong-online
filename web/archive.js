@@ -66,35 +66,44 @@ function clearPhotos(){
   for(const url of galleryURLs)URL.revokeObjectURL(url);
   galleryURLs.clear();
 }
+const readingPage=key=>key==='updates'||key==='drawings';
+let closeDrawings;
 function navigate(to,fromHistory=false){
-  // Keep direct links to the log shareable without losing a saved tour view.
-  if(!fromHistory&&to!==page&&(to==='updates'||page==='updates')){
+  // Preserve the original tour link even when switching between reader pages.
+  if(!fromHistory&&to!==page&&(readingPage(to)||readingPage(page))){
     const url=new URL(location.href);
-    if(to==='updates'){
-      for(const key of ['plan','review','workbench','upload'])url.searchParams.delete(key);
+    if(readingPage(to)){
+      for(const key of ['plan','review','workbench','upload']){
+        if(url.searchParams.has(key))url.searchParams.delete(key);
+      }
+      const tourUrl=readingPage(page)?history.state?.tourUrl:url.search;
       history.replaceState({...history.state,campusPage:page},'');
-      history.pushState({campusPage:'updates',tourUrl:url.search},'','?updates');
-    }else if(url.searchParams.has('updates')){
+      history.pushState({campusPage:to,tourUrl},'','?'+to);
+    }else{
       const saved=to==='tour'?history.state?.tourUrl:'';
       history.replaceState({campusPage:to},'',to==='plan'?'?plan':url.pathname+(saved||''));
     }
   }
+  closeDrawings?.();closeDrawings=null;
   ++seq;page=to;clearPhotos();
   document.body.classList.toggle('reading',to!=='tour');
+  library.classList.toggle('drawing-page',to==='drawings');
   library.hidden=to==='tour';
-  library.setAttribute('aria-label',to==='updates'?'更新日志':'照片与共建');
+  library.setAttribute('aria-label',to==='updates'?'更新日志':to==='drawings'?'建筑图纸':'照片与共建');
   for(const el of document.querySelectorAll('[data-page]')){
     if(el.dataset.page===to)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current');
   }
   for(const id of ['scene','dock','tools'])$(id).inert=to!=='tour';
   if(to!=='tour'){
-    pause();if(to==='updates')$('toast').hidden=true;
+    pause();if(readingPage(to))$('toast').hidden=true;
     library.scrollTop=0;refresh();
   }else{content.replaceChildren();window.campus?.draw()}
 }
 window.addEventListener('popstate',e=>{
-  if(new URLSearchParams(location.search).has('updates'))navigate('updates',true);
-  else if(page==='updates')navigate(e.state?.campusPage||'tour',true);
+  const args=new URLSearchParams(location.search);
+  if(args.has('drawings'))navigate('drawings',true);
+  else if(args.has('updates'))navigate('updates',true);
+  else if(readingPage(page))navigate(e.state?.campusPage||'tour',true);
 });
 $('brand').onclick=()=>navigate('tour');
 for(const b of document.querySelectorAll('[data-page]'))b.onclick=()=>navigate(b.dataset.page);
@@ -231,6 +240,18 @@ function heading(title,sub){
 async function refresh(){
   const job=++seq;
   clearPhotos();records=[];
+  if(page==='drawings'){
+    closeDrawings?.();closeDrawings=null;
+    content.innerHTML='<div class="waiting" role="status">正在展开图纸…</div>';
+    try{
+      const {showDrawings}=await import('./drawings.js?v=45');
+      if(job===seq)closeDrawings=showDrawings(content);
+    }catch(error){
+      console.error(error);
+      if(job===seq)content.innerHTML='<div class="blank" role="alert"><h3>建筑图纸暂时无法加载</h3>'+btn('reload','重新加载')+'</div>';
+    }
+    return;
+  }
   if(page==='updates'){
     content.innerHTML='<div class="waiting" role="status">正在读取更新日志…</div>';
     try{
@@ -441,4 +462,5 @@ if(route.has('review')){tab='review';navigate('album')}
 else if(route.has('upload'))openForm();
 else if(route.has('workbench'))launchBench(route.get('workbench'));
 else if(route.has('plan'))navigate('plan');
+else if(route.has('drawings'))navigate('drawings',true);
 else if(route.has('updates'))navigate('updates',true);
