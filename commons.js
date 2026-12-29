@@ -1,23 +1,24 @@
+import {interiorView,publicSight,approachDistance} from './interior-visibility.js?v=42';
 import {passages,passageLevel} from './passage-plan.js?v=41';
-import {buildPassages} from './passage-interiors.js?v=41';
+import {buildPassages} from './passage-interiors.js?v=42';
 import {foyers,entryLevel} from './entry-layout.js?v=41';
-import {buildFoyer} from './entry-halls.js?v=41';
+import {buildFoyer} from './entry-halls.js?v=42';
 // Public interiors are illustrative. Steps and doors follow the existing
 // facade, with all dimensions relative to the top of the last tread.
 import * as T from './three.js';
-import {roomKit,surface} from './classroom-kit.js?v=35';
-import {sign} from './classroom-art.js?v=40';
+import {roomKit,surface} from './classroom-kit.js?v=42';
+import {sign} from './classroom-art.js?v=42';
 import {library,canteen,mealDoors,commonsPath,commonsHeight} from './commons-layout.js?v=41';
-import {buildLibrary} from './library.js?v=41';
-import {buildCanteen,buildUpperCanteen} from './dining-room.js?v=41';
+import {buildLibrary} from './library.js?v=42';
+import {buildCanteen,buildUpperCanteen} from './dining-room.js?v=42';
 
 import {buildings,studio,arena,bridge,mealRise} from './indoor-plan.js?v=41';
-import {gateLeaves} from './room-craft.js?v=41';
-import {buildStudio} from './recording-room.js?v=41';
-import {buildBridge} from './teaching-bridge.js?v=41';
-import {buildArena} from './venue.js?v=41';
+import {gateLeaves} from './room-craft.js?v=42';
+import {buildStudio} from './recording-room.js?v=42';
+import {buildBridge} from './teaching-bridge.js?v=42';
+import {buildArena} from './venue.js?v=42';
 import {interiorState} from './indoor-routine.js?v=34';
-import {buildResidence} from './residence.js?v=41';
+import {buildResidence} from './residence.js?v=42';
 
 function doors(kit,isLibrary){
   const {box,glass,rod,panel,light}=kit;
@@ -88,31 +89,46 @@ function doorMat({panel,box},isLibrary){
   panel(mat,-1.694,.013,0,w-.059,.954,-Math.PI/2,-Math.PI/2);
 }
 
-export function addCommons(root,school){
-  const updates=[];
+export function addCommons(root,school,stream){
+  const updates=[],regions=[];
+  let last;
+  function install(target,part,group,make){
+    // Keep group order stable even when the visitor approaches from the back.
+    root.add(group);
+    function build(){
+      const update=make();
+      if(stream?.coatPane)group.traverse(stream.coatPane);
+      updates.push(update);
+      if(last)update(...last);
+    }
+    if(!stream){build();return}
+    regions.push({target,part,request:stream.register(group,build,{preview:true})});
+  }
   for(const room of [library,canteen]){
     const isLibrary=room===library;
     const group=new T.Group();
     group.name=isLibrary?'图书馆 · 二层连廊与圆厅（示意）':'学生食堂 · 一层用餐区（示意）';
     group.position.set(room.x,room.y,room.z);
-    const kit=roomKit(group,new T.Vector3(isLibrary?17.61:room.depth,isLibrary?30:16.74,room.height),null,room.id);
-    kit.plant=(x,z,s)=>foyerPlant(kit,x,z,s);
-    doors(kit,isLibrary);
-    if(isLibrary)buildLibrary(kit,room);
-    else buildCanteen(kit,room);
-    doorMat(kit,isLibrary);
-    updates.push(kit.build());
-    root.add(group);
+    install(room,'main',group,()=>{
+      const kit=roomKit(group,new T.Vector3(isLibrary?17.61:room.depth,isLibrary?30:16.74,room.height),null,room.id);
+      kit.plant=(x,z,s)=>foyerPlant(kit,x,z,s);
+      doors(kit,isLibrary);
+      if(isLibrary)buildLibrary(kit,room);
+      else buildCanteen(kit,room);
+      doorMat(kit,isLibrary);
+      return kit.build();
+    });
   }
   {
     const group=new T.Group();
     group.position.set(canteen.x,canteen.y+mealRise,canteen.z);
     group.name='学生食堂 · 二层用餐区（示意）';
-    const kit=roomKit(group,new T.Vector3(22.01,28.72,5.018),null,'canteen');
-    kit.plant=(x,z,s)=>foyerPlant(kit,x,z,s);
-    buildUpperCanteen(kit);
-    updates.push(kit.build());
-    root.add(group);
+    install(canteen,'upper',group,()=>{
+      const kit=roomKit(group,new T.Vector3(22.01,28.72,5.018),null,'canteen');
+      kit.plant=(x,z,s)=>foyerPlant(kit,x,z,s);
+      buildUpperCanteen(kit);
+      return kit.build();
+    });
   }
   const rooms={corridor:'博学楼 · 二层玻璃连廊与后楼门厅',boshi:'博士楼 · 录播教室与物理演示区',hall:'演运中心 · 门厅与主场地',
     'dorm-south':'学生公寓南楼 · 门厅与寝室','dorm-north':'学生公寓北楼 · 门厅与自习室'};
@@ -121,41 +137,61 @@ export function addCommons(root,school){
     group.position.set(r.x,r.y,r.z);
     group.rotation.y=r.angle;
     group.name=rooms[r.id]+'（示意）';
-    const kit=roomKit(group,new T.Vector3(r.length,r.width/2,r.height),null,r.id);
-    kit.plant=(x,z,s)=>foyerPlant(kit,x,z,s);
-    if(r!==bridge)gateLeaves(kit,r);
-    const assemble=r===studio?buildStudio:r===arena?buildArena:r===bridge?buildBridge:buildResidence;
-    assemble(kit,r);
-    updates.push(kit.build());
-    root.add(group);
+    install(r,r===bridge?'bridge':'main',group,()=>{
+      const kit=roomKit(group,new T.Vector3(r.length,r.width/2,r.height),null,r.id);
+      kit.plant=(x,z,s)=>foyerPlant(kit,x,z,s);
+      if(r!==bridge)gateLeaves(kit,r);
+      const assemble=r===studio?buildStudio:r===arena?buildArena:r===bridge?buildBridge:buildResidence;
+      assemble(kit,r);
+      return kit.build();
+    });
   }
   for(const r of foyers){
     const group=new T.Group();
     group.position.set(r.x,r.y,r.z);
     group.rotation.y=Math.atan2(r.s,r.c);
     group.name=r.label+' · 一层入口（示意）';
-    const kit=roomKit(group,new T.Vector3(r.depth,r.width/2,r.height),null,r.zone);
-    kit.plant=(x,z,s)=>foyerPlant(kit,x,z,s);
-    buildFoyer(kit,r);
-    updates.push(kit.build());
-    root.add(group);
+    install(r,r.link?'side':'foyer',group,()=>{
+      const kit=roomKit(group,new T.Vector3(r.depth,r.width/2,r.height),null,r.zone);
+      kit.plant=(x,z,s)=>foyerPlant(kit,x,z,s);
+      buildFoyer(kit,r);
+      return kit.build();
+    });
   }
   for(const p of passages){
     const group=new T.Group();
     group.name=p.name+'（示意）';
-    const kit=roomKit(group,new T.Vector3(30,12,3.5),null,p.zone);
-    buildPassages(kit,p);
-    updates.push(kit.build());
-    root.add(group);
+    install(p,'passage',group,()=>{
+      const kit=roomKit(group,new T.Vector3(30,12,3.5),null,p.zone);
+      buildPassages(kit,p);
+      return kit.build();
+    });
   }
-  return {...school,
+  function focus(x,z,level=2){
+    const view=stream&&interiorView(x,z,level);
+    const refresh=school.focus(x,z,level,view);
+    if(stream){
+      for(const {target,part,request} of regions){
+        const zone=target.zone??target.id;
+        const show=publicSight(view,zone,part);
+        const d=approachDistance(x,z,target,part);
+        // Reserve a synchronous finish for a doorway or direct arrival.
+        // At 22 m the bridge could otherwise interrupt the plaza approach.
+        request(show,d<64?d:Infinity,d<6);
+      }
+      stream.schedule();
+    }
+    return refresh;
+  }
+  return {...school,focus,stream,
     nextLevel:(pose,x,z)=>passageLevel(pose,x,z)??entryLevel(pose,x,z)??school.nextLevel(pose,x,z),
     floor:(x,z,level)=>school.floor(x,z,level)??commonsHeight(x,z,level),
     path:(x,z,level)=>commonsPath(x,z,level)??school.path(x,z,level),
     update(hour,day,sky,climate){
       const state=interiorState(climate);
-      school.update(hour,day,sky,state);
-      for(const update of updates)update(hour,day,sky,state);
+      last=[hour,day,sky,state];
+      school.update(...last);
+      for(const update of updates)update(...last);
     }
   };
 }

@@ -5,7 +5,7 @@ import {exposureMap,snowField,snowShader} from './snow-cover.js?v=37';
 import {partition} from './regions.js?v=12';
 import {entranceCover} from './facades.js?v=41';
 
-import {finishDetail,ripple,puddle,spill,roomView} from './patina.js?v=38';
+import {finishDetail,ripple,puddle,spill,roomView} from './patina.js?v=42';
 
 const loader=new T.TextureLoader();
 const surfaces={

@@ -1,8 +1,8 @@
-import {tiles,sign,exhibit} from './classroom-art.js?v=40';
-import {surface} from './classroom-kit.js?v=35';
+import {tiles,sign,exhibit} from './classroom-art.js?v=42';
+import {surface} from './classroom-kit.js?v=42';
 import {bridgeDoors,bridgeBenches} from './indoor-plan.js?v=41';
 import {half,oak,walnut,steel,pine,ivory,iron,gold,wall,openFrame,railCeiling,
-  picture,poster,notebook} from './room-craft.js?v=41';
+  picture,poster,notebook} from './room-craft.js?v=42';
 
 const jade=0x285e5b,blue=0x31596a,bronze=0x694437,stone=0xbebcb1;
 

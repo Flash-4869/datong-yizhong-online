@@ -1,6 +1,7 @@
 // First-person camera only. Keep depth, light and reflections in linear space.
 // Neither the miniature nor the hands are fed through this pass.
 import * as T from './three.js';
+import {depthChecks} from './ground-visibility.js?v=42';
 
 const vertexShader=`
   varying vec2 st;
@@ -167,7 +168,8 @@ export function reflectedCamera(camera,other,matrix){
   return true;
 }
 
-export function cameraPass(renderer,lightweight,water){
+export function cameraPass(renderer,lightweight,water,tracks=[]){
+  const depth=depthChecks(renderer,tracks);
   const hdr=renderer.extensions.has('EXT_color_buffer_float')||renderer.extensions.has('EXT_color_buffer_half_float');
   const target=(depthBuffer=false)=>new T.WebGLRenderTarget(1,1,{
     type:hdr?T.HalfFloatType:T.UnsignedByteType,depthBuffer
@@ -193,19 +195,20 @@ export function cameraPass(renderer,lightweight,water){
     renderer.render(quad,screen);
   }
   const smooth=T.MathUtils.smoothstep;
-  return (scene,camera,climate,time,width,height)=>{
+  return (scene,camera,climate,time,width,height,inside=false)=>{
     const {sun:position,sky}=climate;
     const {east,up,south,elevation}=position;
     const w=Math.ceil(width/4),h=Math.ceil(height/4);
     view.setSize(width,height);light.setSize(w,h);soft.setSize(w,h);
     const wet=Math.max(sky.rain||0,sky.cover?.wet||0,sky.cover?.wetShade||0);
     camera.updateMatrixWorld();
+    const paving=depth?.start(camera,water&&wet>.025&&inside)??true;
     if(water){
       water.waterTime.value=time;
       water.waterRain.value=sky.rain||0;
       water.waterReady.value=0;
       water.waterView.value=null;
-      if(wet>.025&&reflectedCamera(camera,other,water.waterMatrix.value)){
+      if(wet>.025&&paving&&reflectedCamera(camera,other,water.waterMatrix.value)){
         const scale=lightweight?.38:.56;
         reflected.setSize(Math.ceil(width*scale),Math.ceil(height*scale));
         renderer.setRenderTarget(reflected);
@@ -227,7 +230,10 @@ export function cameraPass(renderer,lightweight,water){
     u.strength.value=(.27+gold*.58)*smooth(elevation,-1,4)*smooth(facing,.36,.82)
       *(1-smooth(Math.max(Math.abs(sun.x),Math.abs(sun.y)),.98,1.43))*(1-sky.clouds);
     renderer.setRenderTarget(view);
-    renderer.render(scene,camera);
+    const check=depth?.mask(camera);
+    try{renderer.render(scene,camera)}
+    finally{depth?.restore()}
+    if(check)depth.test(camera);
     draw(light,extract);
     blurU.layer.value=light.texture;blurU.stepSize.value.set(1.5/w,0);
     draw(soft,blurMat);

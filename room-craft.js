@@ -1,6 +1,6 @@
 import {lanes,leafWidth} from './entry-layout.js?v=41';
-import {surface,randomStream} from './classroom-kit.js?v=35';
-import {sign} from './classroom-art.js?v=40';
+import {surface,randomStream} from './classroom-kit.js?v=42';
+import {sign} from './classroom-art.js?v=42';
 
 export const half=Math.PI/2;
 export const ivory=0xf0ece0,oak=0xb48053,walnut=0x724934,iron=0x374748,steel=0xb2bab6,

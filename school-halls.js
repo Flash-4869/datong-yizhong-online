@@ -1,9 +1,9 @@
 import {glazedBay,lobbyCenter,towerOffset,towerSide} from './window-bays.js?v=39';
 import * as T from './three.js';
-import {gallery} from './school-gallery.js?v=39';
-import {roomKit,surface,randomStream} from './classroom-kit.js?v=35';
-import {lowerEntry} from './lower-entry.js?v=40';
-import {tiles} from './classroom-art.js?v=40';
+import {gallery} from './school-gallery.js?v=42';
+import {roomKit,surface,randomStream} from './classroom-kit.js?v=42';
+import {lowerEntry} from './lower-entry.js?v=42';
+import {tiles} from './classroom-art.js?v=42';
 import {wings,levels,stairs,steps,run,turn,halfWidth,rise,elevation,axis,colors,
   plazaDoors,classDoors,hallWindows} from './classroom-layout.js?v=40';
 
