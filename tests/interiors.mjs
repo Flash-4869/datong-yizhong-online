@@ -5,6 +5,9 @@ import * as T from '../web/three.js';
 import {foyers,lanes,leafWidth,entryLevel,librarySide,backSchool,innerDoor} from '../web/entry-layout.js';
 import {passages} from '../web/passage-plan.js';
 import {buildHalls} from '../web/school-halls.js';
+import {fitGrounds} from '../web/grounds.js';
+import {diningFloor,diningStep,diningShell,southFront,westGate} from '../web/dining-plan.js';
+import {diningFaces} from '../web/dining-shell.js';
 import {addCommons} from '../web/commons.js';
 import {addArchitecture} from '../web/architecture.js';
 import {openClassroom} from '../web/classroom-openings.js';
@@ -17,7 +20,7 @@ import {firstPersonPose} from '../web/ground.js';
 import {roomField} from '../web/indoor-light.js';
 
 const round4=v=>+v.toFixed(4);
-const free=(x,z,n=2)=>commonsPath(x,z,n)??schoolPath(x,z,n);
+const free=(x,z,n=diningFloor(x,z)??2)=>commonsPath(x,z,n)??schoolPath(x,z,n);
 const height=(x,z,n=2)=>schoolFloor(x,z,n)??floorHeight(x,z);
 function flood({x,z},id){
   // 12.5 cm cells. Stay on actual walkable surfaces, rejecting vertical
@@ -72,13 +75,15 @@ test('the seven interior guides, all 152 new seats and the existing 87 seats con
   }
 });
 function walk(points,n=2){
-  let last;
+  let last,pose={...points[0],level:diningFloor(points[0].x,points[0].z)??n};
   for(let i=1;i<points.length;i++){
     const a=points[i-1],b=points[i],steps=Math.ceil(Math.hypot(a.x-b.x,a.z-b.z)*48);
     for(let j=0;j<=steps;j++){
       const x=a.x+(b.x-a.x)*j/steps,z=a.z+(b.z-a.z)*j/steps;
-      assert.equal(free(x,z,n),true,'blocked at '+[x,z,n]);
-      const y=height(x,z,n);
+      const level=diningStep(pose,x,z)??n;
+      assert.equal(free(x,z,level),true,'blocked at '+[x,z,level]);
+      const y=commonsHeight(x,z,level)??height(x,z,level);
+      pose={x,z,level};
       if(last!==undefined)assert.ok(Math.abs(y-last)<.018,'jump at '+[x,y,z,n]);
       last=y;
     }
@@ -191,14 +196,29 @@ test('the original GLB and new facade details do not seal doors, stairs or inter
 
   // Cast through the combined facade, old GLB and interior kit. Opaque
   // backings on either side of a good pane must fail this check.
-  const stub=new Proxy({},{get:(_,k)=>k==='measureText'?()=>({width:100}):()=>stub});
+  const stub=new Proxy({},{get:(_,k)=>k==='createImageData'?(w,h)=>({data:new Uint8ClampedArray(w*h*4)}):k==='measureText'?()=>({width:100}):()=>stub});
   globalThis.document={createElement:()=>({getContext:()=>stub})};
   t.after(()=>{delete globalThis.document});
   const halls=new T.Group();
   scene.add(halls);
   buildHalls(halls,[new T.Texture(),new T.Texture(),new T.Texture()]);
   addCommons(scene,{});
+  fitGrounds(scene);
   scene.updateMatrixWorld(true);
+  for(const dy of [.31,1.65,2.22]){
+    // Cast along the full-width passages, after adding all furnishings.
+    for(const dx of [-1.97,0,1.97]){
+      const x=diningShell.x+dx;
+      through({x,z:southFront+3},{x,z:canteen.z-27},canteen.y+dy);
+    }
+    for(const dz of [-2.64,0,2.64]){
+      const z=westGate.z+dz;
+      through({x:westGate.x+8,z},{x:westGate.x-7,z},dy);
+    }
+    through({x:-115,z:-2.33},{x:-115,z:1.61},canteen.y+dy);
+    through({x:-119.414,z:-27.527},{x:-153,z:-27.527},canteen.y+mealRise+dy);
+    through({x:-130,z:westGate.z},{x:-182,z:westGate.z},dy);
+  }
   // Include the installed frames, signs and handrails, not only the shell.
   for(const r of foyers.concat(buildings.filter(r=>r!==bridge))){
     for(const v of lanes(r)){
@@ -225,6 +245,13 @@ test('the original GLB and new facade details do not seal doors, stairs or inter
     const hits=ray.intersectObject(scene,true);
     assert.ok(hits.length&&hits.every(({object:{material:m}})=>m.transparent&&m.opacity<.5&&!m.depthWrite),
       'blocked or missing pane at '+[x,y,z]);
+  }
+  for(const face of diningFaces){
+    const c=Math.cos(face.angle),s=Math.sin(face.angle);
+    for(const {center,width,lo,kind} of face.bays){
+      const u=center+width*(kind==='curtain'?.0625:.125);
+      pane(face.x+c*u-.48*s,lo+1.45,face.z-s*u-.48*c,s,c,1.3);
+    }
   }
   for(const s of [-1,1])pane(-13.15+s*8.25,2.19,-74.44,s,0,2.42);
   for(const x of [-135.11,-131.65,-126.68])pane(x,6.17,100.1,0,1,2.36);

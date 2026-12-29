@@ -1,6 +1,6 @@
 # 大同一中 · 向阳街校本部项目台账
 
-**最近核对** 2026-12-29 18:00 · 走近教室提前准备，减少实景漫游停顿
+**最近核对** 2026-12-29 19:48 · 从食堂南门走出校园西门
 
 [进入校园](https://flash-4869.github.io/datong-yizhong-online/) · [实景南门](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=gate) · [校园地图](https://flash-4869.github.io/datong-yizhong-online/?plan) · [更新日志](https://flash-4869.github.io/datong-yizhong-online/?updates) · [源码历史](https://github.com/Flash-4869/datong-yizhong-online/commits/main/)
 
@@ -38,12 +38,12 @@
 
 ### 西侧生活区与北侧白棚
 
-**校友确认的楼序**从西南角向北为图书馆 → 学生食堂 → 宿舍南楼 → 宿舍北楼。北边临路的白棚就是自行车棚。设施名录、导览及照片分类均采用这套对应关系。
+**校友确认的楼序**从西南角向北为图书馆 → 学生食堂 → 宿舍南楼 → 宿舍北楼。食堂南门在南立面正中，门前的路一直向西通到校园西门。北边临路的白棚就是自行车棚。设施名录、导览及照片分类均采用这套对应关系。
 
 | 地点 | 当前复原 | 核对边界 |
 | --- | --- | --- |
 | 图书馆 | [带楼名近照](https://q7.itc.cn/q_70/images03/20260710/f4d785bd79664ee78b12a7cc3b332cf3.png)支持灰砖实墙基座、弧形幕墙、金色竖字和侧边外阶。实景可从两侧石阶上二层，经玻璃门、借阅台和窗边连廊进入[圆厅阅览区](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=library&v=-2.735,-0.077,68,-121.162,1.65,126.465)。 | 沿用灰砖基座，圆厅底部没有旧版玻璃门。弧窗压条、挑檐滴水、墙脚石材和栏杆柱头按模型推定。[平台工程记录](https://ylqx.qgyyzs.net/zhaobiao/view46565.htm)只能确认改造事项。开放二层局部，进门左转通圆厅，向右通开架书库和地方文献区。借阅台、4 列书架、5 个窗边座、10 个圆厅座和 6 个书库座为示意。阶数、门位和真实室内格局待核。 |
-| 食堂 | 图书馆北侧方楼。[2022 年报道](https://daydaynews.cc/zh-cn/hotcomm/3156581.html)提到上下两层用餐区，面积六千多平方米，当时可容纳两千五百多人。 | 实景从东门进入[一层局部用餐区](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=canteen&v=-1.204,-0.114,68,-107.695,1.65,-15.577)。[报道配图](https://p6.toutiaoimg.com/large/pgc-image/57c4e63ac6ee408ead93946778a8841c?from=article.detail&_iz=31825&index=4)支持白桌、橙色圆凳、灰色斜撑、木条包柱、绿色竖牌及窗口立式终端。沿北侧带休息平台的楼梯可上二楼。校友回忆在校时三楼封闭，漫游仅开放两层，沿用「学生食堂」泛称。高窗、雨棚、楼梯朝向、两层各 18 和 8 组四座桌、4 个窗口、刷卡屏内容和菜品均为示意。未核实总楼层数、楼名和现状。[打饭窗口对比](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-28&view=fit-window)。 |
+| 食堂 | 图书馆北侧方楼。[2022 年报道](https://daydaynews.cc/zh-cn/hotcomm/3156581.html)提到上下两层用餐区，面积六千多平方米，当时可容纳两千五百多人。 | 实景可从东门和[食堂南门](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=canteen&via=south)进入[一层用餐区](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=canteen&v=-1.204,-0.114,68,-107.695,1.65,-15.577)。[报道配图](https://p6.toutiaoimg.com/large/pgc-image/57c4e63ac6ee408ead93946778a8841c?from=article.detail&_iz=31825&index=4)支持白桌、橙色圆凳、灰色斜撑、木条包柱、绿色竖牌及窗口立式终端。沿北侧带休息平台的楼梯可上二楼。校友回忆在校时三楼封闭，漫游仅开放两层，沿用「学生食堂」泛称。排桌以通行为先，一层 123 组、二层 134 组四座桌。座位数不代表实际容量。高窗、两门外观、雨棚、楼梯朝向、餐区划分、窗口、刷卡屏和菜品均为示意。未核实总楼层数、楼名和现状。[打饭窗口对比](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-28&view=fit-window)。 |
 | 两栋宿舍 | 两栋长楼围绕圆形花坛相对，旧照可参考挑檐、蓝字、方孔墙。 | 南北按相对位置命名，未核实正式楼名、楼号或住宿分配。门厅有值班台与暂存架。南楼展示一间双层床寝室，北楼展示带台灯的公共自习室，室内用途、尺寸和布置仅为示意，不展示真实房号与人员。 |
 | 自行车棚 | 博士楼以北、网球场以西，沿柳航里排列的白色拱顶。实景分区停车，近看有车筐、辐条、脚撑、车锁和反光片。 | 不沿用旧模型的乒乓球台解释。车数、排列和标牌为示意。旧链接及投稿地点 pavilion 归入 bike。 |
 
@@ -63,7 +63,8 @@
 | --- | --- |
 | [一楼入口](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=classroom&entrance=lower) | 从大台阶任一侧转入梯下通道，经同一道中轴玻璃门，过六级短阶到中厅，前方为中央楼梯。两侧均通、门型、门位和六级台阶均为推定。 |
 | [二楼入口](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=classroom&entrance=upper) | 正面大台阶通往约 4.82 米高的平台，左、中、右三组玻璃门都可进。与一楼通道上下重叠，须按楼层判断高度、碰撞和雨雪遮挡。 |
-| [东西侧门及各楼入口](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-29&view=door-left0) | 据原模型的雨棚、踏步、玻璃与拉手恢复 15 处入口。主楼东西侧门接一层楼梯厅。主楼二层、食堂、博士楼正门、演运中心各有三组门可走。见[清单与依据](docs/interiors.md#实景出入口复核)。日常开合与门牌待核。 |
+| [东西侧门及各楼入口](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-29&view=door-left0) | 据原模型的雨棚、踏步、玻璃与拉手恢复 15 处入口。主楼东西侧门接一层楼梯厅。主楼二层、食堂东门、博士楼正门、演运中心各有三组门可走。见[清单与依据](docs/interiors.md#实景出入口复核)。日常开合与门牌待核。 |
+| [从食堂南门走出校园西门](https://flash-4869.github.io/datong-yizhong-online/?updates=model&view=meal-south) | **校友确认**食堂南门居中，南侧道路向西直达校园西门。实景在原围栏开口，打通两层公共过道、窗洞和楼梯平台。楼梯上来直通二楼西区，右转去原餐区。餐桌、柱子与取餐台保留碰撞。简约只补门、路和围墙开口。实景平面图可点食堂南门和校园西门的门形标记，投稿标点图标出西门。门宽、材质、校外街景、跨路标线和日常开闭待核。[步行路线与示意范围](docs/interiors.md#食堂南门和校园西门)。 |
 | [从一楼门厅走到二楼阅览区](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-29&view=link-side) | 原先止于门厅的 13 处入口均接到现有室内。图书馆两门经一座折梯到二楼书库、借阅台和圆厅。博学楼（2）三门经东西两梯上二楼玻璃连廊。博士楼五门经两翼和展廊通录播教室与物理演示区。东南片区三门经南侧看台通演运中心。**新增连接均为漫游示意**，没有新增图纸或照片佐证。尤其要核实图书馆内梯、后楼楼梯、博士楼楼间通路、东南建筑用途和是否连通场馆。详见[步行路线](docs/interiors.md#从门厅步行到室内)。 |
 | 楼层与楼梯 | 沿用原模型五层窗带，每层两翼共八间，共四十间。估算层高 3.9 米，逐间向南错开 1.91 米。三处双跑折返楼梯贯通五层，面向楼梯右上左下，半层绕扶手转身。 |
 | [四层中厅](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=teaching&floor=4&v=3.14,-0.192,74,-12.17,1.65,55.42)与[五层中厅](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=teaching&floor=5&v=3.08,-0.29,71,-12.64,1.65,66.6) | 校友确认正面中央两层为玻璃，从里面可以望向校园。四层对准门廊内侧，五层对准「博」字校徽下的横窗。保留窗框分格，中央楼梯可走到窗前。五层中厅进深按原窗带位置推定，实际隔断、窗台、护栏、灯位和楼层牌位置待核。见[中厅复核](docs/classroom.md#四五层中厅)。 |
@@ -79,11 +80,11 @@
 | 范围 | 需要保持的行为 |
 | --- | --- |
 | 简约与全景 | 默认简约鸟瞰，支持地点预览、地面浏览和九站自动巡游。全景提供十七个固定机位，供 WebGL 2 不可用时环顾和切换。全景保留拍摄时的光照。 |
-| 实景 | 只用第一人称，空中分享点需落到安全地面。进入后鼠标锁定环视，Esc 释放，点击画面恢复。浏览器限制时支持拖动，向左拖时画面也跟着向左。WASD 行走，Shift 快走，空格跳跃。站立手臂自然下垂，走路交替摆臂，快走与跳跃幅度增大，低头可见脚步。 |
+| 实景 | 只用第一人称，空中分享点需落到安全地面。进入后鼠标锁定环视，Esc 释放，点击画面恢复。浏览器限制时支持拖动，向左拖时画面也跟着向左。WASD 步行保持 1.85 米/秒，按住 Shift 加速，1、2、3 对应快走 3.85、跑步 5.8、冲刺 8 米/秒，默认二档。浏览器本地记录所选档位。按速度增加碰撞检查次数。空格跳跃。站立手臂自然下垂，走路交替摆臂，快走与跳跃幅度增大，低头可见脚步。 |
 | [实景渲染](docs/real-rendering.md) | 2026 年 12 月 29 日按电脑端卡顿反馈调整。保留门窗、走廊、可通行楼梯和教室远景，走近时分批准备本层，楼梯旁兼顾上下层。玻璃、敞开的门和侧楼梯仍要看得见外面。阴影跟随光照、位置和实际进入的教室刷新，湿地面不可见时可跳过地面倒影。保留室内窗面反射。简约模式和建模总装不变。 |
-| 手机 | 左侧移动、右侧转向，上滑低头，提供快走和跳跃。简约底栏保留名录、地面漫游和巡游，更多功能收进校园菜单。手机布局修改单独验证桌面端。 |
+| 手机 | 左侧移动、右侧转向，上滑低头。实景点档位轮换，点运动按钮启停加速，点跳跃起跳。简约底栏保留名录、地面漫游和巡游，更多功能收进校园菜单。手机布局修改单独验证桌面端。 |
 | 主楼导览 | 在名录选主楼导览或在楼内按 F。近桌按 E 或点入座，重复操作或移动起身。分享保留楼层与机位。入口参数为 entrance=lower 或 upper，楼层 floor=1…5，教室 room=E1…E4 或 W1…W4，楼梯 stairs=west、center、east。旧教室链接默认二层东 1。 |
-| 室内导览 | 实景名录打开「室内导览」，主楼另有楼层导览和二层连廊按钮。电脑按 F 或手机点下方地点名打开当前导览。7 个分区有 24 个实景机位。图书馆、教学连廊、博士楼、演运中心另有 13 个门外起点。实景链接用 `via` 选入口，有 `v` 时优先恢复分享机位。门厅和通道内沿路牌步行，在房间内按 E 切换，近座再按 E 或点入座，移动或再次操作起身。分享落座后保留对应过道。原有 87 个公共座位，新增 152 个，连廊 12、录播室 30、看台前排 64、自习室 8、书库 6、二层餐厅 32。 |
+| 室内导览 | 实景名录打开「室内导览」，主楼另有楼层导览和二层连廊按钮。电脑按 F 或手机点下方地点名打开当前导览。7 个分区有 24 个实景机位。图书馆、教学连廊、博士楼、演运中心另有 13 个门外起点。食堂增加 [食堂东门](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=canteen&via=east)、[食堂南门](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=canteen&via=south)、[沿路出西门](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=canteen&via=west)、[从西门回校](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=canteen&via=outside) 四个起点。实景链接用 `via` 选入口，有 `v` 时优先恢复分享机位。门厅和通道内沿路牌步行，在房间内按 E 切换，近座再按 E 或点入座，移动或再次操作起身。分享落座后保留对应过道。原有 87 个公共座位，新增 152 个，连廊 12、录播室 30、看台前排 64、自习室 8、书库 6、二层餐厅 32。食堂扩展区再增 924 个，公共空间合计 1,163 个可交互座位。食堂按楼层识别座位与起身位置，分享带 `floor=1` 或 `floor=2`。无楼层的旧链接按原北侧餐区和楼梯恢复。 |
 | [室内作息](docs/indoor-day.md) | 40 间教室用房间代码确定陈设，保留 36 个座位与双桌配对。黑板、书包、椅子、阅览桌、食堂两层窗口、录播投影、计分牌与公寓被褥跟随同一校历及示例作息。灯光结合太阳高度、云量和实际灯窗位置，教室南窗在室内有动态倒影。物品、磨损、照明及收拾方式均为示意，未新增照片依据。 |
 | 校园一日 | 实景专用。跟随北京时间，区分上学日、周末与[已核实的假期](docs/school-day.md#日期依据)。课时、班额、值日、窗口和借阅流程均为模型设定，和真实师生行踪无关。已有空座可入座，玩家的座位优先。湿滑积雪、雨雪或大雾时暂停场上运动。 |
 | 片段预览 | 电脑按 T 选课堂、课间、午饭、阅读、运动或晚自习，G 切换两个角度。手机从校园菜单进入，重开「校园一日」换机位。片段使用示例上学日和代表季节，不受当天假期限制。「回到现在」恢复当地日期、天气与时间，保留机位。 |
@@ -112,6 +113,7 @@
 | 实景出入口 | [入口尺寸和通行范围](web/entry-layout.js)、[一层门厅](web/entry-halls.js)与[玻璃门扇](web/room-craft.js)共用门框与通道位置。[通道与标高](web/passage-plan.js)统一驱动墙体开口、[楼梯与陈设](web/passage-interiors.js)和碰撞。图书馆与后楼的一二层各自判断通行、座位与分享落点。保留[双向行走测试](tests/passages.mjs)与[模型净空测试](tests/interiors.mjs)。新门要同时核对原建筑、入口两面、踏步、栏杆和固定侧窗。 |
 | 公共室内与室外设施 | [门厅](web/commons.js)、[图书馆](web/library.js)、[食堂](web/dining-room.js)共用[通道和座位](web/commons-layout.js)。另见[走廊展板](web/school-gallery.js)、[运动器材](web/sports.js)、[校道与白棚](web/grounds.js)和[自行车](web/cycles.js)。[12 组同机位对比](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-26&view=detail-room)均为渲染图。 |
 | 教室与光照 | [分室陈设和时段](web/indoor-routine.js)、[局部遮挡和灯窗分布](web/indoor-light.js)、[近景表面](web/interior-finish.js)、[教室倒影](web/window-light.js)。[四时段对照](docs/indoor-day.md)与 [40 间教室检查](tests/indoor-day.mjs)随改动复核。私有 00 场景在 1040–1048 帧另设九个作息静帧。 |
+| 食堂与校园西门 | [两层通行和餐位](web/dining-plan.js)、[餐区陈设](web/dining-areas.js)、[墙面开口](web/dining-shell.js)、[南门与校园西门](web/dining-entrances.js)。[连通性测试](tests/dining.mjs)覆盖两层可走网格、餐位、旧分享和三档加速。[实景渲染](web/commons.js)按区准备桌椅，楼梯上保留两层，室内按当前楼层显示扩展区。导出总装时显式载入完整室内。 |
 | 建筑内部 | [局部坐标、碰撞与室内座位](web/indoor-plan.js)共用于[连廊](web/teaching-bridge.js)、[录播教室](web/recording-room.js)、[食堂北梯与二层](web/meal-wing.js)、[开架书库](web/book-wing.js)、[演运中心](web/venue.js)和[公寓](web/residence.js)。[局部遮光](web/indoor-light.js)据房间实体和灯具位置估算。[室内静态贴图](web/classroom-kit.js)用适合回读的二维画布绘制，减少软件图形环境下首次进入实景时的长时间等待。只改贴图生成方式时，保留几何和相机。参见[11 组渲染对比](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-26&view=rooms-meals)。 |
 | 实景人物 | [时段与 12 个机位](web/school-day.js)、[教室和公共空间动线](web/campus-scenes.js)、[人物调度](web/campus-life.js)、[姿态](web/pupil.js)、[批量绘制](web/people-kit.js)、[书页与餐具等](web/school-props.js)。 [校园一日同机位对比](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-26&view=day-lesson)。 |
 | 交互和环境 | [行走](web/walk.js)、[身体](web/body.js)、[简约人物](web/students.js)、[手机](web/phone.js)、[日照](web/climate.js)、[天气](web/weather.js)、[季节](web/seasons.js)、[积雪](web/snow.js)。 |
@@ -121,7 +123,7 @@
 ## 下一轮优先核实
 
 1. 主楼梯下两边是否均通、门型与台阶，走廊和折返平台、标准教室的窗门及设备。优先取空场同机位资料。
-2. 图书馆平台到圆厅的实际关系、借阅台与窗边位置，食堂带楼名的入口、就餐区与窗口的朝向。另核实博士楼录播室在哪栋哪层、演运中心场地和西门、两段连廊的邻楼关系。保留相邻建筑入镜才能判断朝向。
+2. 图书馆平台到圆厅的实际关系、借阅台与窗边位置，食堂两处入口近照、楼名、楼梯和窗口朝向，校园西门的门柱与路面。另核实博士楼录播室在哪栋哪层、演运中心场地和西门、两段连廊的邻楼关系。保留相邻建筑入镜才能判断朝向。
 3. 看台侧面和顶排、图书馆背立面、宿舍正式名称、车棚车架。未经验证不把暂定细节改写为事实。
 4. 作息、就餐和借阅流程有待校方公开资料或校友回忆补充。仅核实时间段与空间布置，避免收集可识别的师生信息。
 

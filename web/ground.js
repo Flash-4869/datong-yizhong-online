@@ -1,6 +1,6 @@
 // Shared links, the map, archive and keyboard navigation enter the same
 // walkable scene. Never project an old aerial pose vertically onto a roof.
-import {eyeHeight} from './walk.js?v=9';
+import {eyeHeight} from './walk.js?v=43';
 
 export const aerialStop=id=>id==='overview'||id==='field';
 export const streetStop=id=>id==='overview'?'gate':id==='field'?'track':id;

@@ -1,4 +1,4 @@
-import {inShelter} from './landmarks.js?v=11';
+import {inShelter} from './landmarks.js?v=43';
 import {inYard,replaceBed} from './layout.js?v=11';
 import { AlwaysDepth, BufferGeometry, DoubleSide, Vector3 } from './three.js';
 

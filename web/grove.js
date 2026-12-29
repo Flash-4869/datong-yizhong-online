@@ -1,7 +1,7 @@
 // Detailed garden only. All origins come from the campus planting plan.
 // Keep a full silhouette behind the smaller sprays to retain fine twigs
 // in the distance. The near crowns have depth from either side of a path.
-import {crownTips} from './understory.js?v=41';
+import {crownTips} from './understory.js?v=43';
 import {bareWood} from './branches.js?v=19';
 import {deciduous} from './seasons.js?v=19';
 import * as T from './three.js';

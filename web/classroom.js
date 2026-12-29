@@ -6,12 +6,12 @@ import {rota,chalkTools} from './study-props.js?v=42';
 import {classroomMirror} from './window-light.js?v=34';
 import {classroomProfile,roomSetting,courseCount} from './indoor-routine.js?v=34';
 import {roomKit,surface,deferSurfaces,applyStage} from './classroom-kit.js?v=42';
-import {chalkboard,classCard,exhibit,sign,tiles,subjects} from './classroom-art.js?v=42';
-import {fanSet} from './school-fittings.js?v=40';
-import {furnish} from './classroom-furniture.js?v=42';
-import {openClassroom} from './classroom-openings.js?v=41';
-import {classrooms,currentRoom,classDoors,desks,furniture,elevation,schoolFloor,schoolPath,nextLevel,stairs} from './classroom-layout.js?v=40';
-import {buildHalls} from './school-halls.js?v=42';
+import {chalkboard,classCard,exhibit,sign,tiles,subjects} from './classroom-art.js?v=43';
+import {fanSet} from './school-fittings.js?v=43';
+import {furnish} from './classroom-furniture.js?v=43';
+import {openClassroom} from './classroom-openings.js?v=43';
+import {classrooms,currentRoom,classDoors,desks,furniture,elevation,schoolFloor,schoolPath,nextLevel,stairs} from './classroom-layout.js?v=43';
+import {buildHalls} from './school-halls.js?v=43';
 
 const half=Math.PI/2,ivory=0xf1ede1,cream=0xf1eee4,sage=0xc1d1c4,trim=0x789990;
 const base=0x56564f,frame=0x684334,black=0x293538,silver=0xa9afad;

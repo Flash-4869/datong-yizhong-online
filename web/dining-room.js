@@ -1,7 +1,8 @@
-import {lunchTables,serviceWindows,benchX,benchZ} from './commons-layout.js?v=41';
+import {lunchTables,serviceWindows,benchX,benchZ} from './commons-layout.js?v=43';
 import {surface,randomStream} from './classroom-kit.js?v=42';
-import {sign,tiles} from './classroom-art.js?v=42';
-import {buildStair,upperRoom,columnCover,returnStation,serviceShutter} from './meal-wing.js?v=42';
+import {sign,tiles} from './classroom-art.js?v=43';
+import {wayThrough} from './room-craft.js?v=43';
+import {buildStair,upperRoom,columnCover,returnStation,serviceShutter} from './meal-wing.js?v=43';
 
 const half=Math.PI/2,china=0xe9e7dc,oak=0xc18a52,iron=0x435354;
 const steel=0xaeb8b6,base=0x526962,teal=0x285951,brass=0xd5ab63;
@@ -58,7 +59,7 @@ function roomShell(kit,{depth:d,height:h}){
   box(0xeee8d8,-d/2,h+.052,0,d,.109,halfWidth*2);
   for(const s of [-1,1]){
     const z=s*halfWidth;
-    for(const [a,b] of s>0?[[0,d]]:[[0,3.108],[5.133,d]]){
+    for(const [a,b] of s>0?[[0,6.63],[16.95,d]]:[[0,3.108],[5.133,d]]){
       const u=-(a+b)*.5,len=b-a;
       box(china,u,h/2,z,len,h,.16);
       box(0xa7bcb1,u,.558,z,len,1.116,.188);
@@ -66,10 +67,15 @@ function roomShell(kit,{depth:d,height:h}){
       box(base,u,.106,z,len,.207,.237);
     }
     if(s<0)box(china,-4.12,(h+2.95)/2,z,2.028,h-2.95,.16);
+    else{
+      box(china,-11.79,(h+2.51)/2,z,10.32,h-2.51,.16);
+      wayThrough(kit,'z',z,-11.79,10.32,-1,'南门 ↗   西区 →','← 打饭窗口   楼梯 ↗','#22564b');
+    }
     box(base,-10.43,.002,s*1.579,16.61,.003,.054);
     box(brass,-10.43,.002,s*1.626,16.61,.003,.026);
     for(let i=0;i<6;i++){
       const x=-1.827-i*3.436;
+      if(s>0&&x< -6.63&&x> -16.95)continue;
       timber(oak,x,2.491,z-s*.095,.243,h,.156);
       box(teal,x,.599,z-s*.113,.248,1.199,.165);
     }
@@ -110,11 +116,9 @@ function roomShell(kit,{depth:d,height:h}){
   const phrases=['光 盘 行 动','爱 惜 粮 食','按 需 取 餐','文 明 就 餐'];
   for(let i=0;i<4;i++){
     const x=-3.58-i*3.429,map=sign(phrases[i],foodColors[i]);
-    for(const s of [-1,1]){
-      if(i===0)continue;
-      box(oak,x,2.234,s*12.058,2.703,.749,.091);
-      panel(map,x,2.234,s*12.004,2.608,.639,s<0?0:Math.PI);
-    }
+    if(i===0)continue;
+    box(oak,x,2.234,-12.058,2.703,.749,.091);
+    panel(map,x,2.234,-12.004,2.608,.639);
   }
 }
 

@@ -40,7 +40,7 @@ test('visibility honours both entries, upper glazing, 40 classrooms and public w
       entrances++;
     }
   }
-  assert.equal(entrances,13);
+  assert.equal(entrances,17);
 });
 
 function idleBrowser(t,fallback=false){
@@ -105,6 +105,8 @@ test('approach, stairs, direct links and revisits share furniture, weather and l
   assert.equal(stream.tracks.length,rooms.length+root.children.length-1);
   const focus=({x,z,level})=>school.focus(x,z,level);
   const detailed=()=>rooms.filter(r=>r.children[0].children.length);
+  const dining=root.children.filter(g=>/^学生食堂 · [12]F /.test(g.name));
+  assert.equal(dining.length,5);
   function update(minute){
     const state={hour:minute/60,season:{midnight:Date.UTC(2026,11,22,16),uniform:'winter'},
       sun:{elevation:minute<1040?24:-15},sky:{clouds:.04}};
@@ -115,6 +117,7 @@ test('approach, stairs, direct links and revisits share furniture, weather and l
   const night=update(1350);
   school.focus(-16,164.5);
   assert.equal(detailed().length,0);
+  assert.ok(dining.every(g=>!g.children.length&&!g.visible));
   assert.ok(rooms.every(r=>r.visible&&!r.children[0].visible&&r.children[1].visible));
   assert.ok(root.children.slice(1).some(g=>!g.children.length));
   assert.equal(queue.size,1);
@@ -153,6 +156,18 @@ test('approach, stairs, direct links and revisits share furniture, weather and l
   assert.ok(lib.visible&&lib.children.length>0);
   painted(lib);
   assert.ok(lib.children.some(m=>m.material.defines?.LIBRARY_GLASS));
+  // An exterior eye can see through both rows of windows. Inside, avoid
+  // drawing the sectors on the other floor except at the staircase.
+  focus(walkingStarts('canteen')[1].view);drain();
+  assert.ok(dining.every(g=>g.visible&&g.children.length));
+  const built=dining.map(g=>g.children.slice());
+  for(const level of [1,2]){
+    school.focus(-130,4.1,level);
+    for(const group of dining)assert.equal(group.visible,group.name.includes(level+'F '));
+  }
+  focus(roomVisits.canteen[2]);
+  assert.ok(dining.every(g=>g.visible));
+  for(const [i,group] of dining.entries())assert.deepEqual(group.children,built[i]);
   for(const {id,level,code} of classrooms){
     focus(roomView(level,id));
     const group=rooms.find(g=>g.name==='教室 '+code);

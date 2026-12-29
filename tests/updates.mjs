@@ -70,7 +70,11 @@ test('teaching comparisons restore a floor without changing older replay links',
     assert.equal(url.get('v'),view.camera.join(','));
   }
   for(const floor of [0,2.5,6,'3'])assert.throws(()=>check({floor}),/楼层/);
-  assert.throws(()=>check({floor:2,place:'canteen'}),/楼层/);
+  for(const floor of [1,2]){
+    check({floor,place:'canteen'});
+    assert.equal(new URLSearchParams(replay({...view,place:'canteen',floor})).get('floor'),String(floor));
+  }
+  for(const floor of [0,1.5,3,'2'])assert.throws(()=>check({floor,place:'canteen'}),/楼层/);
   for(const place of ['library','corridor']){
     check({floor:1,place});
     const url=new URLSearchParams(replay({...view,place,floor:1}));

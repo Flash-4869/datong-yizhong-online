@@ -81,7 +81,7 @@ test('grass grows on the original triangles and drops below snow. Deciduous spra
   }
 });
 
-function verifyPairs(row,count){
+function verifyPairs(row,count,width=1920,height=1200){
   const {views}=row.lighting;
   assert.equal(views.length,count);
   assert.equal(new Set(views.map(v=>v.image)).size,count);
@@ -95,16 +95,21 @@ function verifyPairs(row,count){
     assert.deepEqual(args.get('v').split(',').map(Number),camera);
     assert(!facadeObstacle(camera[3],camera[5]));
     assert.equal(camera[4],1.65);
-    for(const k of ['season','weather','hour','snowHour'])assert.equal(args.get(k),view[k]===undefined?null:String(view[k]));
+    for(const k of ['season','weather','hour','snowHour','floor'])assert.equal(args.get(k),view[k]===undefined?null:String(view[k]));
     const [a,b]=['before','after'].map(s=>readFileSync(new URL('../web/updates/'+image+'-'+s+'.jpg',import.meta.url)));
     assert(!a.equals(b));
     for(const jpg of [a,b]){
       const i=jpg.indexOf(Buffer.from([0xff,0xc0]));
       assert(i>0);
-      assert.equal(jpg.readUInt16BE(i+5),1200);assert.equal(jpg.readUInt16BE(i+7),1920);
+      assert.equal(jpg.readUInt16BE(i+5),height);assert.equal(jpg.readUInt16BE(i+7),width);
     }
   }
 }
+
+test('seven dining and west gate comparisons replay on the correct floor',()=>{
+  const entry=readUpdates().find(row=>row.lighting?.views.some(v=>v.image==='meal-south'));
+  verifyPairs(entry,7,1600,1000);
+});
 
 test('twelve detail pairs preserve each walkable viewpoint and its local clock',()=>{
   const detail=readUpdates().find(entry=>entry.lighting?.views.some(v=>v.image==='detail-room'));

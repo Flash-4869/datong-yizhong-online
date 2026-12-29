@@ -1,3 +1,4 @@
+import {southFront,westGate} from './dining-plan.js?v=43';
 import {axis,beds,paths,outline} from './layout.js?v=11';
 // 模型坐标以米为单位，东为 +x，南为 +z，y 是标签悬挂高度。w、d 对应东西宽度和南北进深。
 const plan=['高中部报到示意图','https://www.sohu.com/a/1048315728_121123766'];
@@ -15,7 +16,8 @@ export function westBuildingAt(x,z){
   for(const b of [canteen,south,north]){
     if(Math.abs(x-b.x)<=b.w/2+.55&&Math.abs(z-b.z)<=b.d/2+.55)return b.id;
   }
-  // Include the three projecting entrance canopies.
+  // Include projecting entrance canopies on both sides of the dining hall.
+  if(Math.abs(x-canteen.x)<5.13&&z>southFront&&z<southFront+2.82)return canteen.id;
   if(x>=-104.1&&x<=-99.8&&Math.abs(z-canteen.z)<5.8)return canteen.id;
   if(Math.abs(x-south.x)<5.9){
     if(z>=-76.3&&z<=-72)return south.id;
@@ -81,8 +83,8 @@ export const landmarks = [
   {
     ...canteen,
     orbit:[-128,1,-14,94,-1.04,-.62],ground:[-91.5,2.05,-4,-1.1,.17],
-    info:'学生食堂在图书馆北边、两栋宿舍南边。2022 年的报道记载，食堂上下两层，面积超过 6,000 平方米，当时能容纳 2,500 多人同时就餐。',
-    note:'楼址依据校园回忆。实景按食堂报道表现上下两层，东门白柱和雨棚参照未标楼名的旧照',
+    info:'学生食堂在图书馆北边、两栋宿舍南边。从居中的食堂南门出来，右转沿路直走就是校园西门。2022 年的报道记载，食堂上下两层，面积超过 6,000 平方米，当时能容纳 2,500 多人同时就餐。',
+    note:'楼址、南门位置和西门通路由校友确认。东门白柱和雨棚参照未标楼名的旧照，南门、西门的外观和室内分区为示意。',
     source:['食堂服务纪实','https://daydaynews.cc/zh-cn/hotcomm/3156581.html']
   },
   {
@@ -151,15 +153,16 @@ export function campusPlan(content,labels=false){
     '<polygon points="'+outline(strip,6).map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ')+'"/>').join('')+'</g>';
   return '<svg viewBox="-180 -182 364 350" role="img" aria-label="向阳街校本部平面示意图，上北下南">'+
     '<rect x="-168" y="-161" width="340" height="306" rx="9" fill="#f7f2e5"/>'+
-    '<path d="M-84-159V144M60-121V134M-95 11H67M-84-116H63M-13 11V-44M-159 51H-95M-138 28V78" fill="none" stroke="#dfdacd" stroke-width="5"/>'+
+    '<path d="M-84-159V144M60-121V134M-95 11H67M-84-116H63M-13 11V-44M-159 51H-95M-138 28V78M-174 '+westGate.z+'H-95M-130 16V21" fill="none" stroke="#dfdacd" stroke-width="5"/>'+
     areas(paths,'#dfdacd')+areas(beds,'#acc59c')+
     roofs.map(box).join('')+'<circle cx="-122.7" cy="131.7" r="8.3"/><circle cx="-129" cy="-102" r="9" fill="#91b496" stroke="#d6ddc5" stroke-width="4"/>'+
+    '<path d="M-135 16h10M-168 16v2M-168 24v2" stroke="#385f62" stroke-width="3.1"/>'+
     '<rect x="70" y="-159" width="98" height="178" rx="49" fill="#cf8264"/><rect x="81" y="-147" width="76" height="155" rx="39" fill="#83b891"/>'+
     '<rect x="135" y="25" width="32" height="100" fill="#75aba5"/>'+
     '<g fill="#f7faf9" stroke="#33706f">'+box([shelter.x,shelter.z,shelter.w,shelter.d])+'</g>'+
     tennisCourts.map(x=>'<rect x="'+(x-8)+'" y="-157" width="16" height="32" fill="#679abb"/>').join('')+
     (labels?'<g fill="#284756" text-anchor="middle" font-size="12" font-weight="600">'+
-      [[0,-166,'柳航里'],[shelter.x,shelter.z+4,'自行车棚'],[-13,65,'博学楼'],[-13,-50,'博士楼'],[-13,-11,'中央庭院'],[-130,99,'图书馆'],
+      [[0,-166,'柳航里'],[shelter.x,shelter.z+4,'自行车棚'],[-13,65,'博学楼'],[-13,-50,'博士楼'],[-13,-11,'中央庭院'],[-130,99,'图书馆'],[-162,37,'西门'],
        ...[canteen,south,north].map(b=>[b.x,b.z+4,b.name]),[119,-64,'田径场'],[99,56,'演运中心'],[-16,161,'向阳街南门']]
         .map(([x,z,name])=>'<text x="'+x+'" y="'+z+'">'+name+'</text>').join('')+'</g>':'')+
     content+'</svg>';

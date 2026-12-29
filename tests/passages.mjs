@@ -92,7 +92,7 @@ test('all thirteen guided entrances reach the existing interiors and lead back o
   }
   assert.equal(n,13);
   assert.equal(n,foyers.filter(r=>!r.link).length);
-  assert.deepEqual(walkingStarts('canteen'),[]);
+  assert.deepEqual(walkingStarts('canteen').map(s=>s.id),['east','south','west','outside']);
 });
 
 test('old ground links, overlapping decks, partitions, and landings stay distinct',()=>{

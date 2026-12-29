@@ -58,7 +58,7 @@ test('replacing west facades preserves the original AO stream, roofs and stairs'
   const find=name=>scene.getObjectByName(name+' · 近景构件');
   for(const name of ['食堂','宿舍南楼','宿舍北楼','演运中心','图书馆圆厅','博士楼','庭院门厅','教学连廊']){
     const g=find(name);
-    const windows=g.children.find(m=>m.material===glazing.window);
+    const windows=g.children.find(m=>name==='食堂'?m.material.userData.linkPane:m.material===glazing.window);
     assert.ok(windows);
     const {position,siteCavity}=windows.geometry.attributes;
     assert.equal(position.count,siteCavity.count);
@@ -66,6 +66,7 @@ test('replacing west facades preserves the original AO stream, roofs and stairs'
     const bounds=new T.Box3().setFromObject(g);
     assert.ok(bounds.max.y>10&&bounds.min.y>=-.1);
     if(name==='食堂'){
+      assert.ok(windows.material.transparent&&!windows.material.depthWrite&&windows.material.opacity<.5);
       // The ordinary side windows belong to two high storeys, not three classrooms.
       const heights=new Set();
       for(let i=0;i<position.count;i++)if(position.getX(i)<-155.9)heights.add(position.getY(i).toFixed(2));

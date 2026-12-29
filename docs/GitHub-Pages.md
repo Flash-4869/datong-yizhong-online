@@ -19,7 +19,7 @@
 
 共建成果可参照向阳街南门条目的 `community`，填写地点、公开说明和对比机位。每个机位在 `web/updates/` 添加同一镜头的 `名称-before.jpg` 与 `名称-after.jpg` 两张模型渲染图。不得写入私有原图、投稿标识、个人信息或审核备注。
 
-实景光影对比用 `lighting`。每组沿用 `fieldwork` 的机位字段，再写入 `season`、`weather`、`hour`（北京时间小数小时），雪景可加 `snowHour`（雪停后的小时数）。主楼教室机位在 `place` 为 `teaching` 时可填 `floor`（1 至 5 的整数），旧链接默认二层。两个版本用同样的画幅、视场角、动画时间和天气渲染，存为 `web/updates/<image>-before.jpg` 和 `-after.jpg`。机位可用 `?updates=environment&day=2026-12-24&view=light-melt` 直接打开。普通漫游链接保留自动时间和天气。
+实景光影对比用 `lighting`。每组沿用 `fieldwork` 的机位字段，再写入 `season`、`weather`、`hour`（北京时间小数小时），雪景可加 `snowHour`（雪停后的小时数）。主楼教室机位在 `place` 为 `teaching` 时可填 `floor`（1 至 5 的整数），旧链接默认二层。图书馆或后楼一层入口可填 `floor=1`。食堂室内机位区分 `floor=1` 和 `floor=2`，室外不填。两个版本用同样的画幅、视场角、动画时间和天气渲染，存为 `web/updates/<image>-before.jpg` 和 `-after.jpg`。机位可用 `?updates=environment&day=2026-12-24&view=light-melt` 直接打开。普通漫游链接保留自动时间和天气。
 
 公开资料建模用 `fieldwork`，与投稿的 `community` 分开。每组机位填写 `name`、`image`、`place`、`text` 和 `camera`。相机参数按水平角、俯仰角、视场角、X、Y、Z 排列，前两项为弧度，视场角为度，坐标为米。同步补充[图文出处与未确认项](fieldwork.md)。
 

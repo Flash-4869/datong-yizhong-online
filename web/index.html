@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="./style.css?v=23">
 <link rel="stylesheet" href="./archive.css?v=16">
 <link id="phoneStyles" rel="stylesheet" href="./phone.css?v=23" media="(max-width:600px), (any-pointer:coarse) and (max-width:1000px) and (max-height:555px) and (orientation:landscape)">
-<link rel="stylesheet" href="./walk.css?v=41">
+<link rel="stylesheet" href="./walk.css?v=43">
 <link rel="stylesheet" href="./workbench.css?v=23">
 <link rel="stylesheet" href="./updates.css?v=26">
 </head>
@@ -139,7 +139,11 @@
         <div id="moveControls" hidden>
           <button id="brisk" aria-pressed="false" title="切换快走，也可按住 Shift">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 13 7-7 7 7m-14 6 7-7 7 7"/></svg>
-            快走<kbd>Shift</kbd>
+            <span id="paceLabel">快走</span><kbd>Shift</kbd>
+          </button>
+          <button id="pace" hidden aria-keyshortcuts="1 2 3" title="切换加速档位（1 / 2 / 3）">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16v-4"/><path d="M10 16V8"/><path d="M16 16V4"/></svg>
+            <span>2 档</span>
           </button>
           <button id="jump" title="跳跃，也可按空格">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-6 6 6-6 6 6M4 20h16"/></svg>
@@ -255,7 +259,7 @@
   <audio id="ambience" src="./ambience.mp3" loop preload="none"></audio>
   <noscript>请开启 JavaScript 浏览校园。</noscript>
 </main>
-<script type="module" src="./app.js?v=42"></script>
-<script type="module" src="./archive.js?v=36"></script>
+<script type="module" src="./app.js?v=43"></script>
+<script type="module" src="./archive.js?v=43"></script>
 </body>
 </html>

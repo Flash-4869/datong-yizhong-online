@@ -1,4 +1,4 @@
-import {teachingBays} from './landmarks.js?v=11';
+import {teachingBays} from './landmarks.js?v=43';
 
 // Campus coordinates in metres. The plaza stair lands on the second floor.
 // XZ alone cannot identify a walkable point in a multi-storey building.

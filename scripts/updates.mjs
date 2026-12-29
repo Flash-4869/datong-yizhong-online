@@ -45,8 +45,9 @@ export function validateUpdates(rows){
       if(lighting){
         const teaching=v.place==='teaching'&&Number.isInteger(v.floor)&&v.floor>=1&&v.floor<=5;
         const entrance=['library','corridor'].includes(v.place)&&v.floor===1;
-        if(v.floor!==undefined&&!teaching&&!entrance)
-          throw Error('回放楼层可选主楼 1 至 5 层，或图书馆、后楼的一层。');
+        const dining=v.place==='canteen'&&[1,2].includes(v.floor);
+        if(v.floor!==undefined&&!teaching&&!entrance&&!dining)
+          throw Error('回放楼层可选主楼 1 至 5 层、食堂 1 或 2 层、图书馆或后楼的一层。');
         if(v.school!==undefined&&(v.school!=='sample'||v.moment))throw Error('作息回放只能使用示例上学日或指定校园一日片段。');
         if(v.angle!==undefined&&(!v.moment||v.angle!=='second'))throw Error('校园一日机位无效。');
         if(v.moment!==undefined){

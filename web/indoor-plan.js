@@ -1,4 +1,6 @@
-import {throughDoor} from './entry-layout.js?v=41';
+import {upperTables} from './dining-plan.js?v=43';
+export {mealRise,upperTables} from './dining-plan.js?v=43';
+import {throughDoor} from './entry-layout.js?v=43';
 // The measured thresholds are fixed to the exterior shell. For every room,
 // d increases into the building, v runs across the facade and the door is d=0.
 // All room layouts are illustrative, not a survey of the school.
@@ -55,7 +57,7 @@ export const specialViews={
 export const lectureRows=[6.38,7.935,9.49,11.045,12.6];
 export const lecturePairs=[-5.33,-2.35,.63];
 export const studyDesks=[10.72,13.74];
-export const upperTables=[4.18,7.69,11.2,14.71].flatMap(d=>[-19.56,-25.33].map(v=>({d,v})));
+
 export const bookRows=[6.172,8.382,10.592,12.802];
 export const archiveTables=[-11.18,-17.17];
 const newSeats=[];
@@ -145,24 +147,6 @@ export function buildingFloor({r,d,v}){
   return landing;
 }
 
-// A straight stair in the north extension has a mid-landing. Both dining
-// floors share the same footprint metadata, no vertical teleport on the stair.
-export const mealRise=5.61;
-export function stairElevation(d){
-  return mealRise*.5*(clip((d-4.824)/4.875)+clip((d-11.149)/4.875));
-}
-export function diningWing(d,v){
-  return v< -11.57&&v> -28.46&&d>.35&&d<22.12&&
-    (v<=-16.64||d>2.63&&d<19.05);
-}
-export function stairPath(d,v){
-  if(v> -12.59)return d>3.423&&d<4.813;
-  if(v> -16.921)return d>3.184&&d<18.425&&(v> -16.22||d>16.235&&d<18.331);
-  if(d<1.55||d>18.863||v< -27.706)return false;
-  if((v< -27.24||v> -17.649)&&[4.181,11.201,14.711].some(x=>Math.abs(x-d)<.626))return false;
-  if(d<2.38&&(v< -27.07||v> -18.187))return false;
-  return !upperTables.some(t=>Math.abs(d-t.d)<1.31&&Math.abs(v-t.v)<1.121);
-}
 export function bookWing(d,v){
   return d>.27&&d<17.683&&v< -7.172&&v> -21.1;
 }
