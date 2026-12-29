@@ -1,24 +1,26 @@
-import {interiorView,publicSight,approachDistance} from './interior-visibility.js?v=42';
-import {passages,passageLevel} from './passage-plan.js?v=41';
-import {buildPassages} from './passage-interiors.js?v=42';
-import {foyers,entryLevel} from './entry-layout.js?v=41';
-import {buildFoyer} from './entry-halls.js?v=42';
+import {buildDiningArea} from './dining-areas.js?v=43';
+import {diningStep,diningAreas,inDiningStair} from './dining-plan.js?v=43';
+import {interiorView,publicSight,approachDistance} from './interior-visibility.js?v=43';
+import {passages,passageLevel} from './passage-plan.js?v=43';
+import {buildPassages} from './passage-interiors.js?v=43';
+import {foyers,entryLevel} from './entry-layout.js?v=43';
+import {buildFoyer} from './entry-halls.js?v=43';
 // Public interiors are illustrative. Steps and doors follow the existing
 // facade, with all dimensions relative to the top of the last tread.
 import * as T from './three.js';
 import {roomKit,surface} from './classroom-kit.js?v=42';
-import {sign} from './classroom-art.js?v=42';
-import {library,canteen,mealDoors,commonsPath,commonsHeight} from './commons-layout.js?v=41';
-import {buildLibrary} from './library.js?v=42';
-import {buildCanteen,buildUpperCanteen} from './dining-room.js?v=42';
+import {sign} from './classroom-art.js?v=43';
+import {library,canteen,mealDoors,commonsPath,commonsHeight} from './commons-layout.js?v=43';
+import {buildLibrary} from './library.js?v=43';
+import {buildCanteen,buildUpperCanteen} from './dining-room.js?v=43';
 
-import {buildings,studio,arena,bridge,mealRise} from './indoor-plan.js?v=41';
-import {gateLeaves} from './room-craft.js?v=42';
-import {buildStudio} from './recording-room.js?v=42';
-import {buildBridge} from './teaching-bridge.js?v=42';
-import {buildArena} from './venue.js?v=42';
+import {buildings,studio,arena,bridge,mealRise} from './indoor-plan.js?v=43';
+import {gateLeaves} from './room-craft.js?v=43';
+import {buildStudio} from './recording-room.js?v=43';
+import {buildBridge} from './teaching-bridge.js?v=43';
+import {buildArena} from './venue.js?v=43';
 import {interiorState} from './indoor-routine.js?v=34';
-import {buildResidence} from './residence.js?v=42';
+import {buildResidence} from './residence.js?v=43';
 
 function doors(kit,isLibrary){
   const {box,glass,rod,panel,light}=kit;
@@ -130,6 +132,18 @@ export function addCommons(root,school,stream){
       return kit.build();
     });
   }
+  for(const area of diningAreas){
+    const {level,rect:[d0,d1,v0,v1]}=area;
+    const group=new T.Group(),{x,y,z}=canteen;
+    group.position.set(x,y+(level-1)*mealRise,z);
+    group.name='学生食堂 · '+level+'F '+area.name+'（示意）';
+    const bounds={x0:x-d1,x1:x-d0,z0:z+v0,z1:z+v1};
+    install({id:'canteen',level,bounds},'dining',group,()=>{
+      const kit=roomKit(group,new T.Vector3(d1-d0,v1-v0,canteen.height),null,'canteen');
+      buildDiningArea(kit,area);
+      return kit.build();
+    });
+  }
   const rooms={corridor:'博学楼 · 二层玻璃连廊与后楼门厅',boshi:'博士楼 · 录播教室与物理演示区',hall:'演运中心 · 门厅与主场地',
     'dorm-south':'学生公寓南楼 · 门厅与寝室','dorm-north':'学生公寓北楼 · 门厅与自习室'};
   for(const r of buildings){
@@ -173,8 +187,13 @@ export function addCommons(root,school,stream){
     if(stream){
       for(const {target,part,request} of regions){
         const zone=target.zone??target.id;
-        const show=publicSight(view,zone,part);
         const d=approachDistance(x,z,target,part);
+        // At the stair both floors are visible. From the street look through
+        // both rows of windows, but avoid building distant table batches.
+        const sector=part==='dining';
+        const hiddenFloor=sector&&view.zone==='canteen'&&level!==target.level&&
+          !inDiningStair(canteen.x-x,z-canteen.z);
+        const show=publicSight(view,zone,part)&&!hiddenFloor&&(!sector||d<96);
         // Reserve a synchronous finish for a doorway or direct arrival.
         // At 22 m the bridge could otherwise interrupt the plaza approach.
         request(show,d<64?d:Infinity,d<6);
@@ -184,7 +203,7 @@ export function addCommons(root,school,stream){
     return refresh;
   }
   return {...school,focus,stream,
-    nextLevel:(pose,x,z)=>passageLevel(pose,x,z)??entryLevel(pose,x,z)??school.nextLevel(pose,x,z),
+    nextLevel:(pose,x,z)=>diningStep(pose,x,z)??passageLevel(pose,x,z)??entryLevel(pose,x,z)??school.nextLevel(pose,x,z),
     floor:(x,z,level)=>school.floor(x,z,level)??commonsHeight(x,z,level),
     path:(x,z,level)=>commonsPath(x,z,level)??school.path(x,z,level),
     update(hour,day,sky,climate){

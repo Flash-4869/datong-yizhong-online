@@ -1,5 +1,6 @@
+import {southEntrance,campusWest} from './dining-entrances.js?v=43';
 import * as T from './three.js';
-import {shelter} from './landmarks.js?v=11';
+import {shelter} from './landmarks.js?v=43';
 import {avenueTrees,avenueLamps,binStops,benchStops} from './street-layout.js?v=30';
 import {roomKit,surface,randomStream} from './classroom-kit.js?v=42';
 import {fitSports} from './sports.js?v=42';
@@ -161,11 +162,26 @@ function canopy({box,rod,panel,contact}){
 }
 
 export function fitGrounds(root){
-  for(const [name,build] of [['田径场与篮球场 · 训练器材',fitSports],['西侧校道 · 街具',campusRoad],['北侧白棚 · 柱脚与分区',canopy]]){
+  const lights=[],signs=[];
+  for(const [name,build] of [['食堂南门 · 居中入口与雨棚',southEntrance],['校园西门 · 食堂南路',campusWest],
+    ['田径场与篮球场 · 训练器材',fitSports],['西侧校道 · 街具',campusRoad],['北侧白棚 · 柱脚与分区',canopy]]){
     const group=new T.Group(),kit=roomKit(group,'outside');
     group.name=name;
     build(kit);
-    kit.build();
+    lights.push(kit.build());
+    if(build===southEntrance||build===campusWest){
+      // Warm backlighting preserves both signs when the campus clock
+      // switches to night. Leave the entrance glazing and steel unlit.
+      for(const {material} of group.children)if(material.map&&material.alphaTest>0){
+        material.emissiveMap=material.map;
+        material.emissive.setHex(0xffecc6);
+        signs.push(material);
+      }
+    }
     root.add(group);
   }
+  return (hour,day)=>{
+    for(const update of lights)update(hour,day);
+    for(const sign of signs)sign.emissiveIntensity=.66*(1-day);
+  };
 }

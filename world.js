@@ -1,9 +1,10 @@
+import {diningFloor,westPass} from './dining-plan.js?v=43';
 import {exposureMap} from './snow-cover.js?v=37';
-import {miniature} from './miniature.js?v=37';
-import {inShelter} from './landmarks.js?v=11';
-import {addFacilities,onCourt,occupied} from './facilities.js?v=30';
+import {miniature} from './miniature.js?v=43';
+import {inShelter} from './landmarks.js?v=43';
+import {addFacilities,onCourt,occupied} from './facilities.js?v=43';
 import {students} from './students.js?v=19';
-import {alignSurfaces} from './surfaces.js?v=22';
+import {alignSurfaces} from './surfaces.js?v=43';
 import {planting,removePlant,renewedGround} from './layout.js?v=11';
 import {addLandscape} from './landscape.js?v=11';
 import * as T from './three.js';
@@ -16,7 +17,7 @@ async function texture(path){
   return t;
 }
 async function surroundings(scene,[trees,houses],lightweight){
-  const {grove}=await import('./grove.js?v=41');
+  const {grove}=await import('./grove.js?v=43');
   const garden=await grove(scene,trees,texture,lightweight);
   // Distant residential facades follow the footprints and heights in the source.
   const canvas=document.createElement('canvas');
@@ -88,7 +89,7 @@ async function walkMap(){
   const ctx=sheet.getContext('2d');
   ctx.drawImage(im,0,0);const pixels=ctx.getImageData(0,0,im.width,im.height).data;
   return (x,z,simple)=> Math.abs(x)<188 && Math.abs(z)<182 && !occupied(x,z,simple) &&
-    (inShelter(x,z)||onCourt(x,z)||renewedGround(x,z)||pixels[4*(Math.floor(x*4+800)+1600*Math.floor(z*4+800))]===0);
+    (westPass(x,z)??(inShelter(x,z)||onCourt(x,z)||renewedGround(x,z)||pixels[4*(Math.floor(x*4+800)+1600*Math.floor(z*4+800))]===0));
 }
 
 function daylight(scene,sky,renderer,lightweight,simple,syncSun,air){
@@ -210,22 +211,22 @@ function daylight(scene,sky,renderer,lightweight,simple,syncSun,air){
   return {positionSky,setClimate,sun};
 }
 
-async function detailed(scene,data,software,lightweight,onProgress,renderer){
+async function detailed(scene,data,software,lightweight,onProgress,renderer,eagerInteriors){
   const update=import('./patch.js?v=38').then(m=>m.component(location.search)).catch(e=>{
     console.warn('Using existing entrance',e);
     return null;
   });
   const texCache=new Map();
   const glb=new T.GLTFLoader().setMeshoptDecoder(T.MeshoptDecoder);
-  const {loadFinishes,finishCampus}=await import('./finishes.js?v=42');
-  const {clearApproach}=await import('./entry-layout.js?v=41');
-  const {prepareFacades,facadeObstacle,floorHeight,extraPlants}=await import('./facades.js?v=41');
+  const {loadFinishes,finishCampus}=await import('./finishes.js?v=43');
+  const {clearApproach}=await import('./entry-layout.js?v=43');
+  const {prepareFacades,facadeObstacle,floorHeight,extraPlants}=await import('./facades.js?v=43');
   const [gltf,sky,materials,garden,bake,entrance]=await Promise.all([
     glb.loadAsync('./campus.glb?v=3',e=>onProgress(Math.round(80*Math.min(1,e.loaded/(e.total||8540916))))),
     software?null:texture('./sky.jpg'),readJSON('./maps.json'),
     surroundings(scene,[data[0].filter(p=>!clearApproach(p)).concat(extraPlants),data[1]],lightweight),
     loadFinishes(lightweight).catch(err=>{console.warn('Using base materials',err);return null}),
-    import('./gate.js?v=22').then(m=>m.loadEntrance(glb,texture))
+    import('./gate.js?v=43').then(m=>m.loadEntrance(glb,texture))
       .catch(err=>{console.warn('Using existing south gate',err);return null})
   ]);
   onProgress(85);
@@ -270,21 +271,24 @@ async function detailed(scene,data,software,lightweight,onProgress,renderer){
   alignSurfaces(gltf.scene);
   addLandscape(gltf.scene);
   entrance?.removeOriginal(gltf.scene);
-  const fadeGrass=(await import('./understory.js?v=41')).lawn(scene,gltf.scene,lightweight);
+  const fadeGrass=(await import('./understory.js?v=43')).lawn(scene,gltf.scene,lightweight);
   const facadeMaterials=prepareFacades(gltf.scene);
   const optics=await import('./optics.js?v=42');
   const water=optics.mirrorState();
   const finish=bake&&finishCampus(gltf.scene,bake,water,facadeMaterials.stone);
-  const {addArchitecture}=await import('./architecture.js?v=41');
-  const {addClassroom}=await import('./classroom.js?v=42');
-  const {addCommons}=await import('./commons.js?v=42');
+  const {addArchitecture}=await import('./architecture.js?v=43');
+  const {addClassroom}=await import('./classroom.js?v=43');
+  const {addCommons}=await import('./commons.js?v=43');
   const {interiorStream}=await import('./interior-stream.js?v=42');
   const stream=interiorStream(renderer);
-  const school=addCommons(gltf.scene,addClassroom(gltf.scene,stream),stream);
+  // A headless model export has no visitor to trigger proximity jobs.
+  const queue=eagerInteriors?null:stream;
+  const school=addCommons(gltf.scene,addClassroom(gltf.scene,queue),queue);
+  school.stream=stream;
   const halos=(await import('./lamplight.js?v=26')).lamps(scene);
   const lights=addArchitecture(gltf.scene,!entrance,facadeMaterials);
-  const {fitGrounds}=await import('./grounds.js?v=42');
-  fitGrounds(gltf.scene);
+  const {fitGrounds}=await import('./grounds.js?v=43');
+  const grounds=fitGrounds(gltf.scene);
   const fittings=(await import('./patina.js?v=42')).fitWeather(gltf.scene,bake?.reflection,stream);
   if(entrance)gltf.scene.add(entrance.group);
   const banks=finish&&(await import('./snowbanks.js?v=37')).snowbanks(gltf.scene,bake.exposure);
@@ -293,6 +297,7 @@ async function detailed(scene,data,software,lightweight,onProgress,renderer){
     banks?.(sky);
     fittings(sky,day,warm,dry);
     lights(lamps);
+    grounds(hour,day);
     school.update(hour,day,sky,state);
     halos(lamps,sky);
     entrance?.lighting(lamps,day,sky);
@@ -329,7 +334,7 @@ function paperSky(){
   return sky;
 }
 
-export async function makeWorld(canvas){
+export async function makeWorld(canvas,{eagerInteriors=false}={}){
   const gl=canvas.getContext('webgl2',{antialias:!matchMedia('(pointer:coarse)').matches,alpha:false,powerPreference:'high-performance'});
   if(!gl)throw new Error('WebGL 2 unavailable');
   const diagnostic=gl.getExtension('WEBGL_debug_renderer_info');
@@ -350,19 +355,19 @@ export async function makeWorld(canvas){
       scene.fog=new T.FogExp2(0xc5d0da,.00205);
       const [emblem,exposure]=simple?await Promise.all([texture('./bo-emblem.webp').catch(()=>null),exposureMap()]):[];
       const {optics,water,model,sky,garden,syncSun,entrance,facadeObstacle,school,floorHeight}=simple?{...miniature(data,lightweight,emblem,exposure),sky:paperSky()}:
-        await detailed(scene,data,software,lightweight,onProgress,renderer);
-      if(!simple)drawBody=(await import('./body.js?v=19')).firstPersonBody();
+        await detailed(scene,data,software,lightweight,onProgress,renderer,eagerInteriors);
+      if(!simple)drawBody=(await import('./body.js?v=43')).firstPersonBody();
       addFacilities(model,simple);
       scene.add(model);
       const resolution=simple?null:(await import('./regions.js?v=12')).motionResolution(lightweight,software);
-      const population=simple?null:(await import('./campus-life.js?v=41')).campusLife();
+      const population=simple?null:(await import('./campus-life.js?v=43')).campusLife();
       const wardrobe=new Map();
       function dress(uniform){
         if(population)return population;
         if(!wardrobe.has(uniform))wardrobe.set(uniform,students(undefined,uniform));
         return wardrobe.get(uniform);
       }
-      const air=simple?null:(await import('./atmosphere.js?v=41')).atmosphere(scene);
+      const air=simple?null:(await import('./atmosphere.js?v=43')).atmosphere(scene);
       const compose=optics?.cameraPass(renderer,lightweight,water,school.stream.tracks);
       cache.set(name,{compose,scene,model,name,garden,resolution,dress,entrance,facadeObstacle,school,floorHeight,...daylight(scene,sky,renderer,lightweight,simple,syncSun,air)});
     }
@@ -410,7 +415,7 @@ export async function makeWorld(canvas){
       visible:bounds.width>0&&Math.abs(ndc.z)<=1&&Math.abs(ndc.x)<=1&&Math.abs(ndc.y)<=1
     };
   }
-  function draw({x,y,z,yaw,pitch,level=2},fov,active,motion){
+  function draw({x,y,z,yaw,pitch,level=diningFloor(x,z)??2},fov,active,motion){
     const w=canvas.clientWidth,h=canvas.clientHeight;
     if(!w||!h)return;
     const rect=canvas.getBoundingClientRect();
@@ -448,7 +453,7 @@ export async function makeWorld(canvas){
     if(software)return current.name==='real'?650:135;
     return y>40?100:lightweight?50:33;
   }
-  function walkable(x,z,level=2){
+  function walkable(x,z,level=diningFloor(x,z)??2){
     const path=current?.school?.path(x,z,level);
     if(path!==undefined)return path;
     if(current?.facadeObstacle?.(x,z))return false;
@@ -458,7 +463,7 @@ export async function makeWorld(canvas){
     if(!current?.school)return walkable(x,z);
     const level=current.school.nextLevel(pose,x,z);
     if(!walkable(x,z,level))return false;
-    if(level!==2)pose.level=level;
+    if(level!==2||diningFloor(x,z,level))pose.level=level;
     else if(pose.level)delete pose.level;
     return true;
   }

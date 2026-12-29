@@ -1,10 +1,11 @@
 // Simplified campus. All lengths use the same metre grid as the Blender export.
 // One printed ground plane keeps paint, paths and contact shadows coplanar.
 import * as T from './three.js';
+import {westGate,inGateApproach} from './dining-plan.js?v=43';
 import {snowField,snowOnPaper} from './snow-cover.js?v=37';
 import {bareWood} from './branches.js?v=19';
 import {deciduous} from './seasons.js?v=19';
-import {footprint,roofs,teachingBays,shelter,tennisCourts} from './landmarks.js?v=11';
+import {footprint,roofs,teachingBays,shelter,tennisCourts} from './landmarks.js?v=43';
 import {beds,paths,outline} from './layout.js?v=11';
 
 const tau=2*Math.PI;
@@ -93,6 +94,8 @@ function terrain(c,dry){
   }
   for(const z of [-72,43])slab(-13,z,134,3.9,walk);
   slab(-129,51.3,62,4.6,walk);
+  slab(-134.25,westGate.z,78.5,4.6,'#c5c7be');
+  slab(-130,17.7,9.2,2.84,walk);
   slab(-138,52.5,4.55,50,walk);
   for(const x of [-88.6,-79.8,55.5,64.3]){
     for(const [a,b] of [[-62,-24],[-11,41],[54,70],[81,96],[104,139]]){
@@ -271,6 +274,12 @@ function architecture(root,{box,glass,shade,column,crown},emblem){
   for(let k=-4;k<=4;k++)box(-100.34,2,-13.1+k*1.1,.08,3.54,.09,ivory);
   box(-102,4.09,-13.1,4.59,.26,11.8,slate);
   for(let k=0;k<3;k++)box(-100.5+.29*k,.16-.05*k,-13.1,.74,.32-.1*k,11.6,0xb8a996);
+  // Keep the miniature symbolic. Mark the centre of the south facade.
+  glass(-130,1.97,16.514,8.94,3.67,.236,0x365364);
+  for(const dx of [-4.45,-2.32,2.32,4.45])box(-130+dx,2,16.67,.159,3.95,.21,ivory);
+  box(-130,4.12,17.49,10.11,.28,2.75,slate);
+  for(const dx of [-4.47,4.47])box(-130+dx,2,18.3,.33,4,.33,slate);
+  box(-130,.17,17.17,9.06,.34,2.21,0xb8a996);
   box(-130,12.8,-13.1,51.6,.41,58.5,0x75848a);
   box(-117.1,13.12,-19.1,10.45,.39,14.86,0x487c95);
   for(let j=-3;j<=3;j++)box(-117.1,13.34,-19.1+2*j,10.45,.09,.16,0xb8cfd4);
@@ -441,9 +450,17 @@ function grounds({box,column,remote},houses){
     for(const s of [-1,1])box(120.8+s*3.65,1.23,z,.16,2.46,.16,ivory);
   }
   for(const s of [-1,1]){
-    box(s<0?-168:171,.6,-7,.45,1.2,306,ivory);
+    if(s<0){
+      for(const [a,b] of [[-160,westGate.z-3.63],[westGate.z+3.63,146]]){
+        box(westGate.x,.6,(a+b)/2,.45,1.2,b-a,ivory);
+      }
+      for(const dz of [-3.63,3.63]){
+        box(westGate.x,1.43,westGate.z+dz,.971,2.86,.971,slate);
+        box(westGate.x,2.86,westGate.z+dz,1.18,.17,1.18,ivory);
+      }
+    }else box(171,.6,-7,.45,1.2,306,ivory);
     box(-15.85+s*(s<0?87:104),.6,144,s<0?130:164,1.2,.45,ivory);
-    for(let z=-148;z<144;z+=21)column(s<0?-168:171,.99,z,.92,2,.92,facade);
+    for(let z=-148;z<144;z+=21)if(s>0||Math.abs(z-westGate.z)>4.25)column(s<0?-168:171,.99,z,.92,2,.92,facade);
   }
   for(let x=-64;x<=35;x+=20)for(const z of [39,95]){
     if(z===95&&Math.abs(x+13)<14)continue;
@@ -461,8 +478,8 @@ function grounds({box,column,remote},houses){
 // change on a new local date. Buildings and the stone monument stay fixed.
 function plantLayer(root,trees,snow){
   const plants=trees.filter(([kind,x,,z],i)=>Math.max(Math.abs(x),Math.abs(z))<=198&&
-    kind!=='grass'&&(!['red','shrub'].includes(kind)||i%3===0));
-  const branches=bareWood(trees,true);
+    !inGateApproach(x,z)&&kind!=='grass'&&(!['red','shrub'].includes(kind)||i%3===0));
+  const branches=bareWood(trees.filter(([,x,,z])=>!inGateApproach(x,z)),true);
   const roundBed=new T.Mesh(new T.CylinderGeometry(5.725,5.725,.13,24),new T.MeshLambertMaterial());
   roundBed.position.set(-129,.4,-102);
   snowOnPaper(roundBed.material,snow);
@@ -508,7 +525,7 @@ export function miniature([trees,houses],lightweight,emblem,exposure){
   architecture(root,shapes,emblem);
   grounds(shapes,houses);
   for(const [kind,x,y,z,,h] of trees){
-    if(kind==='pine'&&Math.max(Math.abs(x),Math.abs(z))<=198)
+    if(kind==='pine'&&!inGateApproach(x,z)&&Math.max(Math.abs(x),Math.abs(z))<=198)
       shapes.column(x,y+h*.28,z,.25,h*.56,.25,0x907055);
   }
   shapes.finish();

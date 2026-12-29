@@ -1,6 +1,6 @@
 import {exportSheet} from './worksheet.js?v=22';
 // Private review workspace. Public display consent and modeling consent are separate.
-import {canonicalPlace} from './landmarks.js?v=11';
+import {canonicalPlace} from './landmarks.js?v=43';
 
 // Keep old drafts and server records untouched, including their camera poses.
 export function currentPhoto(photo){
@@ -21,7 +21,7 @@ const targets = {
   field: ['东操场上空', '场地与楼群的相对位置', 'front left right back'],
   overview: ['校园鸟瞰', '建筑轮廓和道路边界', 'front left right back'],
   library: ['图书馆','圆厅、入口、连廊、书库与阅览室的相互位置','front left right detail'],
-  canteen: ['学生食堂','入口、用餐区、打饭窗口和上下楼梯的位置','front left right detail'],
+  canteen: ['学生食堂','食堂南门、门前通向校园西门的道路、两层餐区及楼梯','front left right detail'],
   'dorm-south': ['宿舍南楼','靠食堂一侧的楼体、院内门廊和公共区域，不拍寝室私人物品','front back detail'],
   'dorm-north': ['宿舍北楼','北楼外墙、院内花坛及公共区域，不拍寝室私人物品','front back detail'],
   bike: ['自行车棚','北侧白棚的拱顶、立柱间距和停车架排列','front left right detail'],

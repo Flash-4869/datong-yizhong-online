@@ -1,6 +1,11 @@
 /* Only the walking toolbar changes. Mouse look clears the view until Esc. */
 #moveControls{display:contents}
 #moveControls button{touch-action:none}
+body:not(.first-person) #mini [data-via]{display:none}
+#mini [data-via]:is(:hover,:focus) rect[rx]{fill:#185666}
+.walking #moveControls #pace{gap:5px;color:#ffdf9d;font-variant-numeric:tabular-nums}
+#moveControls #pace svg{stroke-width:3;stroke-linecap:round}
+#pace[data-gear="1"] path+path,#pace[data-gear="2"] path:last-child{opacity:.32}
 #moveControls kbd{font:500 .75rem/1.5 system-ui;color:#ffffffd9;padding:1px 5px;border:1px solid #ffffff5c;border-radius:6px}
 #brisk[aria-pressed=true],#jump:active{background:var(--gold);color:var(--ink)}
 #brisk[aria-pressed=true] kbd,#jump:active kbd{border-color:#162c3950;color:inherit}
@@ -16,7 +21,7 @@
 .mouse-look :is(header,#dock,#tools,#listButton,#pins,#quick,#hint),.first-person .browsing #aim{display:none}
 .first-person:has(#mouseLook:not([hidden])) #scene:not(:active){cursor:pointer}
 .mouse-look #toast{top:24px}
-@media (pointer:coarse),(max-width:870px){
+@media (pointer:coarse),(max-width:600px){
   .walking{--pad:34dvh}
   .walking #dock .actions{backdrop-filter:none}
   .walking #actions #play{font-size:13px;gap:4px}
@@ -32,6 +37,7 @@
     box-shadow:0 4px 14px #142f4033
   }
   .walking #moveControls svg{display:block;width:20px;height:20px;stroke-width:2}
+  .walking #moveControls #pace{gap:1px;order:-1}
   .walking #moveControls #brisk[aria-pressed=true],.walking #moveControls #jump:active{background:var(--gold);color:var(--ink)}
   #moveControls :is(kbd,#mouseLook){display:none}
   .walking #tourUI:not(.browsing) #stick[hidden]+#restStick{
@@ -45,10 +51,11 @@
   }
   #stick{z-index:4}
 }
-@media (orientation:landscape) and (pointer:coarse),(orientation:landscape) and (max-width:870px){
+@media (orientation:landscape) and (pointer:coarse),(orientation:landscape) and (max-width:600px){
   .walking{--pad:39dvh}
   .walking #moveControls{right:var(--gutter,0px)}
   .walking #moveControls button{width:52px;height:52px}
+  .walking #moveControls #pace{position:absolute;right:62px;top:0}
 }
 @media (min-width:601px) and (min-height:556px) and (pointer:coarse){
   .walking #moveControls{right:calc(50% - 50vw + var(--side))}
@@ -58,7 +65,7 @@
 .street-loading #tourUI :is(#directory,#dock,#tools,#quick,#menuTools,#listButton)[inert]{visibility:hidden}
 
 /* Contextual first-person action stays above the toolbar and between the thumbs. */
-#interiorTools{display:flex;gap:8px;align-self:center}
+#interiorTools{display:flex;gap:8px;align-self:center;width:max-content;white-space:nowrap}
 #interiorTools button{
   min-height:43px;padding:8px 16px;gap:9px;border-radius:24px;font-size:15px;font-weight:600;
   letter-spacing:.025em;border:1px solid #fff9;box-shadow:0 4px 18px #081d3030
@@ -145,6 +152,9 @@
   font-size:14px;font-weight:600;color:#315851
 }
 #walkChoices{display:flex;flex-wrap:wrap;gap:6px}
+@media(max-width:552px){
+  #walkChoices[data-place="canteen"]{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 #walkChoices button{
   padding:0 12px;min-height:37px;background:#fffaf0;color:#184a42;
   border:1px solid #adc0b7;border-radius:10px;font-size:14px;font-weight:600

@@ -1,18 +1,20 @@
 // Measurements are offsets from the four exported walls, in metres.
 // See docs/fieldwork.md for the photographs and the limits of each inference.
 import * as T from './three.js';
+import {diningShell as dining,southFront,westGate} from './dining-plan.js?v=43';
+import {diningFaces} from './dining-shell.js?v=43';
 import {stoneMaterial} from './stonework.js?v=37';
 import {avenue as street} from './avenue.js?v=37';
 import {avenueTrees,avenueLamps,streetObstacle} from './street-layout.js?v=30';
-import {foyers} from './entry-layout.js?v=41';
-import {commonsHeight,commonsPath} from './commons-layout.js?v=41';
-import {separate} from './surfaces.js?v=22';
+import {foyers} from './entry-layout.js?v=43';
+import {commonsHeight,commonsPath} from './commons-layout.js?v=43';
+import {separate} from './surfaces.js?v=43';
 
 const white=0xe0dfd6, zinc=0xbfc1ba, oxide=0x6a463b, ink=0x302e2c, iron=0x545454;
 const jamb=0x5b5658, sill=0xc4bfb5, dark=0x262831;
 const south={x:-127.75,z:-62.668,w:55.454,d:18.648,sign:-1};
 const north={x:-127.55,z:-136.699,w:54.59,d:17.242,sign:1};
-const dining={x:-130,z:-13.098,w:51.562,d:58.399};
+
 const residences=[south,north];
 export const standBanks=[-80.46,-70.6,-60.74];
 // Two shared aisles between banks and a narrower one at each end.
@@ -38,7 +40,8 @@ export const entranceCover=`
   bool underNewRoof(vec3 p){
     if(p.y<8.59&&abs(p.x+13.15)<9.96&&p.z>18.34&&p.z<54.494)return true;
     if(p.y<9.1 && p.x> -136.7 && p.x< -118.6 && p.z>88.38 && p.z<103.3)return true;
-    if(p.y<11.6 && p.x> -125.63 && p.x< -103.54 && p.z> -41.78 && p.z< -24.72)return true;
+    if(p.y<11.6 && abs(p.x+130.)<25.79 && abs(p.z+13.098)<29.2)return true;
+    if(p.y<4.26 && abs(p.x+130.)<5.04 && p.z>16.10 && p.z<18.85)return true;
     if(p.y<4.22 && p.x> -20.55 && p.x< -5.75 && p.z> -62.7 && p.z< -46.48)return true;
     if(p.y<12.58 && p.x>73.22 && p.x<117.4 && p.z>36.5 && p.z<66.8)return true;
     if(p.y<4.1 && abs(p.x+127.65)<6.71 && ((p.z> -73.2&&p.z< -53.29)||(p.z< -126.83&&p.z> -145.44)))return true;
@@ -119,6 +122,8 @@ export function prepareFacades(root){
       if(x< -156.4||x> -98.9||z>16.72||z< -146||y<-.03)return false;
       const hall=z>=-42.93;
       if(!hall&&!(z>=-76.3&&z<=-52.72||z<=-123.7))return false;
+      // Move the single downpipe crossing the centre of the new doorway.
+      if(name==='silver'&&Math.abs(x-dining.x)<4.46&&Math.abs(z-southFront)<.5)return true;
       if(y>(hall?11.9:17.7))return false;
       if(name==='blackstone')return y>2.95;
       // Silver drain pipes have feet at ground level. Only the canopy grid
@@ -194,36 +199,44 @@ export function facade(kit,glass,x,z,angle=0){
 // Two levels in the dining hall report. The door photograph gives us the
 // canopy section and proportions, but does not show the rear of the hall.
 function canteen(kit,group,materials){
-  const glass=glazingBatch(group,materials.window),{x,z,w,d}=dining;
-  const roof=skylight(group);
-  const wall=facade(kit,glass,x+w/2,z,Math.PI/2);
-  const stairGlass=facade(kit,roof,x+w/2,z,Math.PI/2);
-  for(const [face,width] of [[wall,d],[facade(kit,glass,x-w/2,z,-Math.PI/2),d],
-    [facade(kit,glass,x,z+d/2),w],[facade(kit,glass,x,z-d/2,Math.PI),w]]){
-    const span=width/10;
-    for(let j=0;j<10;j++){
-      const center=(j-4.5)*span;
-      if(face===wall&&Math.abs(center)<span)continue;
-      for(const [lo,hi] of [[1,4.65],[6.67,10.98]]){
-        if(face===wall&&(lo===1&&Math.abs(center)<span*2||lo>6&&center>span*3))continue;
-        const opening=span-1.08;
-        const stair=face===wall&&j===7;
-        if(!stair)face.block(ink,center,(hi+lo)/2,.06,opening+.14,hi-lo+.15,.12);
-        (stair?stairGlass:face).grid(center,lo,hi,.145,opening,4,[lo+.93,hi-.9]);
-        face.block(sill,center,lo-.12,.21,opening+.36,.17,.54);
-        face.block(zinc,center,hi+.112,.14,opening+.31,.139,.41);
-        for(const side of [-1,1]){
-          face.block(white,center+side*(opening/2+.092),(lo+hi)/2,.155,.135,hi-lo+.11,.31);
-        }
+  const roof=skylight(group),glass=skylight(group,true);
+  const {x,z,w}=dining;
+  for(const {x:px,z:pz,angle,width,bays,name} of diningFaces){
+    const face=facade(kit,glass,px,pz,angle);
+    for(const {center:u,width:opening,lo,hi,kind} of bays){
+      if(kind==='curtain'){
+        face.grid(0,lo,hi,.64,opening,8,[7.58,9.87],oxide,.088);
+        for(const s of [-1,1])face.block(white,s*5.59,8.62,-.151,1.04,5.62,.206);
+        face.block(iron,0,5.87,.21,10.42,.22,1.08);
+        continue;
       }
+      face.grid(u,lo,hi,.145,opening,4,[lo+.93,hi-.9]);
+      face.block(sill,u,lo-.12,.21,opening+.36,.17,.54);
+      face.block(zinc,u,hi+.112,.14,opening+.31,.139,.41);
+      for(const side of [-1,1]){
+        face.block(white,u+side*(opening/2+.092),(lo+hi)/2,.155,.135,hi-lo+.11,.31);
+      }
+      if(kind==='stair')continue;
+      // A lined return, sill and skirting, leaving the full opening clear.
+      const base=lo>6?5.97:.35,top=lo>6?11.29:5.52,span=width/10;
+      face.block(0xabbdb2,u,(base+lo)/2,-.137,span,lo-base,.211);
+      face.block(0x4a5a54,u,base+.103,-.244,span,.184,.057);
+      face.block(0xd8d8ca,u,lo-.038,-.148,opening+.194,.083,.456);
+      face.block(white,u,(hi+top)/2,-.139,span,top-hi,.211);
+      for(const side of [-1,1]){
+        face.block(white,u+side*(opening/2+.27),(lo+hi)/2,-.141,.54,hi-lo,.223);
+      }
+    }
+    if(name==='south'){
+      for(const s of [-1,1])face.block(white,s*4.798,2.52,-.157,.72,4.43,.248);
+      face.block(white,0,5.09,-.142,10.34,.88,.201);
     }
     face.block(iron,0,5.64,.125,width,.27,.3);
     face.block(sill,0,5.77,.18,width+.34,.16,.46);
     face.block(white,0,11.87,.18,width+.36,.24,.43);
   }
   // Tall central curtain wall, deep reveal and a row of glazed swing doors.
-  wall.block(ink,0,8.55,.25,10.51,6.52,.52);
-  wall.grid(0,5.79,11.64,.64,10.14,8,[7.58,9.87],oxide,.088);
+  const wall=facade(kit,glass,x+w/2,z,Math.PI/2);
   wall.block(white,0,5.36,.45,10.59,.78,1.14);
   wall.block(iron,0,4.94,.56,10.6,.09,1.21);
   // The commons kit supplies operable-width doorways and clear sidelights.
@@ -462,13 +475,17 @@ function hall(kit,group,materials){
 // material to retain its snow, runoff, reflected sky and time of day.
 function avenue({box,tube,strip},group,{road}){
   const {west:l,east:r,from:start,to:end}=street;
-  const geom=new T.PlaneGeometry(r-l,end-start,1,28);
-  geom.rotateX(-Math.PI/2).translate((l+r)/2,.033,(start+end)/2);
-  const {position,uv}=geom.attributes;
-  for(let i=0;i<position.count;i++)uv.setXY(i,position.getX(i)/5,position.getZ(i)/5);
-  geom.setAttribute('siteCavity',new T.Uint8BufferAttribute(new Uint8Array(position.count).fill(247),1,true));
-  const path=new T.Mesh(geom,road);path.name='西侧校道 · 路面';path.receiveShadow=true;
-  group.add(path);
+  function lane(x,z,w,d,name){
+    const geom=new T.PlaneGeometry(w,d,w>d?16:1,w>d?1:28);
+    geom.rotateX(-Math.PI/2).translate(x,.033,z);
+    const {position,uv}=geom.attributes;
+    for(let i=0;i<position.count;i++)uv.setXY(i,position.getX(i)/5,position.getZ(i)/5);
+    geom.setAttribute('siteCavity',new T.Uint8BufferAttribute(new Uint8Array(position.count).fill(247),1,true));
+    const path=new T.Mesh(geom,road);path.name=name;path.receiveShadow=true;
+    group.add(path);
+  }
+  lane((l+r)/2,(start+end)/2,r-l,end-start,'西侧校道 · 路面');
+  lane((l-172)/2,westGate.z,l+172,4.46,'食堂南路 · 通往西门');
   for(const z of avenueTrees){
     // A metal tree grate with an open centre.
     for(const s of [-1,1]){

@@ -1,8 +1,8 @@
 import {glazedBay} from './window-bays.js?v=39';
 import {surface} from './classroom-kit.js?v=42';
-import {sign,tiles} from './classroom-art.js?v=42';
-import {upperTables,mealRise} from './indoor-plan.js?v=41';
-import {half,steel,iron,ivory,pine,oak,railCeiling,picture,poster} from './room-craft.js?v=42';
+import {sign,tiles} from './classroom-art.js?v=43';
+import {upperTables,mealRise} from './indoor-plan.js?v=43';
+import {half,steel,iron,ivory,pine,oak,railCeiling,picture,poster,wayThrough} from './room-craft.js?v=43';
 
 const mint=0x9cbab0,white=0xe8ede7,aluminum=0x82938f,grain=0xe2bc87,clay=0xa7462d;
 let columnNote;
@@ -67,7 +67,9 @@ export function buildStair(kit){
     const from=j===0?4.824:11.149,base=j*mealRise/2;
     for(let i=0;i<15;i++){
       const d=from+(i+.5)*tread,y=base+(i+1)*rise;
-      box(surface,-d,y*.5,mid,tread+.0005,y,4.336);
+      // The cap sits on the stair core. Coincident top faces cause
+      // z-fighting in the viewer and black self-shadowing in Cycles.
+      box(surface,-d,(y-.044)*.5,mid,tread,y-.044,4.336);
       box(0xd7d7cc,-d,y-.022,mid,tread+.003,.044,4.351);
       for(const k of [0,1])box(iron,-d+.091+.037*k,y+.003,mid,.017,.007,4.266);
     }
@@ -82,7 +84,7 @@ export function buildStair(kit){
     }
   }
   for(const [a,b,y] of [[9.699,11.149,mealRise/2],[16.024,back,mealRise]]){
-    box(surface,-(a+b)/2,y/2,mid,b-a,y,4.417);
+    box(surface,-(a+b)/2,(y-.048)/2,mid,b-a,y-.048,4.406);
     box(0xd7d7cc,-(a+b)/2,y-.024,mid,b-a,.048,4.417);
   }
   // The stair spans two aligned windows, with the floor band between.
@@ -91,12 +93,15 @@ export function buildStair(kit){
   for(const [y,height,lo,hi] of [[0,5.31,.634,4.266],[5.31,high-5.31,.994,5.168]]){
     glazedBay(kit,{u:mid,wall:-front,face:-.738,width,side:true,outerGrid:true,y,height,lo,hi});
   }
-  box(ivory,-back,high/2,mid,.182,high,4.483);
-  for(const up of [false,true]){
-    const y=up?mealRise+2.161:5.15,u=up?-18.735:-2.906;
-    box(pine,u,y,mid,.102,.551,2.403);
-    panel(sign(up?'二 层 餐 厅   ←':'一 层 餐 厅   ←','#21554a'),u+(up?.061:-.061),y,mid,2.346,.485,up?half:-half);
-  }
+  // Upper landing opens straight into the west dining area and right
+  // into the original north servery. The lower storey stays closed here.
+  box(ivory,-back,mealRise/2,mid,.182,mealRise,4.483);
+  for(const s of [-1,1])box(ivory,-back,mealRise+1.26,mid+s*1.85,.182,2.52,.783);
+  const lintel=mealRise+2.52;
+  box(ivory,-back,(high+lintel)/2,mid,.182,high-lintel,4.483);
+  wayThrough(kit,'x',-back,mid,2.92,1,'二层西区 ↑   窗口 →','下楼 ↓   窗口 ←','#21554a',mealRise);
+  box(pine,-2.906,5.15,mid,.102,.551,2.403);
+  panel(sign('一 层 餐 厅   ←','#21554a'),-2.967,5.15,mid,2.346,.485,-half);
   box(ivory,-10.821,high+.07,mid,16.119,.14,4.466);
   box(ivory,-10.821,7.73,-12.207,16.119,5.568,.179);
   box(ivory,-10.821,2.801,-16.677,16.119,5.608,.157);
@@ -126,7 +131,7 @@ export function buildStair(kit){
 function upperWindows({box,glass,rod},h){
   // The front plane is 0.88 m back from the first-floor entrance leaves.
   const x=-.889,w=4.7599,lo=.689,hi=4.992;
-  for(const [a,b] of [[16.639,18.059],[22.819,23.899],[28.659,28.723]]){
+  for(const [a,b] of [[16.639,18.059],[22.819,23.899],[28.659,29.2]]){
     box(white,x,h/2,-(a+b)/2,.197,h,b-a);
   }
   for(const v of [-20.439,-26.279]){
@@ -197,13 +202,13 @@ function mealCounter(kit){
 }
 export function upperRoom(kit,tables){
   const {box,panel,plant}=kit;
-  const h=5.018,a=.831,b=21.978,left=-28.686,right=-16.663;
+  const h=5.018,a=.831,b=21.978,left=-29.2,right=-16.663;
   const x=-(a+b)/2,v=(left+right)/2;
   box(mint,x,-.094,v,b-a,.181,right-left);
   panel(tiles(b-a,right-left),x,0,v,b-a,right-left,0,-half);
   railCeiling(kit,a,b,left,right,h,5,3,true);
   box(white,-b,h/2,v,.131,h,right-left);
-  for(const [u,end,z] of [[a,b,left],[a,16.137,right],[18.404,b,right]]){
+  for(const [u,end,z] of [[a,16.137,right],[18.404,b,right]]){
     const mid=-(u+end)/2;
     box(ivory,mid,h/2,z,end-u,h,.151);
     box(mint,mid,.554,z,end-u,1.11,.189);
@@ -221,10 +226,6 @@ export function upperRoom(kit,tables){
     box(pine,-10.013,.003,z,17.863,.006,.046);
     box(0xd9a05c,-10.013,.003,z+.055*s,17.863,.006,.028);
     plant(-1.748,v+5.22*s,1.191);
-  }
-  for(const d of [6.169,9.441,12.789,16.177]){
-    const title=['文明就餐','珍惜粮食','适量取餐','保持整洁'][Math.floor((d-6)/3.289)];
-    panel(sign(title,'#226250'),-d,2.153,left+.086,2.507,.604,0);
   }
   tables(kit,upperTables.map(t=>({x:-t.d,z:t.v})));
   mealCounter(kit);

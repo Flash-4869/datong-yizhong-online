@@ -1,7 +1,7 @@
 // Local player faces -Z. Vertex-coloured meshes pivot at shoulders, wrists,
 // hips, knees and ankles. Fingers uncurl with a second pose during a jump.
 import * as T from './three.js';
-import {armPose,eyeHeight} from './walk.js?v=9';
+import {armPose,eyeHeight} from './walk.js?v=43';
 
 const navy=0x193a72,blue=0x254c8b,ink=0x0e244b,white=0xf3f5ee;
 const skin=0xe9ad87,knuckle=0xe5a17d,sole=0xc5cdd0,gold=0xffc16a;

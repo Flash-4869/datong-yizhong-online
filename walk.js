@@ -2,6 +2,11 @@
 // never part of the saved camera or of the walkability test.
 export const eyeHeight=1.65;
 const walk=1.85,brisk=3.85,gravity=11.6,launch=3.54;
+export const paces=[
+  {name:'快走',speed:brisk},
+  {name:'跑步',speed:5.8},
+  {name:'冲刺',speed:8}
+];
 const prepare=.082,absorb=.24;
 const approach=(from,to,dt,rate)=>to+(from-to)*Math.exp(-rate*dt);
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
@@ -28,7 +33,7 @@ export function armPose(s,m){
 }
 
 export class Walker{
-  constructor(){this.reset()}
+  constructor(){this.pace=0;this.reset()}
   reset(){
     this.vx=this.vz=this.speed=this.quick=this.phase=0;
     this.height=this.vy=this.bend=this.lift=0;
@@ -72,12 +77,15 @@ export class Walker{
   }
   advance(dt,pose,side,ahead,fast,free){
     const size=Math.max(1,Math.hypot(side,ahead));
-    const speed=(fast?brisk:walk)/size;
+    const target=fast?paces[this.pace].speed:walk;
+    const speed=target/size;
     const sin=Math.sin(pose.yaw),cos=Math.cos(pose.yaw);
     const dx=speed*(cos*side+sin*ahead),dz=speed*(sin*side-cos*ahead);
     // Small physics steps keep diagonal movement, braking and landings
     // consistent even when the renderer takes longer than one display frame.
-    const count=Math.max(1,Math.ceil(dt*120)),step=dt/count;
+    // Keep the original maximum step (~3.2 cm), also when downshifting.
+    const peak=Math.max(brisk,target,Math.hypot(this.vx,this.vz));
+    const count=Math.max(1,Math.ceil(dt*120*(peak/brisk))),step=dt/count;
     for(let i=0;i<count;i++){
       this.vertical(step);
       const rate=this.height?3.4:side||ahead?10:15;
@@ -97,7 +105,8 @@ export class Walker{
         this.side=(cos*this.vx+sin*this.vz)/actual;
       }
       // Track distance travelled, not the held key. Feet stop at a wall.
-      if(!this.height)this.phase=(this.phase+actual*step/(1.59+.64*this.quick))%1;
+      const stride=1.59+.64*this.quick+.39*Math.max(0,actual-brisk);
+      if(!this.height)this.phase=(this.phase+actual*step/stride)%1;
     }
     pose.y=eyeHeight+this.height;
     for(const key of ['sway','nod']){

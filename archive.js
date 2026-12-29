@@ -1,9 +1,9 @@
 import {photos,prepare} from './photos.js?v=16';
 import {glyph} from './icons.js';
-import {planEvidence,exportEvidence,currentPhoto} from './evidence.js?v=32';
+import {planEvidence,exportEvidence,currentPhoto} from './evidence.js?v=43';
 import {pilots} from './inspection.js?v=22';
-import {missionBoard,completeMission} from './missions.js?v=13';
-import {campusPlan} from './landmarks.js?v=11';
+import {missionBoard,completeMission} from './missions.js?v=43';
+import {campusPlan} from './landmarks.js?v=43';
 
 const $=id=>document.getElementById(id), html=(id,value)=>$(id).innerHTML=value;
 const places=Object.fromEntries(planEvidence([]).map(x=>[x.place,x.label]));

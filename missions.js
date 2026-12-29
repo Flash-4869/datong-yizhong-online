@@ -1,4 +1,4 @@
-import {landmarks,campusPlan} from './landmarks.js?v=11';
+import {landmarks,campusPlan} from './landmarks.js?v=43';
 import {pilots} from './inspection.js';
 import {glyph} from './icons.js';
 

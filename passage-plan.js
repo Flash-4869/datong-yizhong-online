@@ -1,7 +1,7 @@
 // Illustrated circulation inside the existing shell, in campus metres.
 // Floors, openings in the shell, wall finishes, and walking limits are all
 // derived from these rectangles. Only a stair can change decks indoors.
-import {foyers,exits} from './entry-layout.js?v=41';
+import {foyers,exits} from './entry-layout.js?v=43';
 
 export const passages=[];
 const almost=(a,b)=>Math.abs(a-b)<.0001;

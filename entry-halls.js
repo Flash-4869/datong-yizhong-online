@@ -1,7 +1,7 @@
 // Keep the outside thresholds. Cut only the spans that lead to a passage.
-import {exits} from './entry-layout.js?v=41';
-import {wall,wayThrough,gateLeaves,railCeiling,poster,picture,half,ivory,oak,iron,walnut,gold} from './room-craft.js?v=42';
-import {sign,tiles} from './classroom-art.js?v=42';
+import {exits} from './entry-layout.js?v=43';
+import {wall,wayThrough,gateLeaves,railCeiling,poster,picture,half,ivory,oak,iron,walnut,gold} from './room-craft.js?v=43';
+import {sign,tiles} from './classroom-art.js?v=43';
 
 const palettes={
   library:[0x31574f,'#1b4e45','书香校园','阅 读','在书页之间','看见更远的世界'],

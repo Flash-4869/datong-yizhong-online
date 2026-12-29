@@ -1,3 +1,4 @@
+import {mealStarts,inGateApproach} from './dining-plan.js?v=43';
 // Local metres, as in indoor-plan. d=0 is the door, +d points inwards.
 // The old shell fixes the thresholds. The rooms and circulation beyond
 // them are illustrations, not claims about the school's floor plan.
@@ -29,6 +30,7 @@ export const foyers=[...endDoors,librarySide,eastLibrary,backSchool,court('boshi
 // Start outside, aligned with the centre lane. The south approach remains
 // inside the perimeter fence. A shared camera takes priority over a preset.
 export function walkingStarts(zone){
+  if(zone==='canteen')return mealStarts;
   return foyers.filter(r=>!r.link&&r.zone===zone).map(r=>{
     const id=r.id??(r===librarySide?'side':r===eastLibrary?'east':'north');
     const label=r===backSchool?'后楼北门':r.label.replace(/^(图书馆|博学楼|博士楼|东南区)/,'').replace(/侧?门厅$/,'门');
@@ -83,13 +85,15 @@ export const entryCuts=foyers.flatMap(r=>{
   return cuts;
 });
 
-// Only prune low planting over the approaches in the detailed scene.
+// The earlier end doors only need gaps in low planting. The new west gate
+// also replaces one tree that occupied the middle of the road.
 export function onApproach(x,z){
   return endDoors.some(r=>
     Math.abs(z-r.z)<1.76&&Math.abs((x-r.x)*r.c-r.path)<1.84);
 }
 export function clearApproach([kind,x,,z]){
-  return (kind==='shrub'||kind==='grass')&&onApproach(x,z);
+  return inGateApproach(x,z)||
+    (kind==='shrub'||kind==='grass')&&onApproach(x,z);
 }
 
 // Each opening has two folded leaves. Fixed sidelights have a midrail,

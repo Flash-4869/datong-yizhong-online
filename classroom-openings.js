@@ -1,14 +1,15 @@
-import {passageCuts} from './passage-plan.js?v=41';
-import {entryCuts} from './entry-layout.js?v=41';
+import {diningCuts} from './dining-shell.js?v=43';
+import {passageCuts} from './passage-plan.js?v=43';
+import {entryCuts} from './entry-layout.js?v=43';
 import {windowCuts} from './window-bays.js?v=39';
 import * as T from './three.js';
-import {wings,stairs,run,turn,halfWidth,axis,lower,soffit,hallWindows,elevation} from './classroom-layout.js?v=40';
+import {wings,stairs,run,turn,halfWidth,axis,lower,soffit,hallWindows,elevation} from './classroom-layout.js?v=43';
 
 // The GLB is batched by material. Clip the original triangles against each
 // opening after the AO bake. Keep the same holes for rendering, picking and
 // shadows, including in the fallback without the baked texture.
 const openings=[
-  ...entryCuts,...passageCuts,
+  ...entryCuts,...passageCuts,...diningCuts,
   // Follow the central staircase on both sides, preserving its rear wall
   // and landing. The pocket between these openings remains solid.
   ...[-4.514,4.514].map(u=>({box:[axis+u-1.241,axis+u+1.241,4.81,7.651,50.36,54.42]})),
@@ -96,6 +97,15 @@ for(const {x,z,id} of stairs){
 }
 
 function subtract(triangle,{box,ceiling},keep){
+  // A full facade can intersect dozens of windows. Do not subdivide an
+  // earlier fragment again just because the original triangle hit this bay.
+  const [a,b,c]=triangle;
+  for(let j=0;j<3;j++){
+    if(Math.max(a[j],b[j],c[j])<box[2*j]||Math.min(a[j],b[j],c[j])>box[2*j+1]){
+      keep.push(a,b,c);
+      return;
+    }
+  }
   let inside=triangle;
   for(let i=0;i<(ceiling?7:6)&&inside.length>=3;i++){
     const distance=p=>i===6?ceiling(p[2])-p[1]:(p[i>>1]-box[i])*(i%2?-1:1);
@@ -146,7 +156,7 @@ function clip(mesh){
       for(let k=0;k<parts.length;k+=3)subtract(parts.slice(k,k+3),cut,next);
       parts=next;
     }
-    fragments.push(...parts);
+    for(const vertex of parts)fragments.push(vertex);
   }
   if(!skip.length)return;
   const remaining=[];

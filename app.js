@@ -1,18 +1,19 @@
 import {findMoment,moments,momentView,schoolDay} from './school-day.js?v=31';
-import {deskOccupied,commonOccupied} from './campus-scenes.js?v=41';
+import {deskOccupied,commonOccupied} from './campus-scenes.js?v=43';
 import {hhmm} from './climate.js?v=17';
 import {weatherControls} from './weather.js?v=31';
 import {seasonAt} from './seasons.js?v=19';
 import {glyph} from './icons.js';
 import {loadPanorama} from './panorama.js';
 import {phone,setupPhone,setExpanded,showSummary} from './phone.js?v=31';
-import {aerialStop,streetStop,firstPersonPose} from './ground.js?v=13';
-import {passageAt} from './passage-plan.js?v=41';
-import {foyerAt,lowerEntry,legacyGroundEntry,walkingStarts} from './entry-layout.js?v=41';
-import {insideCommons,roomVisits,commonSeatAt,savedCommonSeat,nextVisit} from './commons-layout.js?v=41';
+import {aerialStop,streetStop,firstPersonPose} from './ground.js?v=43';
+import {passageAt} from './passage-plan.js?v=43';
+import {foyerAt,lowerEntry,legacyGroundEntry,walkingStarts} from './entry-layout.js?v=43';
+import {insideCommons,roomVisits,commonSeatAt,savedCommonSeat,nextVisit} from './commons-layout.js?v=43';
 import {levels,colors,wings,stairs,belowStairs,entryView,roomView,stairView,hallView,currentRoom,staircase,
-  inRoom,inHall,nearbySeat,seatedAt,savedSeat} from './classroom-layout.js?v=40';
-import {Walker,eyeHeight} from './walk.js?v=9';
+  inRoom,inHall,nearbySeat,seatedAt,savedSeat} from './classroom-layout.js?v=43';
+import {diningFloor,mealLocation,onWestRoad} from './dining-plan.js?v=43';
+import {Walker,eyeHeight,paces} from './walk.js?v=43';
 
 const $=id=>document.getElementById(id);
 const icon={
@@ -40,7 +41,7 @@ function button(id,name,label){
 for(const name of ['share','help','home','full'])button(name,name);
 for(const name of ['close','exit','closeCopy'])button(name,'close');
 button('sound','mute');
-import {landmarks as sites,campusPlan,westBuildingAt,canonicalPlace,inShelter} from './landmarks.js?v=24';
+import {landmarks as sites,campusPlan,westBuildingAt,canonicalPlace,inShelter} from './landmarks.js?v=43';
 Object.assign(icon,{
   map:'<path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2zm6-2v16m6-14v16"/>',
   list:'<path d="M9 6h12M9 12h12M9 18h12M3 6h1m-1 6h1m-1 6h1"/>',
@@ -88,6 +89,12 @@ let touring=false,playing=false,elapsed=0,infoOpen=index!==8;
 const touches=new Map(),keys=new Set();
 let joystick=null,axes=[0,0],pinch=null;
 const walker=new Walker();
+const paceKey='dt1.walk.gear';
+let gear=2;
+try{
+  const saved=Number(localStorage.getItem(paceKey));
+  if(paces[saved-1])gear=saved;
+}catch{}
 let brisk=false;
 const walking=()=>engine==='3d'&&mode==='walk'&&!touring;
 const realWorld=()=>engine==='3d'&&look==='real';
@@ -164,7 +171,7 @@ function setLook(){
   for(const b of $('looks').children)b.setAttribute('aria-pressed',String(b.id===look));
   const seasonFolder=previews==='simple'&&seasonID!=='summer'?seasonID+'/':'';
   cards.forEach((card,i)=>{
-    const suffix=previews==='simple'?'.jpg?v=19':'.jpg?v=25';
+    const suffix=previews==='simple'?'.jpg?v=19':stages[i]==='canteen'?'.jpg?v=43':'.jpg?v=25';
     card.firstChild.src='./'+previews+'/'+seasonFolder+stages[i]+suffix;
   });
   if(infoOpen)showSummary(sites[index],cards[index].firstChild.src);
@@ -236,11 +243,25 @@ for(const name of ['总览','教学','运动','设施','风物']){
   };
   $('zones').append(b);
 }
+const mealPins=walkingStarts('canteen').filter(stop=>stop.pin);
+const gateMarks=mealPins.map(({id,label,pin:[x,z]})=>
+  '<a data-via="'+id+'" href="?mode=real&amp;start=canteen&amp;via='+id+'" aria-label="'+label+'" transform="translate('+x+' '+z+')">'+
+    '<title>'+label+'</title><rect x="-17" y="-16" width="34" height="32" fill="transparent"/>'+
+    '<rect x="-11" y="-11" width="22" height="22" rx="5" fill="#a64724" stroke="white" stroke-width="3"/>'+
+    '<path d="M-5 6V-5H5V6" fill="none" stroke="white" stroke-width="3"/></a>').join('');
 label('mini',campusPlan(mapped.map(i=>{
   const s=sites[i];
   return '<circle cx="'+s.x+'" cy="'+s.z+'" r="10" data-mark="'+i+'"><title>'+s.name+'</title></circle>';
-}).join('')+'<path id="heading" d="M0-17 11 11 0 6 -11 11Z" fill="#efa832" stroke="#453722" stroke-width="2" pointer-events="none"/>'));
+}).join('')+gateMarks+'<path id="heading" d="M0-17 11 11 0 6 -11 11Z" fill="#efa832" stroke="#453722" stroke-width="2" pointer-events="none"/>'));
+$('mini').firstChild.setAttribute('role','group');
 $('mini').onclick=e=>{
+  const via=e.target.closest('[data-via]')?.dataset.via;
+  if(via&&realWorld()){
+    if(e.ctrlKey||e.metaKey||e.shiftKey)return;
+    e.preventDefault();
+    const {view}=mealPins.find(stop=>stop.id===via);
+    return visit(stages.indexOf('canteen'),{...view,y:eyeHeight});
+  }
   const el=$('mini').firstChild;
   const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(el.getScreenCTM().inverse());
   const n=e.target.dataset.mark;
@@ -290,8 +311,8 @@ const realNotes={
     note:'外阶、弧窗有照片，二层平台有工程记录。室内楼梯、分区和书目为示意。',
     source:['图书馆近照','https://q7.itc.cn/q_70/images03/20260710/f4d785bd79664ee78b12a7cc3b332cf3.png']},
   canteen:{short:'食堂',links:['去一楼','去窗口','去楼梯','去二楼'],
-    info:'从东门进入一层，穿过中间过道去打饭。进门右转沿北墙的楼梯上二层，餐桌旁可以入座。',
-    note:'报道记载上下两层。白桌、橙色圆凳和木条包柱参考历史照片，楼梯位置、餐区和菜品为示意。'},
+    info:'从东门进来，直走去打饭窗口，右转上楼。从南门进来，右手边通往窗口，左手边是西侧餐区。出南门右转，沿路直走可出校园西门。',
+    note:'校友确认南门居中，门前道路通西门。两层餐厅、白桌、橙凳和木条包柱有报道或照片依据，门式、楼梯、座位和分区为示意。'},
   hall:{short:'演运中心',links:['去球场','去看台','去舞台','去门厅'],
     info:'演运中心西门通往报到厅。从东南片区的三个门厅出发，沿红棕色指示牌可到南侧看台，再走到主场地。',
     note:'报到图确认楼位和西门。东南片区用途待核，通往场馆的路线、球场和舞台为示意。'},
@@ -310,6 +331,7 @@ function display(){
   document.body.classList.toggle('first-person',inPerson());
   if(!inPerson())$('interiorTools').hidden=true;
   $('moveControls').hidden=!walking();
+  displayPace();
   $('mouseLook').hidden=!canLock;
   document.body.classList.toggle('selected',infoOpen&&!touring);
   $('info').hidden=touring||!infoOpen;$('playing').hidden=!touring;$('actions').hidden=touring;
@@ -504,14 +526,15 @@ function visit(i,view=null,walk=false,keepZone=false){
     const aisle=i===teaching?savedSeat(view):savedCommonSeat(view,stages[i]);
     const interior=view&&(i===teaching&&(inRoom(view.x,view.z)||inHall(view.x,view.z,view.level))||
       view.level===1&&lowerAccess(view.x,view.z));
-    const level=interior&&levels.includes(view.level)?view.level:2;
+    const meal=view&&diningFloor(view.x,view.z,view.level);
+    const level=meal??(interior&&levels.includes(view.level)?view.level:2);
     const start=firstPersonPose(ground(i),aisle?{...view,...aisle}:view,(x,z)=>world.free(x,z,level));
     if(aisle&&start.x===aisle.x&&start.z===aisle.z){
       standAt=aisle;
       Object.assign(start,{x:view.x,y:aisle.y??view.y,z:view.z});
     }
     // The collision check uses the aisle. Restore the seat before comparing positions.
-    if(level!==2&&start.x===view.x&&start.z===view.z)start.level=level;
+    if((meal||level!==2)&&start.x===view.x&&start.z===view.z)start.level=level;
     transition(start,0);
   }else if(engine==='pano'){
     mode='pano';pose=initial(i);fetchPano(i);
@@ -607,6 +630,7 @@ function localFacility(){
   const entry=foyerAt(pose.x,pose.z,pose.level);
   if(entry)return entry.r.link?undefined:entry.r.zone;
   const place=stages[index];
+  if(onWestRoad(pose.x,pose.z))return 'canteen';
   return insideCommons(pose.x,pose.z,pose.level)??(roomVisits[place]?place:undefined);
 }
 function goInside(place,n){
@@ -630,7 +654,8 @@ function openFacilities(initial){
     for(const b of tabs.children)b.setAttribute('aria-pressed',String(b.dataset.place===place));
     const starts=walkingStarts(place),choices=$('walkChoices');
     $('walkStarts').hidden=!starts.length;
-    $('walkArea').textContent=place==='hall'?'东南片区入口':'从一楼步行';
+    $('walkArea').textContent=place==='hall'?'东南片区入口':place==='canteen'?'从食堂和西门出发':'从一楼步行';
+    choices.dataset.place=place;
     choices.replaceChildren();
     for(const {label,view} of starts){
       const button=document.createElement('button');
@@ -639,9 +664,10 @@ function openFacilities(initial){
       choices.append(button);
     }
     list.replaceChildren();
+    const thumbVersion=place==='canteen'?43:34;
     roomVisits[place].forEach(({label},n)=>{
       const b=document.createElement('button');
-      b.innerHTML='<img alt="" width="480" height="300" src="./thumb/'+place+'-inside-'+n+'.jpg?v=34"><span>'+label+'</span>'+svg('next');
+      b.innerHTML='<img alt="" width="480" height="300" src="./thumb/'+place+'-inside-'+n+'.jpg?v='+thumbVersion+'"><span>'+label+'</span>'+svg('next');
       b.onclick=()=>{dialog.close();goInside(place,n)};
       list.append(b);
     });
@@ -668,7 +694,7 @@ function vacantDesk(){
   return nearbySeat(pose.x,pose.z,(bay,i)=>!deskOccupied(day,bay,pose.level??2,i));
 }
 function vacantChair(){
-  return commonSeatAt(pose.x,pose.z,1.074,seat=>!commonOccupied(day,seat));
+  return commonSeatAt(pose.x,pose.z,1.074,seat=>!commonOccupied(day,seat),pose.level);
 }
 function roomAction(){
   if(!inPerson()||!pose)return '';
@@ -681,10 +707,11 @@ function roomAction(){
   if(inHall(pose.x,pose.z,pose.level))return '';
   const place=localFacility();
   if(place){
+    if(onWestRoad(pose.x,pose.z))return '';
     if(!insideCommons(pose.x,pose.z,pose.level))return '进入'+realNotes[place].short;
     if(vacantChair())return '入座';
-    if(commonSeatAt(pose.x,pose.z))return '此处有人';
-    return realNotes[place].links[nextVisit(place,pose.x,pose.z)];
+    if(commonSeatAt(pose.x,pose.z,1.074,undefined,pose.level))return '此处有人';
+    return realNotes[place].links[nextVisit(place,pose.x,pose.z,pose.level)];
   }
   if(index===teaching)return '进入教室';
   return '';
@@ -709,7 +736,7 @@ function updateRoom(){
     const passage=passageAt(pose.x,pose.z,pose.level);
     const label=passage?.cell?.shaft?'楼梯':passage?.cell?.glazed?'展廊':'通道';
     const building=passage?.zone==='corridor'?'后楼':passage?.zone==='hall'?'东南区':realNotes[passage?.zone]?.short;
-    const room=entry?.r.label??(passage?building+label:realNotes[place]?.short);
+    const room=mealLocation(pose)??entry?.r.label??(passage?building+label:realNotes[place]?.short);
     const location=room?room+' · 示意':inside?(pose.level??2)+'F · '+(bay?.label||stairsHere?.name||hall):'主楼导览';
     const span=$('floorButton').querySelector('span');
     if(span.textContent!==location){
@@ -735,12 +762,12 @@ function useRoom(){
   if(standAt)return stand();
   if(action==='进入教室')return visit(teaching,roomView());
   const place=localFacility();
-  if(place&&action!=='入座')return goInside(place,nextVisit(place,pose.x,pose.z));
+  if(place&&action!=='入座')return goInside(place,nextVisit(place,pose.x,pose.z,pose.level));
   if(place){
     const seat=vacantChair();
     if(!seat)return;
     resetInput({keepMouse:true});
-    standAt={x:pose.x,z:pose.z};
+    standAt={x:pose.x,z:pose.z,level:pose.level};
     Object.assign(pose,seat.eye);
     return draw();
   }
@@ -863,6 +890,28 @@ sites.slice(0,overviewIndex+1).forEach((s,i)=>{
   b.title=s.name;b.setAttribute('aria-label','前往'+s.name);b.innerHTML='<i></i>';
   b.onclick=()=>seek(i);$('segments').append(b);
 });
+function displayPace(){
+  const button=$('pace');
+  button.hidden=!inPerson();
+  walker.pace=inPerson()?gear-1:0;
+  const {name,speed}=paces[walker.pace];
+  $('paceLabel').textContent=name;
+  $('brisk').title='切换'+name+'，也可按住 Shift';
+  button.dataset.gear=gear;
+  button.querySelector('span').textContent=gear+' 档';
+  const hint=gear+' 档，'+name+' '+speed+' 米/秒。点击换档，也可按 1、2、3';
+  button.title=hint;
+  button.setAttribute('aria-label',hint);
+}
+function selectPace(n){
+  gear=n;
+  try{localStorage.setItem(paceKey,String(n))}catch{}
+  displayPace();
+  const {name,speed}=paces[walker.pace];
+  say(gear+' 档 · '+name+' '+speed+' 米/秒'+(coarse?'':' · 按住 Shift 加速'),1800);
+  draw();
+}
+act('pace',()=>selectPace(gear%paces.length+1));
 function updateBrisk(){
   $('brisk').setAttribute('aria-pressed',String(brisk||keys.has('shift')));
 }
@@ -888,7 +937,7 @@ act('jump',e=>{if(e.detail===0)jump()});
 $('jump').onpointerdown=e=>{
   if(e.button===0)jump();
 };
-const lookHint='W A S D 行走 · Shift 快走 · 空格跳跃 · T 校园一日 · Esc 释放鼠标';
+const lookHint='W A S D 行走 · Shift 加速 · 1/2/3 换档 · 空格跳跃 · T 校园一日 · Esc 释放鼠标';
 let lockBlocked=false;
 function groundHint(){
   if(coarse)return '左侧滑动行走 · 右侧拖动环顾';
@@ -990,7 +1039,7 @@ function move(dt){
   }
   if(inPerson()){
     const entry=foyerAt(pose.x,pose.z,pose.level);
-    const facility=entry?(entry.r.link?'teaching':entry.r.zone):insideCommons(pose.x,pose.z,pose.level);
+    const facility=entry?(entry.r.link?'teaching':entry.r.zone):onWestRoad(pose.x,pose.z)?'canteen':insideCommons(pose.x,pose.z,pose.level);
     if(facility){
       if(stages[index]!==facility){index=stages.indexOf(facility);display()}
       return;
@@ -1072,6 +1121,12 @@ addEventListener('keydown',e=>{
   const k=e.key.toLowerCase();
   if(phone.matches&&!$('directory').hidden){
     if(k==='escape')$('fold').click();
+    return;
+  }
+  // e.key becomes !/@/# while Shift is held. Use the physical digit row.
+  if(inPerson()&&/^(Digit|Numpad)[123]$/.test(e.code)){
+    e.preventDefault();
+    if(!e.repeat)selectPace(Number(e.code.at(-1)));
     return;
   }
   if(k==='g'&&inPerson()&&selectedMoment){
@@ -1204,7 +1259,8 @@ $('share').onclick=async()=>{
     if(engine==='pano')link.searchParams.set('mode','pano');
     else if(look==='real'){
       link.searchParams.set('mode','real');
-      if(insideSchool()||pose.level===1&&lowerAccess(x,z))link.searchParams.set('floor',pose.level??2);
+      const meal=diningFloor(x,z,pose.level);
+      if(meal||insideSchool()||pose.level===1&&lowerAccess(x,z))link.searchParams.set('floor',meal??pose.level??2);
       if(['study','base'].includes(args.get('panel')))link.searchParams.set('panel',args.get('panel'));
     }
   }
@@ -1233,7 +1289,7 @@ act('help',()=>{
     ['主楼入口','从广场绕到大台阶侧面，走到梯下正中，进玻璃门到一楼。沿室外台阶上行到二楼。'],
     ['室内导览',coarse?'从校园名录打开室内导览。选择建筑和房间，或沿校道从敞开的门走进去。':'按 F 打开导览，选择建筑和房间。在楼外按 E 进入，或从敞开的门走进去。'],
     ['座位旁',coarse?'点入座或起身，也可移动离座':'按 E 入座或起身，也可移动离座']);
-  if(real)rows.push(['实景漫游',coarse?'点快走切换速度，点跳跃起跳':'按住 Shift 快走，空格跳跃'],['第一人称',coarse?'上滑画面低头看脚步':canLock?'Esc 释放鼠标，点击画面继续环视':'拖动画面环顾，向上拖动低头']);
+  if(real)rows.push(['实景漫游',coarse?'点档位选择速度，点快走、跑步或冲刺启停加速。点跳跃起跳':'按住 Shift 加速，按 1 / 2 / 3 选择快走、跑步或冲刺，空格跳跃'],['第一人称',coarse?'上滑画面低头看脚步':canLock?'Esc 释放鼠标，点击画面继续环视':'拖动画面环顾，向上拖动低头']);
   rows.push(['校园名录','选择地点或点按平面图']);
   if(!realWorld())rows.push(['自动巡游',coarse?'点画面暂停或继续':'空格暂停，方向键左右换站']);
   label('tips',rows.map(([k,v])=>'<p><b>'+k+'</b><span>'+v+'</span></p>').join(''));
@@ -1264,7 +1320,9 @@ function savedPose(){
   if(y<=0||y>1200||Math.abs(x)>=1200||Math.abs(z)>=1200)return;
   const view={x,y,z,yaw,pitch,fov};
   if(realWorld()){
-    if(!args.has('floor')&&legacyGroundEntry(x,z))view.level=1;
+    const meal=diningFloor(x,z,Number(args.get('floor')));
+    if(meal)view.level=meal;
+    else if(!args.has('floor')&&legacyGroundEntry(x,z))view.level=1;
     else if(index===teaching||linkedLevel===1&&lowerAccess(x,z))view.level=linkedLevel;
   }
   return view;
@@ -1285,7 +1343,7 @@ async function enableWorld(restore=false){
   $('progress').lastChild.textContent='正在加载校园';
   try{
     if(!world){
-      const {makeWorld}=await import('./world.js?v=42');
+      const {makeWorld}=await import('./world.js?v=43');
       world=await makeWorld(canvas);
     }
     try{

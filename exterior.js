@@ -1,9 +1,9 @@
 // Close-range details for the high school campus. See docs/fieldwork.md
 // for the distinction between photo features and inferred construction.
-import {teachingBays} from './landmarks.js?v=11';
+import {teachingBays} from './landmarks.js?v=43';
 import {avenueEdges} from './avenue.js?v=37';
-import {linkFaces} from './precincts.js?v=41';
-import {facade} from './facades.js?v=41';
+import {linkFaces} from './precincts.js?v=43';
+import {facade} from './facades.js?v=43';
 
 const axis=-13.15,turn=Math.PI/2;
 const ivory=0xd6d0c0,ash=0xb5ad9f,slate=0x585858,shadow=0x252626;
