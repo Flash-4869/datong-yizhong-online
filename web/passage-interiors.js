@@ -60,7 +60,7 @@ function illustration(zone,i){
   });
 }
 
-function flight({box,rod,light},cell,accent){
+export function flight({box,rod,light},cell,accent){
   const {x0,x1,z0,z1,y,flight:{axis,from,to,count,top}}=cell;
   const alongX=axis==='x',span=alongX?z1-z0:x1-x0;
   const middle=alongX?(z0+z1)/2:(x0+x1)/2;
@@ -71,7 +71,7 @@ function flight({box,rod,light},cell,accent){
   for(let j=0;j<count;j++){
     const h=y+rise*j+Math.max(0,rise),u=from+(j+.5)*step;
     const edge=u-nose*(Math.abs(step)*.5-.039);
-    beam(0xb9b8ac,u,(foot+h)/2,0,Math.abs(step)+.001,h-foot,span);
+    beam(0xb9b8ac,u,(foot+h-.036)/2,0,Math.abs(step)+.001,h-foot-.036,span);
     beam(0xe0d8c7,u,h-.018,0,Math.abs(step)+.018,.036,span);
     beam(iron,edge,h+.003,0,.033,.008,span-.183);
     beam(gold,edge+.029*nose,h+.003,0,.012,.007,span-.183);
@@ -99,7 +99,7 @@ function flight({box,rod,light},cell,accent){
 }
 
 // The ceiling grid and tile seams stop at the exposed edges of the flights.
-function ceiling({box,light},x,z,w,d,y){
+export function ceiling({box,light},x,z,w,d,y){
   box(0xe7e5d9,x,y+.064,z,w,.128,d);
   const cols=Math.max(1,Math.round(w/3.55)),rows=Math.max(1,Math.round(d/3.55));
   for(let i=1;i<cols*3;i++)box(0xb9b9b0,x-w/2+i*w/(cols*3),y-.006,z,.014,.015,d);

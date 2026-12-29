@@ -1,5 +1,5 @@
 import {findMoment,moments,momentView,schoolDay} from './school-day.js?v=31';
-import {deskOccupied,commonOccupied} from './campus-scenes.js?v=43';
+import {deskOccupied,commonOccupied} from './campus-scenes.js?v=44';
 import {hhmm} from './climate.js?v=17';
 import {weatherControls} from './weather.js?v=31';
 import {seasonAt} from './seasons.js?v=19';
@@ -7,9 +7,10 @@ import {glyph} from './icons.js';
 import {loadPanorama} from './panorama.js';
 import {phone,setupPhone,setExpanded,showSummary} from './phone.js?v=31';
 import {aerialStop,streetStop,firstPersonPose} from './ground.js?v=43';
-import {passageAt} from './passage-plan.js?v=43';
+import {wingAt,wingStops} from './wing-plan.js?v=44';
+import {passageAt} from './passage-plan.js?v=44';
 import {foyerAt,lowerEntry,legacyGroundEntry,walkingStarts} from './entry-layout.js?v=43';
-import {insideCommons,roomVisits,commonSeatAt,savedCommonSeat,nextVisit} from './commons-layout.js?v=43';
+import {insideCommons,roomVisits,commonSeatAt,savedCommonSeat,nextVisit} from './commons-layout.js?v=44';
 import {levels,colors,wings,stairs,belowStairs,entryView,roomView,stairView,hallView,currentRoom,staircase,
   inRoom,inHall,nearbySeat,seatedAt,savedSeat} from './classroom-layout.js?v=43';
 import {diningFloor,mealLocation,onWestRoad} from './dining-plan.js?v=43';
@@ -300,28 +301,28 @@ function identify({x,y,z}){
 }
 const realNotes={
   boshi:{short:'博士楼',links:['回教室','看讲台','去展柜','看教具'],
-    info:'从北门穿过玻璃展廊，在尽头左转去录播教室，右转去物理演示区。两侧的走廊也通往东西门。',
-    note:'教研报道提到高中部博士楼录播教室。分栋、楼层、教具和布置为示意。',
+    info:'北门经玻璃展廊通往录播教室和物理演示区。南北两楼的东西走廊两侧都有展室和研习空间，可从另一扇门回到走廊。',
+    note:'教研报道提到高中部博士楼录播教室。分栋、研习与展览空间、楼层及陈设为示意。',
     source:['华东师大教研记录','https://dwgk.ecnu.edu.cn/smkx/38/5f/c20582a407647/page.htm']},
   corridor:{short:'教学连廊',links:['去连廊','看沙盘','去窗边','去后楼'],
-    info:'从博学楼（2）北门进来，向两侧走都能上二楼。在长凳之间穿出楼梯间，沿玻璃连廊可回到主楼。',
-    note:'成对分窗参考楼间照片。后楼通道、楼梯、沙盘和展柜为示意。'},
+    info:'博学楼（2）一、二层的东西两翼都可以走。上楼后从长凳旁或展柜旁的门绕到走廊，可进入自习室和展室。玻璃连廊通往主楼。',
+    note:'成对分窗参考楼间照片。后楼分区、通道、楼梯和陈设为示意。'},
   library:{short:'图书馆',links:['去借阅台','去圆厅','去书库','看文献'],
-    info:'从一楼东门直走，左转上楼，或从侧门进来向右找楼梯。在半层平台右转，上二楼进书库后左转，经借阅台到圆厅。',
+    info:'从东门直走，穿过一楼展厅，左转去西翼阅览区。走到尽头上楼，沿窗边返回二楼书库，可经地方文献区去圆厅，或从东侧楼梯下楼。',
     note:'外阶、弧窗有照片，二层平台有工程记录。室内楼梯、分区和书目为示意。',
     source:['图书馆近照','https://q7.itc.cn/q_70/images03/20260710/f4d785bd79664ee78b12a7cc3b332cf3.png']},
   canteen:{short:'食堂',links:['去一楼','去窗口','去楼梯','去二楼'],
     info:'从东门进来，直走去打饭窗口，右转上楼。从南门进来，右手边通往窗口，左手边是西侧餐区。出南门右转，沿路直走可出校园西门。',
     note:'校友确认南门居中，门前道路通西门。两层餐厅、白桌、橙凳和木条包柱有报道或照片依据，门式、楼梯、座位和分区为示意。'},
   hall:{short:'演运中心',links:['去球场','去看台','去舞台','去门厅'],
-    info:'演运中心西门通往报到厅。从东南片区的三个门厅出发，沿红棕色指示牌可到南侧看台，再走到主场地。',
-    note:'报到图确认楼位和西门。东南片区用途待核，通往场馆的路线、球场和舞台为示意。'},
+    info:'球场两侧的看台都有台阶，走到第二排或第三排再横移入座。南侧看台靠西的平路通往东南片区，可去活动厅和展廊。',
+    note:'报到图确认楼位和西门。东南片区用途待核，活动空间、通道、球场、看台和舞台为示意。'},
   'dorm-south':{short:'宿舍南楼',links:['回门厅','看寝室'],
-    info:'从两楼之间的院子进南楼，在值班台旁穿过门厅，看看上下铺、储物柜和靠窗的长桌。',
-    note:'南北按方位命名。只有门廊外观有旧照，寝室陈设、位置和床位数为示意。'},
+    info:'从院子进南楼。正中是寝室示意，两边是共享书房。沿书架走到另一扇门，可去靠院子的休息区。',
+    note:'南北按方位命名。只有门廊外观有旧照，寝室、书房和休息区的位置与陈设均为示意。'},
   'dorm-north':{short:'宿舍北楼',links:['回门厅','去自习室'],
-    info:'从院子进北楼，经过门厅到公共自习室。沿中间过道走到有台灯的自习桌旁可以坐下。',
-    note:'公寓位置由校友确认。自习室的有无、位置和桌椅布置待核实。'},
+    info:'从院子进北楼。中间通往自习室，左右两侧通往共享书房。穿过书房可以回到面向院子的休息区。',
+    note:'公寓位置由校友确认。自习室、书房与休息区为示意，具体布局待核。'},
   track:{note:'西侧看台有四条通道。沿扶手上到顶排后转身，可以俯视跑道。座位数量和颜色沿用模型。'}
 };
 function display(){
@@ -509,7 +510,7 @@ function transition(next,duration=960){
   draw();
 }
 function lowerAccess(x,z){
-  return lowerEntry(x,z)||passageAt(x,z,1)?.path;
+  return lowerEntry(x,z)||passageAt(x,z,1)?.path||!!wingAt(x,z,1);
 }
 function visit(i,view=null,walk=false,keepZone=false){
   if(!tour||engine==='loading')return;
@@ -536,6 +537,7 @@ function visit(i,view=null,walk=false,keepZone=false){
     // The collision check uses the aisle. Restore the seat before comparing positions.
     if((meal||level!==2)&&start.x===view.x&&start.z===view.z)start.level=level;
     transition(start,0);
+    updateRoom();
   }else if(engine==='pano'){
     mode='pano';pose=initial(i);fetchPano(i);
   }else if(view&&['x','y','z','yaw','pitch','fov'].every(k=>Number.isFinite(view[k]))&&view.y>0&&view.y<=1200&&Math.abs(view.x)<1200&&Math.abs(view.z)<1200&&Math.abs(view.pitch)<1.58&&view.fov>=16&&view.fov<110){
@@ -656,13 +658,19 @@ function openFacilities(initial){
     $('walkStarts').hidden=!starts.length;
     $('walkArea').textContent=place==='hall'?'东南片区入口':place==='canteen'?'从食堂和西门出发':'从一楼步行';
     choices.dataset.place=place;
-    choices.replaceChildren();
-    for(const {label,view} of starts){
-      const button=document.createElement('button');
-      button.textContent=label;
-      button.onclick=()=>{dialog.close();visit(stages.indexOf(place),{...view,y:eyeHeight})};
-      choices.append(button);
+    function stops(parent,locations){
+      parent.replaceChildren();
+      for(const {label,view} of locations){
+        const button=document.createElement('button');
+        button.textContent=label;
+        button.onclick=()=>{dialog.close();visit(stages.indexOf(place),{...view,y:eyeHeight})};
+        parent.append(button);
+      }
     }
+    stops(choices,starts);
+    const wings=wingStops[place]??[];
+    $('wingStarts').hidden=!wings.length;
+    stops($('wingChoices'),wings);
     list.replaceChildren();
     const thumbVersion=place==='canteen'?43:34;
     roomVisits[place].forEach(({label},n)=>{
@@ -711,6 +719,7 @@ function roomAction(){
     if(!insideCommons(pose.x,pose.z,pose.level))return '进入'+realNotes[place].short;
     if(vacantChair())return '入座';
     if(commonSeatAt(pose.x,pose.z,1.074,undefined,pose.level))return '此处有人';
+    if(wingAt(pose.x,pose.z,pose.level))return '';
     return realNotes[place].links[nextVisit(place,pose.x,pose.z,pose.level)];
   }
   if(index===teaching)return '进入教室';
@@ -736,7 +745,9 @@ function updateRoom(){
     const passage=passageAt(pose.x,pose.z,pose.level);
     const label=passage?.cell?.shaft?'楼梯':passage?.cell?.glazed?'展廊':'通道';
     const building=passage?.zone==='corridor'?'后楼':passage?.zone==='hall'?'东南区':realNotes[passage?.zone]?.short;
-    const room=mealLocation(pose)??entry?.r.label??(passage?building+label:realNotes[place]?.short);
+    const wing=wingAt(pose.x,pose.z,pose.level);
+    const here=wing&&(((wing.zone==='library'||wing.zone==='corridor')&&!wing.stair?(pose.level??2)+'F · ':'')+wing.name);
+    const room=mealLocation(pose)??entry?.r.label??here??(passage?building+label:realNotes[place]?.short);
     const location=room?room+' · 示意':inside?(pose.level??2)+'F · '+(bay?.label||stairsHere?.name||hall):'主楼导览';
     const span=$('floorButton').querySelector('span');
     if(span.textContent!==location){
@@ -1166,6 +1177,8 @@ addEventListener('keydown',e=>{
   if(!['w','a','s','d','shift','arrowup','arrowdown','arrowleft','arrowright'].includes(k))return;
   if(engine==='pano'&&!['arrowleft','arrowright'].includes(k))return;
   e.preventDefault();interrupt();keys.add(k);
+  // A short press can end before the next frame reaches move().
+  if(standAt&&inPerson()&&['w','a','s','d','arrowup','arrowdown'].includes(k))stand();
   if(k==='shift')updateBrisk();
   draw();
 });
@@ -1252,7 +1265,8 @@ $('sound').onclick=async()=>{
 };
 $('share').onclick=async()=>{
   const link=new URL(location.pathname,location.origin);
-  link.searchParams.set('start',stages[index]);
+  const room=inPerson()&&pose&&insideCommons(pose.x,pose.z,pose.level);
+  link.searchParams.set('start',room||stages[index]);
   if(pose&&engine&&engine!=='loading'){
     const {yaw,pitch,fov,x,y,z}=pose;
     link.searchParams.set('v',[yaw,pitch,fov,x,y,z].map(v=>+v.toFixed(4)).join(','));
@@ -1343,7 +1357,7 @@ async function enableWorld(restore=false){
   $('progress').lastChild.textContent='正在加载校园';
   try{
     if(!world){
-      const {makeWorld}=await import('./world.js?v=43');
+      const {makeWorld}=await import('./world.js?v=44');
       world=await makeWorld(canvas);
     }
     try{
@@ -1363,7 +1377,8 @@ async function enableWorld(restore=false){
     pose=mode==='walk'?ground(index):focus(index);
     if(mode==='walk'){infoOpen=false;directory(false)}
     weather.render();
-    const entrance=restore&&realWorld()&&args.has('via')&&walkingStarts(stages[index]).find(stop=>stop.id===args.get('via'));
+    const entrance=restore&&realWorld()&&args.has('via')&&
+      walkingStarts(stages[index]).concat(wingStops[stages[index]]??[]).find(stop=>stop.id===args.get('via'));
     if(saved)visit(index,saved);
     else if(entrance)visit(index,{...entrance.view,y:eyeHeight});
     else if(restore&&linkedShot&&realWorld()&&!classroomLink&&stages[index]===linkedShot.place)visit(index,momentView(linkedShot));

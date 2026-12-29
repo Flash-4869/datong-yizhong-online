@@ -7,7 +7,7 @@ import {stoneMaterial} from './stonework.js?v=37';
 import {avenue as street} from './avenue.js?v=37';
 import {avenueTrees,avenueLamps,streetObstacle} from './street-layout.js?v=30';
 import {foyers} from './entry-layout.js?v=43';
-import {commonsHeight,commonsPath} from './commons-layout.js?v=43';
+import {commonsHeight,commonsPath} from './commons-layout.js?v=44';
 import {separate} from './surfaces.js?v=43';
 
 const white=0xe0dfd6, zinc=0xbfc1ba, oxide=0x6a463b, ink=0x302e2c, iron=0x545454;
@@ -34,19 +34,42 @@ export function floorHeight(x,z){
   return 0;
 }
 
-// The baked exposure texture predates these roofs. Use the same footprints for
-// the airborne particles and the ground weather shader in the detailed scene.
+// Merge contiguous rooms into roof spans instead of testing every partition
+// in both the particle and snow shaders. Each row is x0, x1, z0, z1, top.
+export const publicRoofs=[
+  // Rear school and corridor, including both landing turns.
+  [-23.11,-3.19,18.34,54.494,8.59],[-64.56,38.26,18.01,35.49,8.39],
+  [-70,43.7,24.35,27.9,4.1],
+  // Two science wings, their end approaches and the narrow glazed link.
+  [-64.56,38.26,-63.28,-45.92,4.22],[-70,43.7,-55.82,-52.26,4.22],
+  [-61.53,35.23,-98.03,-80.65,4.22],[-67.05,40.75,-91.73,-88.12,4.22],
+  [-22.98,-3.32,-81.22,-63.94,4.22],[-24.76,-1.54,-64.1,-62.69,4.22],
+  // Library including both staircases and the short western link.
+  [-155.96,-136.41,88.38,101.93,8.4],[-136.7,-118.6,88.38,103.3,9.1],
+  [-119.34,-111.42,95.45,101.36,8.4],
+  [-124.12,-106.06,89.89,97.21,4.1],[-126.2,-118.7,102.8,125.9,8.9],
+  [-155.96,-139.8,103.45,134.99,8.4],[-140.45,-130.91,117.58,134.99,8.4],
+  [-147.81,-145.77,101.4,104.01,8.4],
+  // Residence foyers and their two returns.
+  [-155.26,-100.24,-72.01,-53.29,4.1],[-154.63,-100.47,-145.44,-128.02,4.1],
+  [-134.29,-121.21,-73.16,-71.92,4.1],[-134.09,-121.01,-128.11,-126.91,4.1],
+  // Arena and southeast galleries. The courtyards stay exposed.
+  [73.22,117.4,36.5,66.8,12.58],[80.09,85.04,66.28,73.34,4.1],
+  [81.51,93.52,73.2,77.23,4.1],[89.57,93.52,77.09,84.71,4.1],
+  [93.37,127.49,71.46,84.71,4.1],[87.44,127.49,84.57,102.07,4.1],
+  [108.77,112.81,101.59,133.98,4.1],[101.54,125.42,103.05,130.87,4.1]
+];
+
+// The baked exposure texture predates these roofs.
 export const entranceCover=`
   bool underNewRoof(vec3 p){
-    if(p.y<8.59&&abs(p.x+13.15)<9.96&&p.z>18.34&&p.z<54.494)return true;
-    if(p.y<9.1 && p.x> -136.7 && p.x< -118.6 && p.z>88.38 && p.z<103.3)return true;
+    ${publicRoofs.map(row=>{
+      const [a,b,c,d,y]=row.map(n=>n.toFixed(3));
+      return 'if(p.y<'+y+' && p.x>'+a+' && p.x<'+b+' && p.z>'+c+' && p.z<'+d+')return true;';
+    }).join('\n')}
     if(p.y<11.6 && abs(p.x+130.)<25.79 && abs(p.z+13.098)<29.2)return true;
     if(p.y<4.26 && abs(p.x+130.)<5.04 && p.z>16.10 && p.z<18.85)return true;
-    if(p.y<4.22 && p.x> -20.55 && p.x< -5.75 && p.z> -62.7 && p.z< -46.48)return true;
-    if(p.y<12.58 && p.x>73.22 && p.x<117.4 && p.z>36.5 && p.z<66.8)return true;
-    if(p.y<4.1 && abs(p.x+127.65)<6.71 && ((p.z> -73.2&&p.z< -53.29)||(p.z< -126.83&&p.z> -145.44)))return true;
-    if(p.y<8.9 && ((p.x> -126.2 && p.x< -118.7 && p.z>102.8 && p.z<125.9) ||
-      distance(p.xz,vec2(-123.,131.))<7.62))return true;
+    if(p.y<8.9&&distance(p.xz,vec2(-123.,131.))<7.62)return true;
     if(p.y<5.51 && p.x> -125.21 && p.x< -103.26 && abs(p.z+13.098)<12.4)return true;
     if(p.y<9.81 && abs(p.x+13.15)<7.38 && p.z> -46.52 && p.z< -42.53)return true;
     if(p.y<8.38 && abs(p.z-110.2)<5.7 && p.x> -119. && p.x< -114.71)return true;
@@ -324,12 +347,9 @@ function residence(b,kit,group,materials){
         const y=3.6*i;
         const lo=y+(broad?.99:1.07),hi=y+(broad?3.49:3.2);
         if(face===back&&j===0&&i===0)continue; // glazed opening in the occupied apartment bay
-        const edge=i===0&&(face===front&&Math.abs(j)===2?6.41:face===back&&Math.abs(j)===1?3.04:0);
-        if(edge){
-          // The clear returns are glazed by the interior kit. Only the part
-          // of the adjacent bay beyond the partition keeps the opaque pane.
-          const end=Math.abs(u)+opening/2;
-          face.pane(Math.sign(u)*(edge+end)/2,lo,hi,.101,end-edge);
+        if(i===0){
+          // The ground-floor room kits supply transparent panes. Keep the
+          // original exterior rails and divisions, including across returns.
           face.grille(u,lo,hi,.101,opening,broad?3:2,[hi-.64],0x654439);
         }else face.grid(u,lo,hi,.101,opening,broad?3:2,[hi-.64],0x654439);
         if(broad||landing){

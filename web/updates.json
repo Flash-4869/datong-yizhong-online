@@ -1,5 +1,180 @@
 [
   {
+    "at": "2026-12-29 20:25",
+    "kind": "建模",
+    "title": "走通图书馆西翼、后楼和公寓两侧，登上看台后排",
+    "detail": "实景里，图书馆一、二层可以绕行，博学楼后楼和博士楼两翼、公寓两侧、东南片区也有更多房间可走。演运中心看台三排都能入座，轻按移动键即可起身。补齐了楼内的雨雪遮挡。按 F 或点当前地点，选「楼内直达」即可到访。新分区、楼梯、门位、用途和陈设按已有模型示意，实际布局待核。简约模式保持原样。",
+    "lighting": {
+      "title": "走进校园各楼 · 九组对比",
+      "views": [
+        {
+          "name": "图书馆一楼",
+          "image": "wing-lib-gate",
+          "place": "library",
+          "text": "从东门沿走廊走到尽头，西墙上多了两扇通向展厅的门。穿过展厅向左转，就能走到靠窗的阅览区。",
+          "camera": [
+            -1.554,
+            0.038,
+            67,
+            -121.286,
+            1.65,
+            92.549
+          ],
+          "season": "summer",
+          "hour": 13,
+          "weather": "clear",
+          "school": "sample",
+          "floor": 1
+        },
+        {
+          "name": "图书馆二楼",
+          "image": "wing-lib-archive",
+          "place": "library",
+          "text": "从一楼阅览区南端的楼梯上来，经西翼书库可走到两张阅览桌之间。穿过开架书库，能从原来的东侧楼梯回到一楼。",
+          "camera": [
+            -1.558,
+            -0.035,
+            69,
+            -132.86,
+            1.65,
+            96.01
+          ],
+          "season": "summer",
+          "hour": 13,
+          "weather": "clear",
+          "school": "sample"
+        },
+        {
+          "name": "后楼一层",
+          "image": "wing-rear-enter",
+          "place": "corridor",
+          "text": "博学楼（2）东西两翼原来只通向校道和楼梯。现在走廊两侧可以进入自习室、展室和讨论室，从另一扇门回到走廊。",
+          "camera": [
+            1.308,
+            0.053,
+            73,
+            5.248,
+            1.65,
+            25.83
+          ],
+          "season": "summer",
+          "hour": 13,
+          "weather": "clear",
+          "school": "sample",
+          "floor": 1
+        },
+        {
+          "name": "后楼二层",
+          "image": "wing-rear-door",
+          "place": "corridor",
+          "text": "从主楼沿玻璃连廊走到后楼。展柜和长凳旁都能进入侧廊，绕过楼梯井后可走到二层两翼。",
+          "camera": [
+            1.534,
+            0.024,
+            71,
+            -10.985,
+            1.65,
+            34.158
+          ],
+          "season": "summer",
+          "hour": 13,
+          "weather": "clear",
+          "school": "sample"
+        },
+        {
+          "name": "博士楼走廊",
+          "image": "wing-boshi-hall",
+          "place": "boshi",
+          "text": "南北两栋楼都能从两侧走廊进入研习室、讨论室和科学展室。中间的玻璃展廊仍然通往录播教室和物理演示区。",
+          "camera": [
+            2.125,
+            0.062,
+            71,
+            8.159,
+            1.65,
+            -54.927
+          ],
+          "season": "summer",
+          "hour": 13,
+          "weather": "clear",
+          "school": "sample"
+        },
+        {
+          "name": "公寓南楼",
+          "image": "wing-south-wide",
+          "place": "dorm-south",
+          "text": "门厅正中仍是上下铺寝室示意。沿值班台或长凳旁的过道，可以走进两翼的共享书房。",
+          "camera": [
+            3.139,
+            -0.041,
+            84,
+            -127.799,
+            1.65,
+            -71.383
+          ],
+          "season": "summer",
+          "hour": 13,
+          "weather": "clear",
+          "school": "sample"
+        },
+        {
+          "name": "公寓北楼",
+          "image": "wing-north-wide",
+          "place": "dorm-north",
+          "text": "中间的自习室保留，两旁的书房各有两个门通往面向院子的休息区。窗边桌椅和长凳都能坐下。",
+          "camera": [
+            0.029,
+            -0.024,
+            85,
+            -127.5,
+            1.65,
+            -128.809
+          ],
+          "season": "summer",
+          "hour": 13,
+          "weather": "clear",
+          "school": "sample"
+        },
+        {
+          "name": "演运中心看台",
+          "image": "wing-hall-in",
+          "place": "hall",
+          "text": "沿黄色防滑条上台阶，再向两边走，三排都能入座。南侧看台靠西保留一条通往东南片区的平路。",
+          "camera": [
+            2.381,
+            -0.053,
+            70,
+            87.709,
+            1.65,
+            60.392
+          ],
+          "season": "summer",
+          "hour": 13,
+          "weather": "clear",
+          "school": "sample"
+        },
+        {
+          "name": "东南片区",
+          "image": "wing-hall-port",
+          "place": "hall",
+          "text": "从看台南侧沿通道走，可以进有乒乓球桌的活动厅。沿途还有展廊和休息区。这里的实际用途待核。",
+          "camera": [
+            1.509,
+            0.041,
+            73,
+            90.239,
+            1.65,
+            75.334
+          ],
+          "season": "summer",
+          "hour": 13,
+          "weather": "clear",
+          "school": "sample"
+        }
+      ]
+    }
+  },
+  {
     "at": "2026-12-29 19:48",
     "kind": "建模",
     "title": "从食堂南门走出校园西门",

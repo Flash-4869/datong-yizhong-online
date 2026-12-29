@@ -1,6 +1,6 @@
 import {surface,randomStream} from './classroom-kit.js?v=42';
 import {sign,tiles,chalkboard,exercise} from './classroom-art.js?v=43';
-import {lectureRows,lecturePairs} from './indoor-plan.js?v=43';
+import {lectureRows,lecturePairs} from './indoor-plan.js?v=44';
 import {half,oak,walnut,steel,pine,ivory,iron,gold,wall,openFrame,railCeiling,
   seatChair,picture,poster,notebook} from './room-craft.js?v=43';
 

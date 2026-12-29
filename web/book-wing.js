@@ -1,7 +1,7 @@
 import {bookBays,glazedBay} from './window-bays.js?v=39';
 import {surface,randomStream} from './classroom-kit.js?v=42';
 import {sign} from './classroom-art.js?v=43';
-import {bookRows,archiveTables} from './indoor-plan.js?v=43';
+import {bookRows,archiveTables} from './indoor-plan.js?v=44';
 import {half,oak,walnut,pine,ivory,iron,gold,railCeiling,seatChair,picture,poster,
   notebook} from './room-craft.js?v=43';
 
@@ -161,12 +161,14 @@ export function bookWingRoom(kit,room,stack,parquet){
   panel(parquet(),x,.001,z,len,depth,0,-half);
   railCeiling(kit,.443,17.587,-21.038,-8.735,h,5,4,true);
   // The east opening faces the upper landing, just beyond the last stack.
-  for(const [u,a,b] of [[-17.571,z-depth/2,z+depth/2],[-.451,z-depth/2,-11.36],[-.451,-9.18,z+depth/2]]){
+  for(const [u,a,b] of [[-17.571,z-depth/2,-15.3745],[-17.571,-13.0915,z+depth/2],
+    [-.451,z-depth/2,-11.36],[-.451,-9.18,z+depth/2]]){
     const mid=(a+b)/2;
     box(ivory,u,h/2,mid,.121,h,b-a);
     timber(oak,u,.483,mid,.167,.965,b-a);
     box(pine,u,.092,mid,.203,.184,b-a);
   }
+  box(ivory,-17.571,(h+3.588)/2,-14.233,.121,h-3.588,2.284);
   box(ivory,-.451,(h+2.46)/2,-10.27,.121,h-2.46,2.18);
   libraryWall(kit,h);
   function pier(a,b){
@@ -204,6 +206,6 @@ export function bookWingRoom(kit,room,stack,parquet){
     light(-d,2.611,-10.24,.072,.018,1.281);
   }
   stack(-.756,-14.671,-half,6.324,6,'新 书 推 荐',4);
-  plant(-.801,-19.347,1.121);plant(-17.108,-14.233,1.26);
+  plant(-.801,-19.347,1.121);
   localReading(kit);
 }

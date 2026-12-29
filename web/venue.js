@@ -1,7 +1,7 @@
 import {glazedBay,arenaSlits,slitRows} from './window-bays.js?v=39';
 import {surface} from './classroom-kit.js?v=42';
 import {sign,tiles} from './classroom-art.js?v=43';
-import {gallerySections} from './indoor-plan.js?v=43';
+import {gallerySections,galleryRows,galleryAisles,rowRise} from './indoor-plan.js?v=44';
 import {half,oak,walnut,steel,pine,ivory,iron,gold,wall,railCeiling,picture,poster,
   notebook} from './room-craft.js?v=43';
 import {court} from './court.js?v=43';
@@ -68,9 +68,9 @@ function spectators(kit){
     for(const center of gallerySections){
       // A row at court level, then two rows on a demountable steel frame.
       for(let j=0;j<3;j++){
-        const y=j*.413,z=side*(11.207+j*1.041);
-        box(0x7d898a,-center,y*.5-.023,z,5.691,y+.046,1.053);
-        if(j>0)box(0xcbc3a0,-center,y+.013,z-side*.499,5.656,.029,.052);
+        const y=j*rowRise,z=side*galleryRows[j];
+        box(0x7d898a,-center,y*.5-.023,z-side*.206,5.691,y+.046,1.286);
+        if(j>0)box(0xcbc3a0,-center,y+.013,z-side*.815,5.656,.029,.052);
         box(iron,-center,y+.24,z,5.357,.062,.085);
         for(let i=-3.5;i<4;i++){
           const x=-(center+i*.679);
@@ -89,18 +89,26 @@ function spectators(kit){
           box(gold,x,y+.914,z+.33*side,.103,.041,.017,-side*.147);
         }
       }
-      for(const t of [-1,1]){
-        const x=-(center+t*2.747);
-        for(let i=0;i<3;i++){
-          const z=(11.746+i*1.044)*side;
-          rod(steel,.024,[x,.42*i,z],[x,.82+.42*i,z]);
+    }
+    for(let i=0;i<5;i++)box(0xd7b36f,-8.59,.009,(11.105+.546*i)*side,1.192,.014,.046);
+    for(const d of galleryAisles){
+      for(let j=1;j<galleryRows.length;j++){
+        const lip=galleryRows[j]-.849;
+        for(let step=0;step<3;step++){
+          const a=lip-.9+.3*step,h=rowRise*(j-1+(step+1)/3);
+          const length=step<2?.3:j===1?.686:1.586;
+          box(0x808b8f,-d,h*.5-.024,side*(a+length/2),1.109,h+.048,length);
+          box(0xeac17b,-d,h+.006,side*(a+.037),1.078,.012,.069);
         }
-        rod(steel,.03,[x,.839,11.746*side],[x,1.683,13.834*side]);
       }
     }
-    for(const d of [8.98,15.78,22.58,29.38,36.18]){
-      // The cut-through aisle stays at court height, with tapered aisle paint.
-      for(let j=0;j<5;j++)box(0xd7b36f,-d,.009,(11.105+.546*j)*side,.89,.014,.046);
+    // Only the free ends need handrails. Nothing crosses a row entrance.
+    for(const d of [9.59,36.667]){
+      for(let i=0;i<=3;i++){
+        const a=11.08+i*.98,h=.27*i;
+        rod(steel,.024,[-d,h-.154,side*a],[-d,h+.931,side*a]);
+      }
+      rod(steel,.035,[-d,.931,side*11.08],[-d,1.741,side*14.02]);
     }
   }
 }

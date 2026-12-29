@@ -1,5 +1,6 @@
 import {diningCuts} from './dining-shell.js?v=43';
-import {passageCuts} from './passage-plan.js?v=43';
+import {passageCuts} from './passage-plan.js?v=44';
+import {wingCuts} from './wing-plan.js?v=44';
 import {entryCuts} from './entry-layout.js?v=43';
 import {windowCuts} from './window-bays.js?v=39';
 import * as T from './three.js';
@@ -9,7 +10,7 @@ import {wings,stairs,run,turn,halfWidth,axis,lower,soffit,hallWindows,elevation}
 // opening after the AO bake. Keep the same holes for rendering, picking and
 // shadows, including in the fallback without the baked texture.
 const openings=[
-  ...entryCuts,...passageCuts,...diningCuts,
+  ...entryCuts,...passageCuts,...diningCuts,...wingCuts,
   // Follow the central staircase on both sides, preserving its rear wall
   // and landing. The pocket between these openings remains solid.
   ...[-4.514,4.514].map(u=>({box:[axis+u-1.241,axis+u+1.241,4.81,7.651,50.36,54.42]})),
@@ -126,13 +127,36 @@ function subtract(triangle,{box,ceiling},keep){
   }
 }
 
+// A material batch spans most of the campus. Index its local openings by
+// 8 m squares so a window in one wing adds no per-triangle cost in another.
+// Keep the original clipping order even for the larger wall triangles.
+function cutGrid(cuts){
+  const cells=new Map();
+  for(const cut of cuts){
+    const {min,max}=cut.bounds;
+    for(let i=Math.floor(min.x/8);i<=Math.floor(max.x/8);i++){
+      for(let j=Math.floor(min.z/8);j<=Math.floor(max.z/8);j++){
+        const key=i*1024+j;
+        if(!cells.has(key))cells.set(key,[]);
+        cells.get(key).push(cut);
+      }
+    }
+  }
+  return ({min,max})=>{
+    const i=Math.floor(min.x/8),j=Math.floor(min.z/8);
+    if(i!==Math.floor(max.x/8)||j!==Math.floor(max.z/8))return cuts;
+    return cells.get(i*1024+j);
+  };
+}
+
 function clip(mesh){
   const g=mesh.geometry,index=g.index.array,attrs=Object.entries(g.attributes);
   const point=new T.Vector3(),position=g.attributes.position;
   if(!g.boundingBox)g.computeBoundingBox();
   const extentMesh=g.boundingBox.clone().applyMatrix4(mesh.matrixWorld);
-  const cuts=openings.filter(o=>(!o.materials||o.materials.includes(mesh.material.name))&&extentMesh.intersectsBox(o.bounds));
-  if(!cuts.length)return;
+  const all=openings.filter(o=>(!o.materials||o.materials.includes(mesh.material.name))&&extentMesh.intersectsBox(o.bounds));
+  if(!all.length)return;
+  const candidates=all.length>16?cutGrid(all):()=>all;
   const p=[new T.Vector3(),new T.Vector3(),new T.Vector3()],extent=new T.Box3();
   const fragments=[],skip=[];
   for(let i=0;i<index.length;i+=3){
@@ -141,7 +165,8 @@ function clip(mesh){
       point.fromBufferAttribute(position,index[i+k]).applyMatrix4(mesh.matrixWorld);
       extent.expandByPoint(p[k].copy(point));
     }
-    if(!cuts.some(c=>c.bounds.intersectsBox(extent)))continue;
+    const cuts=candidates(extent);
+    if(!cuts?.some(c=>c.bounds.intersectsBox(extent)))continue;
     skip.push(i);
     if(cuts.some(c=>c.bounds.containsBox(extent)&&(!c.ceiling||p.every(v=>v.y<=c.ceiling(v.z)))))continue;
     const tri=p.map((world,k)=>{

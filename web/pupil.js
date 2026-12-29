@@ -1,6 +1,6 @@
 import {frame,joint,lerp,point,vec} from './people-kit.js?v=31';
-import {handProps} from './school-props.js?v=43';
-import {ramp} from './campus-scenes.js?v=43';
+import {handProps} from './school-props.js?v=44';
+import {ramp} from './campus-scenes.js?v=44';
 
 const half=Math.PI/2;
 const white=0xfffcf3,navy=0x1a3c74,red=0xc82b40,ink=0x192431;

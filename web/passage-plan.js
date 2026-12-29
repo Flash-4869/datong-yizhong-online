@@ -2,6 +2,7 @@
 // Floors, openings in the shell, wall finishes, and walking limits are all
 // derived from these rectangles. Only a stair can change decks indoors.
 import {foyers,exits} from './entry-layout.js?v=43';
+import {wingAreas} from './wing-plan.js?v=44';
 
 export const passages=[];
 const almost=(a,b)=>Math.abs(a-b)<.0001;
@@ -126,6 +127,9 @@ function outline(p,cell,axis,dir){
 }
 export const passageCuts=[];
 for(const p of passages){
+  for(const r of wingAreas)if(r.zone===p.zone&&r.level===p.level){
+    for(const d of r.doors)if(d.host==='passage')p.doors.push({...d,y:r.y,inner:0});
+  }
   for(const cell of p.cells){
     const {x0,x1,z0,z1,y,flight,roof}=cell;
     for(const dir of [-1,1])for(const a of ['x','z'])outline(p,cell,a,dir);

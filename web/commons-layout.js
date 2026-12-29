@@ -1,7 +1,8 @@
-import {passageAt} from './passage-plan.js?v=43';
+import {passageAt} from './passage-plan.js?v=44';
+import {wingAt,wingSeats} from './wing-plan.js?v=44';
 import {foyerAt,entryHeight,entryPath} from './entry-layout.js?v=43';
-import {buildingAt,buildingPath,buildingFloor,bookWing,archivePath,
-  extendSeating,specialViews} from './indoor-plan.js?v=43';
+import {arena,tierSeats,tierHeight,buildingAt,buildingPath,buildingFloor,bookWing,archivePath,
+  extendSeating,specialViews} from './indoor-plan.js?v=44';
 import {canteen,lunchTables,benchX,benchZ,diningFloor,diningWalk,diningHeight,diningAreas} from './dining-plan.js?v=43';
 export {canteen,lunchTables,serviceWindows,benchX,benchZ,mealDoors} from './dining-plan.js?v=43';
 
@@ -34,7 +35,7 @@ for(const {tables,level} of diningAreas)for(const {d,v} of tables){
     seat(canteen,-d+benchX*side,v+benchZ*dir,side,-d+1.566*side,diningSeats,level);
   }
 }
-const allSeats=commonSeats.concat(extensionSeats,diningSeats);
+const allSeats=commonSeats.concat(extensionSeats,diningSeats,wingSeats,tierSeats);
 const seatGrid=new Map();
 const bucket=(x,z)=>Math.floor(x/3)*1000+Math.floor(z/3);
 for(const seat of allSeats){
@@ -58,6 +59,9 @@ export function commonSeatAt(x,z,range=1.074,available,level){
   for(const seat of candidates){
     if(seat.id!==id)continue;
     if(id==='canteen'&&floor!==diningFloor(seat.eye.x,seat.eye.z,seat.eye.level))continue;
+    if(id!=='canteen'&&(seat.eye.level??2)!==(level??2))continue;
+    if(id==='hall'&&Math.abs(tierHeight(x-arena.x,z-arena.z)-
+      tierHeight(seat.eye.x-arena.x,seat.eye.z-arena.z))>.115)continue;
     const d=Math.hypot(x-seat.eye.x,z-seat.eye.z);
     if(d<range&&(!available||available(seat))){range=d;choice=seat}
   }
@@ -89,6 +93,8 @@ export function insideCommons(x,z,level){
   if(diningFloor(x,z,level))return canteen.id;
   level??=2;
   if(foyerAt(x,z,level))return;
+  const room=wingAt(x,z,level);
+  if(room)return room.zone;
   const passage=passageAt(x,z,level);
   if(passage)return passage.zone;
   if(level!==2)return;
@@ -133,6 +139,8 @@ export function commonsPath(x,z,level){
   level??=2;
   const entry=foyerAt(x,z,level);
   if(entry)return entryPath(entry);
+  const room=wingAt(x,z,level);
+  if(room)return room.path;
   const passage=passageAt(x,z,level);
   if(passage)return passage.path;
   if(level!==2)return;
@@ -148,6 +156,8 @@ export function commonsHeight(x,z,level){
   level??=2;
   const entry=foyerAt(x,z,level);
   if(entry)return entryHeight(entry);
+  const room=wingAt(x,z,level);
+  if(room)return room.height;
   const passage=passageAt(x,z,level);
   if(passage)return passage.height;
   if(level!==2)return;

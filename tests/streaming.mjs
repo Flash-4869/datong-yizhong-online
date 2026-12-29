@@ -10,6 +10,7 @@ import {classrooms,entryView,hallView,roomView,stairView} from '../web/classroom
 import {canteen,library,roomVisits} from '../web/commons-layout.js';
 import {buildings} from '../web/indoor-plan.js';
 import {walkingStarts} from '../web/entry-layout.js';
+import {wingGroups,wingStops} from '../web/wing-plan.js';
 import {fitWeather} from '../web/patina.js';
 import {interiorState,roomSetting} from '../web/indoor-routine.js';
 
@@ -106,6 +107,8 @@ test('approach, stairs, direct links and revisits share furniture, weather and l
   const focus=({x,z,level})=>school.focus(x,z,level);
   const detailed=()=>rooms.filter(r=>r.children[0].children.length);
   const dining=root.children.filter(g=>/^学生食堂 · [12]F /.test(g.name));
+  const wings=wingGroups.map(w=>root.children.find(g=>g.name===w.name));
+  assert.equal(wings.length,17);
   assert.equal(dining.length,5);
   function update(minute){
     const state={hour:minute/60,season:{midnight:Date.UTC(2026,11,22,16),uniform:'winter'},
@@ -118,6 +121,7 @@ test('approach, stairs, direct links and revisits share furniture, weather and l
   school.focus(-16,164.5);
   assert.equal(detailed().length,0);
   assert.ok(dining.every(g=>!g.children.length&&!g.visible));
+  assert.ok(wings.every(g=>!g.children.length&&!g.visible));
   assert.ok(rooms.every(r=>r.visible&&!r.children[0].visible&&r.children[1].visible));
   assert.ok(root.children.slice(1).some(g=>!g.children.length));
   assert.equal(queue.size,1);
@@ -168,6 +172,41 @@ test('approach, stairs, direct links and revisits share furniture, weather and l
   focus(roomVisits.canteen[2]);
   assert.ok(dining.every(g=>g.visible));
   for(const [i,group] of dining.entries())assert.deepEqual(group.children,built[i]);
+  // Direct arrivals must see the local room before idle time is available.
+  // Checking all groups at their doors covers wings without a guide button.
+  for(const [i,sector] of wingGroups.entries()){
+    const {line,axis,at,level}=sector.rooms[0].doors[0];
+    school.focus(axis==='x'?line:at,axis==='x'?at:line,level);
+    const group=wings[i];
+    assert.ok(group.visible&&group.children.length,sector.name);
+    painted(group);
+  }
+  // Interior decks hide the opposite floor only away from flights.
+  const decks=zone=>[...new Set(wingGroups.filter((w,i)=>
+    w.zone===zone&&!w.stair&&wings[i].visible).map(g=>g.level))].sort();
+  for(const zone of ['library','corridor']){
+    for(const level of [1,2]){
+      const {view}=wingStops[zone].find(s=>s.view.level===level);
+      focus(view);
+      assert.deepEqual(decks(zone),[level]);
+    }
+  }
+  for(const [zone,x,z,level] of [['library',-149,132.54,1],['library',-142.64,132.12,2],
+    ['library',-112.82,97.485,1],['corridor',.51,28,1],
+    ['library',-102.165,107.81,2],['corridor',-13.15,15,2]]){
+    school.focus(x,z,level);
+    assert.deepEqual(decks(zone),[1,2],zone+' '+[x,z]);
+  }
+  const snapshots=wings.map(g=>g.children.slice());
+  school.focus(-16,164.5);
+  assert.ok(wings.every(g=>!g.visible));
+  for(const [zone,stops] of Object.entries(wingStops))for(const {view} of stops){
+    focus(view);
+    assert.equal(at(view).zone,zone);
+    assert.ok(wingGroups.some((w,i)=>w.zone===zone&&wings[i].visible));
+  }
+  drain();
+  for(const [i,g] of wings.entries())assert.deepEqual(g.children,snapshots[i]);
   for(const {id,level,code} of classrooms){
     focus(roomView(level,id));
     const group=rooms.find(g=>g.name==='教室 '+code);

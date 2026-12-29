@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 import * as T from '../web/three.js';
 import {foyers,lanes,leafWidth,entryLevel,librarySide,backSchool,innerDoor} from '../web/entry-layout.js';
 import {passages} from '../web/passage-plan.js';
+import {wingAreas} from '../web/wing-plan.js';
 import {buildHalls} from '../web/school-halls.js';
 import {fitGrounds} from '../web/grounds.js';
 import {diningFloor,diningStep,diningShell,southFront,westGate} from '../web/dining-plan.js';
@@ -171,6 +172,51 @@ test('ground entrances work in both directions and stay separate from overlappin
   }
 });
 
+function rayIndex(scene){
+  // Material batches in the GLB span the entire campus. Partition large
+  // static meshes without discarding or clipping triangles. Index each
+  // partition by its full bounds, even if a triangle crosses a cell edge.
+  const meshes=[];
+  function add(object,local){
+    meshes.push({object,bounds:local.clone().applyMatrix4(object.matrixWorld).expandByScalar(.001)});
+  }
+  function index(object){
+    if(!object.isMesh)return;
+    const g=object.geometry,attr=g.attributes.position,n=g.index?.count??attr.count;
+    if(object.isInstancedMesh||object.isSkinnedMesh||n<6000||Array.isArray(object.material)){
+      const source=object.isInstancedMesh?object:g;
+      if(!source.boundingBox)source.computeBoundingBox();
+      add(object,source.boundingBox);
+      return;
+    }
+    const cells=new Map(),v=new T.Vector3();
+    for(let i=g.drawRange.start;i+2<Math.min(n,g.drawRange.start+g.drawRange.count);i+=3){
+      v.fromBufferAttribute(attr,g.index?g.index.getX(i):i).applyMatrix4(object.matrixWorld);
+      const key=Math.floor(v.x/16)*1024+Math.floor(v.z/16);
+      if(!cells.has(key))cells.set(key,{bounds:new T.Box3(),ids:[]});
+      const {bounds,ids}=cells.get(key);
+      for(let k=i;k<i+3;k++){
+        const id=g.index?g.index.getX(k):k;
+        ids.push(id);
+        bounds.expandByPoint(v.fromBufferAttribute(attr,id));
+      }
+    }
+    for(const {bounds,ids} of cells.values()){
+      const geometry=new T.BufferGeometry().setAttribute('position',attr).setIndex(ids);
+      geometry.boundingBox=bounds;
+      geometry.boundingSphere=bounds.getBoundingSphere(new T.Sphere());
+      const part=new T.Mesh(geometry,object.material);
+      part.matrixWorld.copy(object.matrixWorld);
+      add(part,bounds);
+    }
+  }
+  scene.traverse(index);
+  return ray=>{
+    const line=new T.Box3().setFromPoints([ray.ray.origin,ray.ray.at(ray.far,new T.Vector3())]);
+    return ray.intersectObjects(meshes.filter(m=>m.bounds.intersectsBox(line)).map(m=>m.object),false);
+  };
+}
+
 test('the original GLB and new facade details do not seal doors, stairs or interior passages',async t=>{
   const data=readFileSync(new URL('../web/campus.glb',import.meta.url));
   const {scene}=await new T.GLTFLoader().setMeshoptDecoder(T.MeshoptDecoder)
@@ -179,10 +225,11 @@ test('the original GLB and new facade details do not seal doors, stairs or inter
   openClassroom(scene);addArchitecture(scene,false,facades);
   scene.updateMatrixWorld(true);
   scene.traverse(o=>{if(o.isMesh)o.material.side=T.DoubleSide});
+  let hits=rayIndex(scene);
   function through(p,q,y,endY=y){
     const origin=new T.Vector3(p.x,y,p.z),delta=new T.Vector3(q.x,endY,q.z).sub(origin);
     const far=delta.length();
-    const hit=new T.Raycaster(origin,delta.normalize(),0,far).intersectObject(scene,true)[0];
+    const hit=hits(new T.Raycaster(origin,delta.normalize(),0,far))[0];
     assert.ok(!hit,'blocked at '+JSON.stringify(hit?.point)+' by '+hit?.object.material.name);
   }
   for(const r of buildings)for(const dy of [.451,1.644,2.086]){
@@ -205,6 +252,7 @@ test('the original GLB and new facade details do not seal doors, stairs or inter
   addCommons(scene,{});
   fitGrounds(scene);
   scene.updateMatrixWorld(true);
+  hits=rayIndex(scene);
   for(const dy of [.31,1.65,2.22]){
     // Cast along the full-width passages, after adding all furnishings.
     for(const dx of [-1.97,0,1.97]){
@@ -240,11 +288,37 @@ test('the original GLB and new facade details do not seal doors, stairs or inter
   }
   for(const z of mealDoors)through({x:-100,z:canteen.z+z},{x:-106,z:canteen.z+z},2.021);
   for(const x of plazaDoors)through({x,z:62},{x,z:56.2},elevation(2)+1.65);
-  function pane(x,y,z,dx,dz,limit){
+  function transparent(x,y,z,dx,dz,limit){
     const ray=new T.Raycaster(new T.Vector3(x,y,z),new T.Vector3(dx,0,dz),0,limit);
-    const hits=ray.intersectObject(scene,true);
-    assert.ok(hits.length&&hits.every(({object:{material:m}})=>m.transparent&&m.opacity<.5&&!m.depthWrite),
-      'blocked or missing pane at '+[x,y,z]);
+    const surfaces=hits(ray);
+    return surfaces.length&&surfaces.every(({object:{material:m}})=>m.transparent&&m.opacity<.5&&!m.depthWrite);
+  }
+  function pane(x,y,z,dx,dz,limit){
+    assert.ok(transparent(x,y,z,dx,dz,limit),'blocked or missing pane at '+[x,y,z]);
+  }
+  for(const room of wingAreas){
+    const {y,flight}=room;
+    for(const {host,axis,line,at} of room.doors){
+      if(host==='twin')continue;
+      for(const u of [at-.405,at,at+.405]){
+        const point=d=>axis==='x'?{x:line+d,z:u}:{x:u,z:line+d};
+        for(const dy of [.324,1.611,2.09])through(point(-.841),point(.841),y+dy);
+      }
+    }
+    if(flight){
+      const z=(room.z0+room.z1)/2;
+      for(const dy of [.32,1.65,2.08])through({x:flight.from,z},{x:flight.to,z},y+dy,flight.top+dy);
+    }
+    for(const {side,u,width,face} of room.bays){
+      const dx=side[0]==='x',sign=side[1]==='0'?-1:1;
+      const pos=room[side]-.431*sign,length=Math.abs(face+.19*sign-pos);
+      // A mullion can cross one of these four lines, a backing wall cannot.
+      const clear=[-.296,-.076,.077,.318].filter(t=>{
+        const at=u+width*t;
+        return transparent(dx?pos:at,y+1.636,dx?at:pos,dx?sign:0,dx?0:sign,length);
+      });
+      assert.ok(clear.length>=3,'blocked window at '+[room.name,side,u,face,y]);
+    }
   }
   for(const face of diningFaces){
     const c=Math.cos(face.angle),s=Math.sin(face.angle);

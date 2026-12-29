@@ -218,9 +218,9 @@ async function detailed(scene,data,software,lightweight,onProgress,renderer,eage
   });
   const texCache=new Map();
   const glb=new T.GLTFLoader().setMeshoptDecoder(T.MeshoptDecoder);
-  const {loadFinishes,finishCampus}=await import('./finishes.js?v=43');
+  const {loadFinishes,finishCampus}=await import('./finishes.js?v=44');
   const {clearApproach}=await import('./entry-layout.js?v=43');
-  const {prepareFacades,facadeObstacle,floorHeight,extraPlants}=await import('./facades.js?v=43');
+  const {prepareFacades,facadeObstacle,floorHeight,extraPlants}=await import('./facades.js?v=44');
   const [gltf,sky,materials,garden,bake,entrance]=await Promise.all([
     glb.loadAsync('./campus.glb?v=3',e=>onProgress(Math.round(80*Math.min(1,e.loaded/(e.total||8540916))))),
     software?null:texture('./sky.jpg'),readJSON('./maps.json'),
@@ -276,9 +276,9 @@ async function detailed(scene,data,software,lightweight,onProgress,renderer,eage
   const optics=await import('./optics.js?v=42');
   const water=optics.mirrorState();
   const finish=bake&&finishCampus(gltf.scene,bake,water,facadeMaterials.stone);
-  const {addArchitecture}=await import('./architecture.js?v=43');
-  const {addClassroom}=await import('./classroom.js?v=43');
-  const {addCommons}=await import('./commons.js?v=43');
+  const {addArchitecture}=await import('./architecture.js?v=44');
+  const {addClassroom}=await import('./classroom.js?v=44');
+  const {addCommons}=await import('./commons.js?v=44');
   const {interiorStream}=await import('./interior-stream.js?v=42');
   const stream=interiorStream(renderer);
   // A headless model export has no visitor to trigger proximity jobs.
@@ -360,14 +360,14 @@ export async function makeWorld(canvas,{eagerInteriors=false}={}){
       addFacilities(model,simple);
       scene.add(model);
       const resolution=simple?null:(await import('./regions.js?v=12')).motionResolution(lightweight,software);
-      const population=simple?null:(await import('./campus-life.js?v=43')).campusLife();
+      const population=simple?null:(await import('./campus-life.js?v=44')).campusLife();
       const wardrobe=new Map();
       function dress(uniform){
         if(population)return population;
         if(!wardrobe.has(uniform))wardrobe.set(uniform,students(undefined,uniform));
         return wardrobe.get(uniform);
       }
-      const air=simple?null:(await import('./atmosphere.js?v=43')).atmosphere(scene);
+      const air=simple?null:(await import('./atmosphere.js?v=44')).atmosphere(scene);
       const compose=optics?.cameraPass(renderer,lightweight,water,school.stream.tracks);
       cache.set(name,{compose,scene,model,name,garden,resolution,dress,entrance,facadeObstacle,school,floorHeight,...daylight(scene,sky,renderer,lightweight,simple,syncSun,air)});
     }

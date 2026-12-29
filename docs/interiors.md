@@ -84,8 +84,20 @@
 
 [十组同机位对比](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-29&view=link-side)记录模型的变化。新增内门、楼梯、展廊、展柜、座椅和指示牌只用于示意。现有资料没有确认这些内部走向。东南片区的用途和建筑之间是否相通，仍需图纸或实景照片核对。模型中的路线不可用作现实通行或疏散指引。
 
+### 从走廊进入两翼
+
+按 F 或点画面下方的地点名，在「楼内直达」选择 18 个地点之一。想从头走一遍，可以试试下面几条路线。
+
+- [从图书馆东门出发](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=library&via=east)，沿一楼走廊穿过展厅，左转进入期刊阅览区。走到西南角，沿西翼楼梯上楼。出楼梯后往北走到西翼书库，向东可回到开架区，沿原来的折梯回一楼。
+- [从博学楼后楼北门出发](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=corridor&via=north)，到一层横廊后向左或向右。上二楼后从楼梯井前后绕到两翼走廊。博士楼的展室、讨论室和研习室也能从原走廊进入。
+- 公寓两侧的书房各有两道门通同侧休息区。南北两栋都能从门厅进入，保留原来的寝室和自习室。
+- 从演运中心球场走向两侧看台，沿座位旁的踏步上楼，向左或向右移到空位前入座。靠近报到厅的一端保留平路，通往东南片区的活动厅和展廊。
+
+[各分区的依据和开放范围](../PROJECT_CONTEXT.md#楼内公共区域) · [九组同机位对比](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-29&view=wing-lib-gate)。室内动线按模型示意，实际用途和楼梯位置待核。
+
 ### 维护和复核
 
 - [入口尺寸](../web/entry-layout.js)定义门扇、踏步和出入方向。[通道平面](../web/passage-plan.js)定义内门、墙体、平台、楼梯及展柜。它们同时供[门厅](../web/entry-halls.js)、[通道](../web/passage-interiors.js)、[原模型开口](../web/classroom-openings.js)及[通行规则](../web/commons-layout.js)使用。
 - 图书馆与博学楼后楼的上下层独立判定。跨过室外踏步起点进入一层，在室内楼梯上端切换到二层，反向行走按原路切回。分享一层和楼梯位置保留 `floor=1`。旧版图书馆东门与后楼端门链接没有楼层参数，仍按一层恢复。
-- 运行 `node --test tests/classroom.mjs tests/commons.mjs tests/interiors.mjs tests/passages.mjs`。检查 13 条双向路线、上下层重叠、旧链接、固定玻璃和立柱、门洞与楼梯净空。实景改动还需在相同条件下比对简约画面。
+- [分区平面](../web/wing-plan.js)同时生成开口、楼梯高度、碰撞范围和座位。[分区陈设](../web/wing-interiors.js)按相同尺寸构建。调整隔墙时要同时核对两侧通行、窗洞和家具。
+- 运行 `node --test tests/classroom.mjs tests/commons.mjs tests/interiors.mjs tests/passages.mjs tests/wing-access.mjs tests/streaming.mjs`。检查 13 条双向路线、上下层重叠、旧链接、固定玻璃和立柱、门洞与楼梯净空。从入口按 12.5 厘米网格检查室内连通，覆盖座位旁的起身点、导览机位及各层平台。实景改动还需在相同条件下比对简约画面。

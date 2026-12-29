@@ -1,6 +1,6 @@
 import {glazedBay} from './window-bays.js?v=39';
 import {sign,tiles,exercise} from './classroom-art.js?v=43';
-import {southHome,studyDesks} from './indoor-plan.js?v=43';
+import {southHome,studyDesks} from './indoor-plan.js?v=44';
 import {half,oak,walnut,steel,pine,ivory,iron,gold,wall,openFrame,railCeiling,
   seatChair,picture,poster,notebook} from './room-craft.js?v=43';
 
@@ -17,15 +17,15 @@ function entry(kit,r,south){
     box(hue,-.6,.979,s*2.114,1.26,.043,.163);
     box(hue,-.6,.096,s*2.114,1.26,.192,.159);
     plant(-1.891,s*5.349,1.339);
-    for(const z of [1.316,3.827,5.312]){
+    for(const [z,width] of [[1.316,.281],[3.142,.895],[6.139,.61]]){
       const y=south?1.179:1.04;
-      timber(birch,-8.014,y*.5,s*z,.179,y,z===1.316?.281:2.27);
+      timber(birch,-8.014,y*.5,s*z,.179,y,width);
     }
     picture(kit,-1.39,1.793,s*3.468,-half,
       poster(s>0?'安 静 休 息':'日 常 整 理','公 寓    /    生 活 提 示',
         s>0?['放轻脚步','关门轻一些','给室友留一份安静']:['保持桌面整洁','随手整理寝具','让房间通风透气'],south?0:1));
   }
-  wall(kit,8.01,-6.457,6.457,h,[[0,2.34]],ivory,hue);
+  wall(kit,8.01,-6.457,6.457,h,[[-4.718,2.18,2.46],[0,2.34],[4.718,2.18,2.46]],ivory,hue);
   openFrame(kit,8.01,0,2.34);
   box(walnut,-7.897,2.79,0,.137,.367,1.388);
   panel(sign(south?'学 生 寝 室':'公 共 自 习 室',south?'#29544b':'#2c486a'),-7.821,2.79,0,1.329,.31,half);
@@ -35,17 +35,17 @@ function entry(kit,r,south){
     box(hue,x,1.016,6.401,.62,.052,.135);
   }
   // Upholstered lobby bench with an open shelf under the seat.
-  contact(-4.95,0,5.12,4.63,1.672);
+  contact(-4.574,0,5.12,4.63,1.672);
   for(let i=0;i<3;i++){
-    const x=-3.916-1.095*i;
+    const x=-3.54-1.095*i;
     board(oak,x,.256,5.183,1.099,.229,1.045);
     round(south?sea:navy,x,.433,5.134,1.071,.161,.914);
     round(south?sea:navy,x,.719,5.578,1.073,.687,.172,-.145);
     for(const t of [-1,1])for(const s of [-1,1])box(iron,x+.417*s,.086,5.183+t*.39,.072,.168,.074);
   }
   for(const t of [-1,1]){
-    board(oak,-5.011+1.685*t,.433,5.198,.098,.562,.984);
-    round(south?sea:navy,-5.011+1.685*t,.736,5.198,.146,.068,.998);
+    board(oak,-4.635+1.685*t,.433,5.198,.098,.562,.984);
+    round(south?sea:navy,-4.635+1.685*t,.736,5.198,.146,.068,.998);
   }
   for(let i=0;i<3;i++){
     const x=-3.788-i*1.214;
