@@ -4,8 +4,8 @@ import * as T from './three.js';
 import {stoneMaterial} from './stonework.js?v=37';
 import {avenue as street} from './avenue.js?v=37';
 import {avenueTrees,avenueLamps,streetObstacle} from './street-layout.js?v=30';
-import {foyers} from './entry-layout.js?v=40';
-import {commonsHeight,commonsPath} from './commons-layout.js?v=40';
+import {foyers} from './entry-layout.js?v=41';
+import {commonsHeight,commonsPath} from './commons-layout.js?v=41';
 import {separate} from './surfaces.js?v=22';
 
 const white=0xe0dfd6, zinc=0xbfc1ba, oxide=0x6a463b, ink=0x302e2c, iron=0x545454;

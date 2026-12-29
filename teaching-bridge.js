@@ -1,8 +1,8 @@
 import {tiles,sign,exhibit} from './classroom-art.js?v=40';
 import {surface} from './classroom-kit.js?v=35';
-import {bridgeDoors,bridgeBenches} from './indoor-plan.js?v=40';
+import {bridgeDoors,bridgeBenches} from './indoor-plan.js?v=41';
 import {half,oak,walnut,steel,pine,ivory,iron,gold,wall,openFrame,railCeiling,
-  picture,poster,notebook} from './room-craft.js?v=40';
+  picture,poster,notebook} from './room-craft.js?v=41';
 
 const jade=0x285e5b,blue=0x31596a,bronze=0x694437,stone=0xbebcb1;
 
@@ -176,10 +176,15 @@ function northLanding(kit){
   panel(sign('博 学 楼（2）','#255865'),-17.881,3.096,0,2.399,.449,half);
   panel(sign('玻 璃 连 廊','#255865'),-18.069,3.096,0,2.401,.439,-half);
   for(const s of [-1,1]){
-    box(ivory,-26.906,h/2,s*6.516,17.842,h,.159);
-    box(0xc9d7cb,-26.906,.55,s*6.516,17.842,1.1,.183);
-    box(jade,-26.906,1.096,s*6.516,17.857,.051,.2);
-    box(iron,-26.906,.112,s*6.516,17.857,.224,.199);
+    // Fit the stair openings in the clear spans between the bench pairs.
+    for(const [a,b] of [[17.985,28.27],[30.23,35.827]]){
+      const u=-(a+b)/2;
+      box(ivory,u,h/2,s*6.516,b-a,h,.159);
+      box(0xc9d7cb,u,.55,s*6.516,b-a,1.1,.183);
+      box(jade,u,1.096,s*6.516,b-a,.051,.2);
+      box(iron,u,.112,s*6.516,b-a,.224,.199);
+    }
+    box(ivory,-29.25,(h+2.46)/2,s*6.516,1.96,h-2.46,.159);
     box(ivory,-35.474,h/2,s*5.283,.181,h,2.553);
     box(iron,-35.474,.103,s*5.283,.227,.206,2.551);
     box(ivory,-35.724,1.934,s*4.051,.536,3.129,.085);

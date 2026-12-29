@@ -1,8 +1,8 @@
 import {surface,randomStream} from './classroom-kit.js?v=35';
 import {sign,tiles,chalkboard,exercise} from './classroom-art.js?v=40';
-import {lectureRows,lecturePairs} from './indoor-plan.js?v=40';
+import {lectureRows,lecturePairs} from './indoor-plan.js?v=41';
 import {half,oak,walnut,steel,pine,ivory,iron,gold,wall,openFrame,railCeiling,
-  seatChair,picture,poster,notebook} from './room-craft.js?v=40';
+  seatChair,picture,poster,notebook} from './room-craft.js?v=41';
 
 const blue=0x345574,ash=0xbb9060,edge=0x192e3b;
 function floorPaint(){
@@ -272,18 +272,18 @@ export function buildStudio(kit,r){
   railCeiling(kit,0,3.83,-side,side,h,1,4);
   railCeiling(kit,3.826,16,-side,2.49,h,4,3,true);
   railCeiling(kit,3.826,16,2.49,side,h,4,2);
+  // Keep both lateral openings on the lobby side of the classroom wall.
   for(const z of [-side,side,2.49]){
-    const inner=z===2.49,w=inner?12.2:16.05,c=inner?-9.9:-8;
-    box(ivory,c,h/2,z,w,h,.133);
-    box(pine,c,.119,z,w,.238,.16);
-    box(oak,c,.991,z,w,.043,.174);
+    const inner=z===2.49;
+    for(const [a,b] of inner?[[3.8,16]]:[[-.025,1.38],[3.34,16.025]]){
+      const c=-(a+b)/2,w=b-a;
+      box(ivory,c,h/2,z,w,h,.133);
+      box(pine,c,.119,z,w,.238,.16);
+      box(oak,c,.991,z,w,.043,.174);
+    }
+    if(!inner)box(ivory,-2.36,(h+2.46)/2,z,1.96,h-2.46,.133);
   }
-  for(const s of [-1,1]){
-    plant(-.825,5.971*s,1.26);
-    picture(kit,-2.371,1.802,7.118*s,s===1?Math.PI:0,
-      poster(s===1?'独 立 思 考':'求 实 探 究','博 士 楼    /    科 学 园 地',
-        s===1?['从现象中提出问题','给假设设计实验','从结果中寻找规律']:['仔细观察','如实记录','反复验证'],s===1?1:0));
-  }
+  for(const s of [-1,1])plant(-.719,5.971*s,1.061);
   wall(kit,3.82,-side,side,h,[[-2.35,2.26],[4.84,2.26]]);
   for(const [v,name] of [[-2.35,'录 播 教 室'],[4.84,'物 理 演 示']]){
     openFrame(kit,3.82,v,2.26);

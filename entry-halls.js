@@ -1,7 +1,7 @@
-// Small vestibules anchored to existing entrances. A continuous finished
-// wall marks the limit of the model, with no false openings beyond it.
-import {wall,gateLeaves,railCeiling,poster,picture,half,ivory,oak,iron,walnut,gold} from './room-craft.js?v=40';
-import {sign} from './classroom-art.js?v=40';
+// Keep the outside thresholds. Cut only the spans that lead to a passage.
+import {exits} from './entry-layout.js?v=41';
+import {wall,wayThrough,gateLeaves,railCeiling,poster,picture,half,ivory,oak,iron,walnut,gold} from './room-craft.js?v=41';
+import {sign,tiles} from './classroom-art.js?v=40';
 
 const palettes={
   library:[0x31574f,'#1b4e45','书香校园','阅 读','在书页之间','看见更远的世界'],
@@ -57,9 +57,24 @@ export function buildFoyer(kit,r){
   if(r.end)sideSteps(kit,r);
   if(r.link)return;
   const left=v-w/2,right=v+w/2;
-  // The landing in front of the doors stays in the original GLB.
+  // The courtyard steps ended above bare ground. Continue their stone
+  // landing all the way to each bank of leaves, including the cut reveal.
+  if(r.s===1){
+    const x=r.landing/2;
+    box(0xa09886,x,-.116,0,r.landing+.007,.23,14.358);
+    panel(tiles(r.landing,13.947),x,.001,0,r.landing,13.947,0,-half);
+    for(const t of [-1,1]){
+      box(0x756b60,x,.003,t*6.653,r.landing,.006,.154);
+      box(0x605c59,x,.003,t*6.51,r.landing,.007,.032);
+    }
+    box(0x555b58,.686,.004,0,.061,.008,13.27);
+  }else if(!r.end){
+    box(0xafa89a,.16,-.039,0,.324,.077,r.span+.042);
+  }
   wall(kit,.213,left,right,h,[[0,r.span,r.top]],ivory,accent);
-  wall(kit,d,left,right,h,[],ivory,accent);
+  const doors=exits(r),far=doors.find(e=>!e.side);
+  wall(kit,d,left,right,h,far?[[far.at,far.width,2.46]]:[],ivory,accent);
+  if(far)wayThrough(kit,'x',-d,far.at,far.width,1,far.to,r.label+' · 出口',color);
   box(0xd4cdbd,-d/2,-.046,v,d+.018,.092,w);
   for(let j=1;j<d/.91;j++)box(0xa69986,-j*.91,.002,v,.009,.003,w);
   for(let j=1;j<w/.91;j++)box(0xa69986,-d/2,.002,left+j*.91,d,.003,.009);
@@ -68,26 +83,42 @@ export function buildFoyer(kit,r){
   box(0x364642,-1.792,.009,0,.948,.012,mat);
   for(let j=-10;j<=10;j++)box(0x263431,-1.792+j*.043,.018,0,.012,.007,mat-.063);
 
-  // Timber screen, inset nameplate and two rows of recessed brass trim.
-  const width=compact?2.99:5.24;
+  // Fluted lining flanks the opening. At a lateral turn the front panel
+  // points toward the door, clear of the bench and the folded leaves.
+  const width=compact?2.99:Math.min(w-.42,5.24);
   for(let i=-16;i<=16;i++){
-    board(i%3?oak:walnut,-d+.121,h*.488,v+i*width/33,.128,h*.932,width/36);
+    const u=v+i*width/33;
+    if(far&&Math.abs(u-far.at)<=far.width/2+.171)continue;
+    kit.timber(i%3?oak:walnut,-d+.121,h*.488,u,.128,h*.932,width/36);
   }
-  const band=compact?2.37:3.88;
-  box(accent,-d+.219,1.772,v,.087,.988,band);
-  for(const y of [1.306,2.238])box(gold,-d+.268,y,v,.014,.023,band-.088);
-  panel(sign(r.label,color),-d+.266,1.774,v,band-.114,compact?.503:.707,half);
-  light(-d+.262,2.827,v,.098,.035,width-.28);
+  if(!far){
+    const band=compact?2.41:3.88;
+    box(accent,-d+.219,1.772,v,.087,.988,band);
+    for(const y of [1.306,2.238])box(gold,-d+.268,y,v,.014,.023,band-.088);
+    panel(sign(compact?'二层阅览区  →':'←  东楼梯    西楼梯  →',color),-d+.27,1.774,v,band-.114,compact?.503:.707,half);
+    light(-d+.262,2.827,v,.098,.035,width-.28);
+  }
   const print=poster(title,subject,[line1,line2],['library','boshi','hall','corridor'].indexOf(r.zone));
   const memory=poster('向阳街','大 同 一 中',['一段校园时光','一座城市的记忆'],3);
   for(const s of [-1,1]){
     const edge=v+w/2*s;
-    box(ivory,-d/2,h/2,edge,d,h,.152);
-    box(accent,-d/2,.11,edge,d,.22,.19);
-    box(0xb7a282,-d/2,.988,edge,d,.054,.193);
-    box(accent,-d/2,.004,edge-.235*s,d,.004,.066);
-    plant(-d+.83,edge-.794*s,compact?.76:1.04);
-    if(!compact)picture(kit,-d+.109,1.788,v+s*3.28,half,s>0?memory:print,.968,1.335);
+    const door=doors.find(e=>e.side===s);
+    const spans=door?[[0,door.at-door.width/2],[door.at+door.width/2,d]]:[[0,d]];
+    for(const [a,b] of spans){
+      const mid=-(a+b)/2;
+      box(ivory,mid,h/2,edge,b-a,h,.152);
+      box(accent,mid,.11,edge,b-a,.22,.19);
+      box(0xb7a282,mid,.988,edge,b-a,.054,.193);
+      box(accent,mid,.004,edge-.235*s,b-a,.004,.066);
+    }
+    if(w>8)picture(kit,-d+.109,1.788,v+s*3.28,half,s>0?memory:print,.968,1.335);
+    if(door){
+      const {at,width,to}=door;
+      box(ivory,-at,(h+2.46)/2,edge,width,h-2.46,.152);
+      wayThrough(kit,'z',edge,-at,width,-s,to,r.label+' · 出口',color);
+      continue;
+    }
+    plant(-d+.83,edge-.794*s,compact?.76:r.end?.82:1.04);
     // Recess the seating into the perimeter, clear of both folded doors.
     const x=-(d+.35)/2,z=edge-.414*s,length=Math.min(2.36,d-4.01);
     contact(x,0,z,length+.23,.82);

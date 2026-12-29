@@ -1,4 +1,4 @@
-import {lanes,leafWidth} from './entry-layout.js?v=40';
+import {lanes,leafWidth} from './entry-layout.js?v=41';
 import {surface,randomStream} from './classroom-kit.js?v=35';
 import {sign} from './classroom-art.js?v=40';
 
@@ -163,4 +163,29 @@ export function notebook({board,box},x,y,z,angle=0,tint=pine){
   board(tint,x,y+.015,z,.185,.029,.259,0,angle);
   box(0xf4e9d0,x,y+.016,z,.183,.021,.263,0,angle);
   box(0xf6dba5,x+.026*Math.sin(angle),y+.031,z+.026*Math.cos(angle),.098,.002,.028,0,angle);
+}
+
+// A two-sided, leafless portal. Leave the sill and the lintel visible in
+// both directions, including where a flat landing joins another room.
+export function wayThrough({box,timber,panel,light},axis,line,at,w,face,to,back,color,y=0,reveal=.175){
+  const x=axis==='x',height=2.46;
+  function block(draw,d,u,v,a,b,c){
+    const pos=x?[line+d,y+u,at+v,a,b,c]:[at+v,y+u,line+d,c,b,a];
+    draw(...pos);
+  }
+  for(const side of [-1,1]){
+    block(timber.bind(null,walnut),0,height/2,side*w/2,.24,height,.102);
+    block(box.bind(null,gold),0,height/2,side*(w/2-.048),.257,height,.02);
+    block(box.bind(null,iron),0,.141,side*w/2,.265,.282,.118);
+  }
+  block(timber.bind(null,walnut),0,height,0,.265,.141,w+.111);
+  block(box.bind(null,steel),0,.008,0,.24,.016,w-.089);
+  const band=Math.min(2.193,w-.022);
+  for(const dir of [face,-face]){
+    block(box.bind(null,iron),dir*(reveal-.077),2.775,0,.145,.399,band+.059);
+    const d=line+dir*reveal;
+    panel(sign(dir===face?to:back,color),x?d:at,y+2.775,x?at:d,band,.359,
+      x?dir*half:dir>0?0:Math.PI);
+    block(light,dir*(reveal-.007),2.982,0,.073,.022,band-.097);
+  }
 }

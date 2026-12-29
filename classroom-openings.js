@@ -1,4 +1,5 @@
-import {entryCuts} from './entry-layout.js?v=40';
+import {passageCuts} from './passage-plan.js?v=41';
+import {entryCuts} from './entry-layout.js?v=41';
 import {windowCuts} from './window-bays.js?v=39';
 import * as T from './three.js';
 import {wings,stairs,run,turn,halfWidth,axis,lower,soffit,hallWindows,elevation} from './classroom-layout.js?v=40';
@@ -7,7 +8,7 @@ import {wings,stairs,run,turn,halfWidth,axis,lower,soffit,hallWindows,elevation}
 // opening after the AO bake. Keep the same holes for rendering, picking and
 // shadows, including in the fallback without the baked texture.
 const openings=[
-  ...entryCuts,
+  ...entryCuts,...passageCuts,
   // Follow the central staircase on both sides, preserving its rear wall
   // and landing. The pocket between these openings remains solid.
   ...[-4.514,4.514].map(u=>({box:[axis+u-1.241,axis+u+1.241,4.81,7.651,50.36,54.42]})),

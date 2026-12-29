@@ -1,21 +1,23 @@
-import {foyers,entryLevel} from './entry-layout.js?v=40';
-import {buildFoyer} from './entry-halls.js?v=40';
+import {passages,passageLevel} from './passage-plan.js?v=41';
+import {buildPassages} from './passage-interiors.js?v=41';
+import {foyers,entryLevel} from './entry-layout.js?v=41';
+import {buildFoyer} from './entry-halls.js?v=41';
 // Public interiors are illustrative. Steps and doors follow the existing
 // facade, with all dimensions relative to the top of the last tread.
 import * as T from './three.js';
 import {roomKit,surface} from './classroom-kit.js?v=35';
 import {sign} from './classroom-art.js?v=40';
-import {library,canteen,mealDoors,commonsPath,commonsHeight} from './commons-layout.js?v=40';
-import {buildLibrary} from './library.js?v=40';
-import {buildCanteen,buildUpperCanteen} from './dining-room.js?v=40';
+import {library,canteen,mealDoors,commonsPath,commonsHeight} from './commons-layout.js?v=41';
+import {buildLibrary} from './library.js?v=41';
+import {buildCanteen,buildUpperCanteen} from './dining-room.js?v=41';
 
-import {buildings,studio,arena,bridge,mealRise} from './indoor-plan.js?v=40';
-import {gateLeaves} from './room-craft.js?v=40';
-import {buildStudio} from './recording-room.js?v=40';
-import {buildBridge} from './teaching-bridge.js?v=40';
-import {buildArena} from './venue.js?v=40';
+import {buildings,studio,arena,bridge,mealRise} from './indoor-plan.js?v=41';
+import {gateLeaves} from './room-craft.js?v=41';
+import {buildStudio} from './recording-room.js?v=41';
+import {buildBridge} from './teaching-bridge.js?v=41';
+import {buildArena} from './venue.js?v=41';
 import {interiorState} from './indoor-routine.js?v=34';
-import {buildResidence} from './residence.js?v=40';
+import {buildResidence} from './residence.js?v=41';
 
 function doors(kit,isLibrary){
   const {box,glass,rod,panel,light}=kit;
@@ -138,8 +140,16 @@ export function addCommons(root,school){
     updates.push(kit.build());
     root.add(group);
   }
+  for(const p of passages){
+    const group=new T.Group();
+    group.name=p.name+'（示意）';
+    const kit=roomKit(group,new T.Vector3(30,12,3.5),null,p.zone);
+    buildPassages(kit,p);
+    updates.push(kit.build());
+    root.add(group);
+  }
   return {...school,
-    nextLevel:(pose,x,z)=>entryLevel(pose,x,z)??school.nextLevel(pose,x,z),
+    nextLevel:(pose,x,z)=>passageLevel(pose,x,z)??entryLevel(pose,x,z)??school.nextLevel(pose,x,z),
     floor:(x,z,level)=>school.floor(x,z,level)??commonsHeight(x,z,level),
     path:(x,z,level)=>commonsPath(x,z,level)??school.path(x,z,level),
     update(hour,day,sky,climate){
