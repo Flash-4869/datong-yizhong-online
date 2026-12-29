@@ -85,7 +85,10 @@ if(args.get('zone')==='facilities'||sites[index].zone==='设施')zone='设施';
 let tourOrigin,idleTimer,changing=false;
 let look=args.get('mode')==='real'?'real':'simple';
 let seasonID=seasonAt(Date.now(),args.get('season')).id;
-if(look==='simple')poster.src='./simple/poster'+(seasonID==='summer'?'':'-'+seasonID)+'.jpg?v=19';
+function showPoster(){
+  if(look==='simple')poster.src='./simple/poster'+(seasonID==='summer'?'':'-'+seasonID)+'.jpg?v=19';
+}
+if(!args.has('drawings'))showPoster();
 let touring=false,playing=false,elapsed=0,infoOpen=index!==8;
 const touches=new Map(),keys=new Set();
 let joystick=null,axes=[0,0],pinch=null;
@@ -1231,7 +1234,7 @@ for(const m of moments){
   b.onclick=()=>chooseMoment(m);
   $('dayStops').append(b);
 }
-const weather=weatherControls(args,svg,state=>{
+function updateWeather(state){
   day=schoolDay(state);
   selectedMoment=findMoment(state.moment);
   secondShot=state.second;
@@ -1248,7 +1251,8 @@ const weather=weatherControls(args,svg,state=>{
   }
   world?.setClimate(state);
   if(engine==='3d'&&!changingMoment)draw();
-});
+}
+let weather=args.has('drawings')?null:weatherControls(args,svg,updateWeather);
 act('timeToggle',()=>{
   if(small())directory(false);
   $('times').hidden=!$('times').hidden;
@@ -1427,6 +1431,10 @@ setupPhone(()=>{
 });
 async function loadViewer(){
   try{
+    if(!weather){
+      showPoster();
+      weather=weatherControls(args,svg,updateWeather);
+    }
     tour=await (await fetch('./tour.json')).json();
     if(args.get('mode')==='pano')enablePanorama(true);
     else await enableWorld(true);
@@ -1435,5 +1443,5 @@ async function loadViewer(){
   }
 }
 freeze(true);directory(!small()||args.get('zone')==='facilities');display();
-// A direct visit to the log should not download a 3D world behind the article.
-if(!args.has('updates'))await startViewer();
+// These sections work independently of the WebGL scene.
+if(!args.has('updates')&&!args.has('drawings'))await startViewer();
