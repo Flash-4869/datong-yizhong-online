@@ -2,10 +2,10 @@ import {glazedBay,lobbyCenter,towerOffset,towerSide} from './window-bays.js?v=39
 import * as T from './three.js';
 import {gallery} from './school-gallery.js?v=39';
 import {roomKit,surface,randomStream} from './classroom-kit.js?v=35';
-import {lowerEntry} from './lower-entry.js?v=39';
-import {tiles} from './classroom-art.js?v=39';
+import {lowerEntry} from './lower-entry.js?v=40';
+import {tiles} from './classroom-art.js?v=40';
 import {wings,levels,stairs,steps,run,turn,halfWidth,rise,elevation,axis,colors,
-  frontDoor,classDoors,hallWindows} from './classroom-layout.js?v=39';
+  plazaDoors,classDoors,hallWindows} from './classroom-layout.js?v=40';
 
 const ivory=0xf1ede1,cream=0xede8db,base=0x514f48,steel=0x9aa6a7,walnut=0x73462d;
 const half=Math.PI/2;
@@ -144,7 +144,7 @@ function stairTower(kit,s,sign){
   }
 }
 
-function entry(kit,sign){
+function entry(kit,sign,frontDoor){
   const {box,glass,rod,panel}=kit;
   const y=elevation(2);
   box(cream,frontDoor,y+3.032,57.379,1.485,.652,.388);
@@ -179,8 +179,12 @@ function endLobby(kit,s,n,wall,deck,fixture,sign,art){
     for(const [z,w,lo,hi,cols] of towerSide(east,n)){
       const start=z-w/2;
       if(start>last)wall(edge,(last+start)/2,start-last,false);
-      const face=z>65&&z<69?(east?49.772:-76.079):(east?49.652:-75.976);
-      glazedBay(kit,{u:z,wall:edge,face,width:w,lo,hi,y,side:true,columns:cols,rail:hi<2.5});
+      if(n===1&&z>65&&z<69){
+        // The side entrance kit supplies the door, threshold and steps.
+        box(cream,edge,y+2.756,z,.161,.685,w);
+      }else{
+        glazedBay(kit,{u:z,wall:edge,face:east?49.652:-75.976,width:w,lo,hi,y,side:true,columns:cols,rail:hi<2.5});
+      }
       last=z+w/2;
     }
     wall(edge,(74.95+last)/2,74.95-last,false);
@@ -209,7 +213,7 @@ function endLobby(kit,s,n,wall,deck,fixture,sign,art){
   box(0xfff4d8,display+dir*.041,y+1.698,70.212,.018,1.411,5.098);
   for(let i=0;i<3;i++)panel(art[(n+i)%3],display+dir*.054,y+1.698,68.568+i*1.644,1.52,1.11,dir*half);
   // Timber benches and a recessed fire equipment cabinet clear the path.
-  for(const z of [68.41,71.016]){
+  for(const z of n===1?[71.016]:[68.41,71.016]){
     for(let j=0;j<5;j++)box(j%2?0xb17b52:0x996141,x+dir*(4.614+.123*j),y+.468,z,.113,.059,2.38);
     for(const dz of [-.95,.95]){
       box(steel,x+dir*4.862,y+.231,z+dz,.515,.464,.065);
@@ -282,7 +286,7 @@ export function buildHalls(root,art){
     return cache.get(key);
   }
   const hang=gallery(kit,sign);
-  entry(kit,sign);
+  for(const door of plazaDoors)entry(kit,sign,door);
   lowerEntry(kit,sign,art);
   for(const s of stairs)stairTower(kit,s,sign);
   for(const n of levels){
@@ -333,10 +337,11 @@ export function buildHalls(root,art){
       returnWall(n===1?2.2:n===5?hallWindows[5].half:hallWindows[4].half,10.627,57.277);
     }
     if(n===2){
-      // Keep the one open pair of doors. The other panels remain closed.
+      // Return the fixed panes and sills between the three open pairs.
       const west=axis-hallWindows[4].half,east=axis+hallWindows[4].half;
-      for(const [left,right] of [[west,frontDoor-.74],[frontDoor+.74,east]]){
-        glazedBay(kit,{u:(left+right)/2,wall:57.277,face:57.775,width:right-left,y,lo:.104,hi:2.794,frame:steel});
+      for(let j=0;j<=plazaDoors.length;j++){
+        const left=j?plazaDoors[j-1]+.74:west,right=j===plazaDoors.length?east:plazaDoors[j]-.74;
+        glazedBay(kit,{u:(left+right)/2,wall:57.277,face:57.775,width:right-left,y,lo:.104,hi:2.794,columns:2,frame:steel});
         box(steel,(left+right)/2,y+.922,57.393,right-left,.033,.047);
       }
     }else if(n===3){

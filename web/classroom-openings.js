@@ -1,11 +1,13 @@
+import {entryCuts} from './entry-layout.js?v=40';
 import {windowCuts} from './window-bays.js?v=39';
 import * as T from './three.js';
-import {wings,stairs,run,turn,halfWidth,axis,lower,soffit,hallWindows,elevation} from './classroom-layout.js?v=39';
+import {wings,stairs,run,turn,halfWidth,axis,lower,soffit,hallWindows,elevation} from './classroom-layout.js?v=40';
 
 // The GLB is batched by material. Clip the original triangles against each
 // opening after the AO bake. Keep the same holes for rendering, picking and
 // shadows, including in the fallback without the baked texture.
 const openings=[
+  ...entryCuts,
   // Follow the central staircase on both sides, preserving its rear wall
   // and landing. The pocket between these openings remains solid.
   ...[-4.514,4.514].map(u=>({box:[axis+u-1.241,axis+u+1.241,4.81,7.651,50.36,54.42]})),
@@ -45,8 +47,8 @@ const openings=[
     ceiling:soffit,materials:['concrete','darkstone']},
   {box:[axis-lower.half,axis+lower.half,-.06,4.06,67.02,67.42],
     materials:['concrete','darkstone']},
-  // One pair of doors and both layers of curtain wall at the landing.
-  {box:[-9.427,-7.958,4.815,7.47,57.28,57.98],materials:['window','window2','window3','silver','metal']},
+  // Replace the old leaf pulls and both opaque layers at the landing.
+  {box:[axis-7.18,axis+7.18,4.815,7.617,57.28,58.02],materials:['window','window2','window3','silver','metal']},
   {box:[-27.48,1.18,.895,19.53,54.14,57.32],materials:['darkstone','schoolbrick','brick']},
 ];
 const panes=['window','window2','window3','glass','shadow','#756f66','#756e5d','#494443','#71695b','#9e9584',

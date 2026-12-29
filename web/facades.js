@@ -4,7 +4,8 @@ import * as T from './three.js';
 import {stoneMaterial} from './stonework.js?v=37';
 import {avenue as street} from './avenue.js?v=37';
 import {avenueTrees,avenueLamps,streetObstacle} from './street-layout.js?v=30';
-import {commonsHeight,commonsPath} from './commons-layout.js?v=32';
+import {foyers} from './entry-layout.js?v=40';
+import {commonsHeight,commonsPath} from './commons-layout.js?v=40';
 import {separate} from './surfaces.js?v=22';
 
 const white=0xe0dfd6, zinc=0xbfc1ba, oxide=0x6a463b, ink=0x302e2c, iron=0x545454;
@@ -50,6 +51,11 @@ export const entranceCover=`
     if(p.x>67.78 && p.x<74.2 && abs(u)<10.5 && p.y<12.14-.0108*u*u)return true;
     if(p.x> -104.22 && p.x< -99.45 && abs(p.z+13.098)<5.26 && p.y<11.51)return true;
     if(p.y>=4.22)return false;
+    ${foyers.map(r=>{
+      const a=r.c?r.depth:r.width,b=r.c?r.width:r.depth;
+      const x=r.x-r.c*r.depth/2+r.s*r.offset,z=r.z+r.s*r.depth/2+r.c*r.offset;
+      return 'if(abs(p.x-('+x.toFixed(3)+'))<'+(a/2).toFixed(3)+' && abs(p.z-('+z.toFixed(3)+'))<'+(b/2).toFixed(3)+')return true;';
+    }).join('\n')}
     return (abs(p.x+127.75)<5.96 && p.z> -76.08 && p.z< -71.99)
         || (abs(p.x+127.55)<5.96 && p.z> -128.08 && p.z< -123.99);
   }

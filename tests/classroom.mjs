@@ -5,7 +5,7 @@ import * as T from '../web/three.js';
 import {openClassroom} from '../web/classroom-openings.js';
 import {buildHalls} from '../web/school-halls.js';
 import {classrooms,classDoors,levels,wings,stairs,run,axis,elevation,nextLevel,roomView,stairView,currentRoom,
-  lower,entryView,inHall,desks,frontDoor,roomStart,schoolPath,schoolFloor,landing,seatedAt,nearbySeat,savedSeat,
+  lower,entryView,inHall,desks,frontDoor,plazaDoors,roomStart,schoolPath,schoolFloor,landing,seatedAt,nearbySeat,savedSeat,
   hallView,hallWindows} from '../web/classroom-layout.js';
 
 function walk(...points){return walkLevel(2,...points)}
@@ -66,13 +66,13 @@ test('the GLB admits light through the chosen windows and keeps adjacent walls i
     const r=new T.Raycaster(new T.Vector3(x,y,z),new T.Vector3(dx,0,dz),0,distance);
     return r.intersectObject(scene,true).length>0;
   };
-  for(const x of [-9,frontDoor,-8.39])assert.equal(hit(x,6.4,60,0,-1,5),false);
+  for(const door of plazaDoors)for(const x of [door-.302,door,door+.302])assert.equal(hit(x,6.4,60,0,-1,5),false);
   for(const z of [54.67,55.5,56.89])assert.equal(hit(-9,6.42,z,1,0,18.9),false);
   for(const x of [2.55,3.51,4.44,6.88,7.64,8.95])assert.equal(hit(x,6.29,67,0,1,3),false);
   assert.ok(hit(5.69,6.29,67,0,1,3));
   assert.ok(hit(3.46,5,67,0,1,3));
   assert.ok(hit(3.46,8,67,0,1,3));
-  // The fixed door no longer has a baked opaque insert. Its collision
+  // The fixed pane no longer has a baked opaque insert. Its collision
   // boundary stays closed and the neighbouring open leaf remains usable.
   assert.equal(hit(-10.4,6.4,60,0,-1,5),false);
   assert.equal(schoolPath(-10.4,57.59,2),false);
@@ -248,7 +248,10 @@ test('walk around either flank to the same ground door, through the lobby and ba
   assert.equal(schoolPath(axis,lower.door,1),true);
   assert.equal(schoolPath(axis+1.51,lower.door,1),false);
   assert.equal(schoolPath(axis,lower.back,1),false);
-  for(const level of [2,3,4])assert.equal(schoolPath(axis,57.37,level),false);
+  for(const door of plazaDoors){
+    for(const level of [2,3,4])assert.equal(schoolPath(door,57.37,level),level===2);
+    walk([door,65.35],[door,56.1],[door,65.35]);
+  }
   assert.equal(schoolFloor(axis,57.37,5),elevation(5));
 });
 

@@ -1,6 +1,7 @@
 // Small geometry near eye level. Grow on the existing branch tips and lawn
 // faces so the ground cover follows edits to the campus, including curved paths.
 import * as T from './three.js';
+import {onApproach} from './entry-layout.js?v=40';
 
 const tau=Math.PI*2;
 function sampler(seed){
@@ -131,7 +132,9 @@ export function lawn(scene,root,lightweight){
         if(Math.abs(p.x)>170||Math.abs(p.z)>166)continue;
         if(p.x> -96.38&&p.x< -90.5&&p.z> -81&&p.z<87)continue;
         if(p.x> -99.88&&p.x< -96.35&&p.z>21.95&&p.z<81.23)continue;
-        tufts.add(p.x,p.y-.016,p.z,.53+.61*rng(),j%3?0x81933d:0x909849);
+        // Scatter runs before the door openings and paving are cut.
+        const size=.53+.61*rng();
+        if(!onApproach(p.x,p.z))tufts.add(p.x,p.y-.016,p.z,size,j%3?0x81933d:0x909849);
       }
     }
   });

@@ -1,10 +1,10 @@
 import {glazedBay,arenaSlits,slitRows} from './window-bays.js?v=39';
 import {surface} from './classroom-kit.js?v=35';
-import {sign,tiles} from './classroom-art.js?v=39';
-import {gallerySections} from './indoor-plan.js?v=32';
+import {sign,tiles} from './classroom-art.js?v=40';
+import {gallerySections} from './indoor-plan.js?v=40';
 import {half,oak,walnut,steel,pine,ivory,iron,gold,wall,railCeiling,picture,poster,
-  notebook} from './room-craft.js?v=39';
-import {court} from './court.js?v=39';
+  notebook} from './room-craft.js?v=40';
+import {court} from './court.js?v=40';
 
 const sea=0x295763,frame=0x758888,crimson=0xa9302e,velvet=0x871d23;
 function lobby(kit,r){

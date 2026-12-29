@@ -2,13 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import * as T from '../web/three.js';
+import {foyers,lanes,leafWidth,entryLevel,librarySide,backSchool} from '../web/entry-layout.js';
+import {buildHalls} from '../web/school-halls.js';
 import {addCommons} from '../web/commons.js';
 import {addArchitecture} from '../web/architecture.js';
 import {openClassroom} from '../web/classroom-openings.js';
-import {schoolFloor,schoolPath,elevation} from '../web/classroom-layout.js';
+import {schoolFloor,schoolPath,elevation,plazaDoors} from '../web/classroom-layout.js';
 import {prepareFacades,facadeObstacle,floorHeight} from '../web/facades.js';
 import {buildings,campusPoint,bridgeDoors,bridge,mealRise,arena,studio} from '../web/indoor-plan.js';
-import {commonsPath,commonSeatAt,savedCommonSeat,insideCommons,commonSeats,extensionSeats,
+import {commonsPath,commonsHeight,mealDoors,commonSeatAt,savedCommonSeat,insideCommons,commonSeats,extensionSeats,
   roomVisits,library,canteen,nextVisit} from '../web/commons-layout.js';
 import {firstPersonPose} from '../web/ground.js';
 import {roomField} from '../web/indoor-light.js';
@@ -99,7 +101,7 @@ test('arrive through each porch, climb the canteen stair with a half landing and
     assert.equal(walk(path),r.y);
     assert.equal(walk(path.toReversed()),0);
     for(const s of [-1,1]){
-      const p=campusPoint(r,.271,s*1.417);
+      const p=campusPoint(r,.271,s*leafWidth(r));
       assert.ok(facadeObstacle(p.x,p.z));
     }
   }
@@ -119,6 +121,46 @@ test('arrive through each porch, climb the canteen stair with a half landing and
   assert.equal(walk(stage),arena.y+.84);
   assert.equal(walk(stage.toReversed()),arena.y);
   assert.equal(commonsPath(studio.x-2.49,studio.z-10),false);
+});
+
+test('ground entrances work in both directions and stay separate from overlapping floors',()=>{
+  assert.equal(foyers.length,15);
+  for(const r of foyers){
+    const level=r.link||r===backSchool||r===librarySide?1:2;
+    for(const v of lanes(r)){
+      const point=d=>campusPoint(r,d,v);
+      const start=-r.steps-.015,last=r.link?4.97:r.depth-1.57;
+      let pose={...point(start),level:2},height=0;
+      const steps=Math.ceil((last-start)*32);
+      for(let k=1;k<=steps*2;k++){
+        const d=start+(last-start)*(1-Math.abs(k-steps)/steps);
+        const {x,z}=point(d),n=entryLevel(pose,x,z)??pose.level;
+        if(d>=-r.steps){
+          assert.equal(n,level,r.label);
+          assert.equal(free(x,z,n),true,r.label+' blocked at '+[x,z,v]);
+          const h=schoolFloor(x,z,n)??commonsHeight(x,z,n);
+          assert.ok(Math.abs(h-height)<.025,r.label+' height at '+[x,z,n]);
+          if(d>=0)assert.equal(h,r.y);
+          height=h;
+        }
+        pose={x,z,level:n};
+      }
+      assert.equal(pose.level,2,r.label);
+      for(const side of [-1,1]){
+        const post=campusPoint(r,.036,v+side*leafWidth(r));
+        assert.equal(free(post.x,post.z,level),false,r.label+' post');
+      }
+      if(!r.link){
+        const end=point(r.depth-.16);
+        assert.equal(free(end.x,end.z,level),false,r.label+' rear wall');
+      }
+    }
+  }
+  for(const [r,d,above] of [[librarySide,4.31,library.y],[backSchool,1.65,bridge.y]]){
+    const {x,z}=campusPoint(r,d,0);
+    assert.equal(commonsHeight(x,z,1),r.y);
+    assert.equal(commonsHeight(x,z,2),above);
+  }
 });
 
 test('the original GLB and new facade details do not seal doors, stairs or interior passages',async t=>{
@@ -149,8 +191,21 @@ test('the original GLB and new facade details do not seal doors, stairs or inter
   const stub=new Proxy({},{get:(_,k)=>k==='measureText'?()=>({width:100}):()=>stub});
   globalThis.document={createElement:()=>({getContext:()=>stub})};
   t.after(()=>{delete globalThis.document});
+  const halls=new T.Group();
+  scene.add(halls);
+  buildHalls(halls,[new T.Texture(),new T.Texture(),new T.Texture()]);
   addCommons(scene,{});
   scene.updateMatrixWorld(true);
+  // Include the installed frames, signs and handrails, not only the shell.
+  for(const r of foyers.concat(buildings.filter(r=>r!==bridge))){
+    for(const v of lanes(r)){
+      const outside=campusPoint(r,-(r.steps??3.86),v);
+      const inside=campusPoint(r,r.link?5.32:r.depth?r.depth-1.65:2.21,v);
+      for(const dy of [.195,1.65,2.08])through(outside,inside,r.y+dy);
+    }
+  }
+  for(const z of mealDoors)through({x:-100,z:canteen.z+z},{x:-106,z:canteen.z+z},2.021);
+  for(const x of plazaDoors)through({x,z:62},{x,z:56.2},elevation(2)+1.65);
   function pane(x,y,z,dx,dz,limit){
     const ray=new T.Raycaster(new T.Vector3(x,y,z),new T.Vector3(dx,0,dz),0,limit);
     const hits=ray.intersectObject(scene,true);

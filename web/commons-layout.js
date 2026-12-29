@@ -1,5 +1,6 @@
+import {foyerAt,entryHeight,entryPath} from './entry-layout.js?v=40';
 import {buildingAt,buildingPath,buildingFloor,bookWing,archivePath,diningWing,stairElevation,stairPath,
-  mealRise,extendSeating,specialViews} from './indoor-plan.js?v=32';
+  mealRise,extendSeating,specialViews} from './indoor-plan.js?v=40';
 // Metres relative to the actual east thresholds. Both reconstructions occupy
 // only part of the existing buildings. Perimeters remain solid on all sides
 // except the same open door leaves used to build the scene.
@@ -61,7 +62,8 @@ export const roomVisits={
   ]
 };
 
-export function insideCommons(x,z){
+export function insideCommons(x,z,level=2){
+  if(foyerAt(x,z,level))return;
   const wing=buildingAt(x,z);
   if(wing&&wing.d>=0)return wing.r.id;
   if(bookWing(library.x-x,z-library.z))return library.id;
@@ -97,10 +99,11 @@ function libraryPath(x,z){
   return true;
 }
 
+export const mealDoors=[-1.86,0,1.86];
 function diningPath(x,z){
   const v=Math.abs(z);
   if(x>.689)return;
-  if(x> -1.25)return v<.593;
+  if(x> -1.25)return mealDoors.some(u=>Math.abs(z-u)<.593);
   if(x< -18.818||v>11.768)return false;
   if(Math.hypot(x+2.042,v-11.244)<.663||Math.hypot(x+17.811,v-11.409)<.591)return false;
   if(x> -2.96&&Math.abs(v-5.006)<1.019)return false;
@@ -114,6 +117,8 @@ function diningPath(x,z){
 // Outside these footprints the original GLB mask and the other entrances
 // retain control. An overlap with a room on the map alone never grants access.
 export function commonsPath(x,z,level=2){
+  const entry=foyerAt(x,z,level);
+  if(entry)return entryPath(entry);
   const wing=buildingAt(x,z,level);
   if(wing)return buildingPath(wing);
   if(bookWing(library.x-x,z-library.z))return archivePath(library.x-x,z-library.z);
@@ -122,8 +127,10 @@ export function commonsPath(x,z,level=2){
   if(x< -102.66&&x> -125.52&&Math.abs(z-canteen.z)<12.66)return diningPath(x-canteen.x,z-canteen.z);
 }
 
-export function commonsHeight(x,z){
-  const wing=buildingAt(x,z);
+export function commonsHeight(x,z,level=2){
+  const entry=foyerAt(x,z,level);
+  if(entry)return entryHeight(entry);
+  const wing=buildingAt(x,z,level);
   if(wing)return buildingFloor(wing);
   if(bookWing(library.x-x,z-library.z))return library.y;
   if(diningWing(canteen.x-x,z-canteen.z)){

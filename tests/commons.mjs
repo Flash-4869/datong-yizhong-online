@@ -33,7 +33,11 @@ test('walk both library flights and the dining steps without an invisible barrie
   }
   assert.equal(commonsPath(-118.85,library.z),false);
   assert.equal(commonsPath(-119.03,library.z+2.7),false);
-  assert.equal(commonsPath(-103.412,canteen.z+2.36),false);
+  for(const s of [-1,1]){
+    assert.equal(commonsPath(-103.412,canteen.z+s*2.36),true);
+    assert.equal(commonsPath(-103.412,canteen.z+s*.93),false);
+    assert.equal(commonsPath(-103.412,canteen.z+s*3.72),false);
+  }
   assert.equal(commonsPath(-93,canteen.z),undefined);
   assert.equal(commonsPath(5,66),undefined);
   assert.equal(floorHeight(-118.32,131),4.4);
