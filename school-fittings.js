@@ -1,7 +1,7 @@
 // HXYKZY-021 dimensions come from the procurement result. The grip, corner
 // radii, finish, rake, fasteners and the location of each fan are illustrative.
 import * as T from './three.js';
-import {furniture as size} from './classroom-layout.js?v=39';
+import {furniture as size} from './classroom-layout.js?v=40';
 
 const half=Math.PI/2, steel=0x84949a, rubber=0x33414a;
 function outline(shape,w,h,r,y=0){

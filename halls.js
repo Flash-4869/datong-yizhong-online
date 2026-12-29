@@ -1,7 +1,8 @@
+import {librarySide} from './entry-layout.js?v=40';
 // The two signed entrances in the 2026 registration album. See docs/fieldwork.md.
 // Projecting letters and handrails are solids. No photography is used as a map.
 import * as T from './three.js';
-import {facade,glazingBatch,skylight,libraryTrees} from './facades.js?v=39';
+import {facade,glazingBatch,skylight,libraryTrees} from './facades.js?v=40';
 import {letters} from './letters.js?v=25';
 
 const chalk=0xe2e0da, stone=0xcebfaa, trim=0xb6bbb8, dark=0x373b3c;
@@ -31,21 +32,6 @@ function plaque(root,text,x,y,z,angle,size,spacing){
     letter.receiveShadow=letter.castShadow=true;
     root.add(letter);
   }
-}
-
-function entrance(w,level,width,n,high){
-  const pair=width/n;
-  w.grid(0,level,level+high,.04,width,2*n,[level+.132,level+2.58],trim,.071);
-  for(let j=0;j<n;j++){
-    const x=(j-(n-1)/2)*pair;
-    w.block(iron,x,level+1.34,.135,.025,2.47,.04);
-    for(const s of [-1,1]){
-      const u=x+s*.119;
-      w.rod(trim,.024,[u,level+.82,.284],[u,level+1.88,.284]);
-      for(const y of [.87,1.81])w.rod(iron,.021,[u,level+y,.094],[u,level+y,.285]);
-    }
-  }
-  w.block(trim,0,level+.058,.12,width,.118,.138);
 }
 
 export function boshi(kit,group,materials){
@@ -234,11 +220,16 @@ export function readingRoom(kit,group,materials){
   staircase(kit,z);
   // A recessed door below the terrace, a high gallery with open stonework,
   // and the glazed doors at the head of the stairs.
-  box(brick,-122.6,2.13,110.525,7.44,4.26,17.297);
   const w=facade(kit,glass,-118.834,z,angle);
-  facade(kit,wall,-118.865,110.525,angle).pane(0,.01,4.292,0,17.32);
-  const side=facade(kit,glass,-118.813,117.455,angle);
-  entrance(side,.516,2.32,1,3.085);
+  const side=facade(kit,wall,-118.865,110.525,angle);
+  const {z:door,span,top,y}=librarySide;
+  for(const [lo,hi,base] of [[101.865,door-span/2,0],[door+span/2,119.185,0],[door-span/2,door+span/2,y+top]]){
+    const v=(lo+hi)/2;
+    box(brick,-118.972,(4.26+base)/2,v,.184,4.26-base,hi-lo);
+    side.pane(110.525-v,base+.006,4.292,0,hi-lo);
+  }
+  // Keep the exposed return and the solid part below the terrace.
+  box(brick,-122.689,2.13,107.66,7.25,4.26,11.57);
   for(let i=0;i<3;i++)box(stone,-117.78-.378*i,.086*(i+1),117.455,.404,.172*(i+1),2.71);
   for(const s of [-1,1]){
     const u=117.455+s*1.277;

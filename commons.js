@@ -1,19 +1,21 @@
+import {foyers,entryLevel} from './entry-layout.js?v=40';
+import {buildFoyer} from './entry-halls.js?v=40';
 // Public interiors are illustrative. Steps and doors follow the existing
 // facade, with all dimensions relative to the top of the last tread.
 import * as T from './three.js';
 import {roomKit,surface} from './classroom-kit.js?v=35';
-import {sign} from './classroom-art.js?v=39';
-import {library,canteen,commonsPath} from './commons-layout.js?v=32';
-import {buildLibrary} from './library.js?v=39';
-import {buildCanteen,buildUpperCanteen} from './dining-room.js?v=39';
+import {sign} from './classroom-art.js?v=40';
+import {library,canteen,mealDoors,commonsPath,commonsHeight} from './commons-layout.js?v=40';
+import {buildLibrary} from './library.js?v=40';
+import {buildCanteen,buildUpperCanteen} from './dining-room.js?v=40';
 
-import {buildings,studio,arena,bridge,mealRise} from './indoor-plan.js?v=32';
-import {gateLeaves} from './room-craft.js?v=39';
-import {buildStudio} from './recording-room.js?v=39';
-import {buildBridge} from './teaching-bridge.js?v=39';
-import {buildArena} from './venue.js?v=39';
+import {buildings,studio,arena,bridge,mealRise} from './indoor-plan.js?v=40';
+import {gateLeaves} from './room-craft.js?v=40';
+import {buildStudio} from './recording-room.js?v=40';
+import {buildBridge} from './teaching-bridge.js?v=40';
+import {buildArena} from './venue.js?v=40';
 import {interiorState} from './indoor-routine.js?v=34';
-import {buildResidence} from './residence.js?v=39';
+import {buildResidence} from './residence.js?v=40';
 
 function doors(kit,isLibrary){
   const {box,glass,rod,panel,light}=kit;
@@ -26,7 +28,7 @@ function doors(kit,isLibrary){
   box(edge,0,.005,0,.298,.02,span);
   for(let j=0;j<count;j++){
     const z=(j-(count-1)/2)*step;
-    const open=Math.abs(z)<1;
+    const open=isLibrary?Math.abs(z)<1:mealDoors.includes(z);
     for(const s of [-1,1]){
       const v=z+s*(step/2-.028);
       box(frame,0,top/2,v,.136,top,.056);
@@ -46,9 +48,6 @@ function doors(kit,isLibrary){
         glass(0,h/2,center,.011,h,step*.5-.02);
         box(frame,0,.096,center,.11,.189,step*.5-.04);
         box(edge,0,1.193,center,.014,.059,step*.5-.039);
-        const latch=z+s*.138;
-        rod(pull,.021,[.158,.788,latch],[.158,1.673,latch]);
-        for(const y of [.851,1.609])rod(frame,.014,[0,y,latch],[.158,y,latch]);
       }
     }
   }
@@ -128,7 +127,20 @@ export function addCommons(root,school){
     updates.push(kit.build());
     root.add(group);
   }
+  for(const r of foyers){
+    const group=new T.Group();
+    group.position.set(r.x,r.y,r.z);
+    group.rotation.y=Math.atan2(r.s,r.c);
+    group.name=r.label+' · 一层入口（示意）';
+    const kit=roomKit(group,new T.Vector3(r.depth,r.width/2,r.height),null,r.zone);
+    kit.plant=(x,z,s)=>foyerPlant(kit,x,z,s);
+    buildFoyer(kit,r);
+    updates.push(kit.build());
+    root.add(group);
+  }
   return {...school,
+    nextLevel:(pose,x,z)=>entryLevel(pose,x,z)??school.nextLevel(pose,x,z),
+    floor:(x,z,level)=>school.floor(x,z,level)??commonsHeight(x,z,level),
     path:(x,z,level)=>commonsPath(x,z,level)??school.path(x,z,level),
     update(hour,day,sky,climate){
       const state=interiorState(climate);

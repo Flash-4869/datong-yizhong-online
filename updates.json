@@ -1,5 +1,161 @@
 [
   {
+    "at": "2026-12-29 10:43",
+    "kind": "建模",
+    "title": "从校道走进楼里",
+    "detail": "实景模式修复了 15 处被墙或旧门板挡住的入口。博学楼东西侧门接到一楼楼梯厅，另 13 处可走进示意门厅，转身从原门出来。主楼二层平台、博士楼正门、食堂和演运中心各有三组门可走。门位参考原模型，现实开放情况待核。简约模式保持原样。",
+    "lighting": {
+      "title": "沿校道进门 · 八组同机位对比",
+      "views": [
+        {
+          "name": "主楼西门",
+          "image": "door-left0",
+          "place": "teaching",
+          "text": "博学楼西侧，雨棚下原本整面都是砖。现在从树旁的小路上台阶，进门就到一楼西楼梯厅，穿过走廊还能从东门出来。",
+          "camera": [
+            1.778,
+            0.116,
+            76,
+            -82.64,
+            1.65,
+            65.407
+          ],
+          "season": "summer",
+          "hour": 10,
+          "weather": "clear",
+          "school": "sample"
+        },
+        {
+          "name": "二层平台",
+          "image": "door-plaza",
+          "place": "teaching",
+          "text": "上正面大台阶，原来只有最右侧能进。现在左、中、右三组门都能走，中间一组正对中央楼梯。门旁的固定玻璃保留窗框。",
+          "camera": [
+            0,
+            0.058,
+            76,
+            -13.03,
+            1.65,
+            65.1
+          ],
+          "season": "summer",
+          "hour": 10,
+          "weather": "clear",
+          "school": "sample",
+          "floor": 2
+        },
+        {
+          "name": "图书馆侧门",
+          "image": "door-libside",
+          "place": "library",
+          "text": "大台阶旁的小门原来有把手和扶手，门后却是实墙。现在上三步进入一层小门厅。去阅览区仍走室外大台阶。",
+          "camera": [
+            -1.584,
+            0.078,
+            67,
+            -112.2,
+            1.65,
+            117.26
+          ],
+          "season": "summer",
+          "hour": 10,
+          "weather": "clear",
+          "school": "sample"
+        },
+        {
+          "name": "图书馆东门",
+          "image": "door-libeast",
+          "place": "library",
+          "text": "从东侧校道看向浅色门框，门后原有两层玻璃和砖墙。现在可走入一层门厅，转身从原门返回。",
+          "camera": [
+            -1.531,
+            0.128,
+            69,
+            -90.41,
+            1.65,
+            95.52
+          ],
+          "season": "summer",
+          "hour": 10,
+          "weather": "clear",
+          "school": "sample"
+        },
+        {
+          "name": "博学楼后楼",
+          "image": "door-court",
+          "place": "teaching",
+          "text": "从庭院往南，走上短阶后沿有顶的长门廊直行，就能进一层门厅。头顶是二层连廊，两层各走各的。",
+          "camera": [
+            -3.104,
+            0.094,
+            76,
+            -12.15,
+            1.65,
+            12.36
+          ],
+          "season": "summer",
+          "hour": 10,
+          "weather": "clear",
+          "school": "sample"
+        },
+        {
+          "name": "博士楼北门",
+          "image": "door-north",
+          "place": "boshi",
+          "text": "沿门廊穿过打开的玻璃门。里面能看到示意展板和长椅，转身可以望回校道。",
+          "camera": [
+            -3.071,
+            0.024,
+            73,
+            -11.91,
+            1.65,
+            -93.34
+          ],
+          "season": "summer",
+          "hour": 10,
+          "weather": "clear",
+          "school": "sample"
+        },
+        {
+          "name": "食堂东门",
+          "image": "door-meal",
+          "place": "canteen",
+          "text": "从校道进食堂，正中三组门都已打开。最外侧是带横条的固定玻璃，撤掉了原有的拉手。",
+          "camera": [
+            -1.717,
+            0.131,
+            74,
+            -97.57,
+            1.65,
+            -14.17
+          ],
+          "season": "summer",
+          "hour": 10,
+          "weather": "clear",
+          "school": "sample"
+        },
+        {
+          "name": "东南片区",
+          "image": "door-east1",
+          "place": "hall",
+          "text": "在东南片区沿小台阶进门厅。三处入口都能原路返回，南边一处要从围栏内侧走近。建筑用途尚待核实。",
+          "camera": [
+            1.644,
+            0.167,
+            74,
+            71.77,
+            1.65,
+            85.76
+          ],
+          "season": "summer",
+          "hour": 10,
+          "weather": "clear",
+          "school": "sample"
+        }
+      ]
+    }
+  },
+  {
     "at": "2026-12-28 21:50",
     "kind": "建模",
     "title": "从楼梯、走廊和书架之间看校园",

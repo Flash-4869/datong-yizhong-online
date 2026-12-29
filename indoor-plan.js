@@ -1,3 +1,4 @@
+import {throughDoor} from './entry-layout.js?v=40';
 // The measured thresholds are fixed to the exterior shell. For every room,
 // d increases into the building, v runs across the facade and the door is d=0.
 // All room layouts are illustrative, not a survey of the school.
@@ -131,7 +132,7 @@ function homePath(r,d,v){
 export function buildingPath({r,d,v}){
   if(r===bridge)return bridgePath(d,v);
   if(d< -1.232)return true;
-  if(d<1.31)return Math.abs(v)<(r===studio?.731:r===arena?.651:.772);
+  if(d<1.31)return throughDoor(r,v);
   if(r===studio)return studioPath(d,v);
   if(r===arena)return arenaPath(d,v);
   return homePath(r,d,v);

@@ -5,6 +5,7 @@ import {teachingBays} from './landmarks.js?v=11';
 export const levels=[1,2,3,4,5],landing=4.819,rise=3.9,axis=-13.15;
 export const elevation=level=>landing+(level-2)*rise;
 export const frontDoor=-8.692;
+export const plazaDoors=[2*axis-frontDoor,axis,frontDoor];
 // The recessed curtain wall and the projecting ribbon under the crest
 // occupy different planes. Half widths follow the original outer mullions.
 export const hallWindows={
@@ -163,7 +164,8 @@ export function schoolPath(x,z,level=2){
     if(z<end.z||z>74.42||u>4.76)return false;
     if(u< -5.11&&(z<63.9||z>65.91))return false;
     if(z<end.z+.25&&Math.abs(u)<2.5&&(Math.abs(u)>1.94||Math.abs(u)<.27))return false;
-    if(u>4.21&&z>66.8&&z<72.45)return false;
+    // The lower bench stops before the door at the end of each wing.
+    if(u>4.21&&z>(level===1?69.45:66.8)&&z<72.45)return false;
     return true;
   }
   if(z<54.59)return false;
@@ -184,7 +186,7 @@ export function schoolPath(x,z,level=2){
     return Math.hypot(u-13.15,z-78.8)>.64;
   }
   if(u>=10.39&&u<lower.edge&&z>=67.77&&z<=79.36)return false;
-  if(Math.abs(x-frontDoor)<.435&&z<=58.25)return true;
+  if(z<=58.25&&plazaDoors.some(door=>Math.abs(x-door)<.435))return true;
   if(z<67.55)return z>58.21&&x> -20.02&&x< -6.3;
   if(x< -24.34||x> -1.95)return;
   if(z>79.36)return true;

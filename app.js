@@ -1,5 +1,5 @@
 import {findMoment,moments,momentView,schoolDay} from './school-day.js?v=31';
-import {deskOccupied,commonOccupied} from './campus-scenes.js?v=39';
+import {deskOccupied,commonOccupied} from './campus-scenes.js?v=40';
 import {hhmm} from './climate.js?v=17';
 import {weatherControls} from './weather.js?v=31';
 import {seasonAt} from './seasons.js?v=19';
@@ -7,9 +7,10 @@ import {glyph} from './icons.js';
 import {loadPanorama} from './panorama.js';
 import {phone,setupPhone,setExpanded,showSummary} from './phone.js?v=31';
 import {aerialStop,streetStop,firstPersonPose} from './ground.js?v=13';
-import {insideCommons,roomVisits,commonSeatAt,savedCommonSeat,nextVisit} from './commons-layout.js?v=32';
+import {foyerAt,lowerEntry} from './entry-layout.js?v=40';
+import {insideCommons,roomVisits,commonSeatAt,savedCommonSeat,nextVisit} from './commons-layout.js?v=40';
 import {levels,colors,wings,stairs,belowStairs,entryView,roomView,stairView,hallView,currentRoom,staircase,
-  inRoom,inHall,nearbySeat,seatedAt,savedSeat} from './classroom-layout.js?v=39';
+  inRoom,inHall,nearbySeat,seatedAt,savedSeat} from './classroom-layout.js?v=40';
 import {Walker,eyeHeight} from './walk.js?v=9';
 
 const $=id=>document.getElementById(id);
@@ -497,7 +498,8 @@ function visit(i,view=null,walk=false,keepZone=false){
   if(walk||small()&&!keepZone)directory(false);
   if(realWorld()){
     const aisle=i===teaching?savedSeat(view):savedCommonSeat(view,stages[i]);
-    const interior=view&&i===teaching&&(inRoom(view.x,view.z)||inHall(view.x,view.z,view.level));
+    const interior=view&&(i===teaching&&(inRoom(view.x,view.z)||inHall(view.x,view.z,view.level))||
+      view.level===1&&lowerEntry(view.x,view.z));
     const level=interior&&levels.includes(view.level)?view.level:2;
     const start=firstPersonPose(ground(i),aisle?{...view,...aisle}:view,(x,z)=>world.free(x,z,level));
     if(aisle&&start.x===aisle.x&&start.z===aisle.z){
@@ -598,8 +600,10 @@ function openFloors(){
 }
 function localFacility(){
   if(!inPerson()||!pose||insideSchool())return;
+  const entry=foyerAt(pose.x,pose.z,pose.level);
+  if(entry)return entry.r.zone;
   const place=stages[index];
-  return insideCommons(pose.x,pose.z)??(roomVisits[place]?place:undefined);
+  return insideCommons(pose.x,pose.z,pose.level)??(roomVisits[place]?place:undefined);
 }
 function goInside(place,n){
   visit(stages.indexOf(place),{...roomVisits[place][n],y:eyeHeight});
@@ -627,7 +631,7 @@ function openFacilities(initial){
       b.onclick=()=>{dialog.close();goInside(place,n)};
       list.append(b);
     });
-    $('leaveCommons').textContent=insideCommons(pose.x,pose.z)===place?'回到楼外':'去楼外';
+    $('leaveCommons').textContent=insideCommons(pose.x,pose.z,pose.level)===place?'回到楼外':'去楼外';
     $('leaveCommons').onclick=()=>{dialog.close();visit(stages.indexOf(place))};
     dialog.scrollTop=0;
   }
@@ -655,6 +659,7 @@ function vacantChair(){
 function roomAction(){
   if(!inPerson()||!pose)return '';
   if(standAt)return '起身';
+  if(foyerAt(pose.x,pose.z,pose.level))return '';
   if(inRoom(pose.x,pose.z)){
     if(vacantDesk()!==undefined)return '入座';
     return nearbySeat(pose.x,pose.z)!==undefined?'此处有人':'';
@@ -662,7 +667,7 @@ function roomAction(){
   if(inHall(pose.x,pose.z,pose.level))return '';
   const place=localFacility();
   if(place){
-    if(!insideCommons(pose.x,pose.z))return '进入'+realNotes[place].short;
+    if(!insideCommons(pose.x,pose.z,pose.level))return '进入'+realNotes[place].short;
     if(vacantChair())return '入座';
     if(commonSeatAt(pose.x,pose.z))return '此处有人';
     return realNotes[place].links[nextVisit(place,pose.x,pose.z)];
@@ -680,13 +685,14 @@ function updateRoom(){
   }
   const inside=insideSchool();
   const place=localFacility();
+  const entry=inPerson()&&pose&&foyerAt(pose.x,pose.z,pose.level);
   const show=inPerson()&&(index===teaching||inside||!!place);
   const row=$('interiorTools');
   if(show===row.hidden)row.hidden=!show;
   if(show){
     const bay=currentRoom(pose.x,pose.z),stairsHere=staircase(pose.x,pose.z);
     const hall=belowStairs(pose.x,pose.z,pose.level)?(pose.z>=67?'梯下入口':'门厅'):'走廊';
-    const location=place?realNotes[place].short+' · 示意':inside?(pose.level??2)+'F · '+(bay?.label||stairsHere?.name||hall):'主楼导览';
+    const location=entry?entry.r.label+' · 示意':place?realNotes[place].short+' · 示意':inside?(pose.level??2)+'F · '+(bay?.label||stairsHere?.name||hall):'主楼导览';
     const span=$('floorButton').querySelector('span');
     if(span.textContent!==location){
       span.textContent=location;
@@ -964,7 +970,7 @@ function move(dt){
     if(index!==teaching){index=teaching;display()}
     return;
   }
-  const facility=inPerson()&&insideCommons(pose.x,pose.z);
+  const facility=inPerson()&&insideCommons(pose.x,pose.z,pose.level);
   if(facility){
     if(stages[index]!==facility){index=stages.indexOf(facility);display()}
     return;
@@ -1177,7 +1183,7 @@ $('share').onclick=async()=>{
     if(engine==='pano')link.searchParams.set('mode','pano');
     else if(look==='real'){
       link.searchParams.set('mode','real');
-      if(insideSchool())link.searchParams.set('floor',pose.level??2);
+      if(insideSchool()||pose.level===1&&lowerEntry(x,z))link.searchParams.set('floor',pose.level??2);
       if(['study','base'].includes(args.get('panel')))link.searchParams.set('panel',args.get('panel'));
     }
   }
@@ -1236,7 +1242,7 @@ function savedPose(){
   if(Math.abs(pitch)>1.58||fov<16||fov>110||Math.abs(yaw)>1e5)return;
   if(y<=0||y>1200||Math.abs(x)>=1200||Math.abs(z)>=1200)return;
   const view={x,y,z,yaw,pitch,fov};
-  if(realWorld()&&index===teaching)view.level=linkedLevel;
+  if(realWorld()&&(index===teaching||linkedLevel===1&&lowerEntry(x,z)))view.level=linkedLevel;
   return view;
 }
 function enablePanorama(restore=false){
@@ -1255,7 +1261,7 @@ async function enableWorld(restore=false){
   $('progress').lastChild.textContent='正在加载校园';
   try{
     if(!world){
-      const {makeWorld}=await import('./world.js?v=39');
+      const {makeWorld}=await import('./world.js?v=40');
       world=await makeWorld(canvas);
     }
     try{

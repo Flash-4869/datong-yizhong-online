@@ -1,5 +1,6 @@
+import {lanes,leafWidth} from './entry-layout.js?v=40';
 import {surface,randomStream} from './classroom-kit.js?v=35';
-import {sign} from './classroom-art.js?v=39';
+import {sign} from './classroom-art.js?v=40';
 
 export const half=Math.PI/2;
 export const ivory=0xf0ece0,oak=0xb48053,walnut=0x724934,iron=0x374748,steel=0xb2bab6,
@@ -37,32 +38,28 @@ export function openFrame(kit,d,v,w,h=2.51,color=walnut){
   box(steel,-d,.008,v,.212,.016,w-.092);
 }
 
-// Four- and ten-panel entrance frames. At the central gap only the actual
-// two leaves rotate inwards. The surviving jambs carry the door closers.
+// A transom above every pair, with all moving leaves folded inward.
+// Only the fixed sidelights have a continuous bottom rail.
 export function gateLeaves(kit,r){
   const {box,rod,glass,light,panel}=kit;
-  const apartment=r.span<5,studio=r.id==='boshi',n=apartment?4:10;
-  const width=r.span/n,top=apartment?2.84:studio?3.297:3.56,h=apartment?2.477:2.596;
-  const trim=apartment?0x747f7c:0x999e99;
+  const apartment=!r.pairs&&r.span<5,studio=r.id==='boshi',open=lanes(r);
+  const width=leafWidth(r),n=Math.round(r.span/width);
+  const top=r.top??(apartment?2.84:studio?3.297:3.56),h=r.end?2.21:Math.min(top-.421,apartment?2.477:2.596);
+  const trim=apartment?0x747f7c:r.pairs?0x505a59:0x999e99;
   for(let j=0;j<=n;j++){
     const v=(j-n*.5)*width;
-    if(j===n*.5)box(trim,0,(top+h)/2,v,.116,top-h,.043);
+    if(open.some(a=>Math.abs(v-a)<.001))box(trim,0,(top+h)/2,v,.116,top-h,.043);
     else box(trim,0,top/2,v,.119,top,.058);
     if(j===n)continue;
     const c=v+.5*width;
     glass(0,(top+h)*.5,c,.014,top-h-.037,width-.024);
-    if(Math.abs(c)<width)continue;
+    if(open.some(a=>Math.abs(c-a)<width))continue;
     glass(0,h*.512,c,.013,h-.068,width-.024);
     box(trim,0,.09,c,.119,.162,width);
     box(studio?0x286ab6:trim,0,1.153,c,.059,.066,width);
-    const u=v+width*(j%2?.83:.17);
-    for(const s of [-1,1]){
-      rod(steel,.021,[s*.162,.785,u],[s*.162,1.705,u]);
-      for(const y of [.86,1.64])rod(trim,.014,[s*.16,y,u],[0,y,u]);
-    }
   }
-  for(const s of [-1,1]){
-    const u=s*(width-.06);
+  for(const center of open)for(const s of [-1,1]){
+    const u=center+s*(width-.06);
     for(const x of [-.04,.058-width])box(trim,x,h/2,u,.051,h,.059);
     for(const y of [.103,h-.055])box(trim,-width*.5,y,u,width-.035,.117,.05);
     glass(-width*.5,h*.514,u,width-.095,h-.249,.016);
@@ -73,6 +70,15 @@ export function gateLeaves(kit,r){
   }
   for(const y of [h,top-.034])box(trim,0,y,0,.119,.084,r.span);
   box(steel,0,.007,0,.267,.014,r.span);
+  if(r.end)return;
+  if(r.pairs){
+    const w=Math.min(2.66,r.span-.21),y=h+(top-h)/2,t=Math.min(.416,top-h-.066);
+    box(iron,0,y,0,.176,t,w);
+    panel(sign(r.label+' · 入口'),.092,y,0,w-.058,t-.031,half);
+    panel(sign('出   口'),-.092,y,0,w-.058,t-.031,-half);
+    light(.095,y+t*.5,0,.075,.021,w);
+    return;
+  }
   box(0x354942,-1.616,.006,0,1.044,.012,2.597);
   for(let j=-12;j<=12;j++)box(0x213632,-1.616+.039*j,.015,0,.012,.009,2.48);
   box(pine,-.204,h+.323,0,.084,.259,1.066);
