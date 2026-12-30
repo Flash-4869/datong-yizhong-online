@@ -1,11 +1,12 @@
+import {centre,outerRadius,rotunda} from './buildings/library.js?v=46';
 // Real mode only. Units and the order of the baked vertex stream match
 // campus.glb after the existing surface corrections and landscape strips.
 import * as T from './three.js';
 import {exposureMap,snowField,snowShader} from './snow-cover.js?v=37';
 import {partition} from './regions.js?v=12';
-import {entranceCover} from './facades.js?v=44';
+import {entranceCover} from './facades.js?v=46';
 
-import {finishDetail,ripple,puddle,spill,roomView} from './patina.js?v=42';
+import {finishDetail,ripple,puddle,spill,roomView} from './patina.js?v=46';
 
 const loader=new T.TextureLoader();
 const surfaces={
@@ -118,8 +119,8 @@ const paneShader=`
   vec3 interior=vec3(1.);
   // Parallax through the flared reading-room windows. A second plane behind
   // the mullions holds book spines at staggered heights and horizontal shelves.
-  vec2 drum=vSite.xz-vec2(-123.,131.);
-  if(abs(length(drum)-(6.78+.1375*vSite.y))<.21 && vSite.y>.78 && vSite.y<15.99 && (vSite.y>4.2 || abs(drum.y)>2.86)){
+  vec2 drum=vSite.xz-vec2(${centre.x.toFixed(4)},${centre.z.toFixed(4)});
+  if(abs(length(drum)-(${outerRadius(0).toFixed(2)}+${rotunda.flare}*vSite.y))<.21 && vSite.y>.78 && vSite.y<15.99 && (vSite.y>4.2 || abs(drum.y)>2.86)){
     float shelfU=atan(drum.y,drum.x)*8.+dot(ray.xz,normalize(vec2(-drum.y,drum.x)))*depth*3.1;
     float shelfV=mod(vSite.y+ray.y*depth*3.1-.5,3.916);
     vec2 books=vec2(shelfU*11.,shelfV*2.78);

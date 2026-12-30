@@ -1,3 +1,4 @@
+import {centre,outerRadius,rotunda,library} from './buildings/library.js?v=46';
 // The clear windows in occupied rooms need both the view through the pane
 // and a reflection. Use the existing three campus probes from outdoors only.
 // Inside a classroom the original live mirror remains in control.
@@ -19,9 +20,9 @@ const reflection=`
       if(eye.z>0.||abs(n.z)<.95||p.y<12.9||abs(p.x+13.15)>9.12||
         abs(p.z-(p.y<16.?57.55:67.26))>.012)return;
     #elif defined(LIBRARY_GLASS)
-      vec2 radial=p.xz-vec2(-123.,131.);
-      bool drum=abs(length(radial)-(7.36+.1375*(p.y-4.236)))<.15;
-      bool entrance=abs(p.x+118.834)<.02&&p.z<114.1;
+      vec2 radial=p.xz-vec2(${centre.x.toFixed(4)},${centre.z.toFixed(4)});
+      bool drum=abs(length(radial)-(${outerRadius(rotunda.datum).toFixed(5)}+${rotunda.flare}*(p.y-${rotunda.datum})))<.15;
+      bool entrance=abs(p.x-(${library.x.toFixed(4)}))<.02&&p.z<114.1;
       if(drum?dot(radial,eye.xz)>0.:(!entrance||eye.x>0.))return;
       band=2.;
     #elif defined(BOSHI_GLASS)

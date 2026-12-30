@@ -1,17 +1,14 @@
-import {passageAt} from './passage-plan.js?v=44';
-import {wingAt,wingSeats} from './wing-plan.js?v=44';
-import {foyerAt,entryHeight,entryPath} from './entry-layout.js?v=43';
+import {table} from './buildings/dining.js?v=46';
+import {library,rotunda,readingSeats,stacks,chairOffset,windowStools,link,libraryStair,throughArchive,centre} from './buildings/library.js?v=46';
+import {passageAt} from './passage-plan.js?v=46';
+import {wingAt,wingSeats} from './wing-plan.js?v=46';
+import {foyerAt,entryHeight,entryPath} from './entry-layout.js?v=46';
 import {arena,tierSeats,tierHeight,buildingAt,buildingPath,buildingFloor,bookWing,archivePath,
-  extendSeating,specialViews} from './indoor-plan.js?v=44';
-import {canteen,lunchTables,benchX,benchZ,diningFloor,diningWalk,diningHeight,diningAreas} from './dining-plan.js?v=43';
-export {canteen,lunchTables,serviceWindows,benchX,benchZ,mealDoors} from './dining-plan.js?v=43';
+  extendSeating,specialViews} from './indoor-plan.js?v=46';
+import {canteen,lunchTables,benchX,benchZ,diningFloor,diningWalk,diningHeight,diningAreas} from './dining-plan.js?v=46';
+export {canteen,lunchTables,serviceWindows,benchX,benchZ,mealDoors} from './dining-plan.js?v=46';
 
-export const library={id:'library',x:-118.834,y:4.4,z:110.2,depth:7.32,height:3.86};
-export const rotunda={x:-123-library.x,z:131-library.z,r:7.24};
-export const readingSeats=[-2.4,-1.2,0,1.2,2.4];
-export const stacks=[-4.18,-6.06];
-export const chairOffset=i=>1.013+i%3*.038;
-export const windowStools=Array.from({length:5},(_,i)=>5.715+i*1.315);
+export {library,rotunda,readingSeats,stacks,chairOffset,windowStools};
 export const commonSeats=[];
 function seat(room,x,z,side,aisle,rows=commonSeats,level){
   const eye={x:room.x+x,y:1.19,z:room.z+z,yaw:-side*Math.PI/2,pitch:-.288,fov:67};
@@ -22,17 +19,17 @@ function seat(room,x,z,side,aisle,rows=commonSeats,level){
 for(const side of [-1,1]){
   readingSeats.forEach((z,i)=>seat(library,rotunda.x+chairOffset(i)*side,rotunda.z+z,side,rotunda.x+1.91*side));
   for(const {x,z} of lunchTables)for(const dir of [-1,1]){
-    seat(canteen,x+benchX*side,z+benchZ*dir,side,x+1.566*side);
+    seat(canteen,x+benchX*side,z+benchZ*dir,side,x+table.stand*side);
   }
 }
-for(const z of windowStools)seat(library,-2.765,z,-1,-3.698);
+for(const z of windowStools)seat(library,link.stool,z,-1,-3.698);
 export const extensionSeats=extendSeating(library,canteen);
 // Preserve the indices used by the existing lunch animation. New seats are
 // selected by actual storey, including when two tables line up vertically.
 export const diningSeats=[];
 for(const {tables,level} of diningAreas)for(const {d,v} of tables){
   for(const side of [-1,1])for(const dir of [-1,1]){
-    seat(canteen,-d+benchX*side,v+benchZ*dir,side,-d+1.566*side,diningSeats,level);
+    seat(canteen,-d+benchX*side,v+benchZ*dir,side,-d+table.stand*side,diningSeats,level);
   }
 }
 const allSeats=commonSeats.concat(extensionSeats,diningSeats,wingSeats,tierSeats);
@@ -77,7 +74,7 @@ export const roomVisits={
   ...specialViews,
   library:[
     {label:'借阅台',x:-120.784,z:111.64,yaw:-1.12,pitch:-.084,fov:71},
-    {label:'圆厅阅览区',x:-121.162,z:126.465,yaw:-2.735,pitch:-.077,fov:68},
+    {label:'圆厅阅览区',x:centre.x+1.838,z:centre.z-4.535,yaw:-2.735,pitch:-.077,fov:68},
     {label:'开架书库',x:-122.316,z:100.493,yaw:-1.054,pitch:-.084,fov:74},
     {label:'地方文献区',x:-132.436,z:90.725,yaw:-2.575,pitch:-.064,fov:70}
   ],
@@ -102,26 +99,26 @@ export function insideCommons(x,z,level){
   if(wing&&wing.d>=0)return wing.r.id;
   if(bookWing(library.x-x,z-library.z))return library.id;
   const u=x-library.x,v=z-library.z;
-  if((u<=0&&u>=-library.depth&&v>=-7.28&&v<=14.9)||
+  if((u<=0&&u>=-library.depth&&v>=link.north+.004&&v<=14.9)||
     Math.hypot(u-rotunda.x,v-rotunda.z)<rotunda.r)return library.id;
 }
 
 function libraryPath(x,z){
   const v=Math.abs(z),dx=x-rotunda.x,dz=z-rotunda.z;
-  if(z>13.2){
+  if(z>rotunda.z-rotunda.r-.36){
     const r=Math.hypot(dx,dz);
-    if(dz< -5.63)return Math.abs(dx)<1.844;
-    if(r>6.63||dx< -1.98&&r>5.77)return false;
+    if(dz<1.61-rotunda.r)return Math.abs(dx)<1.844;
+    if(r>rotunda.r-.61||dx< -1.98&&r>rotunda.r-1.47)return false;
     // Paired chairs flank the long table. Keep a continuous outer aisle.
     return Math.abs(dx)>1.64||Math.abs(dz)>3.474;
   }
   // Two flights terminate at the same platform. The centre post remains.
   if(x>.61){
     if(x>3.1||v>5.8)return;
-    return v<5.14&&Math.hypot(x-1.12,z)>.48&&Math.abs(v-4.1)>.49;
+    return v<5.14&&Math.hypot(x-libraryStair.pier,z)>.48&&Math.abs(v-libraryStair.offset)>.49;
   }
-  if(x> -1.24)return v>.43&&v<1.53;
-  if(z< -6.83)return x< -1.835&&x> -3.718;
+  if(x> -1.24)return v>.43&&v<link.entry.step-.33425;
+  if(z<link.north+.454)return throughArchive(x);
   if(x< -6.58)return false;
   if(x> -1.96&&v>3.72)return false;
   if(x< -4.19&&v<2.558)return false;
@@ -147,7 +144,7 @@ export function commonsPath(x,z,level){
   const wing=buildingAt(x,z,level);
   if(wing)return buildingPath(wing);
   if(bookWing(library.x-x,z-library.z))return archivePath(library.x-x,z-library.z);
-  if(x< -115.67&&x> -131.6&&z>102.32&&z<139.02)return libraryPath(x-library.x,z-library.z);
+  if(x< -115.67&&x>centre.x-rotunda.r-1.36&&z>102.32&&z<centre.z+rotunda.r+.78)return libraryPath(x-library.x,z-library.z);
 }
 
 export function commonsHeight(x,z,level){
@@ -164,7 +161,7 @@ export function commonsHeight(x,z,level){
   const wing=buildingAt(x,z,level);
   if(wing)return buildingFloor(wing);
   if(bookWing(library.x-x,z-library.z))return library.y;
-  if(x< -115.6&&x> -131.6&&z>102.32&&z<139.02&&insideCommons(x,z)===library.id)return library.y;
+  if(x< -115.6&&x>centre.x-rotunda.r-1.36&&z>102.32&&z<centre.z+rotunda.r+.78&&insideCommons(x,z)===library.id)return library.y;
 
 }
 

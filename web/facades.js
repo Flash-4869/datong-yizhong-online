@@ -1,14 +1,15 @@
+import {library as lib,libraryStair,centre,rotunda} from './buildings/library.js?v=46';
 // Measurements are offsets from the four exported walls, in metres.
 // See docs/fieldwork.md for the photographs and the limits of each inference.
 import * as T from './three.js';
-import {diningShell as dining,southFront,westGate} from './dining-plan.js?v=43';
-import {diningFaces} from './dining-shell.js?v=43';
+import {diningShell as dining,southFront,westGate} from './dining-plan.js?v=46';
+import {diningFaces} from './dining-shell.js?v=46';
 import {stoneMaterial} from './stonework.js?v=37';
 import {avenue as street} from './avenue.js?v=37';
 import {avenueTrees,avenueLamps,streetObstacle} from './street-layout.js?v=30';
-import {foyers} from './entry-layout.js?v=43';
-import {commonsHeight,commonsPath} from './commons-layout.js?v=44';
-import {separate} from './surfaces.js?v=43';
+import {foyers} from './entry-layout.js?v=46';
+import {commonsHeight,commonsPath} from './commons-layout.js?v=46';
+import {separate} from './surfaces.js?v=46';
 import {standBanks,standAisles} from './field-plan.js?v=45';
 
 const white=0xe0dfd6, zinc=0xbfc1ba, oxide=0x6a463b, ink=0x302e2c, iron=0x545454;
@@ -27,8 +28,8 @@ export function floorHeight(x,z){
   const floor=commonsHeight(x,z);
   if(floor!==undefined)return floor;
   if(inStands(x,z)&&inAisle(z))return Math.min(1.797,(72.59-x)*.305/.75);
-  if(x> -119&&x< -105.3&&Math.abs(z-110.2)<5.57){
-    return Math.min(4.4,(-105.3-x)*4.4/10);
+  if(x> -119&&x<libraryStair.foot&&Math.abs(z-lib.z)<libraryStair.half+.05){
+    return Math.min(lib.y,(libraryStair.foot-x)*lib.y/libraryStair.run);
   }
   return 0;
 }
@@ -68,7 +69,7 @@ export const entranceCover=`
     }).join('\n')}
     if(p.y<11.6 && abs(p.x+130.)<25.79 && abs(p.z+13.098)<29.2)return true;
     if(p.y<4.26 && abs(p.x+130.)<5.04 && p.z>16.10 && p.z<18.85)return true;
-    if(p.y<8.9&&distance(p.xz,vec2(-123.,131.))<7.62)return true;
+    if(p.y<8.9&&distance(p.xz,vec2(${centre.x.toFixed(4)},${centre.z.toFixed(4)}))<${(rotunda.r+.38).toFixed(4)})return true;
     if(p.y<5.51 && p.x> -125.21 && p.x< -103.26 && abs(p.z+13.098)<12.4)return true;
     if(p.y<9.81 && abs(p.x+13.15)<7.38 && p.z> -46.52 && p.z< -42.53)return true;
     if(p.y<8.38 && abs(p.z-110.2)<5.7 && p.x> -119. && p.x< -114.71)return true;
@@ -125,7 +126,7 @@ export function prepareFacades(root){
       // link. Keep the original solid walls of the north and west wings.
       if(x< -112.8&&x> -133&&z>101.77&&z<140.61&&y<16.98){
         if(name==='silver'&&x> -116.3&&z>128&&z<134&&y<3.6)return true;
-        if(Math.hypot(x+123,z-131)<9.83)return true;
+        if(Math.hypot(x-centre.x,z-centre.z)<rotunda.r+2.59)return true;
         if(x> -125.1&&x< -118.31&&z<127.14&&y<13)return true;
       }
       if(!fittings.has(name))return false;
@@ -390,10 +391,10 @@ export function facadeObstacle(x,z){
   if(z>102&&z<102.84&&x> -119.2&&x< -99.77)return true;
   if(inStands(x,z))return x<68.065||!inAisle(z);
   if(x< -104.97&&x> -119.5&&z>101.9&&z<140.5){
-    const dz=Math.abs(z-110.2);
-    if(dz<5.79)return dz>5.17||dz<1.38||x< -118.24;
+    const dz=Math.abs(z-lib.z);
+    if(dz<5.79)return dz>libraryStair.half-.35||dz<libraryStair.divider+.268||x< -118.24;
     if(x< -118.03&&z<120)return true;
-    if((x< -114.78&&z>118.63&&z<126.74)||Math.hypot(x+123,z-131)<7.62)return true;
+    if((x< -114.78&&z>118.63&&z<126.74)||Math.hypot(x-centre.x,z-centre.z)<rotunda.r+.38)return true;
   }
   if(Math.abs(x+13.15)<7.64&&z> -58.6&&z< -45.94)return true;
   if(Math.abs(Math.abs(x+13.15)-6.56)<.65&&z> -44.43&&z< -42.48)return true;

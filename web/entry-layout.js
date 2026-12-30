@@ -1,4 +1,4 @@
-import {mealStarts,inGateApproach} from './dining-plan.js?v=43';
+import {mealStarts,inGateApproach} from './dining-plan.js?v=46';
 // Local metres, as in indoor-plan. d=0 is the door, +d points inwards.
 // The old shell fixes the thresholds. The rooms and circulation beyond
 // them are illustrations, not claims about the school's floor plan.

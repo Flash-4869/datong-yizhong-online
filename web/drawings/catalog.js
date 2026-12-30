@@ -1,8 +1,8 @@
 // The visible floor is a building storey. The real walker uses level 2 as
 // the default ground plane in several single-storey scenes.
-import {roomVisits} from '../commons-layout.js?v=44';
-import {levels} from '../classroom-layout.js?v=43';
-import {wingStops} from '../wing-plan.js?v=44';
+import {roomVisits} from '../commons-layout.js?v=46';
+import {levels} from '../classroom-layout.js?v=46';
+import {wingStops} from '../wing-plan.js?v=46';
 import {standAisles} from '../field-plan.js?v=45';
 
 const floors=n=>Array.from({length:n},(_,i)=>'一二三四五'[i]+'层');

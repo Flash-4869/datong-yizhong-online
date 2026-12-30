@@ -1,23 +1,24 @@
+import {room,deskGrid,fanCentres,paneWidth,tallSash,gallery,gallerySides,portal} from '../buildings/teaching.js?v=46';
 import {axis,wings,stairs,steps,run,turn,halfWidth,classDoors,desks,furniture,lower,hallWindows,plazaDoors,baseBay}
-  from '../classroom-layout.js?v=43';
-import {bridge,bridgeDoors,bridgeBenches,lectureRows,lecturePairs,studio,campusPoint} from '../indoor-plan.js?v=44';
-import {passages} from '../passage-plan.js?v=44';
+  from '../classroom-layout.js?v=46';
+import {bridge,bridgeDoors,bridgeBenches,lectureRows,lecturePairs,studio,campusPoint} from '../indoor-plan.js?v=46';
+import {passages} from '../passage-plan.js?v=46';
 import {towerSide,towerOffset,lobbyCenter} from '../window-bays.js?v=39';
 import {mid,ink,blue,paper,seq} from './pen.js?v=45';
-import {wings as publicRooms,passage,lobbies,flight} from './rooms.js?v=45';
+import {wings as publicRooms,passage,lobbies,flight} from './rooms.js?v=46';
 
 function classroom(p,b,level,detail=false){
   const {x,left,right,dx,dz,label}=b;
-  const front=60.54+dz,back=68.5+dz;
+  const front=room.front+dz,back=room.back+dz;
   p.rect(left,front,right,back);
-  for(const d of classDoors)p.door('z',front,dx+d,1.16,-1,d<5?1:-1);
-  for(const u of [3.56,7.85])p.window('z',back,u+dx,level===1||level===5?3.89:3.185,3);
-  p.box(1.98+dx,64.5+dz,1.61,5.55,'fit','#f1f3f3');
-  p.box(2.164+dx,64.5+dz,.702,1.74,'fit');
+  for(const d of classDoors)p.door('z',front,dx+d,room.clear,-1,d<5?1:-1);
+  for(const u of room.windows)p.window('z',back,u+dx,paneWidth(tallSash(level)),3);
+  p.box(room.stage.x+dx,room.middle+dz,room.stage.w,room.stage.d,'fit','#f1f3f3');
+  p.box(room.lectern.x+dx,room.middle+dz,room.lectern.w,room.lectern.d,'fit');
   p.box(1.27+dx,64.5+dz,.104,4.32,'fit',ink);
-  p.case(10+dx,64.5+dz,.397,4.02,false);
+  p.case(room.cabinet.x+dx,room.middle+dz,room.cabinet.w,room.cabinet.d,false);
   for(const d of desks){
-    p.chair(d.x+dx+.397,d.z+dz,-90);
+    p.chair(d.x+dx+deskGrid.chair+deskGrid.jitter/2,d.z+dz,-90);
     p.box(d.x+dx,d.z+dz,furniture.depth,furniture.top,'fit',paper,.024);
   }
   if(detail)return;
@@ -25,10 +26,11 @@ function classroom(p,b,level,detail=false){
 }
 function roomDetail(p){
   Object.assign(p,{
-    scale:60,bounds:[baseBay.left,59.33,baseBay.right,68.5],x:[2.08,5.705,9.38],z:[60.54,62.22,64.5,66.78],
-    details:[['双座课桌椅',6.095,64.5,35],['讲台与黑板',1.92,64.5,50,-90]],
+    scale:60,bounds:[baseBay.left,59.33,baseBay.right,room.back],x:[classDoors[0],room.centre,classDoors[1]],
+    z:[room.front,room.middle-deskGrid.aisle,room.middle,room.middle+deskGrid.aisle],
+    details:[['双座课桌椅',desks[Math.floor(deskGrid.rows/2)*2*deskGrid.pairs].x,room.middle,35],['讲台与黑板',room.stage.x,room.middle,50,-90]],
     notes:[['样板位置','博学楼（1）二层东一教室，朝南采光。'],
-      ['课桌椅','六排，每排三组双座。虚线圆为四台吊扇的投影。'],
+      ['课桌椅',deskGrid.rows+' 排，每排 '+deskGrid.pairs+' 组双座。虚线圆为 '+fanCentres.length+' 台吊扇的投影。'],
       ['模型依据','课桌参考采购规格。每班人数、桌距和吊扇位置待核。']]
   });
   classroom(p,baseBay,2,true);
@@ -38,8 +40,7 @@ function roomDetail(p){
   p.label(9.92,64.5,'书柜',2.2,'quiet',-90);
   for(const [i,name] of ['前门','后门'].entries())p.label(classDoors[i],61,name,1.1,'quiet');
   p.label(5.705,67.91,'南　窗',3.5,'path');
-  for(const x of [4.47,7.25])for(const sign of [-1,1]){
-    const z=64.5+sign*1.57;
+  for(const {x,z,side:sign} of fanCentres){
     p.dash(seq(0,Math.PI*2,50).map(t=>[x+.66*Math.cos(t),z+.66*Math.sin(t)]),'survey',.075);
     p.dot(x,z,.074,'fit',blue);
     for(let j=0;j<3;j++){
@@ -96,7 +97,7 @@ function main(p,level){
   Object.assign(p,{
     bounds:[-75.91,50.73,49.61,level===2?79.36:74.953],scale:400,
     x:[...wings.map(b=>b.left),L,axis,wings.at(-1).right],
-    z:[54.24,60.54,68.5],
+    z:[gallery.start,room.front,room.back],
     details:details[level-1],
     notes:[['校友确认','东西两翼每层各四间教室，中央及两端均有楼梯。'],
       ['楼层特征',['一层入口位于南面大楼梯下，可从两侧进入。','南侧三组玻璃门通大楼梯，北侧连廊通后楼。','中央楼梯对面有窗，外侧显示屏会挡住部分视线。','中央楼梯对面为内凹玻璃窗，可望向广场。','中厅朝广场伸出，北侧封闭连廊不能通行。'][level-1]],
@@ -105,25 +106,25 @@ function main(p,level){
   for(const b of wings){
     classroom(p,b,level);
     const {left,right,x,dz,number,east}=b;
-    p.line(left,54.24+dz,right,54.24+dz,'shell');
-    p.line(left,68.5+dz,right,68.5+dz,'shell');
-    p.window('z',54.24+dz,x,2.992);
+    p.line(left,gallery.start+dz,right,gallery.start+dz,'shell');
+    p.line(left,room.back+dz,right,room.back+dz,'shell');
+    p.window('z',gallery.start+dz,x,room.hallWindow);
     const e=east?right:left;
-    if(number<4)p.line(e,54.24+dz,e,56.15+dz,'shell');
-    else p.line(e,54.24+dz,e,63.55,'shell');
+    if(number<4)p.line(e,gallery.start+dz,e,56.15+dz,'shell');
+    else p.line(e,gallery.start+dz,e,63.55,'shell');
     if(number===1){
       const u=east?left:right;
-      p.line(u,57.277,u,60.54,'shell');
+      p.line(u,57.277,u,room.front,'shell');
     }
     if(number===2)p.label(x,57.11+dz,(east?'东':'西')+'翼走廊',8.54,'path');
   }
-  p.line(L,54.24,R,54.24,'shell');
-  p.gap('z',54.24,axis,halfWidth*2);
+  p.line(L,gallery.start,R,gallery.start,'shell');
+  p.gap('z',gallery.start,axis,halfWidth*2);
   p.line(L,57.277,R,57.277,'shell');
   for(const side of [-1,1]){
-    for(const v of [54.24,57.277])p.window('z',v,axis+side*lobbyCenter,2.879);
-    if(level===2)p.opening('z',54.24,axis+side*4.514,2.402,'open');
-    if(level===5)p.window('z',54.24,axis+side*5.697,6.723,1);
+    for(const v of [gallery.start,57.277])p.window('z',v,axis+side*lobbyCenter,2.879);
+    if(level===2)p.opening('z',gallery.start,axis+side*portal.offset,portal.width,'open');
+    if(level===5)p.window('z',gallery.start,axis+side*5.697,6.723,1);
   }
   for(const s of stairs)staircase(p,s,level);
   if(level===1){
@@ -134,7 +135,7 @@ function main(p,level){
       p.line(u,lower.door,axis+s*lower.edge,lower.door,'wall');
     }
     p.line(axis-lower.half,lower.door,axis+lower.half,lower.door,'wall');
-    p.door('z',lower.door,axis,2.18,1);
+    p.door('z',lower.door,axis,2*lower.doorHalf,1);
     p.stair('z',lower.bottom,lower.top,axis-lower.half,axis+lower.half,lower.steps);
     p.line(axis-lower.edge,lower.back,axis+lower.edge,lower.back,'shell');
     p.entrance('z',lower.door,axis,1,'',1.3);
@@ -196,34 +197,34 @@ function lecture(p){
 }
 function southBridge(p,full){
   const {x,z}=bridge;
-  const h=6.516,a=18.39,b=z-17.975;
+  const h=gallery.half,a=z-bridge.length,b=z-gallery.south.d;
   p.rect(x-h,a,x+h,b,'shell');
   for(const side of [-1,1]){
     const u=x+side*h;
-    for(const [d,w] of [[33.9,1.896],[29.25,1.96],[20.11,2.04]])p.opening('x',u,z-d,w,'open');
+    for(const {d,w} of gallerySides)p.opening('x',u,z-d,w,'open');
     for(const d of bridgeBenches)p.case(x+side*5.77,z-d,.57,2.512,false);
   }
-  p.line(x-h,z-24.78,x+h,z-24.78,'wall');
-  p.gap('z',z-24.78,x,6.394);
+  p.line(x-h,z-gallery.partition.d,x+h,z-gallery.partition.d,'wall');
+  p.gap('z',z-gallery.partition.d,x,gallery.partition.w);
   p.window('z',a,x,8.176,6);
-  p.opening('z',b,x,4.823,'open');
+  p.opening('z',b,x,gallery.south.w,'open');
   if(!full){
     p.label(x,22.25,'二层展廊',10.2);
     p.label(x,32.65,'接主楼',10.2,'path');
     return;
   }
   const w=bridge.width/2;
-  const wall=z-3.674;
+  const wall=z-portal.depth;
   p.chain([[x-h,b],[x-w,b],[x-w,wall],[x+w,wall],[x+w,b],[x+h,b]],'shell');
   for(const sign of [-1,1])p.window('x',x+sign*w,43.35,13.61,10);
   for(const v of bridgeDoors){
     const line=x-v;
     for(const side of [-1,1]){
-      const u=line+side*1.204;
+      const u=line+side*portal.width/2;
       p.line(u,wall,u,z,'wall');
       p.line(u-side*.194,wall+.1,u-side*.194,z-.1,'rail');
     }
-    for(const at of [wall,z])p.opening('z',at,line,2.406,'open');
+    for(const at of [wall,z])p.opening('z',at,line,portal.width,'open');
     p.entrance('z',z,line,1,'',.32);
   }
   p.box(x,z-10.87,5.65,2.58,'fit','#e6efee');
@@ -277,7 +278,7 @@ function science(p,north){
 function bridges(p,index){
   if(index===1){
     southBridge(p,true);
-    Object.assign(p,{scale:225,bounds:[axis-9.77,18.39,axis+9.77,54.24],x:[axis-6.516,axis+6.516],z:[29.46,36.265,50.566],
+    Object.assign(p,{scale:225,bounds:[axis-bridge.width/2,bridge.z-bridge.length,axis+bridge.width/2,bridge.z],x:[axis-gallery.half,axis+gallery.half],z:[gallery.partition.d,gallery.south.d,portal.depth].map(d=>bridge.z-d),
       details:[['沙盘与临窗过道',axis,43.37,175],['主楼双门通道',axis,51.79,150]],
       notes:[['通行楼层','二层南接主楼，北接博学楼（2）展廊。'],['实景参考','窗框与双排分窗参考楼间近照，位置按模型。'],['绘制范围','主楼五层可见的封闭玻璃廊未作可通行层绘制。']]});
   }else{

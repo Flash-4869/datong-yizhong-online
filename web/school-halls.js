@@ -1,11 +1,12 @@
+import {room,gallery,portal} from './buildings/teaching.js?v=46';
 import {glazedBay,lobbyCenter,towerOffset,towerSide} from './window-bays.js?v=39';
 import * as T from './three.js';
-import {gallery} from './school-gallery.js?v=42';
+import {gallery as displayGallery} from './school-gallery.js?v=42';
 import {roomKit,surface,randomStream} from './classroom-kit.js?v=42';
-import {lowerEntry} from './lower-entry.js?v=43';
-import {tiles} from './classroom-art.js?v=43';
+import {lowerEntry} from './lower-entry.js?v=46';
+import {tiles} from './classroom-art.js?v=46';
 import {wings,levels,stairs,steps,run,turn,halfWidth,rise,elevation,axis,colors,
-  plazaDoors,classDoors,hallWindows} from './classroom-layout.js?v=43';
+  plazaDoors,classDoors,hallWindows} from './classroom-layout.js?v=46';
 
 const ivory=0xf1ede1,cream=0xede8db,base=0x514f48,steel=0x9aa6a7,walnut=0x73462d;
 const half=Math.PI/2;
@@ -285,7 +286,7 @@ export function buildHalls(root,art){
     }));
     return cache.get(key);
   }
-  const hang=gallery(kit,sign);
+  const hang=displayGallery(kit,sign);
   for(const door of plazaDoors)entry(kit,sign,door);
   lowerEntry(kit,sign,art);
   for(const s of stairs)stairTower(kit,s,sign);
@@ -321,19 +322,19 @@ export function buildHalls(root,art){
       }
       // The narrow windows on either side of the central volume line up
       // vertically through all five storeys. Leave the stair portals clear.
-      for(const [z,face] of [[54.24,50.732],[57.277,67.012]]){
+      for(const [z,face] of [[gallery.start,50.732],[57.277,67.012]]){
         glazedBay(kit,{u:edge,wall:z,face,width:2.879,y,lo:.521,hi:2.595,columns:3,bars:[1.981],rail:true});
         returnWall(13.501,14.15,z);
       }
       if(n===2){
-        returnWall(2.25,3.31,54.24);
-        returnWall(5.712,10.627,54.24);
-        box(ivory,axis+d*4.514,y+2.943,54.24,2.431,.734,.148);
+        returnWall(2.25,portal.offset-portal.width/2-.001,gallery.start);
+        returnWall(portal.offset+portal.width/2-.005,10.627,gallery.start);
+        box(ivory,axis+d*portal.offset,y+2.943,gallery.start,2.431,.734,.148);
       }else if(n===5){
-        glazedBay(kit,{u:axis+d*5.697,wall:54.24,face:50.477,width:6.723,
+        glazedBay(kit,{u:axis+d*5.697,wall:gallery.start,face:50.477,width:6.723,
           y,lo:.552,hi:2.954,columns:1,rail:true});
-        returnWall(9.057,10.627,54.24);
-      }else returnWall(2.25,10.627,54.24);
+        returnWall(9.057,10.627,gallery.start);
+      }else returnWall(2.25,10.627,gallery.start);
       returnWall(n===1?2.2:n===5?hallWindows[5].half:hallWindows[4].half,10.627,57.277);
     }
     if(n===2){
@@ -361,7 +362,7 @@ export function buildHalls(root,art){
     }
     for(let i=-4;i<=4;i++)fixture(axis+3.123*i,56.13);
     for(const dir of [-1,1]){
-      const x=axis+dir*4.514;
+      const x=axis+dir*portal.offset;
       const arrow=dir===1?'东翼  1 – 4   →':'←   西翼  4 – 1';
       if(n===2)panel(sign('博 学 楼（2）  ↑',color),x,y+2.83,54.417,2.059,.374);
       else if(n!==5)panel(sign(arrow,color),x,y+1.775,54.333,2.868,.697);
@@ -383,8 +384,8 @@ export function buildHalls(root,art){
     for(const bay of wings){
       const {x,dz,east,number}=bay,dir=east?1:-1;
       deck(x,57.37+dz,9.41,6.26);
-      for(const d of [-1,1])wall(x+d*3.1,54.24+dz,3.21);
-      glazedBay(kit,{u:x,wall:54.24+dz,face:52.639+dz,width:2.992,y,lo:.782,hi:2.593,
+      for(const d of [-1,1])wall(x+d*3.1,gallery.start+dz,3.21);
+      glazedBay(kit,{u:x,wall:gallery.start+dz,face:52.639+dz,width:room.hallWindow,y,lo:.782,hi:2.593,
         columns:3,bars:[1.947],rail:true});
       const edge=x+dir*4.705;
       if(number<4){
@@ -403,8 +404,8 @@ export function buildHalls(root,art){
       const label=sign(n+' F   ·   '+(east?'东':'西')+' '+number,color);
       for(const door of classDoors){
         const u=door+bay.dx;
-        box(color,u,y+2.891,60.431+dz,1.394,.305,.057);
-        panel(label,u,y+2.891,60.394+dz,1.364,.302,Math.PI);
+        box(color,u,y+2.891,room.front-.109+dz,1.394,.305,.057);
+        panel(label,u,y+2.891,room.front-.146+dz,1.364,.302,Math.PI);
       }
       hang(bay,n,y,color,art);
     }

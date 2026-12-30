@@ -1,33 +1,35 @@
-import {buildDiningArea} from './dining-areas.js?v=44';
-import {diningStep,diningAreas,inDiningStair} from './dining-plan.js?v=43';
-import {interiorView,publicSight,approachDistance} from './interior-visibility.js?v=44';
-import {passages,passageLevel,passageAt} from './passage-plan.js?v=44';
-import {buildPassages} from './passage-interiors.js?v=44';
-import {wingGroups,wingLevel,wingAt} from './wing-plan.js?v=44';
-import {buildWing} from './wing-interiors.js?v=44';
-import {foyers,entryLevel} from './entry-layout.js?v=43';
-import {buildFoyer} from './entry-halls.js?v=43';
+import {eastEntry} from './buildings/dining.js?v=46';
+import {link} from './buildings/library.js?v=46';
+import {buildDiningArea} from './dining-areas.js?v=46';
+import {diningStep,diningAreas,inDiningStair} from './dining-plan.js?v=46';
+import {interiorView,publicSight,approachDistance} from './interior-visibility.js?v=46';
+import {passages,passageLevel,passageAt} from './passage-plan.js?v=46';
+import {buildPassages} from './passage-interiors.js?v=46';
+import {wingGroups,wingLevel,wingAt} from './wing-plan.js?v=46';
+import {buildWing} from './wing-interiors.js?v=46';
+import {foyers,entryLevel} from './entry-layout.js?v=46';
+import {buildFoyer} from './entry-halls.js?v=46';
 // Public interiors are illustrative. Steps and doors follow the existing
 // facade, with all dimensions relative to the top of the last tread.
 import * as T from './three.js';
 import {roomKit,surface} from './classroom-kit.js?v=42';
-import {sign} from './classroom-art.js?v=43';
-import {library,canteen,mealDoors,commonsPath,commonsHeight} from './commons-layout.js?v=44';
-import {buildLibrary} from './library.js?v=44';
-import {buildCanteen,buildUpperCanteen} from './dining-room.js?v=44';
+import {sign} from './classroom-art.js?v=46';
+import {library,canteen,commonsPath,commonsHeight} from './commons-layout.js?v=46';
+import {buildLibrary} from './library.js?v=46';
+import {buildCanteen,buildUpperCanteen} from './dining-room.js?v=46';
 
-import {buildings,studio,arena,bridge,mealRise} from './indoor-plan.js?v=44';
-import {gateLeaves} from './room-craft.js?v=43';
-import {buildStudio} from './recording-room.js?v=44';
-import {buildBridge} from './teaching-bridge.js?v=44';
-import {buildArena} from './venue.js?v=44';
+import {buildings,studio,arena,bridge,mealRise} from './indoor-plan.js?v=46';
+import {gateLeaves} from './room-craft.js?v=46';
+import {buildStudio} from './recording-room.js?v=46';
+import {buildBridge} from './teaching-bridge.js?v=46';
+import {buildArena} from './venue.js?v=46';
 import {interiorState} from './indoor-routine.js?v=34';
-import {buildResidence} from './residence.js?v=44';
+import {buildResidence} from './residence.js?v=46';
 
 function doors(kit,isLibrary){
   const {box,glass,rod,panel,light}=kit;
   const frame=isLibrary?0x5a5046:0x848e8c,edge=0xb8b9b2,pull=0xabb3ad;
-  const step=isLibrary?7.457/4:1.86,count=isLibrary?4:5;
+  const {step,count,open:openBays}=isLibrary?link.entry:eastEntry;
   const span=step*count,top=isLibrary?3.702:4.49,h=2.516;
   const brand=isLibrary?'图 书 馆   ·   阅 览 室':'学 生 食 堂';
   const color=isLibrary?'#184a42':'#90422c';
@@ -35,7 +37,7 @@ function doors(kit,isLibrary){
   box(edge,0,.005,0,.298,.02,span);
   for(let j=0;j<count;j++){
     const z=(j-(count-1)/2)*step;
-    const open=isLibrary?Math.abs(z)<1:mealDoors.includes(z);
+    const open=openBays.includes(j);
     for(const s of [-1,1]){
       const v=z+s*(step/2-.028);
       box(frame,0,top/2,v,.136,top,.056);

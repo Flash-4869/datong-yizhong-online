@@ -1,8 +1,9 @@
-import {librarySide} from './entry-layout.js?v=43';
+import {library as lib,libraryStair,angle,centre,outerRadius,rotunda,ringPoint,openToGallery} from './buildings/library.js?v=46';
+import {librarySide} from './entry-layout.js?v=46';
 // The two signed entrances in the 2026 registration album. See docs/fieldwork.md.
 // Projecting letters and handrails are solids. No photography is used as a map.
 import * as T from './three.js';
-import {facade,glazingBatch,skylight,libraryTrees} from './facades.js?v=44';
+import {facade,glazingBatch,skylight,libraryTrees} from './facades.js?v=46';
 import {letters} from './letters.js?v=25';
 
 const chalk=0xe2e0da, stone=0xcebfaa, trim=0xb6bbb8, dark=0x373b3c;
@@ -81,16 +82,16 @@ export function boshi(kit,group,materials){
 // plinth. Floor edges, railings and mullions follow the same tapered chords.
 function drum(kit,wall,glass){
   const {box,tube,strip}=kit;
-  const da=Math.PI/20;
-  const r=y=>7.36+.1375*(y-4.236);
-  const pt=(a,y,extra=0)=>[-123+Math.cos(a)*(r(y)+extra),y,131+Math.sin(a)*(r(y)+extra)];
-  for(let i=-20;i<20;i++){
+  const da=angle;
+  const r=outerRadius;
+  const pt=(a,y,extra=0)=>ringPoint(a,y,r(y)+extra);
+  for(let i=-rotunda.segments/2;i<rotunda.segments/2;i++){
     const a=i*da,b=a+da,t=(a+b)/2,turn=Math.PI/2-t;
     const band=(color,y,h,d,extra)=>{
       const radius=r(y)+extra;
       box(color,...pt(t,y,radius*Math.cos(da/2)-r(y)),2*radius*Math.sin(da/2)-.006,h,d,turn);
     };
-    const base=(a,y)=>[-123+6.974*Math.cos(a),y,131+6.974*Math.sin(a)];
+    const base=(a,y)=>ringPoint(a,y,rotunda.r-.266);
     wall.quad(base(b,.005),base(a,.005),base(a,4.39),base(b,4.39));
     for(const y of [.18,.411,.642,.873]){
       const p=base(t,y);
@@ -98,7 +99,7 @@ function drum(kit,wall,glass){
     }
     // Replace only the lower ring with clear reading-room glazing. The
     // northern three bays on each side open directly into the link.
-    const passage=i>=-13&&i< -7;
+    const passage=openToGallery(i);
     glass.quad(pt(b,8.69),pt(a,8.69),pt(a,13.424),pt(b,13.424));
     for(const y of [4.278,13.55]){
       band(chalk,y,.503,.476,.13);
@@ -119,19 +120,20 @@ function drum(kit,wall,glass){
     }
     tube(dark,.044,pt(a,passage?8.68:4.43,.058),pt(a,13.501,.058));
   }
-  tube(dark,7.428,[-123,4.046,131],[-123,4.19,131]);
-  tube(trim,8.81,[-123,13.49,131],[-123,13.804,131]);
+  tube(dark,rotunda.r+.188,[centre.x,4.046,centre.z],[centre.x,4.19,centre.z]);
+  tube(trim,rotunda.r+1.57,[centre.x,13.49,centre.z],[centre.x,13.804,centre.z]);
 }
 
 // Two flights flank a sloping centre panel. Ten metres of run leaves a level
 // landing in front of the upper entrance. The relief itself is not legible.
 function staircase({box,tube},z){
-  const first=-105.3,last=-115.3,steps=28,rise=4.4/steps,tread=10/steps;
-  const slope=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,0,1),-Math.atan(.44));
+  const {foot:first,run,steps,half}=libraryStair;
+  const last=first-run,rise=lib.y/steps,tread=run/steps;
+  const slope=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,0,1),-Math.atan(lib.y/run));
   for(let i=0;i<steps;i++){
     const x=first-tread*(i+.5),y=(i+1)*rise;
     const slab=Math.min(y,.449);
-    box(0xab9b89,x,y-slab/2,z,tread+.004,slab,11.04);
+    box(0xab9b89,x,y-slab/2,z,tread+.004,slab,2*half);
     box(stone,x,y-.042,z,tread+.023,.088,11.094);
     for(const s of [-1,1])box(0x887b70,x+.138,y+.003,z+3.23*s,.034,.012,4.12);
   }
@@ -143,14 +145,14 @@ function staircase({box,tube},z){
       box(0xe4d4bb,-110.3,2.2+h,u,11.024,d,.205,slope);
     }
     for(let j=0;j<=7;j++){
-      const x=first-10*j/7,y=4.4*j/7+.074;
+      const x=first-run*j/7,y=lib.y*j/7+.074;
       box(stone,x,y+.601,u,.259,1.246,.252);
       box(0xe7d7be,x,y+1.237,u,.31,.162,.298);
       tube(stone,.104,[x,y+1.308,u],[x,y+1.473,u]);
       if(j===7)continue;
       for(let k=1;k<=3;k++){
         const a=j+k/4;
-        box(chalk,first-10*a/7,4.4*a/7+.652,u,.085,.531,.117);
+        box(chalk,first-run*a/7,lib.y*a/7+.652,u,.085,.531,.117);
       }
     }
   }
@@ -158,7 +160,7 @@ function staircase({box,tube},z){
   for(const s of [-1,1]){
     const u=z+5.402*s;
     for(const x of [-111.29,-115.42]){
-      const h=(first-x)*.44-.226;
+      const h=(first-x)*lib.y/run-.226;
       box(chalk,x,h*.5,u-s*.509,.355,h,.352);
     }
     box(stone,-110.61,2.254,u,10.296,.473,.282,slope);
@@ -191,7 +193,7 @@ export function readingRoom(kit,group,materials){
   for(const y of [.116,.339,.562,.785,1.008])pier.block(iron,0,y,0,7.14,.207,.118);
   pier.block(trim,0,13.813,-.114,7.14,.145,.494);
   plaque(group,'图书馆',-115.11,8.197,121.91,angle,1.034,1.987);
-  const z=110.2;
+  const z=lib.z;
   // South face of the north wing, seen on the right of the library photograph.
   const face=facade(kit,glass,-109.456,102.36);
   facade(kit,wall,-109.456,102.332).pane(0,.012,16.129,0,19.356);
@@ -220,7 +222,7 @@ export function readingRoom(kit,group,materials){
   staircase(kit,z);
   // A recessed door below the terrace, a high gallery with open stonework,
   // and the glazed doors at the head of the stairs.
-  const w=facade(kit,glass,-118.834,z,angle);
+  const w=facade(kit,glass,lib.x,z,angle);
   const side=facade(kit,wall,-118.865,110.525,angle);
   const {z:door,span,top,y}=librarySide;
   for(const [lo,hi,base] of [[101.865,door-span/2,0],[door+span/2,119.185,0],[door-span/2,door+span/2,y+top]]){

@@ -1,7 +1,7 @@
 // Shared equipment and signs in the same metre grid as the campus.
 import {bicycleBuilder} from './cycles.js?v=30';
 import * as T from './three.js';
-import {shelter,inShelter,tennisCourts} from './landmarks.js?v=43';
+import {shelter,inShelter,tennisCourts} from './landmarks.js?v=46';
 import {benches,gardenObstacle} from './layout.js?v=11';
 
 const {x:cx,z:cz,w,d}=shelter;

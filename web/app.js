@@ -1,5 +1,5 @@
 import {findMoment,moments,momentView,schoolDay} from './school-day.js?v=31';
-import {deskOccupied,commonOccupied} from './campus-scenes.js?v=44';
+import {deskOccupied,commonOccupied} from './campus-scenes.js?v=46';
 import {hhmm} from './climate.js?v=17';
 import {weatherControls} from './weather.js?v=31';
 import {seasonAt} from './seasons.js?v=19';
@@ -7,13 +7,13 @@ import {glyph} from './icons.js';
 import {loadPanorama} from './panorama.js';
 import {phone,setupPhone,setExpanded,showSummary} from './phone.js?v=31';
 import {aerialStop,streetStop,firstPersonPose} from './ground.js?v=43';
-import {wingAt,wingStops} from './wing-plan.js?v=44';
-import {passageAt} from './passage-plan.js?v=44';
-import {foyerAt,lowerEntry,legacyGroundEntry,walkingStarts} from './entry-layout.js?v=43';
-import {insideCommons,roomVisits,commonSeatAt,savedCommonSeat,nextVisit} from './commons-layout.js?v=44';
+import {wingAt,wingStops} from './wing-plan.js?v=46';
+import {passageAt} from './passage-plan.js?v=46';
+import {foyerAt,lowerEntry,legacyGroundEntry,walkingStarts} from './entry-layout.js?v=46';
+import {insideCommons,roomVisits,commonSeatAt,savedCommonSeat,nextVisit} from './commons-layout.js?v=46';
 import {levels,colors,wings,stairs,belowStairs,entryView,roomView,stairView,hallView,currentRoom,staircase,
-  inRoom,inHall,nearbySeat,seatedAt,savedSeat} from './classroom-layout.js?v=43';
-import {diningFloor,mealLocation,onWestRoad} from './dining-plan.js?v=43';
+  inRoom,inHall,nearbySeat,seatedAt,savedSeat} from './classroom-layout.js?v=46';
+import {diningFloor,mealLocation,onWestRoad} from './dining-plan.js?v=46';
 import {Walker,eyeHeight,paces} from './walk.js?v=43';
 
 const $=id=>document.getElementById(id);
@@ -42,7 +42,7 @@ function button(id,name,label){
 for(const name of ['share','help','home','full'])button(name,name);
 for(const name of ['close','exit','closeCopy'])button(name,'close');
 button('sound','mute');
-import {landmarks as sites,campusPlan,westBuildingAt,canonicalPlace,inShelter} from './landmarks.js?v=43';
+import {landmarks as sites,campusPlan,westBuildingAt,canonicalPlace,inShelter} from './landmarks.js?v=46';
 Object.assign(icon,{
   map:'<path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2zm6-2v16m6-14v16"/>',
   list:'<path d="M9 6h12M9 12h12M9 18h12M3 6h1m-1 6h1m-1 6h1"/>',
@@ -1361,7 +1361,7 @@ async function enableWorld(restore=false){
   $('progress').lastChild.textContent='正在加载校园';
   try{
     if(!world){
-      const {makeWorld}=await import('./world.js?v=44');
+      const {makeWorld}=await import('./world.js?v=46');
       world=await makeWorld(canvas);
     }
     try{

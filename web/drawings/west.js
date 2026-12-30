@@ -1,60 +1,71 @@
-import {library as lib,rotunda,windowStools,readingSeats,stacks,chairOffset} from '../commons-layout.js?v=44';
-import {southHome,northHome,studyDesks,bookRows,archiveTables} from '../indoor-plan.js?v=44';
+import {angle,centre,link,readingTable,eastDoors,archive,libraryStair} from '../buildings/library.js?v=46';
+import {library as lib,rotunda,windowStools,readingSeats,stacks,chairOffset} from '../commons-layout.js?v=46';
+import {southHome,northHome,studyDesks,bookRows,archiveTables} from '../indoor-plan.js?v=46';
 import {bookBays} from '../window-bays.js?v=39';
-import {diningAreas,canteen,diningShell,southFront,mealDoors,serviceWindows,upperTables,lunchTables} from '../dining-plan.js?v=43';
-import {diningFaces} from '../dining-shell.js?v=43';
-import {passages} from '../passage-plan.js?v=44';
+import {diningAreas,canteen,diningShell,southFront,mealDoors,serviceWindows,flight,lineUp,starts,run,eastEntry,passage as southPass,tablesOn} from '../dining-plan.js?v=46';
+import {diningFaces} from '../dining-shell.js?v=46';
+import {passages} from '../passage-plan.js?v=46';
 import {paper,seq} from './pen.js?v=45';
-import {passage,wings,flight,lobbies,tableSet} from './rooms.js?v=45';
+import {passage,wings,flight as drawFlight,lobbies,tableSet,canteenEntrance} from './rooms.js?v=46';
 
+// The glass portals project past the facade. Clear the return wall too.
+function eastPortal(p,wall,plane,z,entry,doors){
+  const span=entry.step*entry.count;
+  p.gap('x',wall,z,span);
+  for(const v of [z-span/2,z+span/2])p.line(wall,v,plane,v,'wall');
+  p.glazedDoors('x',plane,z,span,doors.map(v=>z+v),entry.step-.1);
+}
 function readingRoom(p){
   const {x,z}=lib;
-  const cx=x+rotunda.x,cz=z+rotunda.z,rad=rotunda.r;
-  const pt=(i,r=rad)=>[cx+r*Math.cos(Math.PI*i/20),cz+r*Math.sin(Math.PI*i/20)];
-  for(const r of [rad-.14,rad,rad+.12])p.chain(seq(-7,27,34).map(i=>pt(i,r)),'glass');
-  for(let i=-7;i<=27;i++)p.line(...pt(i,rad-.25),...pt(i,rad+.25),'rail');
+  const {x:cx,z:cz}=centre,{r:rad,first}=rotunda;
+  const last=first+rotunda.segments-rotunda.missing;
+  const pt=(i,r=rad)=>[cx+r*Math.cos(i*angle),cz+r*Math.sin(i*angle)];
+  for(const r of [rad-.14,rad,rad+.12])p.chain(seq(first,last,last-first).map(i=>pt(i,r)),'glass');
+  for(let i=first;i<=last;i++)p.line(...pt(i,rad-.25),...pt(i,rad+.25),'rail');
   p.dot(cx,cz,4.68,'survey','none');
-  p.box(cx,cz,1.16,6.28,'fit');
+  p.box(cx,cz,readingTable.w,readingTable.d,'fit');
   for(const [i,v] of readingSeats.entries())for(const k of [-1,1])p.chair(cx+k*chairOffset(i),cz+v,k*90);
   p.label(cx,cz+4.35,'圆厅阅览区',9.75,'major');
-  const right=x-1.506,left=x-lib.depth+.072;
-  p.chain([pt(27),[left,z-7.284],[right,z-7.284],pt(-7)],'wall');
-  p.window('x',left,z-.295,13.91,10);
-  p.window('x',right,z-5.586,3.474);
-  p.window('x',right,z+6.335,5.088,5);
-  p.gap('z',z-7.284,x-2.764,2.5);
-  p.line(x-4.014,z-8.75,x-4.014,z-7.284,'wall');
-  p.line(x-1.514,z-8.75,x-1.514,z-7.284,'wall');
-  p.glazedDoors('x',right,z,7.59,[z-1.04,z+1.04],1.85);
+  const right=x+link.east,left=x+link.west;
+  const {door,side,westDoor,shelf,table}=archive;
+  const north=z+link.north,gate=x+door.x;
+  p.chain([pt(last),[left,north],[right,north],pt(first)],'wall');
+  p.window('x',left,z+link.westLight.z,link.westLight.span,10);
+  for(const [v,w,n] of link.sideLights)p.window('x',right,z+v,w,n);
+  p.gap('z',north,gate,door.w);
+  for(const u of [gate-door.w/2,gate+door.w/2])p.line(u,z+archive.south,u,north,'wall');
+  eastPortal(p,right,x,z,link.entry,eastDoors);
   p.box(left+1.33,z,2.421,4.56,'fit');
   p.label(left+1.43,z,'借阅台',4.2,'quiet',-90);
   for(const h of stacks)p.case(left+1.724,z+h,3.325,.55,false);
   p.box(right-.42,z+8.406,.78,6.316,'fit');
-  for(const t of windowStools)p.dot(x-2.765,z+t,.244,'seat');
+  for(const t of windowStools)p.dot(x+link.stool,z+t,.244,'seat');
   // Paired access steps from the campus lane meet the stone gallery.
-  p.rect(right,z-5.26,x+3.41,z+5.26,'edge');
+  const {foot,run,steps,half,divider,pier,offset}=libraryStair;
+  p.rect(right,z-half,foot-run,z+half,'edge');
   for(const s of [-1,1]){
-    p.stair('x',-105.3,x+3.42,z+s*1.26,z+s*5.384,24);
-    p.column(x+1.12,z+s*4.1,.37);
+    p.stair('x',foot,foot-run,z+s*divider,z+s*half,steps);
+    p.column(x+pier,z+s*offset,.37);
   }
-  p.column(x+1.12,z,.48);
-  p.entrance('x',-105.3,z,1,'室外台阶',.45);
-  const nx=x-17.571,ex=x-.451;
-  p.rect(nx,z-21.028,ex,z-8.75,'wall');
-  p.gap('z',z-8.75,x-2.764,2.5);
-  p.gap('x',ex,z-10.27,2.18);
-  for(const [u,w] of bookBays)p.window('z',z-8.75,u,w);
-  for(const d of bookRows)p.case(x-d,z-14.586,.635,6.426,false);
+  p.column(x+pier,z,.48);
+  p.entrance('x',foot,z,1,'室外台阶',.45);
+  const nx=x+archive.west,ex=x+archive.east;
+  p.rect(nx,z+archive.north,ex,z+archive.south,'wall');
+  p.gap('z',z+archive.south,gate,door.w);
+  p.gap('x',ex,z+side.z,side.w);
+  p.gap('x',nx,z+westDoor.z,westDoor.w);
+  for(const [u,w] of bookBays)p.window('z',z+archive.south,u,w);
+  for(const d of bookRows)p.case(x-d,z+shelf.z,shelf.w,shelf.d,false);
   for(const v of archiveTables){
-    p.box(x-15.574,z+v,.948,2.465,'fit');
-    for(const s of [-1,1])p.chair(x-14.682,z+v+.57*s,-90);
+    p.box(x+table.x,z+v,table.w,table.d,'fit');
+    for(const s of [-1,0,1])p.chair(x+table.chair,z+v+table.pitch*s,-90);
   }
   p.label(x-9.28,z-19.24,'地方文献区',11,'quiet');
   p.label(x-9.33,z-10.17,'开架书库',10.42,'room');
   p.label(x+9.72,z-10.36,'东梯',3.6,'quiet');
   const cells=passages.find(q=>q.zone==='library').cells;
   for(const c of cells.filter(c=>c.shaft)){
-    if(c.flight)flight(p,c);
+    if(c.flight)drawFlight(p,c);
     if(c.y>3.99)for(const v of [c.z0,c.z1])p.line(c.x0,v,c.x1,v,'wall');
   }
   p.line(-114.2,101.27,-111.52,101.27,'wall');
@@ -68,14 +79,15 @@ function library(p,level){
     p.label(-122.35,106.158,'东走廊',7,'path',-90);
     p.label(-112.812,92.793,'楼梯厅',7.43,'quiet');
     p.label(-106.03,110.4,'外阶投影',9.72,'quiet');
-    p.dash([[-119,104.94],[-105.3,104.94],[-105.3,115.46],[-119,115.46]],'survey',.52);
-    p.dash(seq(0,2*Math.PI,64).map(t=>[-123+7.24*Math.cos(t),131+7.24*Math.sin(t)]),'survey',.54);
-    p.label(-123,131,'圆厅投影',11,'quiet');
+    const {foot,half}=libraryStair,n=lib.z-half,s=lib.z+half;
+    p.dash([[lib.x,n],[foot,n],[foot,s],[lib.x,s]],'survey',.52);
+    p.dash(seq(0,2*Math.PI,64).map(t=>[centre.x+rotunda.r*Math.cos(t),centre.z+rotunda.r*Math.sin(t)]),'survey',.54);
+    p.label(centre.x,centre.z,'圆厅投影',11,'quiet');
   }else readingRoom(p);
   p.label(-133.17,109.78,'天井',5.83,'quiet');
-  Object.assign(p,{scale:300,bounds:[-155.32,89.15,-97.56,138.24],x:[-140.39,-131.108,-118.834],z:[101.46,117.642,130.692],
+  Object.assign(p,{scale:300,bounds:[-155.32,89.15,-97.56,centre.z+rotunda.r],x:[-140.39,-131.108,lib.x],z:[101.46,117.642,130.692],
     details:low?[['西翼阅览桌椅',-147.834,113.99,125],['东侧转角楼梯',-114.803,98.175,150]]:
-      [['圆厅与弧形幕墙',-123,135.24,175],['开架书库与东梯',-120.614,97.22,175]],
+      [['圆厅与弧形幕墙',centre.x,centre.z+rotunda.r-3,175],['开架书库与东梯',-120.614,97.22,175]],
     notes:[['通行关系',low?'东门和侧门通到东梯，穿过展厅可沿西翼到西梯。':'经西翼书库可到开架书库，再向南到达圆厅。'],
       ['外观依据',low?'圆厅及室外台阶在本层用虚线标出上方投影。':'圆厅与外阶有实景参考，二层平台有工程记录。'],
       ['绘制范围','仅画一、二层已复原区域。西梯与室内格局为推定。']]});
@@ -93,58 +105,53 @@ function dining(p,level){
       else p.window('x',face.x,face.z-v.center*Math.sin(face.angle),v.width,v.kind==='curtain'?8:4);
     }
   }
-  const tables=[];
+  const tables=tablesOn(level);
   for(const area of diningAreas.filter(a=>a.level===level)){
-    tables.push(...area.tables);
     for(const c of area.columns)p.column(X(c.d),Z(c.v),.6);
   }
-  // The original lunch tables use signed x offsets from the east facade.
-  tables.push(...(low?lunchTables.map(t=>({d:-t.x,v:t.z})):upperTables));
   for(const {d,v} of tables)tableSet(p,X(d),Z(v));
-  const top=Z(-16.677),bot=Z(-12.207);
-  p.rect(X(18.856),top,X(2.765),bot,'wall');
-  for(const start of [4.824,11.149]){
-    const east=X(start),west=X(start+4.875);
-    p.stair('x',low?east:west,low?west:east,top+.114,bot-.114,15);
+  const top=Z(flight.north),bot=Z(flight.south);
+  p.rect(X(flight.back),top,X(flight.front),bot,'wall');
+  for(const start of starts){
+    const east=X(start),west=X(start+run);
+    p.stair('x',low?east:west,low?west:east,Z(flight.mid-flight.width/2),Z(flight.mid+flight.width/2),flight.count);
   }
   if(low){
     p.line(X(22),top,b,top,'wall');
     p.line(X(22),bot,b,bot,'wall');
-    p.gap('z',bot,X(4.121),2.024);
-    p.line(X(22),bot,X(22),Z(12.207),'wall');
-    p.line(X(22),Z(12.207),b,Z(12.207),'wall');
-    p.gap('z',Z(12.207),X(11.79),10.12);
+    p.gap('z',bot,X(flight.lower.d),flight.lower.w);
+    p.line(X(22),bot,X(22),Z(-flight.south),'wall');
+    p.line(X(22),Z(-flight.south),b,Z(-flight.south),'wall');
+    p.gap('z',Z(-flight.south),X(southPass.d),southPass.w);
     p.rect(X(21.73),Z(-10.36),X(18.81),Z(10.36),'rail','#f0f3f3');
     for(const v of serviceWindows){
       p.box(X(18.965),Z(v),1.18,2.42,'fit');
-      for(const sign of [-1,1])p.line(X(18.534),Z(v+1.277*sign),X(15.31),Z(v+1.277*sign),'fit');
+      for(const sign of [-1,1])p.line(X(lineUp.end),Z(v+lineUp.side*sign),X(lineUp.start),Z(v+lineUp.side*sign),'fit');
     }
     p.label(X(20.53),z,'取餐窗口',11.91,'quiet',-90);
     p.label(X(9.56),z,'东厅',7,'room');
     p.label(X(11.78),Z(15.247),'南门餐区',15.31);
     p.box(X(5.012),Z(11.52),2.64,1.19,'fit');
-    p.glazedDoors('x',b,z,10.16,mealDoors.map(Z),1.76);
+    eastPortal(p,b,canteen.x,z,eastEntry,mealDoors);
     p.stair('x',-99.91,-101.285,z-5.55,z+5.55,4,false);
     p.entrance('x',-99.91,z,1,'东门',.49);
-    p.door('z',t,cx,4.38,1,4);
-    p.stair('z',t+2.55,t+.93,cx-4.8,cx+4.8,4,false);
-    for(const s of [-1,1])p.column(cx+4.47*s,t+2.18,.48);
+    canteenEntrance(p);
     p.entrance('z',t,cx,1,'',2.92);
     p.label(cx+7.02,t+1.55,'南门',4.54,'mark');
   }else{
     p.line(X(22),c,X(22),top,'wall');
     p.line(X(22),top,b,top,'wall');
-    p.gap('x',X(18.856),Z(-14.429),2.95);
-    p.gap('z',top,X(17.266),2.258);
+    p.gap('x',X(flight.back),Z(flight.mid),flight.exit);
+    p.gap('z',top,X(flight.upper.d),flight.upper.w);
     p.label(X(10.001),z,'东侧餐区',16.452,'room');
     p.label(X(10.101),Z(14.278),'南窗餐区',13.151,'quiet');
   }
   p.label(X(10.12),Z(low?-27.84:-22.586),'北窗餐区',15.4,'room');
   p.label(X(39.21),z,'西侧餐区',17.54,'major');
   p.label(X(24.732),Z(6.91),'中　央　过　道',16.64,'path',-90);
-  p.label(X(10.45),Z(-14.414),low?'上':'下',1.46,'path');
-  Object.assign(p,{scale:375,bounds:[a,c,b,t],x:[X(41.5),X(30.7),cx,X(22),X(11.4)],z:[top,bot,z,Z(12.207)],
-    details:[['两段直跑楼梯',X(10.81),Z(-14.437),150],low?['南侧居中入口',cx,t+.432,125]:['餐桌与圆凳',X(37.9),Z(7.1),100]],
+  p.label(X(10.45),Z(flight.mid),low?'上':'下',1.46,'path');
+  Object.assign(p,{scale:375,bounds:[a,c,b,t],x:[X(41.5),X(30.7),cx,X(22),X(11.4)],z:[top,bot,z,Z(-flight.south)],
+    details:[['两段直跑楼梯',X(10.81),Z(flight.mid),150],low?['南侧居中入口',cx,t+.432,125]:['餐桌与圆凳',X(37.9),Z(7.1),100]],
     notes:[['楼层范围','仅绘上下两层用餐区。三层按校友回忆保持封闭。'],
       ['餐位布置','本层模型共 '+tables.length+' 张四人桌，排布与实际容量待核。'],
       [low?'校友确认':'楼梯位置',low?'南门位于立面正中，沿门前道路向西到校园西门。':'沿东北角楼梯下到东厅，上层平台向西通公共过道。']]});

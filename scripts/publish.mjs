@@ -4,6 +4,7 @@ import {execFileSync} from 'node:child_process';
 import {readdirSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {inspectBuildings,serialize} from '../model/buildings.mjs';
 import {readUpdates,validateUpdates,checkRelease,checkContext} from './updates.mjs';
 
 
@@ -80,6 +81,7 @@ try{
   const rows=readUpdates();
   validateUpdates(rows);
   checkContext(rows);
+  serialize(inspectBuildings());
   if(process.argv.length===3&&process.argv[2]==='--publish')publish(files,rows);
   else{
     checkLog(rows,false);

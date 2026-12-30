@@ -1,10 +1,12 @@
-import {diningCuts} from './dining-shell.js?v=43';
-import {passageCuts} from './passage-plan.js?v=44';
-import {wingCuts} from './wing-plan.js?v=44';
-import {entryCuts} from './entry-layout.js?v=43';
+import {library as lib,archive,link} from './buildings/library.js?v=46';
+import {bridgeDoors,portal} from './buildings/teaching.js?v=46';
+import {diningCuts} from './dining-shell.js?v=46';
+import {passageCuts} from './passage-plan.js?v=46';
+import {wingCuts} from './wing-plan.js?v=46';
+import {entryCuts} from './entry-layout.js?v=46';
 import {windowCuts} from './window-bays.js?v=39';
 import * as T from './three.js';
-import {wings,stairs,run,turn,halfWidth,axis,lower,soffit,hallWindows,elevation} from './classroom-layout.js?v=43';
+import {wings,stairs,run,turn,halfWidth,axis,lower,soffit,hallWindows,elevation} from './classroom-layout.js?v=46';
 
 // The GLB is batched by material. Clip the original triangles against each
 // opening after the AO bake. Keep the same holes for rendering, picking and
@@ -13,14 +15,14 @@ const openings=[
   ...entryCuts,...passageCuts,...diningCuts,...wingCuts,
   // Follow the central staircase on both sides, preserving its rear wall
   // and landing. The pocket between these openings remains solid.
-  ...[-4.514,4.514].map(u=>({box:[axis+u-1.241,axis+u+1.241,4.81,7.651,50.36,54.42]})),
+  ...bridgeDoors.map(u=>({box:[axis+u-portal.width/2-.038,axis+u+portal.width/2+.038,4.81,7.651,50.36,54.42]})),
   {box:[axis-9.856,axis+9.856,4.81,8.263,36.109,50.664]},
   {box:[axis-6.639,axis+6.639,4.81,8.263,18.643,36.413]},
   {box:[axis-4.083,axis+4.083,5.414,8.25,18.265,19.176]},
   // Upper reading wing and its short link behind the entrance. Keep the
   // brick ends and retain the floor slabs of neighbouring storeys.
-  {box:[-136.58,-119.02,4.378,8.274,88.296,101.497]},
-  {box:[-122.85,-120.31,4.378,7.36,101.32,102.96]},
+  {box:[lib.x+archive.west-.175,lib.x+archive.east+.265,lib.y-.022,lib.y+lib.height+.014,lib.z+archive.north-.8755,lib.z+archive.south+.0465]},
+  {box:[lib.x+archive.door.x-archive.door.w/2-.002,lib.x+archive.door.x+archive.door.w/2+.038,lib.y-.022,lib.y+2.96,lib.z+archive.south-.1305,lib.z+link.north+.044]},
   // The original two north bays begin above a stone sill at +5.3 m.
   {box:[-124.702,-121.791,5.302,7.435,88.184,89.172]},
   {box:[-134.097,-131.19,5.302,7.435,88.184,89.172]},

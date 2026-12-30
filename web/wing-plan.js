@@ -1,6 +1,8 @@
+import {library,archive} from './buildings/library.js?v=46';
+import {gallerySides,landing} from './buildings/teaching.js?v=46';
 // Public space inside the existing shells. Clearances and room uses are
 // illustrations. Every threshold belongs to two adjoining walkable surfaces.
-import {northHome,southHome} from './indoor-plan.js?v=44';
+import {northHome,southHome} from './indoor-plan.js?v=46';
 
 export const wingAreas=[],wingSeats=[],wingCuts=[];
 const near=new Map();
@@ -86,7 +88,8 @@ function rearGallery(group,X,east){
     const side=front?'z0':'z1',inside=east?'x0':'x1';
     const near=span('连廊通道',-6.634,6.52,front?31.779:19.238,front?35.429:23.035);
     const turn=span('楼梯侧廊',2.636,6.52,front?27.85:23.035,front?31.779:24.4);
-    door(near,inside,front?34.13:20.34,front?2.04:1.896,'old','玻璃连廊',aisle.name);
+    const opening=gallerySides[front?0:2];
+    door(near,inside,opening.z,opening.w,'old','玻璃连廊',aisle.name);
     link(near,side,turn,X(4.578),2.642,aisle.name,'玻璃连廊');
     link(turn,side,aisle,X(4.578),2.642,'两翼教室','玻璃连廊');
     bay(near,flip[side],X(3.56),3.178,front?35.982:18.71,5.338,7.386);
@@ -104,7 +107,7 @@ for(const [zone,north,a,b,first,walls,upper] of [
   for(const s of [-1,1]){
     const X=x=>s===1?x:-26.3-x;
     const section=(north?'北楼':upper?'二层':school?'一层':'南楼')+(s===1?'东翼':'西翼');
-    const group=wing(zone,section,upper?4.819:.508,upper?8.239:school?4.019:4.017,level);
+    const group=wing(zone,section,upper?landing:.508,upper?8.239:school?4.019:4.017,level);
     const aisle=upper&&rearGallery(group,X,s===1);
     const edges=north?[first,18.31,26.96,35.17]:[first,19.83,29.24,38.186];
     for(const front of [false,true])for(let i=0;i<3;i++){
@@ -188,10 +191,10 @@ const returns=[];
 for(const level of [1,2]){
   const low=level===1,y=low?.499:4.4,roof=low?3.91:7.988;
   const group=wing('library',level+'F 西翼',y,roof,level);
-  const north=room(group,low?'图书展厅':'西翼书库',-155.32,low?-124.054:-136.405,89.15,101.46);
+  const north=room(group,low?'图书展厅':'西翼书库',-155.32,low?-124.054:library.x+archive.west,89.15,101.46);
   if(low){
     for(const z of [92.314,98.557])door(north,'x1',z,2.343,'passage','东门 · 楼梯');
-  }else door(north,'x1',95.967,2.283,'old','开架书库');
+  }else door(north,'x1',library.z+archive.westDoor.z,archive.westDoor.w,'old','开架书库');
   for(const x of [-151.48,-142.086,...(low?[-132.702]:[])]){
     bay(north,'z0',x,2.953,88.492,y+.919,y+3.021);
   }

@@ -1,6 +1,6 @@
 # 大同一中 · 校园影像志
 
-[**项目台账**](PROJECT_CONTEXT.md) · [维护约定](AGENTS.md) · [发布说明](docs/GitHub-Pages.md)
+[**项目台账**](PROJECT_CONTEXT.md) · [维护约定](AGENTS.md) · [建筑数据联动](docs/buildings.md) · [发布说明](docs/GitHub-Pages.md)
 
 [**建筑图纸 · 校园总平面图**](https://flash-4869.github.io/datong-yizhong-online/?drawings) · [博学楼二层](https://flash-4869.github.io/datong-yizhong-online/?drawings=teaching&floor=2) · [标准教室](https://flash-4869.github.io/datong-yizhong-online/?drawings=classroom) · [图书馆二层](https://flash-4869.github.io/datong-yizhong-online/?drawings=library&floor=2)
 

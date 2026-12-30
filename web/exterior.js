@@ -1,9 +1,10 @@
+import {angle,ringPoint,outerRadius,openToGallery,rotunda} from './buildings/library.js?v=46';
 // Close-range details for the high school campus. See docs/fieldwork.md
 // for the distinction between photo features and inferred construction.
-import {teachingBays} from './landmarks.js?v=43';
+import {teachingBays} from './landmarks.js?v=46';
 import {avenueEdges} from './avenue.js?v=37';
-import {linkFaces} from './precincts.js?v=44';
-import {facade} from './facades.js?v=44';
+import {linkFaces} from './precincts.js?v=46';
+import {facade} from './facades.js?v=46';
 
 const axis=-13.15,turn=Math.PI/2;
 const ivory=0xd6d0c0,ash=0xb5ad9f,slate=0x585858,shadow=0x252626;
@@ -111,13 +112,13 @@ function teaching(kit){
 }
 
 function library(kit){
-  const {box,tube,slab}=kit,da=Math.PI/20;
-  const drum=(a,y,r)=>[-123+Math.cos(a)*r,y,131+Math.sin(a)*r];
+  const {box,tube,slab}=kit,da=angle;
+  const drum=ringPoint;
   // Each cap spans one chord. Raking pressure plates lean with the glass
   // and stop at the open gallery on the north side of the drum.
-  for(let i=-20;i<20;i++){
+  for(let i=-rotunda.segments/2;i<rotunda.segments/2;i++){
     const a=i*da,mid=a+da*.5,ang=turn-mid;
-    const r=y=>7.36+.1375*(y-4.236);
+    const r=outerRadius;
     const width=radius=>2*radius*Math.sin(da*.5)-.012;
     const chord=(y,radius)=>drum(mid,y,radius*Math.cos(da*.5));
     for(const y of [.258,.708]){
@@ -131,7 +132,7 @@ function library(kit){
       box(shadow,...chord(y,r(y)+.376),width(r(y)+.39),.041,.066,ang);
       slab(0xd4d3cc,...chord(y-.155,r(y)+.35),width(r(y)+.412),.221,.115,ang);
     }
-    const passage=i>=-13&&i< -7;
+    const passage=openToGallery(i);
     const edge=(y,d)=>drum(a,y,r(y)+d);
     tube(alloy,.024,edge(passage?8.735:4.491,.107),edge(13.421,.107));
     for(const y of [5.614,7.873,9.045,10.112,12.337]){

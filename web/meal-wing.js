@@ -1,8 +1,9 @@
+import {flight,starts,run} from './buildings/dining.js?v=46';
 import {glazedBay} from './window-bays.js?v=39';
 import {surface} from './classroom-kit.js?v=42';
-import {sign,tiles} from './classroom-art.js?v=43';
-import {upperTables,mealRise} from './indoor-plan.js?v=44';
-import {half,steel,iron,ivory,pine,oak,railCeiling,picture,poster,wayThrough} from './room-craft.js?v=43';
+import {sign,tiles} from './classroom-art.js?v=46';
+import {upperTables,mealRise} from './indoor-plan.js?v=46';
+import {half,steel,iron,ivory,pine,oak,railCeiling,picture,poster,wayThrough} from './room-craft.js?v=46';
 
 const mint=0x9cbab0,white=0xe8ede7,aluminum=0x82938f,grain=0xe2bc87,clay=0xa7462d;
 let columnNote;
@@ -59,31 +60,31 @@ export function returnStation({box,rod,round,panel,light}){
 
 export function buildStair(kit){
   const {box,rod,panel,light}=kit;
-  const mid=-14.429,front=2.765,back=18.856,high=10.512;
-  const surface=0xbcbdb4,rise=mealRise/30,tread=.325;
+  const {mid,front,back,tread,count,lower,upper:top,width:stepWidth}=flight,high=10.512;
+  const surface=0xbcbdb4,rise=mealRise/(2*count);
   // The profile is also used in commonsHeight, with a continuous eye height.
-  box(surface,-3.804,-.073,mid,2.059,.15,4.382);
+  box(surface,-(front+starts[0])/2-.0095,-.073,mid,starts[0]-front,.15,4.382);
   for(let j=0;j<2;j++){
-    const from=j===0?4.824:11.149,base=j*mealRise/2;
-    for(let i=0;i<15;i++){
+    const from=starts[j],base=j*mealRise/2;
+    for(let i=0;i<count;i++){
       const d=from+(i+.5)*tread,y=base+(i+1)*rise;
       // The cap sits on the stair core. Coincident top faces cause
       // z-fighting in the viewer and black self-shadowing in Cycles.
-      box(surface,-d,(y-.044)*.5,mid,tread,y-.044,4.336);
-      box(0xd7d7cc,-d,y-.022,mid,tread+.003,.044,4.351);
+      box(surface,-d,(y-.044)*.5,mid,tread,y-.044,stepWidth-.015);
+      box(0xd7d7cc,-d,y-.022,mid,tread+.003,.044,stepWidth);
       for(const k of [0,1])box(iron,-d+.091+.037*k,y+.003,mid,.017,.007,4.266);
     }
     for(const s of [-1,1]){
       const v=mid+2.066*s;
-      for(let i=0;i<=15;i+=3){
+      for(let i=0;i<=count;i+=3){
         const x=-from-tread*i,y=base+rise*i;
         rod(iron,.023,[x,y,v],[x,y+1.044,v]);
       }
-      for(const y of [.488,1.047])rod(steel,.033,[-from,base+y,v],[-from-4.875,base+mealRise/2+y,v]);
-      if(!j)for(const y of [.488,1.047])rod(steel,.033,[-9.699,base+mealRise/2+y,v],[-11.149,base+mealRise/2+y,v]);
+      for(const y of [.488,1.047])rod(steel,.033,[-from,base+y,v],[-from-run,base+mealRise/2+y,v]);
+      if(!j)for(const y of [.488,1.047])rod(steel,.033,[-starts[0]-run,base+mealRise/2+y,v],[-starts[1],base+mealRise/2+y,v]);
     }
   }
-  for(const [a,b,y] of [[9.699,11.149,mealRise/2],[16.024,back,mealRise]]){
+  for(const [a,b,y] of [[starts[0]+run,starts[1],mealRise/2],[starts[1]+run,back,mealRise]]){
     box(surface,-(a+b)/2,(y-.048)/2,mid,b-a,y-.048,4.406);
     box(0xd7d7cc,-(a+b)/2,y-.024,mid,b-a,.048,4.417);
   }
@@ -96,18 +97,18 @@ export function buildStair(kit){
   // Upper landing opens straight into the west dining area and right
   // into the original north servery. The lower storey stays closed here.
   box(ivory,-back,mealRise/2,mid,.182,mealRise,4.483);
-  for(const s of [-1,1])box(ivory,-back,mealRise+1.26,mid+s*1.85,.182,2.52,.783);
+  for(const s of [-1,1])box(ivory,-back,mealRise+1.26,mid+s*(4.483+flight.exit)/4,.182,2.52,(4.483-flight.exit)/2);
   const lintel=mealRise+2.52;
   box(ivory,-back,(high+lintel)/2,mid,.182,high-lintel,4.483);
-  wayThrough(kit,'x',-back,mid,2.92,1,'二层西区 ↑   窗口 →','下楼 ↓   窗口 ←','#21554a',mealRise);
+  wayThrough(kit,'x',-back,mid,flight.exit,1,'二层西区 ↑   窗口 →','下楼 ↓   窗口 ←','#21554a',mealRise);
   box(pine,-2.906,5.15,mid,.102,.551,2.403);
   panel(sign('一 层 餐 厅   ←','#21554a'),-2.967,5.15,mid,2.346,.485,-half);
   box(ivory,-10.821,high+.07,mid,16.119,.14,4.466);
-  box(ivory,-10.821,7.73,-12.207,16.119,5.568,.179);
-  box(ivory,-10.821,2.801,-16.677,16.119,5.608,.157);
+  box(ivory,-10.821,7.73,flight.south,16.119,5.568,.179);
+  box(ivory,-10.821,2.801,flight.north,16.119,5.608,.157);
   const color=0x6f9084;
-  for(const [d,v,y,a,label] of [[4.121,-12.172,0,0,'二 层 餐 厅 ↑'],[17.266,-16.703,mealRise,Math.PI,'一 层 出 口 ↑']]){
-    const upper=y>1,w=upper?2.258:2.024;
+  for(const [d,v,y,a,label] of [[lower.d,flight.south+.035,0,0,'二 层 餐 厅 ↑'],[top.d,flight.north-.026,mealRise,Math.PI,'一 层 出 口 ↑']]){
+    const upper=y>1,w=upper?top.w:lower.w;
     for(const s of [-1,1])box(color,-d+s*w*.5,y+1.494,v,.093,2.987,.252);
     box(pine,-d,y+3.196,v,w+.185,.528,.265);
     panel(sign(label,'#21554a'),-d,y+3.191,v+(upper?-.142:.142),w,.47,a);
@@ -202,20 +203,20 @@ function mealCounter(kit){
 }
 export function upperRoom(kit,tables){
   const {box,panel,plant}=kit;
-  const h=5.018,a=.831,b=21.978,left=-29.2,right=-16.663;
+  const h=5.018,a=.831,b=21.978,left=-29.2,right=flight.north+.014;
   const x=-(a+b)/2,v=(left+right)/2;
   box(mint,x,-.094,v,b-a,.181,right-left);
   panel(tiles(b-a,right-left),x,0,v,b-a,right-left,0,-half);
   railCeiling(kit,a,b,left,right,h,5,3,true);
   box(white,-b,h/2,v,.131,h,right-left);
-  for(const [u,end,z] of [[a,16.137,right],[18.404,b,right]]){
+  for(const [u,end,z] of [[a,flight.upper.d-flight.upper.w/2,right],[flight.upper.d+flight.upper.w/2,b,right]]){
     const mid=-(u+end)/2;
     box(ivory,mid,h/2,z,end-u,h,.151);
     box(mint,mid,.554,z,end-u,1.11,.189);
     box(iron,mid,.129,z,end-u,.236,.206);
     box(oak,mid,1.14,z,end-u,.046,.211);
   }
-  box(white,-17.273,3.977,right,2.283,2.104,.173);
+  box(white,-flight.upper.d,3.977,right,flight.upper.w+.025,2.104,.173);
   upperWindows(kit,h);
   for(const d of [4.181,11.201,14.711]){
     columnCover(kit,-d,-27.939,h);

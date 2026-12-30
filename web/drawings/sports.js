@@ -1,8 +1,8 @@
-import {arena,galleryAisles,galleryRows,gallerySections} from '../indoor-plan.js?v=44';
+import {arena,galleryAisles,galleryRows,gallerySections} from '../indoor-plan.js?v=46';
 import {arenaSlits} from '../window-bays.js?v=39';
 import {standBanks,standAisles} from '../field-plan.js?v=45';
-import {tennisCourts} from '../landmarks.js?v=43';
-import {wings,lobbies,passage,stadium} from './rooms.js?v=45';
+import {tennisCourts} from '../landmarks.js?v=46';
+import {wings,lobbies,passage,stadium} from './rooms.js?v=46';
 import {ink,seq} from './pen.js?v=45';
 
 function hall(p){
