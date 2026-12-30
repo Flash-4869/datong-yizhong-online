@@ -1,8 +1,9 @@
-import {lunchTables,serviceWindows,benchX,benchZ} from './commons-layout.js?v=44';
+import {flight,passage,table,lineUp} from './buildings/dining.js?v=46';
+import {lunchTables,serviceWindows,benchX,benchZ} from './commons-layout.js?v=46';
 import {surface,randomStream} from './classroom-kit.js?v=42';
-import {sign,tiles} from './classroom-art.js?v=43';
-import {wayThrough} from './room-craft.js?v=43';
-import {buildStair,upperRoom,columnCover,returnStation,serviceShutter} from './meal-wing.js?v=44';
+import {sign,tiles} from './classroom-art.js?v=46';
+import {wayThrough} from './room-craft.js?v=46';
+import {buildStair,upperRoom,columnCover,returnStation,serviceShutter} from './meal-wing.js?v=46';
 
 const half=Math.PI/2,china=0xe9e7dc,oak=0xc18a52,iron=0x435354;
 const steel=0xaeb8b6,base=0x526962,teal=0x285951,brass=0xd5ab63;
@@ -53,29 +54,30 @@ function servingSign(i){
 
 function roomShell(kit,{depth:d,height:h}){
   const {box,timber,rod,glass,panel,light,plant}=kit;
-  const halfWidth=12.2;
+  const halfWidth=-flight.south-.007;
   box(base,-d/2,-.092,0,d,.178,halfWidth*2);
   panel(tiles(d,halfWidth*2),-d/2,0,0,d,halfWidth*2,0,-half);
   box(0xeee8d8,-d/2,h+.052,0,d,.109,halfWidth*2);
   for(const s of [-1,1]){
     const z=s*halfWidth;
-    for(const [a,b] of s>0?[[0,6.63],[16.95,d]]:[[0,3.108],[5.133,d]]){
+    const door=s>0?passage:flight.lower;
+    for(const [a,b] of [[0,door.d-door.w/2],[door.d+door.w/2,d]]){
       const u=-(a+b)*.5,len=b-a;
       box(china,u,h/2,z,len,h,.16);
       box(0xa7bcb1,u,.558,z,len,1.116,.188);
       box(oak,u,1.139,z,len,.093,.231);
       box(base,u,.106,z,len,.207,.237);
     }
-    if(s<0)box(china,-4.12,(h+2.95)/2,z,2.028,h-2.95,.16);
+    if(s<0)box(china,-door.d,(h+2.95)/2,z,door.w+.004,h-2.95,.16);
     else{
-      box(china,-11.79,(h+2.51)/2,z,10.32,h-2.51,.16);
-      wayThrough(kit,'z',z,-11.79,10.32,-1,'南门 ↗   西区 →','← 打饭窗口   楼梯 ↗','#22564b');
+      box(china,-door.d,(h+2.51)/2,z,door.w,h-2.51,.16);
+      wayThrough(kit,'z',z,-door.d,door.w,-1,'南门 ↗   西区 →','← 打饭窗口   楼梯 ↗','#22564b');
     }
     box(base,-10.43,.002,s*1.579,16.61,.003,.054);
     box(brass,-10.43,.002,s*1.626,16.61,.003,.026);
     for(let i=0;i<6;i++){
       const x=-1.827-i*3.436;
-      if(s>0&&x< -6.63&&x> -16.95)continue;
+      if(s>0&&Math.abs(x+door.d)<door.w/2)continue;
       timber(oak,x,2.491,z-s*.095,.243,h,.156);
       box(teal,x,.599,z-s*.113,.248,1.199,.165);
     }
@@ -256,14 +258,14 @@ function counter(kit){
       const v=z+s*1.679;
       box(steel,-19.29,1.691,v,.052,1.351,.052);
       // Waist-high guide rails leave each window independently accessible.
-      const u=z+1.277*s;
-      for(const x of [-15.695,-17.012,-18.216]){
+      const u=z+lineUp.side*s;
+      for(const x of [-lineUp.start,-17.012,-lineUp.end]){
         contact(x,0,u,.373,.344);
         rod(steelBlue,.126,[x,.003,u],[x,.042,u]);
         rod(steel,.038,[x,.035,u],[x,.953,u]);
         sphere(steel,x,.95,u,.043,.043,.043);
       }
-      for(const y of [.461,.949])rod(steel,.032,[-15.695,y,u],[-18.216,y,u]);
+      for(const y of [.461,.949])rod(steel,.032,[-lineUp.start,y,u],[-lineUp.end,y,u]);
       for(let j=0;j<=6;j++){
         const x=-15.753-j*.408;
         box(j%2?0xeee0b4:0xb08c5b,x,.003,u,.376,.004,.064);
@@ -333,8 +335,8 @@ function tables(kit,list=lunchTables){
     contact(x,0,z,2.784,2.35);
     // White laminate, four orange round seats, grey triangular bracing.
     box(iron,x,.674,z,.31,.093,1.452);
-    round(0xbabeb9,x,.729,z,.863,.055,1.65);
-    round(0xfffdf8,x,.751,z,.868,.046,1.65);
+    round(0xbabeb9,x,.729,z,table.w-.005,.055,table.d);
+    round(0xfffdf8,x,.751,z,table.w,.046,table.d);
     for(const s of [-1,1]){
       const v=z+s*benchZ;
       kit.metal(0x515965,x,.114,v,1.627,.072,.079);
@@ -354,7 +356,7 @@ function tables(kit,list=lunchTables){
         }
         disc(iron,u,.391,v,.132,.052,.132);
         disc(0xc45216,u,.417,v,.216,.031,.216);
-        disc(i%3?0xf58218:0xe97219,u,.447,v,.22,.046,.22);
+        disc(i%3?0xf58218:0xe97219,u,.447,v,table.r,.046,table.r);
         disc(0xff9833,u,.467,v,.217,.013,.217);
         disc(0xf98c22,u,.473,v,.206,.006,.206);
         if((i*11+s*5+k*3)%5===0||i===3&&k>0)kit.stage('meal',()=>serve(x+.198*k,v,(i+3+s)%3,k));

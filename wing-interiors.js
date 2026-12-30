@@ -1,10 +1,10 @@
 // The same side intervals control clipping, panel spans and pedestrian
 // clearance. Coordinates are in campus metres, height is local to the deck.
-import {tiles,sign} from './classroom-art.js?v=43';
+import {tiles,sign} from './classroom-art.js?v=46';
 import {glazedBay} from './window-bays.js?v=39';
-import {ceiling,flight} from './passage-interiors.js?v=44';
+import {ceiling,flight} from './passage-interiors.js?v=46';
 import {oak,walnut,steel,pine,ivory,iron,gold,half,wayThrough,seatChair,notebook,
-  poster,picture} from './room-craft.js?v=43';
+  poster,picture} from './room-craft.js?v=46';
 
 const tones={
   library:[0x275448,0xcbad86,'#1f4b40'],corridor:[0x265961,0xbad0c7,'#20525b'],

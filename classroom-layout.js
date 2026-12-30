@@ -1,8 +1,10 @@
-import {teachingBays} from './landmarks.js?v=43';
+import {room,deskGrid,landing,rise,axis,gallery} from './buildings/teaching.js?v=46';
+import {teachingBays} from './landmarks.js?v=46';
 
 // Campus coordinates in metres. The plaza stair lands on the second floor.
 // XZ alone cannot identify a walkable point in a multi-storey building.
-export const levels=[1,2,3,4,5],landing=4.819,rise=3.9,axis=-13.15;
+export const levels=[1,2,3,4,5];
+export {landing,rise,axis};
 export const elevation=level=>landing+(level-2)*rise;
 export const frontDoor=-8.692;
 export const plazaDoors=[2*axis-frontDoor,axis,frontDoor];
@@ -15,7 +17,7 @@ export const hallWindows={
 // The exterior stair and the covered walk share the same XZ footprint.
 // Enter from either flank at ground height, then use one door on the axis.
 export const lower={edge:11.24,door:67.39,back:72.43,ground:.069,
-  bottom:64.89,top:62.85,steps:6,half:2.68};
+  bottom:64.89,top:62.85,steps:6,half:2.68,doorHalf:1.094};
 export const soffit=z=>4.43-.465*(z-68.5);
 export const entryView=upper=>({x:upper?frontDoor:axis,y:1.65,z:upper?61.91:71.62,
   yaw:0,pitch:upper?.02:.006,fov:upper?63:71,level:upper?2:1});
@@ -27,16 +29,16 @@ function lowerPath(u,z){
   if(u>=lower.edge)return false;
   if(flank(z))return true;
   if(u<10.19&&z>=67.99&&z<=lower.back-.36)return true;
-  if(z>=lower.door-1.39)return z<67.99&&u<.78;
+  if(z>=lower.door-1.39)return z<67.99&&u<lower.doorHalf-.314;
   return u<(z<57.67?1.91:lower.half-.44);
 }
-export const classDoors=[2.08,9.38];
+export const classDoors=room.doors;
 export const roomStart={x:9.43,y:1.65,z:61.45,yaw:-2.02,pitch:-.171,fov:67};
 export const wings=teachingBays.map(([x,z,w],i)=>{
   const east=x>axis,number=i%4+1;
   // Use identical coordinates on a shared boundary, including after link rounding.
   const edge=value=>Number(value.toFixed(4));
-  return {x,left:edge(x-w/2),right:edge(x+w/2),dx:x-5.705,dz:z-60.78,number,east,
+  return {x,left:edge(x-w/2),right:edge(x+w/2),dx:x-room.centre,dz:z-60.78,number,east,
     id:(east?'E':'W')+number,label:(east?'东':'西')+number};
 });
 export const classrooms=levels.flatMap(level=>wings.map(bay=>({...bay,level,code:level+bay.id})));
@@ -47,9 +49,11 @@ export const furniture={model:'HXYKZY-021',top:.65,depth:.45,height:.76,seat:.42
 const seatedEye=furniture.seat+.75;
 // Earlier classroom links and current public-area seats use 1.19 m.
 export const seatedHeight=y=>Math.abs(y-seatedEye)<=.001||Math.abs(y-1.19)<=.001;
-export const desks=Array.from({length:36},(_,i)=>{
-  const row=Math.floor(i/6),col=i%6;
-  return {x:3.52+row*.95,z:64.5+(Math.floor(col/2)-1)*2.28+(col%2-.5)*.65};
+const columns=2*deskGrid.pairs;
+export const desks=Array.from({length:deskGrid.rows*columns},(_,i)=>{
+  const row=Math.floor(i/columns),col=i%columns;
+  return {x:deskGrid.first+row*deskGrid.pitch,
+    z:room.middle+(Math.floor(col/2)-(deskGrid.pairs-1)/2)*deskGrid.aisle+(col%2-.5)*furniture.top};
 });
 export const stairs=[
   {x:-70.425,z:63.55,name:'西楼梯',id:'west'},
@@ -61,7 +65,7 @@ export const colors=[0x3f7b70,0x316780,0x995738,0x53673a,0x704e76];
 const section=x=>wings.find(b=>x>=b.left&&x<b.right);
 export function currentRoom(x,z){
   const b=section(x);
-  return b&&z>b.dz+60.55&&z<b.dz+68.5?b:undefined;
+  return b&&z>b.dz+room.front+.01&&z<b.dz+room.back?b:undefined;
 }
 export const inRoom=(x,z)=>!!currentRoom(x,z);
 export const staircase=(x,z)=>stairs.find(s=>Math.abs(x-s.x)<=halfWidth&&z<s.z&&z>=s.z-run-turn);
@@ -69,11 +73,11 @@ export function inHall(x,z,level=2){
   if(belowStairs(x,z,level))return true;
   if(staircase(x,z))return true;
   const b=section(x);
-  if(b)return z>=54.22+b.dz&&z<=60.55+b.dz;
+  if(b)return z>=gallery.start-.02+b.dz&&z<=room.front+.01+b.dz;
   if(x>=-27.3&&x<=1){
     const front=hallWindows[level];
-    if(front&&Math.abs(x-axis)<front.half)return z>=54.24&&z<front.plane;
-    return z>=54.24&&z<57.91;
+    if(front&&Math.abs(x-axis)<front.half)return z>=gallery.start&&z<front.plane;
+    return z>=gallery.start&&z<57.91;
   }
   return stairs.some(s=>s.id!=='center'&&Math.abs(x-s.x)<5.49&&z>=s.z&&z<75);
 }
@@ -93,17 +97,17 @@ export function hallView(level){
 
 function classroomPath(x,z){
   if(x<1.5||x>9.99)return false;
-  if(z<60.91)return classDoors.some(door=>Math.abs(x-door)<.38);
-  if(z>67.95)return false;
+  if(z<room.front+.37)return classDoors.some(door=>Math.abs(x-door)<room.clear/2-.2);
+  if(z>room.back-.55)return false;
   if(z>61.66&&z<67.35&&x<1.575)return false;
-  if(x>1.746&&x<2.73&&Math.abs(z-64.5)<1.11)return false;
-  if(x>9.61&&Math.abs(z-64.5)<2.29)return false;
+  if(x>1.746&&x<2.73&&Math.abs(z-room.middle)<1.11)return false;
+  if(x>9.61&&Math.abs(z-room.middle)<2.29)return false;
   if(x>9.42&&z>67.26)return false;
   return !desks.some(d=>x>d.x-.4&&x<d.x+.81&&Math.abs(z-d.z)<.495);
 }
 
 function corridorPath(x,z,b){
-  if(z<54.59+b.dz||z>60.18+b.dz)return false;
+  if(z<54.59+b.dz||z>room.front-.36+b.dz)return false;
   // Radiator fins, feed pipes and the cabinet sit proud of the north wall.
   if(z<54.87+b.dz&&(x<b.x+1.72||x>b.x+3.6))return false;
   // On either side of a jog the walking circle must clear both returns.
@@ -155,7 +159,7 @@ export function schoolPath(x,z,level=2){
   if(b){
     const v=z-b.dz;
     if(v<52.5||v>69.46)return;
-    if(v>=60.18)return classroomPath(x-b.dx,v);
+    if(v>=room.front-.36)return classroomPath(x-b.dx,v);
     return corridorPath(x,z,b);
   }
   if(x< -64||x>38){
@@ -198,7 +202,10 @@ export function schoolPath(x,z,level=2){
 
 export function schoolFloor(x,z,level=2){
   const bay=currentRoom(x,z);
-  if(bay)return elevation(level)+(x-bay.dx<2.8&&Math.abs(z-bay.dz-64.5)<2.77?.135:0);
+  if(bay){
+    const {stage,middle}=room;
+    return elevation(level)+(x-bay.dx<stage.x+stage.w/2+.013&&Math.abs(z-bay.dz-middle)<stage.d/2-.005?.135:0);
+  }
   const s=staircase(x,z);
   if(s)return elevation(level)+(x<s.x?-1:1)*Math.min(1,(s.z-z)/run)*rise/2;
   if(schoolPath(x,z,level)!==true)return;
@@ -219,14 +226,14 @@ export function nearbySeat(x,z,available){
   if(!bay)return;
   let best=.985,seat;
   desks.forEach((d,i)=>{
-    const distance=Math.hypot(x-bay.dx-d.x-.39,z-bay.dz-d.z);
+    const distance=Math.hypot(x-bay.dx-d.x-(deskGrid.chair+.008),z-bay.dz-d.z);
     if(distance<best&&(!available||available(bay,i))){best=distance;seat=i}
   });
   return seat;
 }
 export function seatedAt(i,bay=baseBay){
   const {x,z}=desks[i];
-  return {x:x+.38+bay.dx,y:seatedEye,z:z+bay.dz};
+  return {x:x+deskGrid.chair-.002+bay.dx,y:seatedEye,z:z+bay.dz};
 }
 
 export function savedSeat(view){
@@ -237,5 +244,5 @@ export function savedSeat(view){
   if(i===undefined)return;
   const {x,y,z}=seatedAt(i,bay);
   if(Math.hypot(view.x-x,view.z-z)>.001)return;
-  return {x,y,z:z+(i%2?.65:-.65)};
+  return {x,y,z:z+(i%2?furniture.top:-furniture.top)};
 }

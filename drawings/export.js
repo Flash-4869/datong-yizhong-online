@@ -1,5 +1,5 @@
-import {plates} from './catalog.js?v=45';
-import {render} from './atlas.js?v=45';
+import {plates} from './catalog.js?v=46';
+import {render} from './atlas.js?v=46';
 
 export function saveSVG(plate,svg){
   const file=new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml;charset=utf-8'});

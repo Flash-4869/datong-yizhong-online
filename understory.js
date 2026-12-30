@@ -1,7 +1,7 @@
 // Small geometry near eye level. Grow on the existing branch tips and lawn
 // faces so the ground cover follows edits to the campus, including curved paths.
 import * as T from './three.js';
-import {onApproach} from './entry-layout.js?v=43';
+import {onApproach} from './entry-layout.js?v=46';
 
 const tau=Math.PI*2;
 function sampler(seed){

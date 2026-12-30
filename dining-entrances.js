@@ -1,8 +1,9 @@
+import {southEntry} from './buildings/dining.js?v=46';
 // The centre of the south facade and the westward route are confirmed.
 // Metalwork, paving and signs are illustrative, in the palette of the east door.
-import {diningShell,canteen,southFront,westGate} from './dining-plan.js?v=43';
+import {diningShell,canteen,southFront,westGate} from './dining-plan.js?v=46';
 import {surface} from './classroom-kit.js?v=42';
-import {sign} from './classroom-art.js?v=43';
+import {sign} from './classroom-art.js?v=46';
 
 const iron=0x2d393d,alloy=0x828e8e,steel=0xbac1bc,brass=0xc79958,stone=0xb8b4aa;
 const half=Math.PI/2;
@@ -10,9 +11,10 @@ const half=Math.PI/2;
 export function southEntrance({box,metal,glass,rod,light,panel,contact}){
   const x=diningShell.x,z=southFront,y=canteen.y;
   const head=2.66,h=4.65-y;
+  const {jamb,post,piers,offset,steps,landing,tread}=southEntry;
   // Broad top landing, shallow granite treads down to the road.
-  for(let i=0;i<4;i++){
-    const top=y*(4-i)/4,depth=i?.52:.99,v=z+(i?.99+(i-.5)*.52:.495),w=7.9+i*.51;
+  for(let i=0;i<steps;i++){
+    const top=y*(steps-i)/steps,depth=i?tread:landing,v=z+(i?landing+(i-.5)*tread:landing/2),w=7.9+i*.51;
     box(0x736f67,x,top/2-.014,v,w,top-.004,depth);
     for(let j=0;j<8;j++){
       const u=x+w*((j+.5)/8-.5);
@@ -21,22 +23,22 @@ export function southEntrance({box,metal,glass,rod,light,panel,contact}){
     for(const k of [1,2,3])box(0x64645d,x,top+.002,v+depth/2-k*.032,w-.07,.005,.012);
   }
   metal(steel,x,y+.009,z,8.883,.018,.227);
-  // Side lights and open sliding leaves, with a clear central 4.62 m.
+  // Side lights and open sliding leaves, with a central passage between the jambs.
   for(const s of [-1,1]){
     const mid=x+s*3.347;
-    for(const dx of [2.31,3.347,4.39])metal(iron,x+s*dx,y+h/2,z,.101,h,.156);
+    for(const dx of [jamb,3.347,4.39])metal(iron,x+s*dx,y+h/2,z,post,h,.156);
     for(const height of [.114,1.122,head,h-.072])metal(alloy,mid,y+height,z,2.08,.114,.113);
     for(const v of [-.035,.119]){
       glass(mid,y+head/2,z+v,1.997,head-.141,.014);
       metal(iron,mid,y+.103,z+v,2.047,.178,.058);
       metal(steel,mid,y+1.163,z+v,2.046,.048,.046);
       for(const k of [-1,1])metal(iron,mid+k*.998,y+head/2,z+v,.062,head,.064);
-      const u=x+s*2.521,b=z+v+(v<0?-.111:.111);
+      const u=x+s*(jamb+.211),b=z+v+(v<0?-.111:.111);
       rod(steel,.027,[u,y+.834,b],[u,y+1.787,b]);
       for(const t of [.942,1.71])rod(steel,.021,[u,y+t,z+v],[u,y+t,b]);
     }
     box(0xd7d8cf,x+4.557*s,2.591,z+.039,.275,4.237,.403);
-    const u=x+s*4.47,p=z+2.18;
+    const u=x+s*piers,p=z+offset;
     contact(u,.01,p,1.261,1.174);
     box(0x68665c,u,.134,p,.51,.268,.51);
     box(0xaaa798,u,.322,p,.441,.148,.441);

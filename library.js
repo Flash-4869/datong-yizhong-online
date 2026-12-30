@@ -1,9 +1,9 @@
 import {glazedBay} from './window-bays.js?v=39';
 import {surface,randomStream} from './classroom-kit.js?v=42';
-import {exercise,textbooks,sign} from './classroom-art.js?v=43';
-import {readingSeats,rotunda,stacks,chairOffset,windowStools} from './commons-layout.js?v=44';
+import {exercise,textbooks,sign} from './classroom-art.js?v=46';
+import {readingTable,readingSeats,rotunda,stacks,chairOffset,windowStools,openToGallery,angle,archive,link as corridor} from './buildings/library.js?v=46';
 
-import {bookWingRoom} from './book-wing.js?v=44';
+import {bookWingRoom} from './book-wing.js?v=46';
 const half=Math.PI/2;
 const oak=0xbb8351,cherry=0x815138,green=0x1d5045,pine=0x315d51;
 const aged=0xc09759,bronze=0x625840,cream=0xeae4d4,leaf=0xf1e4cb;
@@ -93,17 +93,18 @@ function link(kit,{depth:d,height:h}){
   box(cream,-d/2,h+.036,3.57,d,.073,21.716);
   // The west curtain wall looks across the courtyard. Retain the masonry
   // return at the round reading room and the original exterior mullions.
-  const west=-d+.072;
-  glazedBay(kit,{u:-.295,wall:west,face:-7.488,width:13.91,lo:.37,hi:3.808,height:h,side:true,frame:black});
+  const {west,westLight,north,sideLights,east}=corridor;
+  const {door}=archive;
+  glazedBay(kit,{u:westLight.z,wall:west,face:-7.488,width:westLight.span,lo:.37,hi:3.808,height:h,side:true,frame:black});
   box(cream,west,h/2,10.54,.14,h,7.76);
   box(cherry,west,.102,10.54,.184,.201,7.76);
-  glazedBay(kit,{u:-(d+6.12)/2,wall:-7.284,face:-7.38,width:d-6.12,
+  glazedBay(kit,{u:-(d+6.12)/2,wall:north,face:-7.38,width:d-6.12,
     lo:.934,hi:2.992,height:h,bars:[2.395],frame:black});
-  for(const [a,b] of [[0,1.514],[4.014,6.12]]){
-    box(cream,-(a+b)/2,h/2,-7.284,b-a,h,.169);
+  for(const [a,b] of [[0,-door.x-door.w/2],[-door.x+door.w/2,6.12]]){
+    box(cream,-(a+b)/2,h/2,north,b-a,h,.169);
     box(cherry,-(a+b)/2,.102,-7.193,b-a,.201,.046);
   }
-  box(cream,-2.762,3.338,-7.284,2.516,1.07,.169);
+  box(cream,door.x+.002,3.338,north,door.w+.016,1.07,.169);
   // The recessed east facade preserves the stone gallery at +4.4 m.
   // One opening for the four glazed bays, two side returns behind them.
   for(const s of [-1,1]){
@@ -117,8 +118,8 @@ function link(kit,{depth:d,height:h}){
     const x=-.14-i*.236;
     box(cherry,x,.013,0,.014,.009,7.596);
   }
-  for(const [z,length,count] of [[-5.586,3.474,3],[6.335,5.088,5]]){
-    const mid=-1.506;
+  for(const [z,length,count] of sideLights){
+    const mid=east;
     glass(mid,1.945,z,.011,3.21,length);
     for(let j=0;j<=count;j++){
       const u=z-length/2+length*j/count;
@@ -191,36 +192,36 @@ function circulation(kit,stack){
 function drum(kit,stack){
   const {disc,box,glass,rod,timber,light,plant}=kit;
   const {x,z,r}=rotunda;
-  const tau=Math.PI*2,h=4.253;
+  const h=4.253;
   const pt=(a,d,y)=>[x+Math.cos(a)*d,y,z+Math.sin(a)*d];
   disc(oak,x,-.16,z,r+.09,.313,r+.09);
   disc(0x7f5839,x,-.013,z,r+.066,.023,r+.066);
-  disc(aged,x,-.002,z,6.477,.009,6.477);
-  disc(0x67452f,x,.001,z,6.389,.011,6.389);
-  disc(0xb99065,x,.004,z,6.334,.012,6.334);
+  disc(aged,x,-.002,z,r-.763,.009,r-.763);
+  disc(0x67452f,x,.001,z,r-.851,.011,r-.851);
+  disc(0xb99065,x,.004,z,r-.906,.012,r-.906);
   disc(0x83613e,x,.012,z,4.823,.01,4.823);
   disc(0x284c46,x,.018,z,4.754,.01,4.754);
   disc(0xa49668,x,.023,z,4.669,.008,4.669);
   disc(0x3f6659,x,.028,z,4.628,.009,4.628);
-  disc(cream,x,h+.102,z,7.875,.208,7.875);
+  disc(cream,x,h+.102,z,r+.635,.208,r+.635);
   disc(cherry,x,h-.05,z,2.253,.127,2.253);
   disc(0xd4c3a3,x,h-.114,z,2.073,.079,2.073);
   // Glass follows the actual taper of the forty-sided external curtain wall.
-  for(let i=-20;i<20;i++){
-    const a=(i+.5)*tau/40,rotation=half-a;
-    for(const d of [2.14,5.996]){
+  for(let i=-rotunda.segments/2;i<rotunda.segments/2;i++){
+    const a=(i+.5)*angle,rotation=half-a;
+    for(const d of [2.14,r-1.244]){
       const p=pt(a,d,h-.112);
       box(aged,...p,d*.159,.12,.074,0,rotation);
       light(p[0],p[1]-.067,p[2],d*.157,.019,.049,0,rotation);
     }
     if(i%2===0)timber(oak,...pt(a,4.659,h-.066),.113,.145,5.357,0,rotation);
-    if(i>=-13&&i< -7)continue;
-    const span=d=>2*d*Math.tan(tau/80)+.012;
-    glass(...pt(a,7.57,2.234),span(7.87),4.2,.012,.136,rotation);
-    box(black,...pt(a,7.227,.382),span(7.227),.663,.119,0,rotation);
-    box(oak,...pt(a,7.186,.725),span(7.186),.075,.274,0,rotation);
+    if(openToGallery(i))continue;
+    const span=d=>2*d*Math.tan(angle/2)+.012;
+    glass(...pt(a,r+.33,2.234),span(r+.63),4.2,.012,.136,rotation);
+    box(black,...pt(a,r-.013,.382),span(r-.013),.663,.119,0,rotation);
+    box(oak,...pt(a,r-.054,.725),span(r-.054),.075,.274,0,rotation);
     if(Math.cos(a)>.06&&(i%3===1||i%3===-1)){
-      const [u,,v]=pt(a,6.356,0);
+      const [u,,v]=pt(a,r-.884,0);
       plant(u,v,.87);
     }
   }
@@ -228,7 +229,7 @@ function drum(kit,stack){
   // glazing stays unobstructed, overlooking the real courtyard and plaza.
   for(let j=-3;j<=3;j++){
     const a=Math.PI+j*.306;
-    const [u,,v]=pt(a,6.612,0);
+    const [u,,v]=pt(a,r-.628,0);
     stack(u,v,-half-a,1.934,2,['地 理','科 学','艺 术','大 同','文 学','历 史','诗 词'][j+3],6);
   }
 
@@ -270,7 +271,7 @@ function studyTable(kit){
     }
     timber(cherry,x+.562*s,.674,z,.072,.134,6.161);
   }
-  board(0xc4935b,x,.766,z,1.517,.092,6.342);
+  board(0xc4935b,x,.766,z,readingTable.w,.092,readingTable.d);
   box(aged,x,.818,z,.034,.012,6.056);
   for(const [i,dz] of readingSeats.entries()){
     const v=z+dz;
@@ -300,9 +301,9 @@ function studyTable(kit){
   for(const [i,v] of windowStools.entries()){
     timber(cherry,-1.934,.401,v,.359,.818,.053);
     contact(-2.719,0,v,.797,.787);
-    rod(bronze,.191,[-2.765,.004,v],[-2.765,.046,v]);
-    rod(bronze,.045,[-2.765,.017,v],[-2.765,.486,v]);
-    rod(pine,.234,[-2.765,.472,v],[-2.765,.546,v]);
+    rod(bronze,.191,[corridor.stool,.004,v],[corridor.stool,.046,v]);
+    rod(bronze,.045,[corridor.stool,.017,v],[corridor.stool,.486,v]);
+    rod(pine,.234,[corridor.stool,.472,v],[corridor.stool,.546,v]);
     if(i%2)kit.stage('reading',()=>panel(page,-2.033,.906,v,.214,.281,-half,-half));
   }
 }

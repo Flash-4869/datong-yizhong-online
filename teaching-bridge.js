@@ -1,20 +1,21 @@
-import {tiles,sign,exhibit} from './classroom-art.js?v=43';
+import {portal,gallery,gallerySides} from './buildings/teaching.js?v=46';
+import {tiles,sign,exhibit} from './classroom-art.js?v=46';
 import {surface} from './classroom-kit.js?v=42';
-import {bridgeDoors,bridgeBenches} from './indoor-plan.js?v=44';
+import {bridgeDoors,bridgeBenches} from './indoor-plan.js?v=46';
 import {half,oak,walnut,steel,pine,ivory,iron,gold,wall,openFrame,railCeiling,
-  picture,poster,notebook} from './room-craft.js?v=43';
+  picture,poster,notebook} from './room-craft.js?v=46';
 
 const jade=0x285e5b,blue=0x31596a,bronze=0x694437,stone=0xbebcb1;
 
 function portals(kit){
   const {box,rod,light,panel,timber}=kit;
   for(const v of bridgeDoors){
-    openFrame(kit,0,v,2.406,2.56,bronze);
-    openFrame(kit,3.679,v,2.406,2.561,bronze);
+    openFrame(kit,0,v,portal.width,2.56,bronze);
+    openFrame(kit,portal.depth+.005,v,portal.width,2.561,bronze);
     box(stone,-1.966,-.08,v,3.934,.158,2.388);
     panel(tiles(3.78,2.39),-1.862,.001,v,3.78,2.39,0,-half);
     for(const s of [-1,1]){
-      const z=v+s*1.204;
+      const z=v+s*portal.width/2;
       box(ivory,-1.874,1.324,z,3.742,2.647,.137);
       box(0xa5c4b7,-1.874,.551,z,3.742,1.102,.155);
       box(jade,-1.874,.084,z,3.742,.168,.179);
@@ -171,20 +172,21 @@ function galleryCase(kit,d,s){
 function northLanding(kit){
   const {box,timber,panel,plant,rod}=kit;
   const h=3.42;
-  wall(kit,17.975,-9.69,9.69,h,[[0,4.823,2.727]],ivory,jade);
-  openFrame(kit,17.975,0,4.823,2.727,bronze);
+  wall(kit,gallery.south.d,-9.69,9.69,h,[[0,gallery.south.w,2.727]],ivory,jade);
+  openFrame(kit,gallery.south.d,0,gallery.south.w,2.727,bronze);
   panel(sign('博 学 楼（2）','#255865'),-17.881,3.096,0,2.399,.449,half);
   panel(sign('玻 璃 连 廊','#255865'),-18.069,3.096,0,2.401,.439,-half);
   for(const s of [-1,1]){
     // Fit the stair openings in the clear spans between the bench pairs.
-    for(const [a,b] of [[17.985,19.09],[21.13,28.27],[30.23,32.952],[34.848,35.827]]){
+    const [first,stair,last]=gallerySides;
+    for(const [a,b] of [[gallery.south.d+.01,first.lo],[first.hi,stair.lo],[stair.hi,last.lo],[last.hi,gallery.length-.023]]){
       const u=-(a+b)/2;
-      box(ivory,u,h/2,s*6.516,b-a,h,.159);
-      box(0xc9d7cb,u,.55,s*6.516,b-a,1.1,.183);
-      box(jade,u,1.096,s*6.516,b-a,.051,.2);
-      box(iron,u,.112,s*6.516,b-a,.224,.199);
+      box(ivory,u,h/2,s*gallery.half,b-a,h,.159);
+      box(0xc9d7cb,u,.55,s*gallery.half,b-a,1.1,.183);
+      box(jade,u,1.096,s*gallery.half,b-a,.051,.2);
+      box(iron,u,.112,s*gallery.half,b-a,.224,.199);
     }
-    box(ivory,-29.25,(h+2.46)/2,s*6.516,1.96,h-2.46,.159);
+    box(ivory,-stair.d,(h+2.46)/2,s*gallery.half,stair.w,h-2.46,.159);
     box(ivory,-35.474,h/2,s*5.283,.181,h,2.553);
     box(iron,-35.474,.103,s*5.283,.227,.206,2.551);
     box(ivory,-35.724,1.934,s*4.051,.536,3.129,.085);
@@ -200,9 +202,9 @@ function northLanding(kit){
       picture(kit,-d,1.834,6.394*s,s===1?Math.PI:0,exhibit(d<28?0:2),2.066,1.298);
     }
   }
-  wall(kit,24.78,-6.449,6.449,h,[[0,6.394,2.852]],ivory,blue);
-  openFrame(kit,24.78,0,6.394,2.852);
-  for(const s of [-1,1])panel(sign(s===1?'中央庭院    ↑':'博学楼（1）  ↑','#2e535e'),-24.783+.098*s,3.148,0,2.092,.382,s*half);
+  wall(kit,gallery.partition.d,-6.449,6.449,h,[[0,gallery.partition.w,2.852]],ivory,blue);
+  openFrame(kit,gallery.partition.d,0,gallery.partition.w,2.852);
+  for(const s of [-1,1])panel(sign(s===1?'中央庭院    ↑':'博学楼（1）  ↑','#2e535e'),-gallery.partition.d-.003+.098*s,3.148,0,2.092,.382,s*half);
   box(ivory,-35.702,.319,0,.62,.639,8.176);
   box(ivory,-35.66,3.414,0,.823,.18,8.149);
   timber(oak,-35.642,.653,0,.722,.068,8.176);
@@ -212,7 +214,7 @@ function northLanding(kit){
 export function buildBridge(kit,r){
   const {box,panel}=kit,h=r.height;
   portals(kit);
-  wall(kit,3.674,-9.683,9.683,h,bridgeDoors.map(z=>[z,2.406,2.563]),ivory,jade);
+  wall(kit,portal.depth,-9.683,9.683,h,bridgeDoors.map(z=>[z,portal.width,2.563]),ivory,jade);
   for(const [a,b,w] of [[3.619,18.002,19.37],[17.993,35.697,12.932]]){
     const u=-(a+b)/2;
     box(stone,u,-.087,0,b-a,.169,w);

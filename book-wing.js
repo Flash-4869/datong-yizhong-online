@@ -1,31 +1,32 @@
 import {bookBays,glazedBay} from './window-bays.js?v=39';
 import {surface,randomStream} from './classroom-kit.js?v=42';
-import {sign} from './classroom-art.js?v=43';
-import {bookRows,archiveTables} from './indoor-plan.js?v=44';
+import {sign} from './classroom-art.js?v=46';
+import {bookRows,archiveTables,archive as plan} from './buildings/library.js?v=46';
 import {half,oak,walnut,pine,ivory,iron,gold,railCeiling,seatChair,picture,poster,
-  notebook} from './room-craft.js?v=43';
+  notebook} from './room-craft.js?v=46';
 
 const bronze=0x725433,dark=0x283c39,plum=0x814239;
 function portico({timber,box,light,panel}){
+  const {x:cx,w}=plan.door;
   for(const z of [-7.18,-8.861]){
-    for(const x of [-1.572,-3.947]){
+    for(const x of [cx+w/2-.058,cx-w/2+.067]){
       timber(oak,x,1.374,z,.141,2.757,.222);
       box(gold,x,1.374,z,.026,2.749,.242);
     }
-    timber(walnut,-2.759,2.776,z,2.573,.154,.238);
-    box(pine,-2.759,3.184,z,2.238,.486,.295);
+    timber(walnut,cx+.005,2.776,z,2.573,.154,.238);
+    box(pine,cx+.005,3.184,z,2.238,.486,.295);
     const near=z>-8;
     panel(sign(near?'开 架 书 库   ↑':'借 阅 台   ·   出 口','#1b4d45','#ffe3a3'),
-      -2.759,3.182,z+(near?.152:-.152),2.184,.438,near?0:Math.PI);
-    light(-2.759,3.434,z,2.188,.027,.194);
+      cx+.005,3.182,z+(near?.152:-.152),2.184,.438,near?0:Math.PI);
+    light(cx+.005,3.434,z,2.188,.027,.194);
   }
-  for(const x of [-1.566,-3.958]){
+  for(const x of [cx+w/2-.052,cx-w/2+.056]){
     box(ivory,x,1.427,-8.046,.144,2.854,1.659);
     box(oak,x,.553,-8.046,.18,1.106,1.659);
   }
-  box(ivory,-2.762,2.864,-8.046,2.551,.179,1.659);
-  light(-2.762,2.762,-8.046,1.397,.028,.247);
-  timber(oak,-2.762,-.039,-8.046,2.547,.081,1.666);
+  box(ivory,cx+.002,2.864,-8.046,2.551,.179,1.659);
+  light(cx+.002,2.762,-8.046,1.397,.028,.247);
+  timber(oak,cx+.002,-.039,-8.046,2.547,.081,1.666);
 }
 function libraryWall({box,timber,glass,rod,board},h){
   // Span of the two rear mullion groups relative to the original east door.
@@ -100,16 +101,16 @@ function localReading(kit){
   const {box,timber,board,rod,sphere,light,contact,panel}=kit;
   const pages=Array.from({length:3},(_,i)=>openAtlas(i));
   for(const [k,v] of archiveTables.entries()){
-    const x=-15.336;
+    const {x,w,d,chair,pitch}=plan.table;
     contact(x,0,v,2.127,4.31);
-    board(0xc09265,x,.772,v,.926,.074,3.132);
+    board(0xc09265,x,.772,v,w,.074,d);
     for(const t of [-1,1]){
       timber(walnut,x,.379,v+1.435*t,.81,.763,.076);
       box(gold,x,.05,v+1.435*t,.849,.078,.102);
     }
     for(let i=-1;i<=1;i++){
-      const u=v+i*.987;
-      seatChair(kit,-14.682,u,half,i===0?plum:pine);
+      const u=v+i*pitch;
+      seatChair(kit,chair,u,half,i===0?plum:pine);
       kit.stage('reading',()=>{
         contact(-15.182,.81,u,.617,.823);
         box(0xffefd6,-15.196,.833,u,.332,.047,.53);
@@ -156,20 +157,21 @@ function localReading(kit){
 export function bookWingRoom(kit,room,stack,parquet){
   const {box,timber,panel,rod,light,plant}=kit,h=room.height;
   portico(kit);
-  const len=17.15,depth=12.279,x=-9.013,z=-14.889;
+  const {west,east,side,westDoor,north,south,door}=plan;
+  const len=east-west+.03,depth=south-north,x=(west+east)/2-.002,z=(north+south)/2;
   box(0xae825e,x,-.085,z,len,.166,depth);
   panel(parquet(),x,.001,z,len,depth,0,-half);
   railCeiling(kit,.443,17.587,-21.038,-8.735,h,5,4,true);
   // The east opening faces the upper landing, just beyond the last stack.
-  for(const [u,a,b] of [[-17.571,z-depth/2,-15.3745],[-17.571,-13.0915,z+depth/2],
-    [-.451,z-depth/2,-11.36],[-.451,-9.18,z+depth/2]]){
+  for(const [u,a,b] of [[west,north,westDoor.z-westDoor.w/2],[west,westDoor.z+westDoor.w/2,south],
+    [east,north,side.z-side.w/2],[east,side.z+side.w/2,south]]){
     const mid=(a+b)/2;
     box(ivory,u,h/2,mid,.121,h,b-a);
     timber(oak,u,.483,mid,.167,.965,b-a);
     box(pine,u,.092,mid,.203,.184,b-a);
   }
-  box(ivory,-17.571,(h+3.588)/2,-14.233,.121,h-3.588,2.284);
-  box(ivory,-.451,(h+2.46)/2,-10.27,.121,h-2.46,2.18);
+  box(ivory,west,(h+3.588)/2,westDoor.z,.121,h-3.588,westDoor.w+.001);
+  box(ivory,east,(h+2.46)/2,side.z,.121,h-2.46,side.w);
   libraryWall(kit,h);
   function pier(a,b){
     box(ivory,(a+b)/2,h/2,-8.74,b-a,h,.157);
@@ -183,17 +185,17 @@ export function bookWingRoom(kit,room,stack,parquet){
       height:h,columns:width>3?3:2,bars:[2.395]});
     left=u+width/2;
   }
-  pier(left,-4.019);
-  pier(-1.514,-.44);
-  box(ivory,-2.768,3.334,-8.74,2.54,1.082,.157);
+  pier(left,door.x-door.w/2-.005);
+  pier(door.x+door.w/2,east+.011);
+  box(ivory,door.x-.004,3.334,south+.0095,door.w+.04,1.082,.157);
   const labels=['中 外 文 学','历 史 地 理','自 然 科 学','艺 术 设 计'];
   const sides=['I','K','N','J'];
   for(const [i,d] of bookRows.entries()){
-    const v=-14.61,span=5.903;
+    const {z:v,d:span,w}=plan.shelf;
     for(const s of [-1,1]){
       stack(-d+.198*s,v,s*half,span,6,s===1?labels[i]:'',5);
       const u=v+span*.5*s;
-      timber(walnut,-d,1.028,u,.828,2.088,.079);
+      timber(walnut,-d,1.028,u,w,2.088,.079);
       box(pine,-d,1.569,u+.049*s,.669,.689,.046);
       const a=s===1?0:Math.PI;
       panel(sign(labels[i].split(' ').join(''),'#194e45'),-d,1.47,u+.076*s,.613,.15,a);

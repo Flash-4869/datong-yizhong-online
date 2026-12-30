@@ -1,10 +1,11 @@
+import {benchX,benchZ,table,clearSouth,southRun,southEntry,diningShell,southFront} from '../buildings/dining.js?v=46';
 // Read the same floor cells, furniture envelopes, window axes, stair
 // flights and thresholds as the first-person model. Do not use the
 // walking clearance as a wall or infer a room from a roof rectangle.
-import {wingAreas} from '../wing-plan.js?v=44';
-import {passages} from '../passage-plan.js?v=44';
-import {foyers,exits} from '../entry-layout.js?v=43';
-import {campusPoint} from '../indoor-plan.js?v=44';
+import {wingAreas} from '../wing-plan.js?v=46';
+import {passages} from '../passage-plan.js?v=46';
+import {foyers,exits} from '../entry-layout.js?v=46';
+import {campusPoint} from '../indoor-plan.js?v=46';
 import {mid,paper} from './pen.js?v=45';
 
 export function flight(p,c){
@@ -124,10 +125,17 @@ export function stadium(p,x,z,w=28,d=15,type='edge'){
   }
 }
 export function tableSet(p,d,v){
-  p.box(d,v,.81,1.552,'fit',paper,.04);
+  p.box(d,v,table.w,table.d,'fit',paper,.04);
   p.box(d,v,.72,1.46,'fit');
   for(const s of [-1,1])for(const t of [-1,1]){
-    p.line(d+s*.36,v+t*.457,d+s*.746,v+t*.457,'seat');
-    p.dot(d+s*.746,v+t*.457,.195,'seat');
+    p.line(d+s*.36,v+t*benchZ,d+s*benchX,v+t*benchZ,'seat');
+    p.dot(d+s*benchX,v+t*benchZ,table.r,'seat');
   }
+}
+
+export function canteenEntrance(p){
+  const {x}=diningShell,{landing,half,steps,piers,offset}=southEntry;
+  p.door('z',southFront,x,clearSouth,1,4);
+  p.stair('z',southFront+southRun,southFront+landing,x-half,x+half,steps,false);
+  for(const s of [-1,1])p.column(x+piers*s,southFront+offset,.51);
 }

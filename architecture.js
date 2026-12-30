@@ -1,12 +1,13 @@
+import {centre,angle as drumAngle,rotunda,ringPoint,outerRadius} from './buildings/library.js?v=46';
 // Fit details to the exported surfaces in world metres. These are interpretive
 // fittings, separate from the original mesh, the AO stream and the photo overlay.
 import * as T from './three.js';
-import {teachingBays} from './landmarks.js?v=43';
-import {facadeBuilders} from './facades.js?v=44';
-import {precinctBuilders} from './precincts.js?v=44';
+import {teachingBays} from './landmarks.js?v=46';
+import {facadeBuilders} from './facades.js?v=46';
+import {precinctBuilders} from './precincts.js?v=46';
 
 import {stonework} from './stonework.js?v=37';
-import {exteriorBuilders} from './exterior.js?v=44';
+import {exteriorBuilders} from './exterior.js?v=46';
 
 const steel=0x59636a,aluminium=0xbec6c7,shadow=0x28353a,stone=0xc5c0b1,brass=0xcda667;
 const up=new T.Vector3(0,1,0);
@@ -129,11 +130,10 @@ function teaching({box,tube,strip}){
 function library({box,tube,strip}){
   // The exported curtain wall is a 40-sided flared drum, not a cylinder.
   const point=(angle,y,extra=0)=>{
-    const r=7.36+.1375*(y-4.236)+extra;
-    return [-123+Math.cos(angle)*r,y,131+Math.sin(angle)*r];
+    return ringPoint(angle,y,outerRadius(y)+extra);
   };
   for(let i=-6;i<=12;i++){
-    const a=i*Math.PI/20;
+    const a=i*drumAngle;
     tube(aluminium,.023,point(a,4.23,.082),point(a,15.98,.082));
     for(const y of [4.23,8.15,12.07,15.93]){
       const p=point(a,y,.09);
@@ -142,38 +142,38 @@ function library({box,tube,strip}){
     }
     if(i===12)continue;
     for(const y of [4.23,8.15,12.07]){
-      const p=point(a,y,.098),q=point(a+Math.PI/20,y,.098);
+      const p=point(a,y,.098),q=point(a+drumAngle,y,.098);
       tube(steel,.031,p,q);
       if(i%2===0){
-        const b=a+Math.PI/40;
+        const b=a+drumAngle/2;
         strip(...point(b,y-.061,.056),1.04,.028,.044,Math.PI/2-b);
       }
     }
   }
   // Return the canopy edge over the existing steps, with a slatted soffit,
   // a suspended outer beam and two pairs of wall tie rods.
-  for(let i=-9;i<=9;i++)box(i%2?0xa79d88:0xc3bba9,-114.868,3.405,131+i*.296,2.69,.064,.264);
-  box(shadow,-113.494,3.462,131,.082,.17,5.85);
-  box(aluminium,-113.452,3.543,131,.058,.075,5.89);
-  strip(-113.599,3.355,131,.076,.037,5.67);
+  for(let i=-9;i<=9;i++)box(i%2?0xa79d88:0xc3bba9,-114.868,3.405,centre.z+i*.296,2.69,.064,.264);
+  box(shadow,-113.494,3.462,centre.z,.082,.17,5.85);
+  box(aluminium,-113.452,3.543,centre.z,.058,.075,5.89);
+  strip(-113.599,3.355,centre.z,.076,.037,5.67);
   for(const s of [-1,1]){
     for(const dz of [1.42,2.57]){
-      const z=131+s*dz;
-      const top=-123+Math.sqrt(7.73**2-dz**2);
+      const z=centre.z+s*dz;
+      const top=centre.x+Math.sqrt((rotunda.r+.49)**2-dz**2);
       box(steel,top,6.36,z,.24,.296,.165);
       tube(aluminium,.031,[top+.08,6.38,z],[-113.77,3.57,z]);
       tube(steel,.052,[-113.774,3.58,z],[-113.774+(top+113.85)*.11,3.89,z]);
       box(steel,-113.77,3.586,z,.21,.063,.19);
     }
-    box(steel,-114.87,3.477,131+s*2.905,2.86,.16,.049);
-    box(steel,-116.01,1.89,131+s*2.14,.33,2.842,.148);
-    box(aluminium,-115.829,1.89,131+s*2.14,.064,2.84,.055);
-    strip(-115.853,1.94,131+s*2.096,.035,2.55,.019);
+    box(steel,-114.87,3.477,centre.z+s*2.905,2.86,.16,.049);
+    box(steel,-116.01,1.89,centre.z+s*2.14,.33,2.842,.148);
+    box(aluminium,-115.829,1.89,centre.z+s*2.14,.064,2.84,.055);
+    strip(-115.853,1.94,centre.z+s*2.096,.035,2.55,.019);
   }
-  for(let i=-3;i<=3;i++)box(aluminium,-115.891,1.901,131+i*.693,.142,2.808,.054);
-  for(const y of [.523,1.519,2.754,3.245])box(steel,-115.889,y,131,.166,.058,4.26);
+  for(let i=-3;i<=3;i++)box(aluminium,-115.891,1.901,centre.z+i*.693,.142,2.808,.054);
+  for(const y of [.523,1.519,2.754,3.245])box(steel,-115.889,y,centre.z,.166,.058,4.26);
   for(let i=-1;i<=1;i++)for(const s of [-1,1]){
-    const z=131+1.386*i+s*.109;
+    const z=centre.z+1.386*i+s*.109;
     tube(aluminium,.023,[-115.714,1.129,z],[-115.714,2.144,z]);
     for(const y of [1.213,2.067]){
       tube(steel,.024,[-115.996,y,z],[-115.714,y,z]);
@@ -181,7 +181,7 @@ function library({box,tube,strip}){
     }
   }
   for(let i=0;i<3;i++)for(let j=0;j<3;j++){
-    box(steel,-114.867-i*.49-j*.039,.186+i*.15,131,.015,.012,4.27);
+    box(steel,-114.867-i*.49-j*.039,.186+i*.15,centre.z,.015,.012,4.27);
   }
 }
 

@@ -1,6 +1,9 @@
-import {upperTables} from './dining-plan.js?v=43';
-export {mealRise,upperTables} from './dining-plan.js?v=43';
-import {throughDoor} from './entry-layout.js?v=43';
+import {benchX,benchZ,table} from './buildings/dining.js?v=46';
+import {bookRows,archiveTables,archive,throughArchive} from './buildings/library.js?v=46';
+import {axis,landing,gallery,bridgeDoors,portal} from './buildings/teaching.js?v=46';
+import {upperTables} from './dining-plan.js?v=46';
+export {mealRise,upperTables} from './dining-plan.js?v=46';
+import {throughDoor} from './entry-layout.js?v=46';
 // The measured thresholds are fixed to the exterior shell. For every room,
 // d increases into the building, v runs across the facade and the door is d=0.
 // All room layouts are illustrative, not a survey of the school.
@@ -12,9 +15,9 @@ export const studio=wing('boshi',-13.15,.49,-46.48,0,-1,16.05,14.46,3.48,10.22);
 export const arena=wing('hall',73.354,.371,51.65,-1,0,43.8,29.8,11.45,9.3);
 export const southHome=wing('dorm-south',-127.75,.371,-73.028,0,1,19.596,12.96,3.18,4.29);
 export const northHome=wing('dorm-north',-127.55,.371,-127.042,0,-1,18.21,12.96,3.18,4.29);
-export const bridge=wing('corridor',-13.15,4.819,54.24,0,-1,35.85,19.54,3.428,0);
+export const bridge=wing('corridor',axis,landing,gallery.start,0,-1,gallery.length,gallery.width,3.428,0);
 export const buildings=[studio,arena,southHome,northHome,bridge];
-export const bridgeDoors=[-4.514,4.514];
+export {bridgeDoors};
 
 export function campusPoint(r,d,v){
   return {x:r.x-d*r.c+v*r.s,z:r.z+d*r.s+v*r.c};
@@ -28,7 +31,7 @@ export function buildingAt(x,z,level=2){
     // other storeys and the central staircase with their original owner.
     if(r===bridge){
       if(level!==2||d<-.474||d>35.964)continue;
-      if(d<3.724&&Math.abs(Math.abs(v)-4.514)>1.459)continue;
+      if(d<3.724&&Math.abs(Math.abs(v)-portal.offset)>1.459)continue;
       if(Math.abs(v)<(d<=18.139?9.817:6.745))return {r,d,v};
       continue;
     }
@@ -40,7 +43,7 @@ function view(room,label,d,v,yaw=-half,pitch=-.11,fov=68){
   return {label,...campusPoint(room,d,v),yaw:yaw-room.angle,pitch,fov};
 }
 export const specialViews={
-  corridor:[view(bridge,'二层玻璃连廊',4.586,-4.514,-2.044,-.091,75),
+  corridor:[view(bridge,'二层玻璃连廊',4.586,bridgeDoors[0],-2.044,-.091,75),
     view(bridge,'博学楼沙盘',7.562,.205,-1.526,-.225,71),
     view(bridge,'楼间树影',10.188,-7.429,-.419,-.122,72),
     view(bridge,'后楼窗边',29.332,-.387,-1.683,-.033,72)],
@@ -58,8 +61,7 @@ export const lectureRows=[6.38,7.935,9.49,11.045,12.6];
 export const lecturePairs=[-5.33,-2.35,.63];
 export const studyDesks=[10.72,13.74];
 
-export const bookRows=[6.172,8.382,10.592,12.802];
-export const archiveTables=[-11.18,-17.17];
+export {bookRows,archiveTables};
 const newSeats=[];
 function seat(r,d,v,aisle,offset,yaw,pitch=-.145,list=newSeats){
   const eye={...campusPoint(r,d,v),yaw:yaw-r.angle,y:1.19,pitch,fov:68};
@@ -97,16 +99,16 @@ for(const d of bridgeBenches)for(const s of [-1,1])for(const delta of [-.802,0,.
   seat(bridge,d+delta,s*5.771,d+delta,s*4.91,s>0?0:Math.PI,-.058);
 function bridgePath(d,v){
   const a=Math.abs(v);
-  if(d<4.114)return Math.abs(a-4.514)<.878;
+  if(d<4.114)return Math.abs(a-portal.offset)<portal.width/2-.325;
   if(d<17.539){
     if(a>9.204||a>8.058&&(d<5.122||d>16.724))return false;
     return !(Math.abs(d-10.87)<1.582&&a<3.081);
   }
-  if(d<18.476)return a<2.084;
-  if(d>35.119||a>6.149)return false;
+  if(d<18.476)return a<gallery.south.w/2-.3275;
+  if(d>35.119||a>gallery.half-.367)return false;
   if(d>34.388&&a>2.747||d<19.443&&a>4.062)return false;
   if(d<24.416&&a>5.312)return false;
-  if(d>24.36&&d<25.203)return a<2.851;
+  if(d>gallery.partition.d-.42&&d<gallery.partition.d+.423)return a<gallery.partition.w/2-.346;
   return !(a>5.089&&bridgeBenches.some(u=>Math.abs(d-u)<1.565));
 }
 
@@ -178,19 +180,19 @@ export function bookWing(d,v){
   return d>.27&&d<17.683&&v< -7.172&&v> -21.1;
 }
 export function archivePath(d,v){
-  if(v> -8.743)return d>1.835&&d<3.718;
-  if(v> -9.05||v< -20.387||d<1.109||d>16.48)return v> -9.15&&d>1.835&&d<3.718;
-  if(d>4.68&&d<14.14&&v> -18.022&&v< -11.178&&bookRows.some(t=>Math.abs(t-d)<.68))return false;
+  if(v> -8.743)return throughArchive(-d);
+  if(v> -9.05||v< -20.387||d<1.109||d>16.48)return v> -9.15&&throughArchive(-d);
+  if(d>4.68&&d<14.14&&Math.abs(v-archive.shelf.z)<archive.shelf.d/2+.47&&bookRows.some(t=>Math.abs(t-d)<archive.shelf.w/2+.266))return false;
   if(d<1.312&&v> -18.424&&v< -11.105||v< -19.967&&Math.abs(d-9.322)<1.084)return false;
-  if(d>14.135&&archiveTables.some(t=>Math.abs(t-v)<1.635))return false;
+  if(d>14.135&&archiveTables.some(t=>Math.abs(t-v)<archive.table.d/2+.069))return false;
   return true;
 }
 export function extendSeating(library,canteen){
   const result=[...newSeats];
   function orient({id,x,z}){return {id,x,z,c:1,s:0,angle:0}}
   for(const t of upperTables)for(const x of [-1,1])for(const z of [-1,1])
-    seat(orient(canteen),t.d+.746*x,t.v+.457*z,t.d+1.566*x,t.v+.457*z,x*half,-.266,result);
-  for(const v of archiveTables)for(const z of [-.987,0,.987])
-    seat(orient(library),14.682,v+z,13.768,v+z,-half,-.232,result);
+    seat(orient(canteen),t.d+benchX*x,t.v+benchZ*z,t.d+table.stand*x,t.v+benchZ*z,x*half,-.266,result);
+  for(const v of archiveTables)for(const z of [-archive.table.pitch,0,archive.table.pitch])
+    seat(orient(library),-archive.table.chair,v+z,13.768,v+z,-half,-.232,result);
   return result;
 }

@@ -1,9 +1,10 @@
+import {flight,passage,table} from './buildings/dining.js?v=46';
 // Furniture, signs and circulation beyond the photographed east room.
 // Each sector is a separate instance batch, using the same plan as walking.
-import {canteen,benchX,benchZ,centre} from './dining-plan.js?v=43';
-import {columnCover} from './meal-wing.js?v=44';
-import {sign,tiles} from './classroom-art.js?v=43';
-import {half,steel,ivory,oak,iron,pine,gold,railCeiling} from './room-craft.js?v=43';
+import {canteen,benchX,benchZ,centre} from './dining-plan.js?v=46';
+import {columnCover} from './meal-wing.js?v=46';
+import {sign,tiles} from './classroom-art.js?v=46';
+import {half,steel,ivory,oak,iron,pine,gold,railCeiling} from './room-craft.js?v=46';
 
 let paving;
 function room(kit,l,r,n,s,h){
@@ -24,8 +25,8 @@ function room(kit,l,r,n,s,h){
 function setting({box,rod,metal,stage,contact},{d,v},i){
   const x=-d;
   contact(x,0,v,2.82,2.46);
-  box(0x9fa9a5,x,.718,v,.866,.054,1.65);
-  box(0xfffdf7,x,.752,v,.874,.044,1.658);
+  box(0x9fa9a5,x,.718,v,table.w-.002,.054,table.d);
+  box(0xfffdf7,x,.752,v,table.w+.006,.044,table.d+.008);
   for(const side of [-1,1]){
     const z=v+side*benchZ;
     metal(iron,x,.111,z,1.62,.076,.083);
@@ -36,7 +37,7 @@ function setting({box,rod,metal,stage,contact},{d,v},i){
       metal(iron,u,.267,z,.072,.31,.072);
       metal(steel,x+k*.37,.41,z,.073,.679,.079,0,0,k*.546);
       rod(0xba4716,.211,[u,.395,z],[u,.434,z]);
-      rod(i%3?0xf08119:0xe97319,.22,[u,.434,z],[u,.473,z]);
+      rod(i%3?0xf08119:0xe97319,table.r,[u,.434,z],[u,.473,z]);
     }
   }
   if(i%3!==1){
@@ -92,22 +93,22 @@ export function buildDiningArea(kit,area){
   if(l===22){
     // This aisle wraps around the two serveries. At the stair head the
     // floor continues right to the top tread, outside the north room.
-    if(up)room(kit,18.856,22,-16.68,-12.2,h);
+    if(up)room(kit,flight.back,22,flight.north-.003,flight.south+.007,h);
     backWall(kit,up?n:-16.68,up?-16.68:12.2,h,up);
     stripe(kit,-centre,0,0,57.12,true);
     for(const v of [-14.35,14.35])stripe(kit,-40.124,v,22.73,0,false);
     board(kit,centre,16.6,h,up?'楼梯 ↑    东区 →':'北区 ↑    窗口 →',up?'南窗 ↑    东区 ←':'南门 ↑    东门 ↖');
     board(kit,centre,-12.4,h,up?'楼梯 →    窗口 →':'北区 ↑    西区 ←',up?'南窗 ↑    东区 ←':'南门 ↑    窗口 ↖');
   }else if(up){
-    box(ivory,-1.785,h/2,-12.207,1.923,h,.182);
-    box(ivory,-20.442,h/2,-12.207,3.164,h,.182);
+    box(ivory,-1.785,h/2,flight.south,1.923,h,.182);
+    box(ivory,-20.442,h/2,flight.south,3.164,h,.182);
     // The return aisle from the upper east room opens past the stair wall.
     board(kit,20.07,0,h,'西区 ↑    楼梯 ↖','东区 ↑    南窗 →',true);
   }else if(n>0){
-    stripe(kit,-11.79,14.44,0,4.38,true);
+    stripe(kit,-passage.d,14.44,0,4.38,true);
     board(kit,20.56,14.39,h,'南门 ←    西区 ↑','窗口 ↖    东门 ↖',true);
   }else{
-    box(ivory,-11.443,h/2,-16.677,21.127,h,.167);
+    box(ivory,-11.443,h/2,flight.north,21.127,h,.167);
     box(0x9dbab0,-11.443,.56,-16.767,21.127,1.12,.082);
     box(iron,-11.443,.11,-16.81,21.127,.22,.041);
     board(kit,20.36,-18.34,h,'北 窗 餐 区','西区 ↑    南门 ←',true);

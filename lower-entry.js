@@ -1,5 +1,5 @@
-import {axis as x,lower as a,elevation,soffit,colors} from './classroom-layout.js?v=43';
-import {tiles} from './classroom-art.js?v=43';
+import {axis as x,lower as a,elevation,soffit,colors} from './classroom-layout.js?v=46';
+import {tiles} from './classroom-art.js?v=46';
 
 const half=Math.PI/2,bronze=0x514539,brass=0xbb965b,cream=0xe9e4d7,stone=0x92897a;
 const metal=0xa3a9ab,jade=0x1e514c,base=0x423e39;
@@ -66,7 +66,7 @@ function portal({box,glass,rod,panel,light},sign){
   light(x,3.772,z+.278,3.886,.019,.075);
   box(stone,x,y+.009,z,2.107,.02,.267);
   for(const s of [-1,1]){
-    for(const u of [1.094,1.853,2.601]){
+    for(const u of [a.doorHalf,1.853,2.601]){
       box(bronze,x+s*u,1.53,z,.089,2.99,.232);
       box(0x938577,x+s*u,1.481,z+.119,.033,2.785,.018);
     }

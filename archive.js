@@ -1,9 +1,9 @@
 import {photos,prepare} from './photos.js?v=16';
 import {glyph} from './icons.js';
-import {planEvidence,exportEvidence,currentPhoto} from './evidence.js?v=43';
+import {planEvidence,exportEvidence,currentPhoto} from './evidence.js?v=46';
 import {pilots} from './inspection.js?v=22';
-import {missionBoard,completeMission} from './missions.js?v=43';
-import {campusPlan} from './landmarks.js?v=43';
+import {missionBoard,completeMission} from './missions.js?v=46';
+import {campusPlan} from './landmarks.js?v=46';
 
 const $=id=>document.getElementById(id), html=(id,value)=>$(id).innerHTML=value;
 const places=Object.fromEntries(planEvidence([]).map(x=>[x.place,x.label]));
@@ -244,7 +244,7 @@ async function refresh(){
     closeDrawings?.();closeDrawings=null;
     content.innerHTML='<div class="waiting" role="status">正在展开图纸…</div>';
     try{
-      const {showDrawings}=await import('./drawings.js?v=45');
+      const {showDrawings}=await import('./drawings.js?v=46');
       if(job===seq)closeDrawings=showDrawings(content);
     }catch(error){
       console.error(error);

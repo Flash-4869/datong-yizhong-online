@@ -1,10 +1,11 @@
-import {footprint,teachingBays,shelter} from '../landmarks.js?v=43';
+import {centre,rotunda} from '../buildings/library.js?v=46';
+import {footprint,teachingBays,shelter} from '../landmarks.js?v=46';
 import {axis,paths,beds,planting} from '../layout.js?v=11';
-import {westGate} from '../dining-plan.js?v=43';
+import {westGate,diningShell,southFront} from '../dining-plan.js?v=46';
 import {avenueTrees} from '../street-layout.js?v=30';
-import {buildings,plates,pick} from './catalog.js?v=45';
+import {buildings,plates,pick} from './catalog.js?v=46';
 import {seq,path,rect,circle,ink,accent,blue,faint,esc} from './pen.js?v=45';
-import {courts,tennis,racetrack} from './sports.js?v=45';
+import {courts,tennis,racetrack} from './sports.js?v=46';
 import {label,line,project} from './sheet.js?v=45';
 
 // Use the roof projections from the tour map, with separate addresses for
@@ -12,7 +13,16 @@ import {label,line,project} from './sheet.js?v=45';
 const item=(id,shape,index=1)=>({id,shape,index});
 const types=['gate','teaching','teaching','teaching','bridge','corridor','boshi','bridge','boshi-north',
   'dorm-north','dorm-south','canteen','library','library','library','library','library','hall','annex','annex','annex'];
-const roofs=footprint.map((r,i)=>item(types[i],r,i===7?2:1)).concat(
+// Use the model outline here only. Leave the stylised miniature footprints alone.
+const roundRoof=[centre.x,centre.z,2*(rotunda.r+.98),2*(rotunda.r+.98)];
+const roofs=footprint.map((r,i)=>{
+  if(types[i]==='canteen'){
+    const {x,z,w,d}=diningShell;
+    return item('canteen',[x,z,w,d]);
+  }
+  if(types[i]==='library'&&r[1]>130)return item('library',roundRoof);
+  return item(types[i],r,i===7?2:1);
+}).concat(
   teachingBays.map(r=>item('teaching',r)),item('bike',[shelter.x,shelter.z,shelter.w,shelter.d]));
 const places=[...roofs,item('tennis',[44.95,-141,34.1,32]),item('court',[150,75.08,32,98.1]),
   item('track',[120.8,-70.6,92.92,177.32]),item('track',[70.04,-70.6,5.1,29.86],2),
@@ -73,7 +83,7 @@ export function site(p){
   p.gap('z',145,-15.85,13.14);p.gap('x',westGate.x,westGate.z,6.34);
   for(const r of roofs){
     const [x,z,w,h]=r.shape;
-    if(x===-122.7&&z>130)p.dot(x,z,8.22,'rail','url(#@-hatch)');
+    if(r.shape===roundRoof)p.dot(x,z,w/2,'rail','url(#@-hatch)');
     else p.box(x,z,w,h,'rail','url(#@-hatch)');
   }
   for(let j=0;j<12;j++)p.line(-118,103.7+j*1.11,-105.2,103.7+j*1.11,'survey');
@@ -89,7 +99,7 @@ export function site(p){
   p.rect(67.49,-85.53,72.59,-55.67,'edge','url(#@-hatch)');
   p.entrance('z',145,-15.85,1,'',1.4);
   p.entrance('x',westGate.x,westGate.z,-1,'',1.4);
-  p.entrance('z',16.1,-130,1,'',.47);
+  p.entrance('z',southFront,diningShell.x,1,'',.47);
   p.label(-13.15,-13.56,'中央庭院',49,'street');
   p.label(-13.15,106.881,'楼前广场',52,'street');
   p.label(76,154.74,'向　阳　街',66,'street');
@@ -100,7 +110,7 @@ export function site(p){
   p.label(-147.61,20.021,'西门',15,'mark');
   p.label(-15.85,140.14,'南门',20,'mark');
   for(const [x,z,t,w,rotate] of [
-    [-126.9,95,'图书馆',45],[-130,-13.1,'学生食堂',46],[-127.7,-62.65,'公寓南楼',47],[-127.55,-136.7,'公寓北楼',47],
+    [-126.9,95,'图书馆',45],[diningShell.x,diningShell.z,'学生食堂',46],[-127.7,-62.65,'公寓南楼',47],[-127.55,-136.7,'公寓北楼',47],
     [-13.15,64.45,'博学楼（1）',77],[-13.15,26.6,'博学楼（2）',77],[-13.15,-54.7,'博士楼（1）',77],
     [-13.15,-89.4,'博士楼（2）',77],[-8.4,-147.44,'自行车棚',55],[44.99,-141,'网球场',31],
     [98.4,51.7,'演运中心',47],[104.5,86.75,'东南片区',45],[120.8,-71,'田径场',53],[150,75,'篮球场',38,90],

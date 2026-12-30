@@ -1,7 +1,7 @@
 // Xiangyang Street, detailed scene only. Local X is relative to the plaque.
 // Dimensions not visible from the street use the original canopy footprint.
 import * as T from './three.js';
-import {separate} from './surfaces.js?v=43';
+import {separate} from './surfaces.js?v=46';
 
 const axis=-15.85, pier=7.28, front=142.35, back=137.8, gateLine=143.42;
 const graphite=0x384046, silver=0x8b9293, edge=0x52585b, dark=0x20282c, brass=0xc49854;

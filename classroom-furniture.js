@@ -1,8 +1,9 @@
+import {room,deskGrid} from './buildings/teaching.js?v=46';
 import {studyProps,teachingRig} from './study-props.js?v=42';
-import {desks,furniture as size} from './classroom-layout.js?v=43';
-import {chair} from './school-fittings.js?v=43';
+import {desks,furniture as size} from './classroom-layout.js?v=46';
+import {chair} from './school-fittings.js?v=46';
 import {randomStream} from './classroom-kit.js?v=42';
-import {exercise,subjects,sign,textbooks} from './classroom-art.js?v=43';
+import {exercise,subjects,sign,textbooks} from './classroom-art.js?v=46';
 
 const graphite=0x344448,steel=0x7d9195,cream=0xe6ded1;
 const spines=[0x364d67,0xaccacc,0x397c77,0xb95b3e,0xc8924f,0xf3dcad,0x699ca6];
@@ -61,7 +62,7 @@ export function furnish(kit,variant=0){
     metal(steel,x+.18,.559,z,.013,.026,width-.044);
     metal(steel,x-.193,.626,z,.029,.139,width-.044);
     if(next()>.2)stack(x+.015,.566,z-.113,1+Math.floor(next()*3));
-    const cx=x+.382+next()*.046;
+    const cx=x+deskGrid.chair+next()*deskGrid.jitter;
     for(const s of [-1,1]){
       const u=z+rail*s;
       metal(steel,x-.064,.398,u,.039,.586,.029);
@@ -125,7 +126,7 @@ export function furnish(kit,variant=0){
   }
 
   function rostrum(){
-    box(0x8c6146,1.977,.066,64.5,1.62,.132,5.55);
+    box(0x8c6146,room.stage.x,.066,room.middle,room.stage.w,.132,room.stage.d);
     for(let i=0;i<11;i++)box(i%3?0xc59262:0xbd8857,1.247+i*.146,.124,64.5,.145,.022,5.546);
     box(0xe9d7aa,2.773,.138,64.5,.027,.011,5.54);
     box(0x493832,2.139,.194,64.5,.52,.119,1.492);
@@ -133,7 +134,7 @@ export function furnish(kit,variant=0){
     box(0xa36740,2.416,.594,64.5,.024,.609,1.336);
     for(const s of [-1,1])box(0x693f2e,2.43,.6,64.5+s*.686,.06,.738,.062);
     for(let i=0;i<=12;i++)box(0x83492c,2.432,.61,63.908+i*.099,.007,.533,.008);
-    board(0xbc8656,2.164,.974,64.5,.702,.075,1.74);
+    board(0xbc8656,room.lectern.x,.974,room.middle,room.lectern.w,.075,room.lectern.d);
     box(graphite,2.153,1.041,64.28,.343,.057,.522);
     box(0x262728,2.242,1.188,64.28,.039,.277,.49,0,0,-.21);
     box(0x36464d,2.218,1.188,64.28,.01,.249,.459,0,0,-.21);
@@ -153,7 +154,7 @@ export function furnish(kit,variant=0){
 
   function bookcase(){
     box(0x785442,10.14,.445,64.5,.066,.887,3.98);
-    for(const y of [.079,.438,.85])board(0xbb885b,10,.012+y,64.5,.397,.043,4.02);
+    for(const y of [.079,.438,.85])board(0xbb885b,room.cabinet.x,.012+y,room.middle,room.cabinet.w,.043,room.cabinet.d);
     for(let i=0;i<=5;i++)box(0x916641,10,.449,62.535+.786*i,.352,.831,.041);
     for(let i=0;i<10;i++){
       let z=62.586+i%5*.786;

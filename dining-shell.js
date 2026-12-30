@@ -1,6 +1,7 @@
+import {southEntry} from './buildings/dining.js?v=46';
 // Shared by the GLB clipping pass and the exterior grilles. The east
 // entrance, stair and existing serveries already have their own inner kit.
-import {diningShell,southFront,westGate} from './dining-plan.js?v=43';
+import {diningShell,southFront,westGate} from './dining-plan.js?v=46';
 
 const {x,z,w,d}=diningShell;
 export const diningFaces=[
@@ -12,7 +13,7 @@ export const diningFaces=[
 export const diningCuts=[
   {box:[westGate.x-.5,westGate.x+.5,-.07,2.55,westGate.z-3.3,westGate.z+3.3],
     materials:['frame','concrete','schoolbrick','stone']},
-  {box:[x-4.43,x+4.43,.28,4.65,southFront-.22,southFront+.49]}
+  {box:[x-southEntry.cut,x+southEntry.cut,.28,4.65,southFront-.22,southFront+.49]}
 ];
 for(const face of diningFaces){
   const east=face.name==='east',south=face.name==='south',span=face.width/10;

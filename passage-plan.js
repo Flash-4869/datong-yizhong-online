@@ -1,8 +1,9 @@
+import {gallerySides,landing} from './buildings/teaching.js?v=46';
 // Illustrated circulation inside the existing shell, in campus metres.
 // Floors, openings in the shell, wall finishes, and walking limits are all
 // derived from these rectangles. Only a stair can change decks indoors.
-import {foyers,exits} from './entry-layout.js?v=43';
-import {wingAreas} from './wing-plan.js?v=44';
+import {foyers,exits} from './entry-layout.js?v=46';
+import {wingAreas} from './wing-plan.js?v=46';
 
 export const passages=[];
 const almost=(a,b)=>Math.abs(a-b)<.0001;
@@ -72,7 +73,7 @@ function plan(zone,name,base,roof,level=2){
     tile(x(2.283),x(6.52),24.4,31.42);
     tile(x(-6.895),x(6.52),31.42,34.88);
     stair({x0:x(-1.12),x1:x(2.14),foot:31.42,z0:23.36,z1:26.62,top:x(-5.12),
-      line:x(-6.634),at:24.99,width:1.96,y:4.819,count:13,ceiling:8.205,sign:'一楼 · '+(r.c>0?'东门':'西门')+'与北门'});
+      line:x(-6.634),at:gallerySides[1].z,width:gallerySides[1].w,y:landing,count:13,ceiling:8.205,sign:'一楼 · '+(r.c>0?'东门':'西门')+'与北门'});
   }
 }
 {

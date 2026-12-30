@@ -1,5 +1,6 @@
-import {shelter} from '../landmarks.js?v=43';
-import {diningShell,southFront,westGate} from '../dining-plan.js?v=43';
+import {canteenEntrance} from './rooms.js?v=46';
+import {shelter} from '../landmarks.js?v=46';
+import {diningShell,southFront,westGate} from '../dining-plan.js?v=46';
 import {ink,seq,paper} from './pen.js?v=45';
 
 function south(p){
@@ -44,8 +45,7 @@ function south(p){
 function west(p){
   const {x,z}=westGate,d=diningShell.x;
   p.rect(d-12.4,southFront-5,d+12.4,southFront,'edge','url(#@-hatch)');
-  p.door('z',southFront,d,4.38,1,4);
-  p.stair('z',southFront+2.55,southFront+.93,d-4.8,d+4.8,4,false);
+  canteenEntrance(p);
   p.entrance('z',southFront,d,1,'',2.86);
   p.label(d,southFront-2.68,'学生食堂 · 南门',20,'major');
   p.dash([[x-7,z],[d+12.4,z]],'survey',.6);

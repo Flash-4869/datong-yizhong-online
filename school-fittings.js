@@ -1,7 +1,8 @@
+import {room,fanCentres} from './buildings/teaching.js?v=46';
 // HXYKZY-021 dimensions come from the procurement result. The grip, corner
 // radii, finish, rake, fasteners and the location of each fan are illustrative.
 import * as T from './three.js';
-import {furniture as size} from './classroom-layout.js?v=43';
+import {furniture as size} from './classroom-layout.js?v=46';
 
 const half=Math.PI/2, steel=0x84949a, rubber=0x33414a;
 function outline(shape,w,h,r,y=0){
@@ -85,9 +86,8 @@ export function fanSet({casting,rod,metal}){
   rim.lineTo(.191,.047);rim.lineTo(.091,.032);rim.closePath();
   const blade=new T.ExtrudeGeometry(rim,{depth:.005,bevelEnabled:false,curveSegments:6}).rotateX(half-.123);
   const ivory=0xe9e7db;
-  for(const [i,x] of [4.47,7.25].entries())for(const side of [-1,1]){
-    const z=64.5+side*1.57;
-    metal(0xd7d4c6,x,3.056,64.5+side*.785,.034,.019,1.57);
+  for(const {x,z,row:i,side} of fanCentres){
+    metal(0xd7d4c6,x,3.056,(room.middle+z)/2,.034,.019,Math.abs(z-room.middle));
     rod(ivory,.082,[x,3.026,z],[x,3.065,z]);
     rod(ivory,.051,[x,2.99,z],[x,3.03,z]);
     rod(steel,.014,[x,2.779,z],[x,3,z]);

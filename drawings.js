@@ -1,7 +1,7 @@
-import {sections,buildings,plates,pick,readAddress,address,locate} from './drawings/catalog.js?v=45';
-import {render} from './drawings/atlas.js?v=45';
+import {sections,buildings,plates,pick,readAddress,address,locate} from './drawings/catalog.js?v=46';
+import {render} from './drawings/atlas.js?v=46';
 import {viewport} from './drawings/viewport.js?v=45';
-import {saveSVG,printTools} from './drawings/export.js?v=45';
+import {saveSVG,printTools} from './drawings/export.js?v=46';
 
 const shapes={
   list:'M9 5h12M9 12h12M9 19h12M3 5h1M3 12h1M3 19h1',
