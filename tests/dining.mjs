@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {canteen,diningFloor,diningHeight,diningWalk,diningStep,diningShell,centre,mealRise,
-  mealStarts,mealLocation,serviceWindows,southFront,westGate,westPass,inDining} from '../web/dining-plan.js';
+  mealStarts,mealLocation,serviceWindows,southFront,southRun,southTreads,westGate,westPass,inDining} from '../web/dining-plan.js';
 import {commonSeats,diningSeats,extensionSeats,commonSeatAt,savedCommonSeat,roomVisits} from '../web/commons-layout.js';
 import {clearApproach} from '../web/entry-layout.js';
 import {Walker,paces} from '../web/walk.js';
@@ -98,6 +98,30 @@ test('west gate replaces a narrow strip of the old fence, and the south door is 
     assert.equal(diningWalk(diningShell.x+s*1.98,southFront-.2,1),true);
     assert.equal(diningWalk(diningShell.x+s*2.61,southFront-.2,1),false);
     assert.equal(diningWalk(diningShell.x+s*4.47,southFront+2.18,2),false);
+  }
+});
+
+test('south entrance follows the individual tread widths and falls to grade on both sides',()=>{
+  const {x}=diningShell;
+  for(const t of southTreads){
+    assert.ok(Math.abs(diningHeight(x,t.z)-t.top)<1e-8);
+    for(const sign of [-1,1]){
+      const edge=x+sign*t.width/2;
+      assert.ok(Math.abs(diningHeight(edge,t.z)-t.top/2)<1e-8);
+      assert.ok((diningHeight(edge+sign*.26,t.z)??0)<1e-8);
+      assert.ok(Math.abs(diningHeight(edge-sign*.26,t.z)-t.top)<1e-8);
+    }
+  }
+  assert.ok(diningHeight(x,southFront+southRun)<1e-8);
+  assert.equal(diningHeight(x+4.25,southFront+.56),0);
+  for(const sign of [-1,1])for(let i=0;i<=160;i++){
+    const u=x+sign*i/32;
+    let last;
+    for(let j=0;j<=southRun*32;j++){
+      const z=southFront+.001+j/32,h=diningHeight(u,z)??0;
+      if(last!==undefined)assert.ok(Math.abs(h-last)<.03);
+      last=h;
+    }
   }
 });
 

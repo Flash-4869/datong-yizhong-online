@@ -1,4 +1,4 @@
-import {benchX,benchZ,table} from './buildings/dining.js?v=46';
+import {benchX,benchZ,table} from './buildings/dining.js?v=47';
 import {bookRows,archiveTables,archive,throughArchive} from './buildings/library.js?v=47';
 import {axis,landing,gallery,bridgeDoors,portal} from './buildings/teaching.js?v=46';
 import {upperTables} from './dining-plan.js?v=47';

@@ -1,4 +1,4 @@
-import {southEntry} from './buildings/dining.js?v=46';
+import {southEntry,southTreads} from './buildings/dining.js?v=47';
 // The centre of the south facade and the westward route are confirmed.
 // Metalwork, paving and signs are illustrative, in the palette of the east door.
 import {diningShell,canteen,southFront,westGate} from './dining-plan.js?v=47';
@@ -11,10 +11,9 @@ const half=Math.PI/2;
 export function southEntrance({box,metal,glass,rod,light,panel,contact}){
   const x=diningShell.x,z=southFront,y=canteen.y;
   const head=2.66,h=4.65-y;
-  const {jamb,post,piers,offset,steps,landing,tread}=southEntry;
+  const {jamb,post,piers,offset}=southEntry;
   // Broad top landing, shallow granite treads down to the road.
-  for(let i=0;i<steps;i++){
-    const top=y*(steps-i)/steps,depth=i?tread:landing,v=z+(i?landing+(i-.5)*tread:landing/2),w=7.9+i*.51;
+  for(const {i,top,depth,z:v,width:w} of southTreads){
     box(0x736f67,x,top/2-.014,v,w,top-.004,depth);
     for(let j=0;j<8;j++){
       const u=x+w*((j+.5)/8-.5);

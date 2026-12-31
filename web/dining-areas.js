@@ -1,4 +1,4 @@
-import {flight,passage,table} from './buildings/dining.js?v=46';
+import {flight,passage,table} from './buildings/dining.js?v=47';
 // Furniture, signs and circulation beyond the photographed east room.
 // Each sector is a separate instance batch, using the same plan as walking.
 import {canteen,benchX,benchZ,centre} from './dining-plan.js?v=47';

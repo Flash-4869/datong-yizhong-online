@@ -1,5 +1,5 @@
 import {indoorSurface} from './indoor-surface.js?v=47';
-import {eastEntry} from './buildings/dining.js?v=46';
+import {eastEntry} from './buildings/dining.js?v=47';
 import {link} from './buildings/library.js?v=47';
 import {buildDiningArea} from './dining-areas.js?v=47';
 import {diningAreas,inDiningStair} from './dining-plan.js?v=47';

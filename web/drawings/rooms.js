@@ -1,4 +1,4 @@
-import {benchX,benchZ,table,clearSouth,southRun,southEntry,diningShell,southFront} from '../buildings/dining.js?v=46';
+import {benchX,benchZ,table,clearSouth,southTreads,southEntry,diningShell,southFront} from '../buildings/dining.js?v=47';
 // Read the same floor cells, furniture envelopes, window axes, stair
 // flights and thresholds as the first-person model. Do not use the
 // walking clearance as a wall or infer a room from a roof rectangle.
@@ -185,8 +185,17 @@ export function tableSet(p,d,v){
 }
 
 export function canteenEntrance(p){
-  const {x}=diningShell,{landing,half,steps,piers,offset}=southEntry;
+  const {x}=diningShell,{piers,offset}=southEntry;
   p.door('z',southFront,x,clearSouth,1,4);
-  p.stair('z',southFront+southRun,southFront+landing,x-half,x+half,steps,false);
+  for(const {i,z,width,depth} of southTreads){
+    const left=x-width/2,right=x+width/2,a=z-depth/2,b=z+depth/2;
+    p.line(left,b,right,b,'stair');
+    for(const side of [left,right])p.line(side,a,side,b,'rail');
+    if(i){
+      const prev=southTreads[i-1];
+      p.line(left,a,x-prev.width/2,a,'rail');
+      p.line(x+prev.width/2,a,right,a,'rail');
+    }
+  }
   for(const s of [-1,1])p.column(x+piers*s,southFront+offset,.51);
 }

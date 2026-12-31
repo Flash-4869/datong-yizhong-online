@@ -249,3 +249,40 @@ test('static details use their own deck, instance transform and exact floor rath
   const runs=fixtureMap(fixtureData([0,1,2,4,7,8],samples));
   for(let i=0;i<9;i++)assert.equal(runs(i/8-.5,-.5,1),![3,5,6].includes(i));
 });
+
+test('a walkable location needs its own floor or tread, including zero-height interiors',()=>{
+  const flags=new Uint8Array([1,2,0,0,2,1]),height=new Float32Array([0,0,0,0,4,.37]);
+  const samples={plane:3,height,flags,width:3,depth:1,metre:8,x0:0,z0:0};
+  const scene=new T.Group();
+  const slabs=new T.InstancedMesh(new T.PlaneGeometry(.11,.11),new T.MeshBasicMaterial(),3);
+  const place=(j,x,y)=>slabs.setMatrixAt(j,new T.Matrix4().makeRotationX(-Math.PI/2).setPosition(x,y,0));
+  place(0,.125,0);place(1,.125,3.83);place(2,.25,.37);
+  scene.add(slabs);scene.updateMatrixWorld(true);
+  const check=()=>standingBarriers(scene,samples,{checkFloor:true});
+  assert.deepEqual(check(),[]);
+  place(1,.19,4);
+  assert.throws(check,/缺少楼板或踏步.*"level":2/);
+  place(1,.125,4);place(2,.25,.11);
+  assert.throws(check,/缺少楼板或踏步.*"x":0.25/);
+  place(2,.25,.37);place(0,0,0);
+  const wall=new T.Mesh(new T.PlaneGeometry(.11,.1));
+  wall.position.x=.125;
+  scene.add(wall);scene.updateMatrixWorld(true);
+  assert.throws(check,/缺少楼板或踏步.*"level":1/);
+});
+
+test('support absorbs only floating-point seams and keeps a real gap open',()=>{
+  const scene=new T.Group();
+  const a=new T.Mesh(new T.PlaneGeometry(2,1)),b=a.clone();
+  scene.add(a,b);
+  a.rotation.x=b.rotation.x=-Math.PI/2;
+  const samples={plane:1,width:1,depth:1,metre:8,x0:0,z0:0,flags:[2],height:[0]};
+  const check=gap=>{
+    a.position.z=.5+gap;
+    b.position.z=-a.position.z;
+    scene.updateMatrixWorld(true);
+    standingBarriers(scene,samples,{checkFloor:true});
+  };
+  check(.00000048);
+  assert.throws(()=>check(.001),/缺少楼板或踏步/);
+});

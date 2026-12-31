@@ -1,4 +1,4 @@
-import {table} from './buildings/dining.js?v=46';
+import {table} from './buildings/dining.js?v=47';
 import {standSeats,inStands,seatRow} from './field-plan.js?v=47';
 import {library,rotunda,readingSeats,stacks,chairOffset,windowStools,link,libraryStair,throughArchive,centre} from './buildings/library.js?v=47';
 import {passageAt} from './passage-plan.js?v=47';
