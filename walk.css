@@ -147,6 +147,20 @@ body:not(.first-person) #mini [data-via]{display:none}
 }
 #indoorTabs button{min-height:36px;font-size:15px;font-weight:600;color:#244846;border-radius:10px}
 #indoorTabs button[aria-pressed=true]{background:#154944;color:#fff8e5;box-shadow:0 1px 4px #152d3d29}
+#facilityFloors:not(:empty){display:grid;gap:6px;padding:10px 0 0}
+#facilityFloors>div{
+  display:grid;grid-template-columns:6.5em repeat(5,minmax(0,1fr));gap:5px;
+  color:#234f49;font-size:14px;font-weight:600;align-items:center
+}
+#facilityFloors button{
+  min-height:37px;border-radius:9px;border:1px solid #c4d6ce;font:600 14px/1.3 sans-serif;
+  background:#f2f6ef;color:#194f47;font-variant-numeric:tabular-nums
+}
+#facilityFloors button[aria-current]{background:#164d46;color:#fff9e8;border-color:#164d46}
+@media(max-width:400px){
+  #facilityFloors>div{font-size:13px;gap:4px;grid-template-columns:6em repeat(5,minmax(0,1fr))}
+  #facilityFloors button{padding:0;font-size:13px}
+}
 #walkStarts:not([hidden]),#wingStarts:not([hidden]){
   display:flex;align-items:center;flex-wrap:wrap;gap:7px 12px;margin-top:12px;
   font-size:14px;font-weight:600;color:#315851
@@ -298,4 +312,39 @@ body:not(.first-person) #mini [data-via]{display:none}
   #dayGuide .day-foot:has(#dayOther:not([hidden])){display:grid;grid-template-columns:1fr auto;gap:5px 9px}
   #dayGuide .day-foot:has(#dayOther:not([hidden])) #dayStatus{grid-column:1/-1}
   #dayOther{font-size:.854rem;padding-inline:7px}
+}
+
+/* Shown only for an opt-in walk from the atlas. */
+#walkingGuide{
+  position:absolute;left:50%;top:calc(var(--head) + 70px);transform:translateX(-50%);
+  display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100vw - 24px);
+  border-radius:15px;border:1px solid #ffffff40;background:#102a3cee;z-index:2;color:#fff;
+  padding:7px 9px;box-shadow:0 5px 18px #11263a21;pointer-events:auto;font-size:.84rem
+}
+#walkingGuide>div{min-width:0;line-height:1.43}
+#walkingGuide strong,#walkingGuide span{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#walkingGuide strong{font-size:.91rem;font-weight:600}
+#walkingGuide span{color:#cce3e1;font-size:.76rem;font-variant-numeric:tabular-nums}
+#walkingGuide>div:after{content:"";display:block;height:3px;margin-top:5px;border-radius:5px;background:linear-gradient(to right,#69e2c6 var(--walked),#ffffff30 var(--walked))}
+#walkingGuide button,#walkingGuide a{min-height:38px;white-space:nowrap;flex:none}
+#walkingGuide a{color:#ffdc91;text-decoration:none;display:inline-flex;align-items:center}
+#walkingGuide :is(button,a):hover{filter:brightness(1.16)}
+#walkingGuide .follow-play{background:#ffdc91;color:#142d3c;border-radius:10px;font-weight:650;gap:5px;padding:0 11px}
+#walkingGuide .follow-play svg{width:15px;height:15px}
+#walkingGuide .follow-end{min-width:32px}
+body:has(#walkingGuide) #hint{display:none}
+.mouse-look #walkingGuide{top:16px;pointer-events:none}
+.mouse-look #walkingGuide :is(button,a){display:none}
+@media (max-width:600px),(any-pointer:coarse) and (max-width:1000px) and (max-height:555px) and (orientation:landscape){
+  #walkingGuide{top:calc(var(--head) + 6px);gap:9px;font-size:.79rem;padding:6px 5px 6px 7px}
+  #walkingGuide strong{font-size:.84rem}
+  #walkingGuide span{font-size:.73rem}
+  #walkingGuide .follow-play{padding:0 8px;gap:3px}
+  #tourUI:has(#walkingGuide)~#toast{top:calc(var(--head) + 76px)}
+}
+@media (max-height:500px) and (orientation:landscape){
+  #walkingGuide{top:calc(var(--head) + 5px);gap:9px;padding-block:3px}
+  #walkingGuide span,#walkingGuide strong{display:inline-block;vertical-align:middle}
+  #walkingGuide strong{margin-right:7px}
+  #walkingGuide>div:after{margin-top:2px}
 }

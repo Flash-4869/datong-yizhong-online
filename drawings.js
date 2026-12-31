@@ -1,7 +1,7 @@
-import {sections,buildings,plates,pick,readAddress,address,locate} from './drawings/catalog.js?v=46';
-import {render} from './drawings/atlas.js?v=46';
-import {viewport} from './drawings/viewport.js?v=45';
-import {saveSVG,printTools} from './drawings/export.js?v=46';
+import {sections,buildings,plates,pick,readAddress,address,locate} from './drawings/catalog.js?v=47';
+import {render} from './drawings/atlas.js?v=47';
+import {viewport} from './drawings/viewport.js?v=47';
+import {saveSVG,printTools} from './drawings/export.js?v=47';
 
 const shapes={
   list:'M9 5h12M9 12h12M9 19h12M3 5h1M3 12h1M3 19h1',
@@ -16,6 +16,7 @@ const shapes={
   print:'M7 7V3h10v4M7 17H3V8h18v9h-4M7 13h10v8H7zm9-2h1',
   expand:'M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6',
   reduce:'M3 9h6V3m6 0v6h6m0 6h-6v6m-6 0v-6H3',
+  route:'M8 5a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM22 19a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM8 5h9a3.5 3.5 0 0 1 0 7H7a3.5 3.5 0 0 0 0 7h9',
   visit:'M5 19 19 5M7 5h12v12'
 };
 const icon=name=>`<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${shapes[name]}"/></svg>`;
@@ -45,6 +46,7 @@ function controls(){
         <div class="atlas-name" aria-live="polite"></div>
         <div class="atlas-tabs" role="group" aria-label="选择楼层或分图"></div>
         <div class="atlas-tools">
+          ${button('route','route','从南门查步行路线','查路')}
           <a class="atlas-link"></a>
           ${button('layers','layers','图层设置')}
           ${button('export','export','下载、打印或分享')}
@@ -61,6 +63,19 @@ function controls(){
           ${button('print','print','打印本张','打印本张')}
           ${button('all','print','打印整册','打印整册（'+plates.length+' 张）')}
           <small>选择 A3 横向、原始大小，可另存为 PDF。整册包含全部图层。</small>
+        </div>
+      </div>
+      <div class="atlas-way" hidden>
+        <div class="atlas-go">
+          <div role="status"><strong></strong><small></small></div>
+          <a title="从南门出发，沿这条路线步行到终点" aria-label="进入实景，从南门沿线走到终点">沿线走${icon('visit')}</a>
+        </div>
+        <div class="atlas-legs">
+          <button data-action="pin" title="放大本段出口或终点">定位</button>
+          <button data-leg="-1" aria-label="上一段">${icon('left')}</button>
+          <select aria-label="查看全程或分段路线"></select>
+          <button data-leg="1" aria-label="下一段">${icon('right')}</button>
+          ${button('route','cross','退出查路')}
         </div>
       </div>
       <div class="atlas-stage" tabindex="0" role="region" aria-label="平面图。可拖动平移，双击放大，左右方向键翻页。">
@@ -94,15 +109,64 @@ export function showDrawings(content){
   const insets=find('.atlas-insets'),notes=find('.atlas-notes');
   const notice=find('.atlas-notice'),link=find('.atlas-link');
   const abort=new AbortController(),{signal}=abort;
-  let plate,noticeTimer;
+  const way=find('.atlas-way');
+  let plate,noticeTimer,walker,walking=false;
+  const locating=new URLSearchParams(location.search);
+  async function toggleRoute(initial){
+    if(walking){
+      walking=false;
+      walker.close();
+      action('route').setAttribute('aria-pressed','false');
+      way.hidden=true;
+      root.classList.remove('routing');
+      history.replaceState(history.state,'',address(plate));
+      camera.show();
+      return;
+    }
+    const button=action('route');
+    if(button.disabled)return;
+    button.disabled=true;
+    button.setAttribute('aria-busy','true');
+    try{
+      if(!walker){
+        const {walkPlans}=await import('./drawings/routes.js?v=47');
+        if(signal.aborted)return;
+        walker=await walkPlans({plates,bar:way,paper,display:p=>display(p,true,true),message,signal});
+      }
+      if(signal.aborted)return;
+      walker.show(plate,false,initial);
+      walking=true;
+      notes.open=false;
+      way.hidden=false;
+      root.classList.add('routing');
+      button.setAttribute('aria-pressed','true');
+      camera.show('plan');
+    }catch(error){
+      if(!signal.aborted)console.warn('无法打开步行路线',error);
+      walker?.close();
+      if(!signal.aborted)message('路线暂时加载失败，可点查路重试');
+    }finally{
+      button.disabled=false;
+      button.removeAttribute('aria-busy');
+    }
+  }
   const camera=viewport(stage,paper,(pct,mode)=>{
+    if(walking)walker.paint();
+    if(mode!=='manual')paper.classList.toggle('framed',mode==='plan');
     action('sheet').textContent=pct+'%';
     action('minus').disabled=pct<=100;
     action('fit').setAttribute('aria-pressed',mode==='sheet');
     action('plan').setAttribute('aria-pressed',mode==='plan');
     for(const b of insets.children)b.setAttribute('aria-pressed',mode===b.dataset.inset);
-  },(id,index)=>display(pick(id,index)));
-  const printer=printTools(()=>({plate,svg:paper.firstElementChild}));
+  },(id,index)=>display(pick(id,index)),e=>walking&&walker.tap(e));
+  function printSheet(){
+    const original=paper.firstElementChild;
+    if(!walking)return original;
+    const clean=original.cloneNode(true);
+    clean.querySelector('[data-walk]')?.remove();
+    return clean;
+  }
+  const printer=printTools(()=>({plate,svg:printSheet()}));
   function message(text){
     clearTimeout(noticeTimer);
     notice.textContent=text;
@@ -110,6 +174,10 @@ export function showDrawings(content){
     noticeTimer=setTimeout(()=>notice.hidden=true,2400);
   }
   function popover(which){
+    const share=action('share'),label=walking?'复制整条步行路线':'复制本张链接';
+    share.title=label;
+    share.setAttribute('aria-label',label);
+    share.querySelector('span').textContent=label;
     for(const name of ['layers','export']){
       const box=find('.atlas-'+name);
       const show=which===name&&box.hidden;
@@ -139,12 +207,12 @@ export function showDrawings(content){
     b.innerHTML=icon(on?'reduce':'expand');
     if(!on)scrollToItem();
   }
-  function display(next,initial=false){
+  function display(next,initial=false,leg=false){
     // Browser Back returns to the clickable campus map. Flipping through
     // the floors of a building does not fill the history with every sheet.
     if(!initial){
-      if(next.id==='site'&&history.state?.fromCampusMap){history.back();return}
-      if(plate.id==='site'&&next.id!=='site')history.pushState({...history.state,fromCampusMap:true},'',address(next));
+      if(!walking&&next.id==='site'&&history.state?.fromCampusMap){history.back();return}
+      if(!walking&&plate.id==='site'&&next.id!=='site')history.pushState({...history.state,fromCampusMap:true},'',address(next));
       else history.replaceState(history.state,'',address(next));
     }
     const drawing=render(next);
@@ -184,17 +252,24 @@ export function showDrawings(content){
       input.parentElement.hidden=!paper.querySelector('[data-part="'+input.dataset.layer+'"]');
     }
     action('layers').hidden=!find('.atlas-layers label:not([hidden])');
+    const [l,t,r,b]=drawing.area;
+    paper.style.setProperty('--plot','inset('+[t/11.88,(1680-r)/16.8,(1188-b)/11.88,l/16.8].join('% ')+'%)');
     camera.setArea(drawing.area,drawing.wide);
+    if(walking){
+      notes.open=false;
+      walker.show(plate,leg);
+      camera.show('plan');
+    }
   }
   function step(delta){
     const next=plates[plates.indexOf(plate)+delta];
     if(next)display(next);
   }
   async function share(){
-    const url=new URL(address(plate),location.href).href;
+    const url=new URL(walking?walker.share():address(plate),location.href).href;
     try{
       await navigator.clipboard.writeText(url);
-      message('已复制 '+plate.no+' 的链接');
+      message(walking?'已复制从南门出发的路线':'已复制 '+plate.no+' 的链接');
     }catch{
       if(!signal.aborted)window.prompt('复制这张图的链接',url);
     }
@@ -203,7 +278,7 @@ export function showDrawings(content){
     prev:()=>step(-1),next:()=>step(1),index:()=>index(true),dismiss:()=>index(false),
     plus:()=>camera.zoom(1.4),minus:()=>camera.zoom(1/1.4),
     plan:()=>camera.show('plan'),fit:()=>camera.show(),sheet:()=>camera.show(),
-    share,svg:()=>saveSVG(plate,paper.firstElementChild),
+    route:()=>toggleRoute(),pin:()=>camera.focus(paper.querySelector('[data-walk] circle:last-child')),share,svg:()=>saveSVG(plate,printSheet()),
     print:()=>printer.print(false),all:()=>printer.print(true),expand
   };
   root.addEventListener('click',e=>{
@@ -238,10 +313,11 @@ export function showDrawings(content){
     if(e.key==='Escape'){
       if(find('.atlas-pop:not([hidden])'))popover();
       else if(root.classList.contains('listing'))index(false);
+      else if(walking)toggleRoute();
       else if(document.body.classList.contains('drawing-focus'))expand();
       return;
     }
-    if(root.classList.contains('listing')||e.target.tagName==='INPUT')return;
+    if(root.classList.contains('listing')||['INPUT','SELECT'].includes(e.target.tagName))return;
     const cmd={'-':'minus','+':'plus','=':'plus','0':'fit',ArrowRight:'next',ArrowLeft:'prev'}[e.key];
     if(cmd){e.preventDefault();actions[cmd]()}
   },{signal});
@@ -249,6 +325,8 @@ export function showDrawings(content){
   action('index').setAttribute('aria-controls','atlasIndex');
   popover();
   display(readAddress(location.search),true);
+  action('route').setAttribute('aria-pressed','false');
+  if(locating.has('route'))toggleRoute(Number(locating.get('route')));
   return ()=>{
     abort.abort();
     clearTimeout(noticeTimer);

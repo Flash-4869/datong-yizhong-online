@@ -21,7 +21,7 @@ export const chairOffset=i=>1.013+i%3*.038;
 export const windowStools=Array.from({length:5},(_,i)=>5.715+i*1.315);
 export const archive={
   west:-17.571,east:-.451,north:-21.0285,south:-8.7495,
-  side:{z:-10.27,w:2.18},westDoor:{z:-14.233,w:2.283},
+  side:{z:-10.27,w:2.18},eastDoor:{z:-18.647,w:2.241},westDoor:{z:-14.233,w:2.283},
   door:{x:-2.764,w:2.5},
   shelf:{z:-14.61,d:5.903,w:.828},table:{x:-15.336,w:.926,d:3.132,chair:-14.682,pitch:.987}
 };

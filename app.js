@@ -1,5 +1,5 @@
 import {findMoment,moments,momentView,schoolDay} from './school-day.js?v=31';
-import {deskOccupied,commonOccupied} from './campus-scenes.js?v=46';
+import {deskOccupied,commonOccupied} from './campus-scenes.js?v=47';
 import {hhmm} from './climate.js?v=17';
 import {weatherControls} from './weather.js?v=31';
 import {seasonAt} from './seasons.js?v=19';
@@ -7,14 +7,16 @@ import {glyph} from './icons.js';
 import {loadPanorama} from './panorama.js';
 import {phone,setupPhone,setExpanded,showSummary} from './phone.js?v=31';
 import {aerialStop,streetStop,firstPersonPose} from './ground.js?v=43';
-import {wingAt,wingStops} from './wing-plan.js?v=46';
-import {passageAt} from './passage-plan.js?v=46';
-import {foyerAt,lowerEntry,legacyGroundEntry,walkingStarts} from './entry-layout.js?v=46';
-import {insideCommons,roomVisits,commonSeatAt,savedCommonSeat,nextVisit} from './commons-layout.js?v=46';
+import {deckOf,floorOf} from './buildings/staircases.js?v=47';
+import {wingAt,wingStops,floorLinks} from './wing-plan.js?v=47';
+import {passageAt} from './passage-plan.js?v=47';
+import {foyerAt,lowerEntry,legacyGroundEntry,walkingStarts} from './entry-layout.js?v=47';
+import {insideCommons,roomVisits,commonSeatAt,savedCommonSeat,nextVisit} from './commons-layout.js?v=47';
 import {levels,colors,wings,stairs,belowStairs,entryView,roomView,stairView,hallView,currentRoom,staircase,
-  inRoom,inHall,nearbySeat,seatedAt,savedSeat} from './classroom-layout.js?v=46';
-import {diningFloor,mealLocation,onWestRoad} from './dining-plan.js?v=46';
+  inRoom,inHall,nearbySeat,seatedAt,savedSeat} from './classroom-layout.js?v=47';
+import {diningFloor,mealLocation,onWestRoad} from './dining-plan.js?v=47';
 import {Walker,eyeHeight,paces} from './walk.js?v=43';
+import {inStands} from './field-plan.js?v=47';
 
 const $=id=>document.getElementById(id);
 const icon={
@@ -42,7 +44,7 @@ function button(id,name,label){
 for(const name of ['share','help','home','full'])button(name,name);
 for(const name of ['close','exit','closeCopy'])button(name,'close');
 button('sound','mute');
-import {landmarks as sites,campusPlan,westBuildingAt,canonicalPlace,inShelter} from './landmarks.js?v=46';
+import {landmarks as sites,campusPlan,westBuildingAt,canonicalPlace,inShelter} from './landmarks.js?v=47';
 Object.assign(icon,{
   map:'<path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2zm6-2v16m6-14v16"/>',
   list:'<path d="M9 6h12M9 12h12M9 18h12M3 6h1m-1 6h1m-1 6h1"/>',
@@ -74,7 +76,7 @@ const scene=$('scene'),canvas=$('world'),pc=$('panorama'),poster=$('poster'),amb
 const linkedLevel=levels.includes(+args.get('floor'))?+args.get('floor'):2;
 const classroomLink=args.get('start')==='classroom'&&args.get('mode')==='real';
 let world,pano,tour,engine='loading',index=stages.indexOf(classroomLink?'teaching':canonicalPlace(args.get('start')));
-let standAt,day;
+let standAt,day,guide;
 const linkedMoment=args.get('mode')==='real'?findMoment(args.get('moment')):undefined;
 const linkedShot=args.get('angle')==='second'?linkedMoment?.alt:linkedMoment;
 if(linkedShot&&!args.has('start'))index=stages.indexOf(linkedShot.place);
@@ -189,6 +191,7 @@ async function changeLook(name,event){
     }
     return;
   }
+  endGuide();
   changing=name;
   // Use the click while it still counts as a user gesture. The model may
   // take several seconds to load, and Esc during that wait must be honoured.
@@ -303,30 +306,31 @@ function identify({x,y,z}){
   return -1;
 }
 const realNotes={
+  gate:{note:'沿中路进校，在两侧小楼的校园一侧可上台阶进入。门房轮廓沿用原模型，入口和室内为示意。'},
   boshi:{short:'博士楼',links:['回教室','看讲台','去展柜','看教具'],
-    info:'北门经玻璃展廊通往录播教室和物理演示区。南北两楼的东西走廊两侧都有展室和研习空间，可从另一扇门回到走廊。',
+    info:'一层玻璃展廊连通两楼，沿走廊可到录播教室和物理演示区。两栋楼的东、西楼梯都可走到五层。',
     note:'教研报道提到高中部博士楼录播教室。分栋、研习与展览空间、楼层及陈设为示意。',
     source:['华东师大教研记录','https://dwgk.ecnu.edu.cn/smkx/38/5f/c20582a407647/page.htm']},
   corridor:{short:'教学连廊',links:['去连廊','看沙盘','去窗边','去后楼'],
-    info:'博学楼（2）一、二层的东西两翼都可以走。上楼后从长凳旁或展柜旁的门绕到走廊，可进入自习室和展室。玻璃连廊通往主楼。',
+    info:'二层玻璃连廊连通主楼与博学楼（2）。后楼两翼尽头的楼梯可到五层，也可以在中部楼梯往返一、二层。',
     note:'成对分窗参考楼间照片。后楼分区、通道、楼梯和陈设为示意。'},
   library:{short:'图书馆',links:['去借阅台','去圆厅','去书库','看文献'],
-    info:'从东门直走，穿过一楼展厅，左转去西翼阅览区。走到尽头上楼，沿窗边返回二楼书库，可经地方文献区去圆厅，或从东侧楼梯下楼。',
+    info:'一层展厅通往天井花园。沿西翼阅览区走到底上二层，可经书库去圆厅。穿过书库东边的门，东翼楼梯通往三、四层。',
     note:'外阶、弧窗有照片，二层平台有工程记录。室内楼梯、分区和书目为示意。',
     source:['图书馆近照','https://q7.itc.cn/q_70/images03/20260710/f4d785bd79664ee78b12a7cc3b332cf3.png']},
   canteen:{short:'食堂',links:['去一楼','去窗口','去楼梯','去二楼'],
     info:'从东门进来，直走去打饭窗口，右转上楼。从南门进来，右手边通往窗口，左手边是西侧餐区。出南门右转，沿路直走可出校园西门。',
     note:'校友确认南门居中，门前道路通西门。两层餐厅、白桌、橙凳和木条包柱有报道或照片依据，门式、楼梯、座位和分区为示意。'},
   hall:{short:'演运中心',links:['去球场','去看台','去舞台','去门厅'],
-    info:'球场两侧的看台都有台阶，走到第二排或第三排再横移入座。南侧看台靠西的平路通往东南片区，可去活动厅和展廊。',
+    info:'从看台西侧的平路穿过北门进入环廊，绕场馆一圈可从南侧回到球场，也可以继续往南走到活动厅和展廊。',
     note:'报到图确认楼位和西门。东南片区用途待核，活动空间、通道、球场、看台和舞台为示意。'},
   'dorm-south':{short:'宿舍南楼',links:['回门厅','看寝室'],
-    info:'从院子进南楼。正中是寝室示意，两边是共享书房。沿书架走到另一扇门，可去靠院子的休息区。',
-    note:'南北按方位命名。只有门廊外观有旧照，寝室、书房和休息区的位置与陈设均为示意。'},
+    info:'从院子进南楼，一层正中可看寝室陈设。穿过两侧书房，走廊尽头的楼梯可上到五层，楼上有寝室和自习室。',
+    note:'校友确认楼位，南北按方位命名。五层按原模型窗列推定，寝室和楼梯布置为示意。'},
   'dorm-north':{short:'宿舍北楼',links:['回门厅','去自习室'],
-    info:'从院子进北楼。中间通往自习室，左右两侧通往共享书房。穿过书房可以回到面向院子的休息区。',
-    note:'公寓位置由校友确认。自习室、书房与休息区为示意，具体布局待核。'},
-  track:{note:'西侧看台有四条通道。沿扶手上到顶排后转身，可以俯视跑道。座位数量和颜色沿用模型。'}
+    info:'一层中间是自习室，左右通往共享书房。书房尽头的两座楼梯通到五层，上楼后沿走廊可去寝室和休息室。',
+    note:'校友确认楼位。五层按原模型窗列推定，楼梯、寝室和自习室布置为示意。'},
+  track:{note:'从西看台的四条梯道转进金色排线，靠近蓝色座椅可入座。三段六排共 270 席，席数和排距均按模型。'}
 };
 function display(){
   const s=realWorld()?{...sites[index],...realNotes[stages[index]]}:sites[index],flat=engine==='pano',ground=mode==='walk';
@@ -517,6 +521,7 @@ function lowerAccess(x,z){
 }
 function visit(i,view=null,walk=false,keepZone=false){
   if(!tour||engine==='loading')return;
+  endGuide();
   standAt=undefined;
   if(realWorld()){walk=true;i=groundStop(i)}
   resetInput({keepMouse:walk&&look==='real'});touring=playing=false;
@@ -531,7 +536,8 @@ function visit(i,view=null,walk=false,keepZone=false){
     const interior=view&&(i===teaching&&(inRoom(view.x,view.z)||inHall(view.x,view.z,view.level))||
       view.level===1&&lowerAccess(view.x,view.z));
     const meal=view&&diningFloor(view.x,view.z,view.level);
-    const level=meal??(interior&&levels.includes(view.level)?view.level:2);
+    const deck=view?.level>2&&wingAt(view.x,view.z,view.level)?.zone===stages[i]?view.level:null;
+    const level=meal??deck??(interior&&levels.includes(view.level)?view.level:2);
     const start=firstPersonPose(ground(i),aisle?{...view,...aisle}:view,(x,z)=>world.free(x,z,level));
     if(aisle&&start.x===aisle.x&&start.z===aisle.z){
       standAt=aisle;
@@ -632,6 +638,7 @@ function openFloors(){
 }
 function localFacility(){
   if(!inPerson()||!pose||insideSchool())return;
+  if(inStands(pose.x,pose.z)||wingAt(pose.x,pose.z,pose.level)?.zone==='gate')return;
   const entry=foyerAt(pose.x,pose.z,pose.level);
   if(entry)return entry.r.link?undefined:entry.r.zone;
   const place=stages[index];
@@ -671,7 +678,30 @@ function openFacilities(initial){
       }
     }
     stops(choices,starts);
-    const wings=wingStops[place]??[];
+    const floors=$('facilityFloors');
+    floors.replaceChildren();
+    for(const {zone,block,label,stops:items} of floorLinks){
+      if(zone!==place)continue;
+      const row=document.createElement('div');
+      row.setAttribute('role','group');
+      row.setAttribute('aria-label',label+'楼层直达');
+      const name=document.createElement('span');
+      name.textContent=label;
+      row.append(name);
+      const active=insideCommons(pose.x,pose.z,pose.level)===zone&&
+        (zone!=='boshi'||(block==='north'?pose.z< -80:pose.z> -64));
+      for(const {view,label:title,floor,id} of items){
+        const button=document.createElement('button');
+        button.textContent=title;
+        button.dataset.via=id;
+        button.setAttribute('aria-label',label+' · '+floor+'层');
+        if(active&&floorOf(zone,pose.level)===floor)button.setAttribute('aria-current','location');
+        button.onclick=()=>{dialog.close();visit(stages.indexOf(place),{...view,y:eyeHeight})};
+        row.append(button);
+      }
+      floors.append(row);
+    }
+    const wings=wingStops[place]?.filter(stop=>!stop.block)??[];
     $('wingStarts').hidden=!wings.length;
     stops($('wingChoices'),wings);
     list.replaceChildren();
@@ -710,6 +740,7 @@ function vacantChair(){
 function roomAction(){
   if(!inPerson()||!pose)return '';
   if(standAt)return '起身';
+  if(inStands(pose.x,pose.z)||wingAt(pose.x,pose.z,pose.level)?.zone==='gate')return vacantChair()?'入座':'';
   if(foyerAt(pose.x,pose.z,pose.level)||passageAt(pose.x,pose.z,pose.level))return '';
   if(inRoom(pose.x,pose.z)){
     if(vacantDesk()!==undefined)return '入座';
@@ -740,8 +771,12 @@ function updateRoom(){
   const place=localFacility();
   const entry=inPerson()&&pose&&foyerAt(pose.x,pose.z,pose.level);
   const show=inPerson()&&(index===teaching||inside||!!place);
-  const row=$('interiorTools');
-  if(show===row.hidden)row.hidden=!show;
+  // The outdoor stands and gatehouses have seating but no floor menu.
+  // Keep the seat button usable even on a phone without an E key.
+  const row=$('interiorTools'),guide=$('floorButton');
+  if(guide.hidden===show)guide.hidden=!show;
+  const tools=show||Boolean(action);
+  if(row.hidden===tools)row.hidden=!tools;
   if(show){
     const bay=currentRoom(pose.x,pose.z),stairsHere=staircase(pose.x,pose.z);
     const hall=belowStairs(pose.x,pose.z,pose.level)?(pose.z>=67?'梯下入口':'门厅'):'走廊';
@@ -749,7 +784,8 @@ function updateRoom(){
     const label=passage?.cell?.shaft?'楼梯':passage?.cell?.glazed?'展廊':'通道';
     const building=passage?.zone==='corridor'?'后楼':passage?.zone==='hall'?'东南区':realNotes[passage?.zone]?.short;
     const wing=wingAt(pose.x,pose.z,pose.level);
-    const here=wing&&(((wing.zone==='library'||wing.zone==='corridor')&&!wing.stair?(pose.level??2)+'F · ':'')+wing.name);
+    const storey=wing&&floorLinks.some(row=>row.zone===wing.zone)?floorOf(wing.zone,pose.level)+'F · ':'';
+    const here=wing&&(storey+(wing.shaft?wing.shaft.name.split(' · ').at(-1).replace('（示意）',''):wing.name));
     const room=mealLocation(pose)??entry?.r.label??here??(passage?building+label:realNotes[place]?.short);
     const location=room?room+' · 示意':inside?(pose.level??2)+'F · '+(bay?.label||stairsHere?.name||hall):'主楼导览';
     const span=$('floorButton').querySelector('span');
@@ -773,11 +809,12 @@ function stand(){
 function useRoom(){
   const action=roomAction();
   if(!action||action==='此处有人')return;
+  endGuide();
   if(standAt)return stand();
   if(action==='进入教室')return visit(teaching,roomView());
   const place=localFacility();
   if(place&&action!=='入座')return goInside(place,nextVisit(place,pose.x,pose.z,pose.level));
-  if(place){
+  if(place||inStands(pose.x,pose.z)||wingAt(pose.x,pose.z,pose.level)?.zone==='gate'){
     const seat=vacantChair();
     if(!seat)return;
     resetInput({keepMouse:true});
@@ -832,8 +869,8 @@ function tick(now){
     pose=blend(flight.a,flight.b,t*t*(3-2*t),flight.arc);
     if(t===1){pose=flight.b;flight=null}
   }
-  if(keys.size||joystick!==null||walker.active)move(Math.min(dt,.15));
-  const active=!!(flight||playing||keys.size||joystick!==null||walker.active);
+  if(guide?.running||keys.size||joystick!==null||walker.active)move(Math.min(dt,.15));
+  const active=!!(flight||playing||guide?.running||keys.size||joystick!==null||walker.active);
   paint(true);clearTimeout(settle);
   if(active)draw();
   else{last=0;settle=setTimeout(()=>paint(false),170)}
@@ -933,13 +970,21 @@ function clearControls(){
   keys.clear();touches.clear();joystick=null;axes=[0,0];pinch=null;$('stick').hidden=true;
   brisk=false;updateBrisk();
 }
+function endGuide(){
+  if(!guide)return;
+  guide.remove();
+  guide=undefined;
+  draw();
+}
 function resetInput({keepMouse=false}={}){
+  guide?.pause();
   clearControls();
   if(!keepMouse&&locked())document.exitPointerLock();
   if(walking()&&pose&&!standAt)pose.y=eyeHeight;
   walker.reset();
 }
 function jump(){
+  endGuide();
   if(standAt)return stand();
   if(!walking()||!walker.jump())return;
   $('hint').classList.add('fade');draw();
@@ -1005,6 +1050,7 @@ function interrupt(){
   $('times').hidden=true;
 }
 function turn(dx,dy){
+  if(dx||dy)guide?.lookAround();
   if(walking()&&!standAt)walker.look(dx,dy);
   if(mode==='top'){mode='orbit';display()}
   if(pose.range&&engine==='3d'){
@@ -1045,7 +1091,10 @@ function move(dt){
     if(!ahead&&!side)return;
     stand();
   }
-  walker.advance(dt,pose,side,ahead,brisk||keys.has('shift'),(x,z)=>world.advance(pose,x,z));
+  if(side||ahead)endGuide();
+  const fast=brisk||keys.has('shift');
+  if(guide?.running)guide.advance(dt,fast);
+  else walker.advance(dt,pose,side,ahead,fast,(x,z)=>world.advance(pose,x,z));
   if(!walker.speed)return;
   if(insideSchool()){
     if(index!==teaching){index=teaching;display()}
@@ -1053,7 +1102,7 @@ function move(dt){
   }
   if(inPerson()){
     const entry=foyerAt(pose.x,pose.z,pose.level);
-    const facility=entry?(entry.r.link?'teaching':entry.r.zone):onWestRoad(pose.x,pose.z)?'canteen':insideCommons(pose.x,pose.z,pose.level);
+    const facility=inStands(pose.x,pose.z)?'track':entry?(entry.r.link?'teaching':entry.r.zone):onWestRoad(pose.x,pose.z)?'canteen':insideCommons(pose.x,pose.z,pose.level);
     if(facility){
       if(stages[index]!==facility){index=stages.indexOf(facility);display()}
       return;
@@ -1143,6 +1192,9 @@ addEventListener('keydown',e=>{
     if(!e.repeat)selectPace(Number(e.code.at(-1)));
     return;
   }
+  if(k==='p'&&guide&&inPerson()){
+    e.preventDefault();if(!e.repeat)guide.play();return;
+  }
   if(k==='g'&&inPerson()&&selectedMoment){
     if(!e.repeat)chooseMoment(selectedMoment,!secondShot);
     return;
@@ -1165,6 +1217,7 @@ addEventListener('keydown',e=>{
   }
   if(phone.matches&&k===' '&&e.target.closest('button'))return;
   if(k==='escape'&&locked()){document.exitPointerLock();return}
+  if(k==='escape'&&guide?.running){guide.pause();return}
   if(k==='escape'&&(inPerson()||changing==='real')){
     if(!$('directory').hidden)directory(false);
     $('times').hidden=true;
@@ -1269,7 +1322,7 @@ $('sound').onclick=async()=>{
 };
 $('share').onclick=async()=>{
   const link=new URL(location.pathname,location.origin);
-  const room=inPerson()&&pose&&insideCommons(pose.x,pose.z,pose.level);
+  const room=inPerson()&&pose&&(inStands(pose.x,pose.z)?'track':insideCommons(pose.x,pose.z,pose.level));
   link.searchParams.set('start',room||stages[index]);
   if(pose&&engine&&engine!=='loading'){
     const {yaw,pitch,fov,x,y,z}=pose;
@@ -1279,6 +1332,7 @@ $('share').onclick=async()=>{
       link.searchParams.set('mode','real');
       const meal=diningFloor(x,z,pose.level);
       if(meal||insideSchool()||pose.level===1&&lowerAccess(x,z))link.searchParams.set('floor',meal??pose.level??2);
+      else if(room&&pose.level>2)link.searchParams.set('floor',floorOf(room,pose.level));
       if(['study','base'].includes(args.get('panel')))link.searchParams.set('panel',args.get('panel'));
     }
   }
@@ -1342,12 +1396,16 @@ function savedPose(){
     if(meal)view.level=meal;
     else if(!args.has('floor')&&legacyGroundEntry(x,z))view.level=1;
     else if(index===teaching||linkedLevel===1&&lowerAccess(x,z))view.level=linkedLevel;
+    else if(args.has('floor')){
+      const place=stages[index],deck=deckOf(place,linkedLevel);
+      if(deck>2&&wingAt(x,z,deck)?.zone===place)view.level=deck;
+    }
   }
   return view;
 }
 function enablePanorama(restore=false){
   if(look==='real')index=groundStop(index);
-  standAt=undefined;resetInput();engine='pano';flight=null;touring=playing=false;mode='pano';
+  endGuide();standAt=undefined;resetInput();engine='pano';flight=null;touring=playing=false;mode='pano';
   $('progress').hidden=true;pose=initial(index);
   const saved=restore&&savedPose();
   if(saved)Object.assign(pose,{yaw:saved.yaw,pitch:saved.pitch,fov:saved.fov});
@@ -1361,7 +1419,7 @@ async function enableWorld(restore=false){
   $('progress').lastChild.textContent='正在加载校园';
   try{
     if(!world){
-      const {makeWorld}=await import('./world.js?v=46');
+      const {makeWorld}=await import('./world.js?v=47');
       world=await makeWorld(canvas);
     }
     try{
@@ -1371,6 +1429,16 @@ async function enableWorld(restore=false){
       look='simple';
       await world.select(look,progress);
       say('实景模型加载失败，已切换为简约模式');
+    }
+    let itinerary,followWalk;
+    if(restore&&look==='real'&&args.get('start')==='gate'&&args.has('follow')){
+      try{
+        const mod=await import('./drawings/follow.js?v=47');
+        itinerary=await mod.readWalk(args);
+        followWalk=mod.followWalk;
+      }catch{
+        say('步行路线暂不可用，可以在南门自由行走',4200);
+      }
     }
     setLook();
     engine='3d';touring=playing=false;flight=null;
@@ -1383,8 +1451,16 @@ async function enableWorld(restore=false){
     weather.render();
     const entrance=restore&&realWorld()&&args.has('via')&&
       walkingStarts(stages[index]).concat(wingStops[stages[index]]??[]).find(stop=>stop.id===args.get('via'));
+    const byFloor=restore&&realWorld()&&args.has('floor')&&
+      wingStops[stages[index]]?.find(stop=>stop.floor===linkedLevel);
     if(saved)visit(index,saved);
+    else if(itinerary){
+      pose={...itinerary.start,y:eyeHeight};
+      guide=followWalk(itinerary,{body:walker,world,pose,draw,svg,reduced,close:endGuide});
+      $('hint').classList.add('fade');
+    }
     else if(entrance)visit(index,{...entrance.view,y:eyeHeight});
+    else if(byFloor)visit(index,{...byFloor.view,y:eyeHeight});
     else if(restore&&linkedShot&&realWorld()&&!classroomLink&&stages[index]===linkedShot.place)visit(index,momentView(linkedShot));
     else if(restore&&classroomLink&&realWorld()){
       const stair=stairs.find(s=>s.id===args.get('stairs'));

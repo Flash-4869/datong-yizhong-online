@@ -1,12 +1,13 @@
-import {table} from './buildings/dining.js?v=46';
-import {library,rotunda,readingSeats,stacks,chairOffset,windowStools,link,libraryStair,throughArchive,centre} from './buildings/library.js?v=46';
-import {passageAt} from './passage-plan.js?v=46';
-import {wingAt,wingSeats} from './wing-plan.js?v=46';
-import {foyerAt,entryHeight,entryPath} from './entry-layout.js?v=46';
+import {table} from './buildings/dining.js?v=47';
+import {standSeats,inStands,seatRow} from './field-plan.js?v=47';
+import {library,rotunda,readingSeats,stacks,chairOffset,windowStools,link,libraryStair,throughArchive,centre} from './buildings/library.js?v=47';
+import {passageAt} from './passage-plan.js?v=47';
+import {wingAt,wingSeats} from './wing-plan.js?v=47';
+import {foyerAt,entryHeight,entryPath} from './entry-layout.js?v=47';
 import {arena,tierSeats,tierHeight,buildingAt,buildingPath,buildingFloor,bookWing,archivePath,
-  extendSeating,specialViews} from './indoor-plan.js?v=46';
-import {canteen,lunchTables,benchX,benchZ,diningFloor,diningWalk,diningHeight,diningAreas} from './dining-plan.js?v=46';
-export {canteen,lunchTables,serviceWindows,benchX,benchZ,mealDoors} from './dining-plan.js?v=46';
+  extendSeating,specialViews} from './indoor-plan.js?v=47';
+import {canteen,lunchTables,benchX,benchZ,diningFloor,diningWalk,diningHeight,diningAreas} from './dining-plan.js?v=47';
+export {canteen,lunchTables,serviceWindows,benchX,benchZ,mealDoors} from './dining-plan.js?v=47';
 
 export {library,rotunda,readingSeats,stacks,chairOffset,windowStools};
 export const commonSeats=[];
@@ -32,7 +33,7 @@ for(const {tables,level} of diningAreas)for(const {d,v} of tables){
     seat(canteen,-d+benchX*side,v+benchZ*dir,side,-d+table.stand*side,diningSeats,level);
   }
 }
-const allSeats=commonSeats.concat(extensionSeats,diningSeats,wingSeats,tierSeats);
+export const allSeats=commonSeats.concat(extensionSeats,diningSeats,wingSeats,tierSeats,standSeats);
 const seatGrid=new Map();
 const bucket=(x,z)=>Math.floor(x/3)*1000+Math.floor(z/3);
 for(const seat of allSeats){
@@ -42,7 +43,7 @@ for(const seat of allSeats){
   seatGrid.get(key).push(seat);
 }
 export function commonSeatAt(x,z,range=1.074,available,level){
-  const id=insideCommons(x,z,level);
+  const id=inStands(x,z)?'track':insideCommons(x,z,level);
   if(!id)return;
   const floor=diningFloor(x,z,level);
   let choice;
@@ -55,6 +56,7 @@ export function commonSeatAt(x,z,range=1.074,available,level){
   }
   for(const seat of candidates){
     if(seat.id!==id)continue;
+    if(id==='track'&&seat.row!==seatRow(x))continue;
     if(id==='canteen'&&floor!==diningFloor(seat.eye.x,seat.eye.z,seat.eye.level))continue;
     if(id!=='canteen'&&(seat.eye.level??2)!==(level??2))continue;
     if(id==='hall'&&Math.abs(tierHeight(x-arena.x,z-arena.z)-
@@ -144,7 +146,14 @@ export function commonsPath(x,z,level){
   const wing=buildingAt(x,z,level);
   if(wing)return buildingPath(wing);
   if(bookWing(library.x-x,z-library.z))return archivePath(library.x-x,z-library.z);
-  if(x< -115.67&&x>centre.x-rotunda.r-1.36&&z>102.32&&z<centre.z+rotunda.r+.78)return libraryPath(x-library.x,z-library.z);
+  if(x< -115.67&&x>centre.x-rotunda.r-1.36&&z>102.32&&z<centre.z+rotunda.r+.78){
+    const path=libraryPath(x-library.x,z-library.z);
+    if(path!==undefined)return path;
+  }
+  // A gap above a stair or the open court is not a second walkable
+  // patch of the baked lawn. Its lower deck already owns the surface.
+  if((x< -96&&z>86||x> -79&&x<51&&z>16&&z<36)&&
+      (wingAt(x,z,1)||passageAt(x,z,1)))return false;
 }
 
 export function commonsHeight(x,z,level){

@@ -1,11 +1,13 @@
-import {arena,galleryAisles,galleryRows,gallerySections} from '../indoor-plan.js?v=46';
+import {arena,galleryAisles,galleryRows,gallerySections,reception} from '../indoor-plan.js?v=47';
 import {arenaSlits} from '../window-bays.js?v=39';
-import {standBanks,standAisles} from '../field-plan.js?v=45';
-import {tennisCourts} from '../landmarks.js?v=46';
-import {wings,lobbies,passage,stadium} from './rooms.js?v=46';
+import {standBanks,standAisles,standRows,standSeats} from '../field-plan.js?v=47';
+import {tennisCourts} from '../landmarks.js?v=47';
+import {wings,lobbies,passage,stadium} from './rooms.js?v=47';
 import {ink,seq} from './pen.js?v=45';
 
+const onRing=r=>r.group.name.includes('场外环廊');
 function hall(p){
+  const ring=wings(p,'hall',2,onRing);
   const {x,z,width,length}=arena,X=d=>x+d;
   const l=X(6.095),r=X(length),n=z-width/2,b=z+width/2;
   p.rect(l,n,r,b,'shell');
@@ -14,8 +16,8 @@ function hall(p){
   p.gap('x',X(1.741),z,9.3);
   p.door('x',x,z,9.3,1,8);
   p.entrance('x',x,z,-1,'',.39);
-  for(const sign of [-1,1])p.box(X(4.83),z+sign*5.57,1.26,3.58,'fit');
-  for(const v of [0,7.451,-7.451])p.door('x',l,z+v,v?2.27:4.045,1,v?2:4);
+  for(const sign of [-1,1])p.box(X(reception.d),z+sign*reception.v,reception.width,reception.length,'fit');
+  for(const v of [0,reception.sideDoor,-reception.sideDoor])p.door('x',l,z+v,v?2.24:4.045,1,v?2:4);
   for(const t of arenaSlits)p.window('x',l,t,.72,1);
   p.window('x',l,63.41,3.93);
   p.opening('z',b,81.744,1.93,'open');
@@ -46,13 +48,14 @@ function hall(p){
   p.label(X(41.27),z,'舞　台',6,'room',-90);
   p.label(cx,z-3.67,'篮球场',11,'major');
   p.label(X(3.75),z,'门厅',4);
-  Object.assign(p,{bounds:[x,n,r,b],scale:225,x:[l,X(9.465),cx,X(37.674)],z:[z-7.5,z,z+7.5],
+  const north=Math.min(...ring.map(r=>r.z0)),east=Math.max(...ring.map(r=>r.x1));
+  Object.assign(p,{bounds:[x,north,east,70.39],scale:250,x:[l,X(9.465),cx,X(37.674)],z:[z-7.5,z,z+7.5],
     details:[['三排看台与上行通道',X(15.561),z-12.485,100],['舞台入口',X(39.465),z,150,-90]],
     notes:[['楼位依据','报到图标注演运中心，西向入口参考校园照片。'],['室内布置','两侧各设四条上行通道，三排共 192 个模型席位。'],
-      ['图面衔接','南侧开口通向东南片区，续见 C201。']]});
+      ['图面衔接','北门通环廊与塔下展角，南侧接活动区，续见 C201。']]});
 }
 function annex(p){
-  wings(p,'hall',2);
+  wings(p,'hall',2,r=>!onRing(r));
   passage(p,'hall',2);
   lobbies(p,'hall');
   p.label(92.917,68.2,'北接演运中心',15,'path');
@@ -68,12 +71,12 @@ function annex(p){
 function stands(p){
   p.rect(67.49,-85.53,72.59,-55.67,'shell');
   for(const z of standBanks){
-    for(let j=0;j<6;j++){
-      const x=71.768-.75*j;
-      p.line(x+.402,z-3.842,x+.402,z+3.842,'edge');
-      for(let i=-7;i<=7;i++)p.chair(x,z+i*.515,90);
+    for(const {lip,lane} of standRows){
+      p.line(lip,z-3.842,lip,z+3.842,'edge');
+      p.line(lane,z-3.922,lane,z+3.922,'way');
     }
   }
+  for(const {eye} of standSeats)p.chair(eye.x,eye.z,90);
   for(const [z,w] of standAisles)p.stair('x',72.56,68.06,z-w,z+w,12);
   for(const k of [-1,1])p.line(72.834+k*.117,-85.32,72.834+k*.117,-55.91,'edge');
 }
@@ -123,7 +126,7 @@ function field(p,index){
     Object.assign(p,{scale:100,bounds:[67.49,-85.53,72.59,-55.67],turn:true,z:standAisles.slice(1,3).map(a=>a[0]),
       details:[['阶梯与排间座席',70.136,-75.53,60],['单排座椅',71.42,-80.46,30]],
       notes:[['方向','图面向左为北，座席面向东侧跑道。'],
-        ['座位布置','分三段，每段六排，每排十五席，共 270 个模型席位。'],['待核','四条通道、席数与排距依现有模型，实物尺寸待核。']]});
+        ['座位布置','沿梯道转入各排。三段各六排，每排十五席，均可入座。'],['待核','四条通道、席数与排距依现有模型，实物尺寸待核。']]});
   }
 }
 export function tennis(p,small=false){

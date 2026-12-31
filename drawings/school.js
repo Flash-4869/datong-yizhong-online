@@ -1,11 +1,12 @@
+import {schoolBlocks,deckOf,staircases} from '../buildings/staircases.js?v=47';
 import {room,deskGrid,fanCentres,paneWidth,tallSash,gallery,gallerySides,portal} from '../buildings/teaching.js?v=46';
 import {axis,wings,stairs,steps,run,turn,halfWidth,classDoors,desks,furniture,lower,hallWindows,plazaDoors,baseBay}
-  from '../classroom-layout.js?v=46';
-import {bridge,bridgeDoors,bridgeBenches,lectureRows,lecturePairs,studio,campusPoint} from '../indoor-plan.js?v=46';
-import {passages} from '../passage-plan.js?v=46';
+  from '../classroom-layout.js?v=47';
+import {bridge,bridgeDoors,bridgeBenches,lectureRows,lecturePairs,studio,campusPoint} from '../indoor-plan.js?v=47';
+import {passages} from '../passage-plan.js?v=47';
 import {towerSide,towerOffset,lobbyCenter} from '../window-bays.js?v=39';
 import {mid,ink,blue,paper,seq} from './pen.js?v=45';
-import {wings as publicRooms,passage,lobbies,flight} from './rooms.js?v=46';
+import {wings as publicRooms,passage,lobbies,flight} from './rooms.js?v=47';
 
 function classroom(p,b,level,detail=false){
   const {x,left,right,dx,dz,label}=b;
@@ -234,7 +235,24 @@ function southBridge(p,full){
   p.label(x,22.05,'后楼二层',10.7,'room');
   p.label(x,52.4,'主楼',5.3,'path');
 }
+function upper(p,id,floor){
+  const block=schoolBlocks.find(b=>b.id===id),{zone,a,b,end,far}=block;
+  const deck=deckOf(zone,floor);
+  const areas=publicRooms(p,zone,deck,r=>r.z1>a-10&&r.z0<b+10);
+  const stair=staircases.find(t=>t.block===id&&t.sign===1);
+  const sample=areas.find(r=>r.board&&r.x0>10);
+  const points=[...new Set(areas.filter(r=>r.board).flatMap(r=>[r.x0,r.x1]))];
+  const north=Math.min(far[0],...areas.map(r=>r.z0));
+  const south=Math.max(far[1],...areas.map(r=>r.z1));
+  Object.assign(p,{scale:400,bounds:[2*axis-end,north,end,south],x:points,z:[a,b],
+    details:[[sample.name+'与走廊',mid(sample.x0,sample.x1),mid(sample.z0,sample.z1),150],
+      ['东翼折返楼梯',stair.center,stair.line+stair.dir*stair.length/2,125]],
+    notes:[['通行关系','两翼通过中间走廊相接，可从东、西楼梯'+(floor===5?'下楼。':'上下楼。')],
+      ['结构依据','原模型可见楼板与窗列，室内按外墙开间布置。'],
+      ['模型示意','楼梯、分区和用途未实测，不代表学校实际安排。']]});
+}
 function rear(p,level){
+  if(level>2)return upper(p,'rear',level);
   const a=level===1;
   const areas=publicRooms(p,'corridor',level);
   if(a){
@@ -250,14 +268,15 @@ function rear(p,level){
     p.label(x,29.148,'楼梯',5.59,'quiet');
     if(a)p.label(axis+sign*35.14,26.134,(sign===1?'东':'西')+'翼走廊',11,'path');
   }
-  const limits=a?[-76.09,17.2,49.79,35.83]:[-64.486,18.067,38.186,36.265];
-  Object.assign(p,{scale:a?400:350,bounds:limits,x:[...new Set(edges.flatMap(r=>[r.x0,r.x1]))],
+  const limits=a?[-76.09,17.2,49.79,35.83]:[-75.428,17.536,49.128,36.265];
+  Object.assign(p,{scale:400,bounds:limits,x:[...new Set(edges.flatMap(r=>[r.x0,r.x1]))],
     z:[24.4,27.85],
     details:[[a?'东翼作品展室':'二层自习室',23.97,21.3,150],['楼梯与侧廊',.686,26.91,175]],
     notes:[['楼层关系',a?'东西门连到两侧走廊，中央的门厅通向两部楼梯。':'从东、西楼梯上楼，绕过梯井可进入两侧房间。'],
-      ['分区示意','本层按模型绘出十二间用房，实际用途待核。'],['相关图纸',a?'楼上平面见 A202，连廊与沙盘见 A501。':'两翼尽端上方未建模，仅表示已复原的区域。']]});
+      ['分区示意','两翼各有六间用房，两端为楼梯和交流空间。'],['相关图纸',a?'楼上平面见 A202，连廊与沙盘见 A501。':'尽端楼梯通往三至五层，见 A203 至 A205。']]});
 }
-function science(p,north){
+function science(p,north,level){
+  if(level>1)return upper(p,north?'north':'south',level);
   const keep=r=>north?r.z1< -79:r.z0> -65;
   const areas=publicRooms(p,'boshi',2,keep);
   passage(p,'boshi',2,keep);
@@ -266,14 +285,14 @@ function science(p,north){
   for(const sign of [-1,1])p.label(axis+sign*33,z,(sign===1?'东':'西')+'翼走廊',12,'path');
   if(!north)lecture(p);
   p.label(axis,north?-77.84:-65.89,'接楼间展廊',12,'path');
-  const limits=north?[-73.13,-97.97,46.83,-79.8]:[-76.09,-64.04,49.79,-45.977];
-  Object.assign(p,{scale:400,bounds:limits,x:[...new Set(areas.flatMap(r=>[r.x0,r.x1]))],
+  const limits=north?[-73.13,-98.514,46.83,-79.8]:[-76.09,-64.04,49.79,-45.466];
+  Object.assign(p,{scale:400,bounds:limits,x:[...new Set(areas.flatMap(r=>[r.x0,r.x1]).filter(x=>x>limits[0]+3.1&&x<limits[2]-3.1))],
     z:north?[-91.68,-88.172]:[-55.76,-52.31],
     details:north?[['北楼讨论室',22.67,-94.4,150],['北楼门厅',axis,-83.44,175]]:
       [['录播教室与演示区',axis,-55.06,250],['南楼研习室',10.61,-59.21,150]],
     notes:[['位置',north?'与南楼隔院相望，北侧为自行车棚。':'面向中央庭院，北侧通过玻璃展廊接博士楼（2）。'],
       ['资料依据',north?'报到示意图可核对楼序，两楼连接位置依模型绘制。':'教研报道提到录播教室，具体分栋与层位待核。'],
-      ['绘制范围','只画模型首层。研习与展览空间的位置均为示意。']]});
+      ['绘制范围','两端楼梯连通五层。楼梯、研习与展览空间为示意。']]});
 }
 function bridges(p,index){
   if(index===1){
@@ -303,5 +322,5 @@ export function school(p,{id,index}){
   if(id==='classroom')roomDetail(p);
   if(id==='bridge')bridges(p,index);
   if(id==='corridor')rear(p,index);
-  if(id.startsWith('boshi'))science(p,id==='boshi-north');
+  if(id.startsWith('boshi'))science(p,id==='boshi-north',index);
 }

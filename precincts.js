@@ -1,8 +1,9 @@
 // Ground-level details for the detailed campus only. Locations and dimensions
 // come from the base mesh. The photo evidence is recorded in docs/fieldwork.md.
 import * as T from './three.js';
-import {facade,glazingBatch,skylight,standBanks,standAisles} from './facades.js?v=46';
-import {readingRoom,boshi} from './halls.js?v=46';
+import {facade,glazingBatch,skylight,standBanks,standAisles} from './facades.js?v=47';
+import {readingRoom,boshi} from './halls.js?v=47';
+import {standRows,standSeats} from './field-plan.js?v=47';
 
 const ivory=0xe2ded0, silver=0xb4b8b5, zinc=0x899394, graphite=0x38373a;
 const bronze=0x604139,seal=0x2b2a28,limestone=0xc1baab;
@@ -165,17 +166,16 @@ function stands({box,tube},group){
   // Preserve 3 x 6 x 15 positions and the original support pedestals.
   const seats=new T.InstancedMesh(seatShape(),new T.MeshStandardMaterial({
     roughness:.405,metalness:.025
-  }),270);
+  }),standSeats.length);
   seats.name='田径场 · 座椅';
   seats.receiveShadow=seats.castShadow=true;
   const matrix=new T.Matrix4(),blues=[0x336e92,0x347599,0x437fa1,0x367498,0x317294];
   let n=0;
   for(const z of standBanks){
-    for(let row=0;row<6;row++){
-      const x=71.768-.75*row,y=.272+.305*row;
+    for(const [row,{x,lip,y}] of standRows.entries()){
       box(0x555c60,x,y+.188,z,.099,.07,7.593);
       for(let j=-7;j<=7;j++){
-        const u=z+j*.515;
+        const u=standSeats[n].eye.z;
         seats.setMatrixAt(n,matrix.makeTranslation(x,y,u));
         seats.setColorAt(n,new T.Color(blues[(n*13+row*3+Math.floor(n/7))%blues.length]));
         n++;
@@ -184,7 +184,9 @@ function stands({box,tube},group){
         box(graphite,x,y+.055,u,.24,.062,.176);
         box(0x283640,x,y+.232,u,.178,.079,.124);
       }
-      box(0x927f65,x+.402,y-.036,z,.025,.07,7.72);
+      box(0x927f65,lip,y-.036,z,.025,.07,7.72);
+      box(0xe1ca81,lip-.046,y+.006,z,.046,.012,7.71);
+      for(const s of [-1,1])box(0xf3df9b,lip-.105,y+.007,z+3.737*s,.183,.014,.077);
     }
     // Inset drainage strip along the edge of the track apron.
     box(0x474944,72.834,.058,z,.234,.018,9.795);
@@ -201,6 +203,8 @@ function stands({box,tube},group){
       box(0xd9ad55,lip-.009,y-.017,z,.035,.049,2*half-.03);
     }
     for(const s of [-1,1]){
+      // Do not fence off the six lateral entrances into each bank.
+      if(z+s*half> -85.3&&z+s*half< -55.9)continue;
       const edge=z+s*(half-.066);
       for(const h of [.52,.81,1.04]){
         tube(silver,h>1?.038:.022,[72.37,h+.14,edge],[68.245,h+1.8175,edge]);

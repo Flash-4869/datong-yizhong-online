@@ -1,8 +1,8 @@
 // Use the same level-aware ownership as walking. In particular, the foot of
 // the plaza steps and the first-floor entrance occupy the same XZ rectangle.
-import {currentRoom,inHall,axis,lower,schoolPath} from './classroom-layout.js?v=46';
-import {foyerAt} from './entry-layout.js?v=46';
-import {insideCommons} from './commons-layout.js?v=46';
+import {currentRoom,inHall,axis,lower,schoolPath} from './classroom-layout.js?v=47';
+import {foyerAt} from './entry-layout.js?v=47';
+import {insideCommons} from './commons-layout.js?v=47';
 
 export function interiorView(x,z,level=2){
   const entry=foyerAt(x,z,level);

@@ -1,12 +1,13 @@
-import {angle,centre,link,readingTable,eastDoors,archive,libraryStair} from '../buildings/library.js?v=46';
-import {library as lib,rotunda,windowStools,readingSeats,stacks,chairOffset} from '../commons-layout.js?v=46';
-import {southHome,northHome,studyDesks,bookRows,archiveTables} from '../indoor-plan.js?v=46';
+import {deckOf} from '../buildings/staircases.js?v=47';
+import {angle,centre,link,readingTable,eastDoors,archive,libraryStair} from '../buildings/library.js?v=47';
+import {library as lib,rotunda,windowStools,readingSeats,stacks,chairOffset} from '../commons-layout.js?v=47';
+import {southHome,northHome,studyDesks,bookRows,archiveTables} from '../indoor-plan.js?v=47';
 import {bookBays} from '../window-bays.js?v=39';
-import {diningAreas,canteen,diningShell,southFront,mealDoors,serviceWindows,flight,lineUp,starts,run,eastEntry,passage as southPass,tablesOn} from '../dining-plan.js?v=46';
-import {diningFaces} from '../dining-shell.js?v=46';
-import {passages} from '../passage-plan.js?v=46';
+import {diningAreas,canteen,diningShell,southFront,mealDoors,serviceWindows,flight,lineUp,starts,run,eastEntry,passage as southPass,tablesOn} from '../dining-plan.js?v=47';
+import {diningFaces} from '../dining-shell.js?v=47';
+import {passages} from '../passage-plan.js?v=47';
 import {paper,seq} from './pen.js?v=45';
-import {passage,wings,flight as drawFlight,lobbies,tableSet,canteenEntrance} from './rooms.js?v=46';
+import {passage,wings,flight as drawFlight,lobbies,tableSet,canteenEntrance} from './rooms.js?v=47';
 
 // The glass portals project past the facade. Clear the return wall too.
 function eastPortal(p,wall,plane,z,entry,doors){
@@ -62,7 +63,7 @@ function readingRoom(p){
   }
   p.label(x-9.28,z-19.24,'地方文献区',11,'quiet');
   p.label(x-9.33,z-10.17,'开架书库',10.42,'room');
-  p.label(x+9.72,z-10.36,'东梯',3.6,'quiet');
+  p.label(-112.866,97.164,'东梯',2.14,'quiet');
   const cells=passages.find(q=>q.zone==='library').cells;
   for(const c of cells.filter(c=>c.shaft)){
     if(c.flight)drawFlight(p,c);
@@ -83,14 +84,24 @@ function library(p,level){
     p.dash([[lib.x,n],[foot,n],[foot,s],[lib.x,s]],'survey',.52);
     p.dash(seq(0,2*Math.PI,64).map(t=>[centre.x+rotunda.r*Math.cos(t),centre.z+rotunda.r*Math.sin(t)]),'survey',.54);
     p.label(centre.x,centre.z,'圆厅投影',11,'quiet');
-  }else readingRoom(p);
-  p.label(-133.17,109.78,'天井',5.83,'quiet');
+  }else if(level===2)readingRoom(p);
+  if(level>=3){
+    p.label(-133.18,109.493,'天井挑空',9,'quiet');
+    Object.assign(p,{scale:275,bounds:[-155.32,89.15,-99.846,134.325],
+      x:[-140.39,-131.108,-119.285],z:[101.46,117.642],
+      details:[['东翼楼梯与书角',-105.75,97.22,125],['窗边阅览区',-148.11,114.36,125]],
+      notes:[['通行关系','东翼楼梯接二楼。从开架书库沿天井两侧可绕行一周。'],
+        ['空间边界','保留天井和圆厅上方的挑空，南廊止于弧墙北面。'],
+        ['模型示意','层数参考原楼板，楼梯、房间用途与陈设为推定。']]});
+    return;
+  }
+  if(!low)p.label(-133.17,109.78,'天井挑空',7.88,'quiet');
   Object.assign(p,{scale:300,bounds:[-155.32,89.15,-97.56,centre.z+rotunda.r],x:[-140.39,-131.108,lib.x],z:[101.46,117.642,130.692],
     details:low?[['西翼阅览桌椅',-147.834,113.99,125],['东侧转角楼梯',-114.803,98.175,150]]:
       [['圆厅与弧形幕墙',centre.x,centre.z+rotunda.r-3,175],['开架书库与东梯',-120.614,97.22,175]],
     notes:[['通行关系',low?'东门和侧门通到东梯，穿过展厅可沿西翼到西梯。':'经西翼书库可到开架书库，再向南到达圆厅。'],
       ['外观依据',low?'圆厅及室外台阶在本层用虚线标出上方投影。':'圆厅与外阶有实景参考，二层平台有工程记录。'],
-      ['绘制范围','仅画一、二层已复原区域。西梯与室内格局为推定。']]});
+      ['绘制范围','东翼楼梯由二层通到四层。天井和室内布局为示意。']]});
 }
 function dining(p,level){
   const low=level===1;
@@ -156,13 +167,23 @@ function dining(p,level){
       ['餐位布置','本层模型共 '+tables.length+' 张四人桌，排布与实际容量待核。'],
       [low?'校友确认':'楼梯位置',low?'南门位于立面正中，沿门前道路向西到校园西门。':'沿东北角楼梯下到东厅，上层平台向西通公共过道。']]});
 }
-function residence(p,south){
+function residence(p,south,floor){
   const r=south?southHome:northHome,{x,s,length}=r;
   const Z=d=>r.z+s*d;
-  const rooms=wings(p,r.id,2);
+  const rooms=wings(p,r.id,deckOf(r.id,floor));
   const edges=rooms.flatMap(q=>[q.x0,q.x1]);
   const left=Math.min(...edges),right=Math.max(...edges);
   const front=Z(1.366),back=Z(length-.215);
+  if(floor>1){
+    Object.assign(p,{scale:225,bounds:[left,Math.min(front,back),right,Math.max(front,back)],
+      x:[...new Set(rooms.filter(q=>q.name==='寝室').flatMap(q=>[q.x0,q.x1]))],
+      z:[Z(8.01),Z(11.066)],wide:true,
+      details:[['折返楼梯',left+2.123,Z(4.823),100],['寝室床位与过道',x+12.714,Z(4.783),100]],
+      notes:[['通行关系','楼层走廊贯穿东西两翼，尽端楼梯连到首层书房。'],
+        ['分区示意','寝室设上下铺。中间安排自习和休息空间。'],
+        ['依据与限制','按原模型五排窗推定楼面，内部格局和床数未经核实。']]});
+    return;
+  }
   p.rect(x-6.463,front,x+6.463,Z(8.01),'wall');
   p.rect(x-3.103,Z(8.01),x+3.103,back,'wall');
   p.gap('z',front,x,4.201);
@@ -195,10 +216,10 @@ function residence(p,south){
     details:[['门厅与共享书房',x,Z(5.7),200],[south?'寝室床位':'公共自习桌',x,Z(12.33),125]],
     notes:[['楼位与朝向',south?'南楼门厅朝北，面向两楼之间的院子。':'北楼门厅朝南，与公寓南楼隔院相对。'],
       ['首层分区','两侧的书房和休息区各有两处开口，中央单独进入。'],
-      ['模型示意','南北以方位命名。仅绘首层，不推定其他楼层。']]});
+      ['模型示意','楼名以方位区分。两翼书房通往二至五层。']]});
 }
 export function west(p,{id,index}){
   if(id==='library')library(p,index);
   if(id==='canteen')dining(p,index);
-  if(id.startsWith('dorm-'))residence(p,id==='dorm-south');
+  if(id.startsWith('dorm-'))residence(p,id==='dorm-south',index);
 }

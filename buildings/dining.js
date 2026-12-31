@@ -15,6 +15,14 @@ export const southEntry={
   steps:4,landing:.99,tread:.52,half:4.8
 };
 export const southRun=southEntry.landing+(southEntry.steps-1)*southEntry.tread;
+// From the top landing to the street. Keep the exact change in width
+// visible in plan view and use the same edges for the walking surface.
+export const southTreads=Array.from({length:southEntry.steps},(_,i)=>{
+  const {steps,landing,tread}=southEntry;
+  const depth=i?tread:landing;
+  const z=southFront+(i?landing+(i-.5)*tread:landing/2);
+  return {i,z,depth,width:7.9+i*.51,top:canteen.y*(steps-i)/steps};
+});
 export const clearSouth=southEntry.jamb*2-southEntry.post;
 export const passage={d:11.79,w:10.32};
 export const lineUp={start:15.695,end:18.216,side:1.277};

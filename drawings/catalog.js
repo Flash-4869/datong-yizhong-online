@@ -1,9 +1,18 @@
 // The visible floor is a building storey. The real walker uses level 2 as
 // the default ground plane in several single-storey scenes.
-import {roomVisits} from '../commons-layout.js?v=46';
-import {levels} from '../classroom-layout.js?v=46';
-import {wingStops} from '../wing-plan.js?v=46';
-import {standAisles} from '../field-plan.js?v=45';
+import {roomVisits} from '../commons-layout.js?v=47';
+import {levels} from '../classroom-layout.js?v=47';
+import {wingStops,floorLinks} from '../wing-plan.js?v=47';
+import {standAisles} from '../field-plan.js?v=47';
+
+import {deckOf} from '../buildings/staircases.js?v=47';
+
+export function planLevel(plate){
+  const {id,index}=plate;
+  if(id==='teaching'||id==='library'||id==='canteen'||id==='corridor')return index;
+  if(id==='boshi'||id==='boshi-north')return deckOf('boshi',index);
+  return id.startsWith('dorm-')?deckOf(id,index):2;
+}
 
 const floors=n=>Array.from({length:n},(_,i)=>'一二三四五'[i]+'层');
 export const sections=[
@@ -12,15 +21,15 @@ export const sections=[
 export const buildings=[
   ['site','总平面图','G0',['全校']],
   ['teaching','博学楼（1）','A1',floors(levels.length)],
-  ['corridor','博学楼（2）','A2',floors(2)],
-  ['boshi','博士楼（1）','A3'],
-  ['boshi-north','博士楼（2）','A4'],
+  ['corridor','博学楼（2）','A2',floors(5)],
+  ['boshi','博士楼（1）','A3',floors(5)],
+  ['boshi-north','博士楼（2）','A4',floors(5)],
   ['bridge','教学连廊','A5',['博学楼','博士楼']],
   ['classroom','标准教室','A6',['东一教室']],
-  ['library','图书馆','B1',floors(2)],
+  ['library','图书馆','B1',floors(4)],
   ['canteen','学生食堂','B2',floors(2)],
-  ['dorm-south','学生公寓南楼','B3'],
-  ['dorm-north','学生公寓北楼','B4'],
+  ['dorm-south','学生公寓南楼','B3',floors(5)],
+  ['dorm-north','学生公寓北楼','B4',floors(5)],
   ['hall','演运中心','C1'],
   ['annex','东南片区','C2'],
   ['track','田径场与看台','C3',['场地','看台']],
@@ -58,6 +67,10 @@ export function locate({id,index}){
     return start(place,(level?'&floor='+level:'')+'&v='+[yaw,pitch,fov,x,1.65,z].map(v=>Number(v.toFixed(4))).join(','));
   };
   const stop=(place,i)=>start(place,'&via='+wingStops[place][i].id);
+  const block={corridor:'rear',boshi:'south','boshi-north':'north'}[id]??id;
+  const row=floorLinks.find(r=>r.block===block);
+  if(row&&index>1&&!(index===2&&(id==='library'||id==='corridor')))
+    return start(row.zone,'&via='+row.stops[index-1].id);
   switch(id){
     case 'site':return '?mode=simple&start=overview';
     case 'teaching':return start('classroom','&floor='+index+'&stairs=center');

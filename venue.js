@@ -1,10 +1,10 @@
 import {glazedBay,arenaSlits,slitRows} from './window-bays.js?v=39';
 import {surface} from './classroom-kit.js?v=42';
-import {sign,tiles} from './classroom-art.js?v=46';
-import {gallerySections,galleryRows,galleryAisles,rowRise} from './indoor-plan.js?v=46';
+import {sign,tiles} from './classroom-art.js?v=47';
+import {gallerySections,galleryRows,galleryAisles,rowRise,reception} from './indoor-plan.js?v=47';
 import {half,oak,walnut,steel,pine,ivory,iron,gold,wall,railCeiling,picture,poster,
-  notebook} from './room-craft.js?v=46';
-import {court} from './court.js?v=46';
+  notebook} from './room-craft.js?v=47';
+import {court} from './court.js?v=47';
 
 const sea=0x295763,frame=0x758888,crimson=0xa9302e,velvet=0x871d23;
 function lobby(kit,r){
@@ -19,13 +19,13 @@ function lobby(kit,r){
     box(sea,-.864,.132,s*4.65,1.73,.264,.176);
     box(0xe0d7c3,-3.918,h/2,s*w,4.39,h,.144);
     timber(walnut,-3.918,.572,s*w,4.39,1.144,.232);
-    plant(-2.567,s*7.872,1.323);
-    const v=s*5.715;
-    contact(-4.774,0,v,1.746,4.414);
-    timber(walnut,-4.774,.469,v,.83,.932,3.415);
-    board(0xb18357,-4.774,.971,v,.947,.099,3.555);
-    for(let j=-14;j<=14;j++)timber(oak,-4.327,.477,v+j*.109,.062,.746,.081);
-    for(const y of [.188,.821])box(gold,-4.289,y,v,.031,.02,3.234);
+    plant(-2.159,s*8.132,1.116);
+    const v=s*reception.v;
+    contact(-reception.d,0,v,1.642,reception.length+.35);
+    timber(walnut,-reception.d,.469,v,.83,.932,reception.length-.14);
+    board(0xb18357,-reception.d,.971,v,reception.width,.099,reception.length);
+    for(let j=-10;j<=10;j++)timber(oak,-4.327,.477,v+j*.109,.062,.746,.081);
+    for(const y of [.188,.821])box(gold,-4.289,y,v,.031,.02,reception.length-.24);
     const color=s===1?'#254959':'#9c4334';
     box(walnut,-4.283,.547,v,.055,.394,1.719);
     panel(sign(s===1?'报 到 咨 询':'资 料 领 取',color),-4.248,.547,v,1.628,.353,half);
@@ -39,7 +39,7 @@ function lobby(kit,r){
       s===1?['按现场指引入场','请在门厅依次等候','保管好随身物品']:['演讲与交流','运动与观赛','爱护场内设施'],s===1?1:2),1.231,1.692);
   }
   // The inner wind lobby is glazed between three clear openings.
-  for(const [z,b] of [[-4.194,4.28],[4.194,4.28],[0,4.113],[-7.451,2.24],[7.451,2.24]]){
+  for(const [z,b] of [[-4.194,4.28],[4.194,4.28],[0,4.113],[-reception.sideDoor,2.24],[reception.sideDoor,2.24]]){
     const open=z===0||Math.abs(z)>6;
     if(!open){
       glass(-6.039,1.434,z,.02,2.869,b);
@@ -50,7 +50,7 @@ function lobby(kit,r){
     for(const y of [2.904,4.329])box(iron,-6.016,y,z,.136,.091,b);
     for(const s of [-1,1])box(iron,-6.016,2.178,z+s*b*.5,.149,4.356,.071);
   }
-  for(const z of [-7.451,0,7.451]){
+  for(const z of [-reception.sideDoor,0,reception.sideDoor]){
     box(sea,-6.015,3.273,z,.227,.443,1.788);
     panel(sign(z===0?'主 场 地':'看 台','#1f4e55'),-5.886,3.273,z,1.712,.378,half);
     panel(sign('西 门 出 口','#186147'),-6.139,3.273,z,1.714,.379,-half);
@@ -179,21 +179,19 @@ function vault(kit){
   box(0xced4d0,-24.981,-.096,0,37.732,.192,29.815);
   westWall(kit);
   for(const s of [-1,1]){
-    // Use the south aisle beside the first bank. Keep all spectator seats.
-    for(const [a,b] of s===1?[[6.095,43.823]]:[[6.095,7.425],[9.355,43.823]]){
+    // Two opposite exits beside the first banks. Keep all spectator seats.
+    for(const [a,b] of [[6.095,7.425],[9.355,43.823]]){
       box(ivory,-(a+b)/2,5.722,s*14.86,b-a,11.445,.179);
       box(0x223f51,-(a+b)/2,1.558,s*14.723,b-a,3.116,.205);
     }
-    if(s<0){
-      box(ivory,-8.39,6.952,-14.86,1.93,8.984,.179);
-      box(0x223f51,-8.39,2.788,-14.723,1.93,.656,.205);
-    }
+    box(ivory,-8.39,6.952,s*14.86,1.93,8.984,.179);
+    box(0x223f51,-8.39,2.788,s*14.723,1.93,.656,.205);
     box(0xb68d58,-24.959,3.093,s*14.661,37.68,.1,.197);
     for(let i=0;i<112;i++)timber(i%2?0xd3bb98:0xbe986f,-6.35-i*.334,4.819,14.717*s,.317,3.27,.051);
     for(let i=0;i<10;i++){
       const x=-8.04-i*3.758;
       // End the pier at the header, above the sign on the south aisle.
-      const bottom=s<0&&i===0?3.055:2.661;
+      const bottom=i===0?3.055:2.661;
       box(frame,x,(11.265+bottom)/2,14.721*s,.306,11.265-bottom,.444);
       box(0x536770,x,6.98,14.49*s,.453,.22,.611);
       for(let j=0;j<7;j++){

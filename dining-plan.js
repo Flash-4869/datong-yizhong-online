@@ -1,7 +1,7 @@
 import {canteen,diningShell,southFront,centre,westGate,mealRise,mealDoors,serviceWindows,
-  benchX,benchZ,lunchTables,upperTables,diningAreas,southEntry,southRun,clearSouth,
-  flight,starts,run,floorChange,passage,eastEntry,lineUp,table} from './buildings/dining.js?v=46';
-export * from './buildings/dining.js?v=46';
+  benchX,benchZ,lunchTables,upperTables,diningAreas,southEntry,southRun,southTreads,clearSouth,
+  flight,starts,run,floorChange,passage,eastEntry,lineUp,table} from './buildings/dining.js?v=47';
+export * from './buildings/dining.js?v=47';
 
 const clip=t=>Math.max(0,Math.min(1,t));
 export function stairElevation(d){
@@ -47,6 +47,21 @@ export function diningStep(pose,x,z){
   if(inDining(pose.x,pose.z))return 2;
 }
 
+// Interpolate through tread centres. Blend across each actual side edge
+// over one foot span so stepping sideways never climbs an invisible box.
+function southHeight(offset,along){
+  const {landing,tread}=southEntry;
+  const u=Math.max(0,(along-landing)/tread+.5),i=Math.floor(u);
+  const at=t=>{
+    if(!t)return 0;
+    const radius=Math.min(.25,southEntry.half-t.width/2);
+    return t.top*clip(.5+(t.width/2-offset)/(2*radius));
+  };
+  const a=at(southTreads[i]),b=at(southTreads[i+1]);
+  const fraction=clip((u-i)*(i===southTreads.length-1?2:1));
+  return a+(b-a)*fraction;
+}
+
 export function diningHeight(x,z,level){
   const d=canteen.x-x,v=z-canteen.z;
   if(inDining(x,z)){
@@ -57,7 +72,7 @@ export function diningHeight(x,z,level){
     return canteen.y*Math.min(1,(-99.91-x)/1.226,Math.max(0,(5.55-Math.abs(v))/.58));
   }
   if(z>=southFront&&z<=southFront+southRun&&Math.abs(d-centre)<southEntry.half){
-    return canteen.y*clip((southFront+southRun-z)/(southRun-southEntry.landing))*clip((southEntry.half-Math.abs(d-centre))/.9);
+    return southHeight(Math.abs(d-centre),z-southFront);
   }
 }
 
@@ -102,6 +117,9 @@ function diningPath(d,v,level){
     if(v> -flight.south-.437&&v< -flight.south+.403&&d<22.31)return Math.abs(d-passage.d)<passage.w/2-.39;
     if(d<=22.31&&v<=-flight.south-.437&&v>=flight.south+.437)return frontRoom(d,v);
   }else{
+    // The short wall at the head of the stairs continues past the west
+    // doorway to the main aisle. Walk around its end to the east tables.
+    if(d<22.36&&Math.abs(v-flight.south)<.437)return false;
     if(v<flight.north-.003&&d<22.31)return v<=flight.north-.403&&upperRoom(d,v);
     if(d<22.31&&v<flight.north+.457)return false;
     if(v<flight.south+.437&&v>=flight.north-.003&&d<=flight.front-.135)return false;

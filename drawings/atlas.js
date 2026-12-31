@@ -1,10 +1,10 @@
 import {Drawing} from './pen.js?v=45';
-import {sheet,project} from './sheet.js?v=45';
-import {school} from './school.js?v=46';
-import {west} from './west.js?v=46';
-import {sport} from './sports.js?v=46';
-import {gates} from './gates.js?v=46';
-import {site,locator,indexPanel} from './site.js?v=46';
+import {sheet,project} from './sheet.js?v=47';
+import {school} from './school.js?v=47';
+import {west} from './west.js?v=47';
+import {sport} from './sports.js?v=47';
+import {gates} from './gates.js?v=47';
+import {site,locator,indexPanel} from './site.js?v=47';
 
 const builders={G:site,A:school,B:west,C:sport,D:gates};
 export function build(plate,p=new Drawing()){

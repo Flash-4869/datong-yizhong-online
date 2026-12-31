@@ -1,4 +1,4 @@
-import {centre,outerRadius,rotunda,library} from './buildings/library.js?v=46';
+import {centre,outerRadius,rotunda,library} from './buildings/library.js?v=47';
 // The clear windows in occupied rooms need both the view through the pane
 // and a reflection. Use the existing three campus probes from outdoors only.
 // Inside a classroom the original live mirror remains in control.

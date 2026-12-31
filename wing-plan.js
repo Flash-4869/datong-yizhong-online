@@ -1,18 +1,22 @@
-import {library,archive} from './buildings/library.js?v=46';
+import {library,archive,centre,outerRadius} from './buildings/library.js?v=47';
 import {gallerySides,landing} from './buildings/teaching.js?v=46';
 // Public space inside the existing shells. Clearances and room uses are
 // illustrations. Every threshold belongs to two adjoining walkable surfaces.
-import {northHome,southHome} from './indoor-plan.js?v=46';
+import {northHome,southHome} from './indoor-plan.js?v=47';
+import {foyers} from './entry-layout.js?v=47';
+import {addInfill} from './buildings/infill.js?v=47';
 
+import {changeDeck,stairAt,staircases,schoolBlocks,deckOf,homeLanding} from './buildings/staircases.js?v=47';
+import {addStoreys} from './buildings/storeys.js?v=47';
 export const wingAreas=[],wingSeats=[],wingCuts=[];
 const near=new Map();
 const bin=(x,z)=>Math.floor(x/8)*1000+Math.floor(z/8);
 const padding=.355;
 // Reach into the thick lining of existing doors, including across grid cells.
-const reach={library:1.249,corridor:1.382};
+const reach={library:1.249,corridor:1.382,arena:1.658};
 const margin=Math.max(...Object.values(reach));
 const flip={x0:'x1',x1:'x0',z0:'z1',z1:'z0'};
-const label={library:'图书馆',corridor:'博学楼后楼',boshi:'博士楼',hall:'东南区',
+const label={gate:'向阳街南门',library:'图书馆',corridor:'博学楼后楼',boshi:'博士楼',hall:'东南区',
   'dorm-south':'公寓南楼','dorm-north':'公寓北楼'};
 
 function room(group,name,x0,x1,z0,z1){
@@ -28,7 +32,7 @@ function wing(zone,section,y,roof,level=2){
 function door(r,side,at,width,host='passage',back='走廊',to=r.name){
   const axis=side[0],line=r[side],dir=side[1]==='1'?1:-1;
   r.doors.push({side,axis,line,dir,at,width,host,back,to,level:r.level});
-  if(host!=='twin'&&host!=='room')r.shared.push(side);
+  if(['passage','old'].includes(host))r.shared.push(side);
 }
 function link(a,side,b,at,width=2.22,to=b.name,back=a.name){
   door(a,side,at,width,'room',to,back);
@@ -45,13 +49,16 @@ const skins=['schoolbrick','brick','window','window2','window3','glass','shadow'
   '#756f66','#756e5d','#494443','#71695b','#9e9584','#7b7367','#81766b','#736d63'];
 // The southeast facade also has a continuous ivory infill and a wide
 // frame behind the panes. Limit the extra cut to those window openings.
-const annexSkins=[...skins,'ivory','cladding','frame','#7a8587','#687780','#7e8f94'];
+const annexSkins=[...skins,'ivory','cladding','frame','#7a8587','#687780','#7e8f94','#763e37'];
 function bay(r,side,u,width,face,lo,hi,columns=3,grille=false){
   const axis=side[0],line=r[side];
-  const a=Math.min(line,face)-.115,b=Math.max(line,face)+.115;
+  // The north wall of the southern science block has a second brick skin.
+  const inset=r.zone==='boshi'||r.zone==='library'?.263:.115;
+  const a=Math.min(line,face)-inset,b=Math.max(line,face)+inset;
   const l=u-width/2-.012,h=u+width/2+.012;
   r.bays.push({side,u,width,face,lo:lo-r.y,hi:hi-r.y,columns,grille});
-  wingCuts.push({box:axis==='x'?[a,b,lo-.012,hi+.012,l,h]:[l,h,lo-.012,hi+.012,a,b],materials:r.zone==='hall'?annexSkins:skins});
+  wingCuts.push({box:axis==='x'?[a,b,lo-.012,hi+.012,l,h]:[l,h,lo-.012,hi+.012,a,b],
+    materials:r.zone==='gate'?undefined:r.zone==='hall'||r.zone==='library'?annexSkins:skins});
 }
 
 // The whole footprint, including chair backs, is solid. Stand points lie
@@ -135,7 +142,10 @@ for(const [zone,north,a,b,first,walls,upper] of [
       }
       const pieces=Math.floor((q-p)/4.2);
       for(let j=0;j<pieces;j++){
-        const x=x0+(x1-x0)*(j+.5)/pieces;
+        // One metre of straight approach from the side gallery, with
+        // clearance for both the first chair and a standing visitor.
+        const inset=school&&!front&&level===1&&i===0&&s>0&&j===0?.433:0;
+        const x=x0+(x1-x0)*(j+.5)/pieces+inset;
         if(type===1)item(r,school?'print':'model',x,mid,1.62,.854,(i+j+(north?2:0))%3);
         else table(r,x,mid,type);
       }
@@ -148,32 +158,35 @@ for(const [zone,north,a,b,first,walls,upper] of [
 for(const r of [southHome,northHome])for(const sign of [-1,1]){
   const south=r===southHome,Z=d=>r.z+r.s*d;
   const half=south?27.727:27.295,step=half*2/15;
+  const stair=staircases.find(t=>t.block===r.id&&t.sign===sign);
   const outer=r.x+sign*(half-.294);
   const side=sign>0?'x1':'x0',front=r.s===1?'z0':'z1',back=flip[front];
   const group=wing(r.id,sign>0?'东翼':'西翼',r.y,r.y+r.height);
-  function space(title,edge,d0,d1){
+  function space(title,edge,d0,d1,end=outer){
     const inside=r.x+sign*edge;
-    return room(group,title,Math.min(inside,outer),Math.max(inside,outer),Math.min(Z(d0),Z(d1)),Math.max(Z(d0),Z(d1)));
+    return room(group,title,Math.min(inside,end),Math.max(inside,end),Math.min(Z(d0),Z(d1)),Math.max(Z(d0),Z(d1)));
   }
   const common=space('共享书房',3.103,8.01,r.length-.215);
-  const lounge=space('休息区',6.463,1.366,8.01);
+  const lounge=space('休息区',6.463,1.366,8.01,outer-sign*stair.width);
   for(const area of [common,lounge])area.shared.push(flip[side]);
   door(common,front,r.x+sign*4.718,2.18,'old','公寓门厅',(sign>0?'东翼':'西翼')+' · 共享书房');
-  for(const x of [8.488,24.905])link(common,front,lounge,r.x+sign*x,2.26);
+  for(const x of [8.488,18.524])link(common,front,lounge,r.x+sign*x,2.26);
+  door(common,front,stair.center,stair.opening,'stair');
   for(let j=1;j<=7;j++){
     const broad=[2,3,6,7].includes(j);
     const end=j*step+(broad?step-.62:step/2)/2;
     for(const [area,edge,face,along] of [[common,3.17,south?-53.242:-145.421,back],
       [lounge,6.51,south?-72.093:-127.977,front]]){
       const start=Math.max(edge,2*j*step-end);
-      if(end-start>.42)bay(area,along,r.x+sign*(start+end)/2,end-start,face,
+      const limit=area===lounge?Math.min(end,half-.437-stair.width):end;
+      if(limit-start>.42)bay(area,along,r.x+sign*(start+limit)/2,limit-start,face,
         broad?1.002:1.082,broad?3.47:3.18,broad?3:2,true);
     }
   }
   const width=(south?18.648:17.242)/5;
-  for(let j=0;j<5;j++){
+  for(let j=2;j<5;j++){
     const u=(south?-62.668:-136.699)+r.s*(j-2)*width,broad=j===0||j===4;
-    const area=j<2?lounge:common;
+    const area=common;
     const w=broad?width-.62:width/2;
     const lo=Math.max(u-w/2,area.z0+.077),hi=Math.min(u+w/2,area.z1-.077);
     if(hi-lo>.36)bay(area,side,(lo+hi)/2,hi-lo,r.x+sign*(half+.101),broad?1.002:1.082,broad?3.47:3.18,2,true);
@@ -182,7 +195,7 @@ for(const r of [southHome,northHome])for(const sign of [-1,1]){
     table(common,r.x+sign*dx,Z(r.length-3.126),south?1:2);
     if(dx>7&&dx<24)item(common,'shelf',r.x+sign*dx,Z(9.27),2.479,.552);
   }
-  for(const dx of [10.672,16.62,22.568])item(lounge,'bench',r.x+sign*dx,Z(4.277),2.581,1.27,sign*r.s);
+  for(const dx of [10.672,15.67,20.668])item(lounge,'bench',r.x+sign*dx,Z(4.277),2.581,1.27,sign*r.s);
 }
 
 // The east stair already serves both floors. A second run, entirely
@@ -271,7 +284,7 @@ stairs.shared.push('z0');
   for(const z of [107.356,113.722,120.088,126.454]){
     for(const x of [116.232,121.641])table(lounge,x,z,1);
   }
-  for(let i=0;i<8;i++)bay(lounge,'x1',104.259+i*3.612,2.363,125.739,.914,2.979);
+  for(let i=0;i<8;i++)bay(lounge,'x1',104.37+i*3.59,2.363,125.739,.914,2.979);
   for(const [a,b] of [[103.121,111.646],[122.174,130.795]]){
     const r=room(group,'休息区',102.032,108.84,a,b);
     const z=(a+b)/2;
@@ -281,6 +294,9 @@ stairs.shared.push('z0');
   }
 }
 
+const layout={room,wing,link,door,bay,item,table,cuts:wingCuts,areas:wingAreas,foyers};
+addInfill(layout);
+addStoreys(layout);
 export const wingGroups=[];
 for(const r of wingAreas){
   const {group:g,x0,x1,z0,z1}=r;
@@ -288,10 +304,13 @@ for(const r of wingAreas){
     g.rooms=[];g.bounds={x0,x1,z0,z1};wingGroups.push(g);
   }
   if(r.flight)g.stair=true;
+  if(r.booth){
+    g.bounds.z0=r.booth.front-r.booth.landing-r.booth.run;
+  }
   g.rooms.push(r);
   for(const k of ['x0','x1','z0','z1'])g.bounds[k]=(k[1]==='0'?Math.min:Math.max)(g.bounds[k],r[k]);
   for(let i=Math.floor((x0-margin)/8);i<=Math.floor((x1+margin)/8);i++){
-    for(let j=Math.floor((z0-margin)/8);j<=Math.floor((z1+margin)/8);j++){
+    for(let j=Math.floor(((r.booth?g.bounds.z0:z0)-margin)/8);j<=Math.floor((z1+margin)/8);j++){
       const key=i*1000+j;
       if(!near.has(key))near.set(key,[]);
       near.get(key).push(r);
@@ -300,6 +319,8 @@ for(const r of wingAreas){
 }
 
 export function wingLevel(pose,x,z){
+  const next=changeDeck(pose,x,z);
+  if(next!==undefined||pose.level>2)return next;
   if(z<=stairs.z0||z>=stairs.z1||pose.z<=stairs.z0||pose.z>=stairs.z1||
      x<stairs.x0||x>stairs.x1)return;
   const top=stairs.flight.to;
@@ -307,6 +328,13 @@ export function wingLevel(pose,x,z){
 }
 
 function clear(r,x,z,level){
+  // The glass drum flares outwards. Include the rain lip where it
+  // projects past the rectangular outline of the upper reading rooms.
+  if(r.zone==='library'&&level>=3&&z>121){
+    const y=Math.min(13.696,r.y+1.96);
+    const radius=outerRadius(y)+(level===4?.42:.18);
+    if(Math.hypot(x-centre.x,z-centre.z)<radius+padding)return false;
+  }
   for(const side of ['x0','x1','z0','z1']){
     const dx=side[0]==='x';
     if(Math.abs((dx?x:z)-r[side])>=padding)continue;
@@ -316,10 +344,12 @@ function clear(r,x,z,level){
 }
 
 export function wingAt(x,z,level=2){
+  const steps=stairAt(x,z,level);
+  if(steps)return steps;
   const rooms=near.get(bin(x,z));
   if(!rooms)return;
   for(const r of rooms){
-    if(level!==r.level&&!r.flight)continue;
+    if(level!==r.level&&(!r.flight||level!==2))continue;
     const {zone,name,y:height,x0,x1,z0,z1,flight}=r;
     if(x>=x0&&x<=x1&&z>=z0&&z<=z1){
       if(flight){
@@ -327,14 +357,19 @@ export function wingAt(x,z,level=2){
         const t=Math.min(1,Math.max(0,(x-from)/(to-from)));
         return {zone,name,stair:true,path:level===(x<to?1:2)&&clear(r,x,z,level),height:height+t*(top-height)};
       }
-      return {zone,name,path:clear(r,x,z,level),height};
+      return {zone,name,path:clear(r,x,z,level),height,open:r.open};
+    }
+    if(r.booth&&z<z0&&z>=r.group.bounds.z0&&Math.abs(x-r.booth.x)<1.63){
+      const {front,run,landing,width,rise}=r.booth;
+      const path=Math.abs(x-r.booth.x)<(z>front-.439?width/2-padding:1.066);
+      return {zone,name,path,height:rise*Math.min(1,(z-r.group.bounds.z0)/run)};
     }
     // A few existing rooms have deep, offset liners. Only override their
     // margin in the clear gap between the two uprights of the new frame.
     for(const d of r.doors){
-      if(d.host!=='old')continue;
+      if(d.host!=='old'&&d.host!=='arena')continue;
       const dx=d.axis==='x';
-      if(Math.abs(d.at-(dx?z:x))<d.width/2-padding&&Math.abs(d.line-(dx?x:z))<(reach[zone]??.602))
+      if(Math.abs(d.at-(dx?z:x))<d.width/2-padding&&Math.abs(d.line-(dx?x:z))<(reach[d.host]??reach[zone]??.602))
         return {zone,name,path:true,height};
     }
   }
@@ -349,13 +384,40 @@ export const wingStops={
   library:[stop('exhibition','一楼展厅',-125.359,94.954,-1.502,1),
     stop('reading','西翼阅览',-146.603,105.312,-2.882,1),
     stop('stair','西翼楼梯',-154.026,132.811,1.555,1,.212),
-    stop('stacks','二楼书库',-138.03,95.285,-1.906)],
+    stop('stacks','二楼书库',-138.03,95.285,-1.906),
+    stop('court','天井花园',-138.948,109.748,1.584,1),
+    stop('east-rise','东翼楼梯',-106.157,92.136,Math.PI,2,.061)],
   corridor:[stop('study','一楼东翼',7.265,23.562,.978,1),stop('exhibit','一楼西翼',-33.565,23.562,-.978,1),
     stop('upper-east','二楼东翼',4.612,26.087,1.543),stop('upper-west','二楼西翼',-30.912,26.087,-1.543)],
   boshi:[stop('south','南楼展室',-39.878,-56.634,.739),
     stop('north-wing','北楼展室',2.07,-92.957,1.163)],
   hall:[stop('stands','看台后排',89.134,64.783,-.391,2,-.232),stop('games','活动厅',94.625,78.118,1.286),
-    stop('gallery','活动展廊',88.659,95.494,1.198),stop('lounge','交流厅',113.555,115.557,1.09)],
+    stop('gallery','活动展廊',88.659,95.494,1.198),stop('lounge','交流厅',113.555,115.557,1.09),
+    stop('ring','场外环廊',83.284,34.867,1.601)],
   'dorm-south':[stop('study','东翼书房',-123.019,-61.981,1.748),stop('lounge','西翼休息区',-134.973,-66.753,-1.26)],
   'dorm-north':[stop('study','西翼书房',-132.194,-136.229,-1.215),stop('lounge','东翼休息区',-120.442,-133.668,1.98)]
 };
+
+// These floor links and drawing targets are also ordinary standing points.
+// Keep the visitor labels separate from the legacy internal deck numbers.
+export const floorLinks=[];
+function floorRow(zone,block,label,count,position){
+  const stops=[];
+  for(let floor=1;floor<=count;floor++){
+    const view=stop(block+'-'+floor,floor+'F',...position(floor),deckOf(zone,floor));
+    const target={...view,block,floor};
+    stops.push(target);
+    wingStops[zone].push(target);
+  }
+  floorLinks.push({zone,block,label,stops});
+}
+for(const b of schoolBlocks){
+  const label={rear:'博学楼（2）',south:'博士楼（1）',north:'博士楼（2）'}[b.id];
+  floorRow(b.zone,b.id,label,b.heights.length,()=>[b.edge-3.092,(b.a+b.b)/2,-1.531]);
+}
+for(const r of [southHome,northHome]){
+  floorRow(r.id,r.id,r===southHome?'公寓南楼':'公寓北楼',5,floor=>
+    floor===1?[r.x,r.z+r.s*2.64,r.s>0?Math.PI:0]:[r.x+19.45,r.z+r.s*(homeLanding+1.5),-1.55]);
+}
+floorRow('library','library','图书馆',4,n=>n===1?[-125.359,94.954,-1.502]:
+  n===2?[-120.784,111.64,-1.12]:[-117.93,92.545,1.544]);

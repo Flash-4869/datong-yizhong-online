@@ -1,9 +1,9 @@
 import {glazedBay} from './window-bays.js?v=39';
 import {surface,randomStream} from './classroom-kit.js?v=42';
-import {exercise,textbooks,sign} from './classroom-art.js?v=46';
-import {readingTable,readingSeats,rotunda,stacks,chairOffset,windowStools,openToGallery,angle,archive,link as corridor} from './buildings/library.js?v=46';
+import {exercise,textbooks,sign} from './classroom-art.js?v=47';
+import {readingTable,readingSeats,rotunda,stacks,chairOffset,windowStools,openToGallery,angle,archive,link as corridor} from './buildings/library.js?v=47';
 
-import {bookWingRoom} from './book-wing.js?v=46';
+import {bookWingRoom} from './book-wing.js?v=47';
 const half=Math.PI/2;
 const oak=0xbb8351,cherry=0x815138,green=0x1d5045,pine=0x315d51;
 const aged=0xc09759,bronze=0x625840,cream=0xeae4d4,leaf=0xf1e4cb;

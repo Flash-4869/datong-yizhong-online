@@ -1,16 +1,17 @@
-import {library as lib,libraryStair,centre,rotunda} from './buildings/library.js?v=46';
+import {library as lib,libraryStair,centre,rotunda} from './buildings/library.js?v=47';
 // Measurements are offsets from the four exported walls, in metres.
 // See docs/fieldwork.md for the photographs and the limits of each inference.
 import * as T from './three.js';
-import {diningShell as dining,southFront,westGate} from './dining-plan.js?v=46';
-import {diningFaces} from './dining-shell.js?v=46';
+import {diningShell as dining,southFront,westGate} from './dining-plan.js?v=47';
+import {diningFaces} from './dining-shell.js?v=47';
 import {stoneMaterial} from './stonework.js?v=37';
 import {avenue as street} from './avenue.js?v=37';
 import {avenueTrees,avenueLamps,streetObstacle} from './street-layout.js?v=30';
-import {foyers} from './entry-layout.js?v=46';
-import {commonsHeight,commonsPath} from './commons-layout.js?v=46';
-import {separate} from './surfaces.js?v=46';
-import {standBanks,standAisles} from './field-plan.js?v=45';
+import {insideLining} from './ground-linings.js?v=47';
+import {foyers} from './entry-layout.js?v=47';
+import {commonsHeight,commonsPath} from './commons-layout.js?v=47';
+import {separate} from './surfaces.js?v=47';
+import {standBanks,standAisles,standPath,standHeight,inStands} from './field-plan.js?v=47';
 
 const white=0xe0dfd6, zinc=0xbfc1ba, oxide=0x6a463b, ink=0x302e2c, iron=0x545454;
 const jamb=0x5b5658, sill=0xc4bfb5, dark=0x262831;
@@ -19,15 +20,13 @@ const north={x:-127.55,z:-136.699,w:54.59,d:17.242,sign:1};
 
 const residences=[south,north];
 export {standBanks,standAisles};
-const inStands=(x,z)=>x>67.49&&x<72.59&&z> -85.53&&z< -55.67;
-const inAisle=z=>standAisles.some(([mid,half])=>Math.abs(z-mid)<half-.212);
 
 // A continuous incline through the tread centres keeps the viewer's head level
 // between steps. Saved views retain their usual eye height above the ground.
 export function floorHeight(x,z){
   const floor=commonsHeight(x,z);
   if(floor!==undefined)return floor;
-  if(inStands(x,z)&&inAisle(z))return Math.min(1.797,(72.59-x)*.305/.75);
+  if(inStands(x,z))return standHeight(x,z);
   if(x> -119&&x<libraryStair.foot&&Math.abs(z-lib.z)<libraryStair.half+.05){
     return Math.min(lib.y,(libraryStair.foot-x)*lib.y/libraryStair.run);
   }
@@ -38,25 +37,26 @@ export function floorHeight(x,z){
 // in both the particle and snow shaders. Each row is x0, x1, z0, z1, top.
 export const publicRoofs=[
   // Rear school and corridor, including both landing turns.
-  [-23.11,-3.19,18.34,54.494,8.59],[-64.56,38.26,18.01,35.49,8.39],
-  [-70,43.7,24.35,27.9,4.1],
+  [-23.11,-3.19,18.34,54.494,8.59],[-75.56,49.22,17.45,35.49,20.01],
+  [-76.16,49.86,23.41,28.85,4.22],
   // Two science wings, their end approaches and the narrow glazed link.
-  [-64.56,38.26,-63.28,-45.92,4.22],[-70,43.7,-55.82,-52.26,4.22],
-  [-61.53,35.23,-98.03,-80.65,4.22],[-67.05,40.75,-91.73,-88.12,4.22],
+  [-75.56,49.22,-63.28,-45.39,20.01],[-76.16,49.86,-56.78,-51.29,4.22],
+  [-72.59,46.24,-98.59,-80.65,20.01],[-73.18,46.9,-92.67,-87.19,4.22],
   [-22.98,-3.32,-81.22,-63.94,4.22],[-24.76,-1.54,-64.1,-62.69,4.22],
-  // Library including both staircases and the short western link.
-  [-155.96,-136.41,88.38,101.93,8.4],[-136.7,-118.6,88.38,103.3,9.1],
-  [-119.34,-111.42,95.45,101.36,8.4],
-  [-124.12,-106.06,89.89,97.21,4.1],[-126.2,-118.7,102.8,125.9,8.9],
-  [-155.96,-139.8,103.45,134.99,8.4],[-140.45,-130.91,117.58,134.99,8.4],
-  [-147.81,-145.77,101.4,104.01,8.4],
+  // The three library stairs surround a genuinely open court.
+  [-155.96,-97.55,88.38,101.93,16.12],[-126.2,-118.6,101.44,125.9,16.12],
+  [-155.96,-139.8,103.45,134.99,16.12],[-140.45,-126.056,117.58,134.99,16.12],
+  [-147.81,-145.77,101.4,104.01,16.12],
+  [-38,-31.84,136.96,143.04,4.15],[.14,6.29,136.96,143.04,4.15],
   // Residence foyers and their two returns.
-  [-155.26,-100.24,-72.01,-53.29,4.1],[-154.63,-100.47,-145.44,-128.02,4.1],
+  [-155.26,-100.24,-72.01,-53.29,18.01],[-154.63,-100.47,-145.44,-127.94,18.01],
   [-134.29,-121.21,-73.16,-71.92,4.1],[-134.09,-121.01,-128.11,-126.91,4.1],
   // Arena and southeast galleries. The courtyards stay exposed.
-  [73.22,117.4,36.5,66.8,12.58],[80.09,85.04,66.28,73.34,4.1],
-  [81.51,93.52,73.2,77.23,4.1],[89.57,93.52,77.09,84.71,4.1],
+  [73.19,77.61,29.84,34.16,14.92],[119.19,123.61,29.84,34.16,14.92],
+  [73.22,122.71,32.42,70.83,12.58],[80.09,85.04,66.28,73.34,4.1],
+  [81.51,93.52,71.46,81.83,4.1],[87.45,93.52,77.09,84.71,4.1],
   [93.37,127.49,71.46,84.71,4.1],[87.44,127.49,84.57,102.07,4.1],
+  [81.29,87.81,91.6,101.75,4.1],[95.412,125.61,133.81,139.28,4.1],
   [108.77,112.81,101.59,133.98,4.1],[101.54,125.42,103.05,130.87,4.1]
 ];
 
@@ -343,15 +343,16 @@ function residence(b,kit,group,materials){
           face.block(landing?sill:white,u+side*(opening/2+.119),(top+lower)/2,.217,.28,top-lower,.453);
         }
       }
+      // The outermost bay of the front elevation lights a stair, so
+      // its four half-landing windows have their own sills and frames.
+      if(face===front&&Math.abs(j)===7)continue;
       for(let i=first;i<5;i++){
         const y=3.6*i;
         const lo=y+(broad?.99:1.07),hi=y+(broad?3.49:3.2);
         if(face===back&&j===0&&i===0)continue; // glazed opening in the occupied apartment bay
-        if(i===0){
-          // The ground-floor room kits supply transparent panes. Keep the
-          // original exterior rails and divisions, including across returns.
-          face.grille(u,lo,hi,.101,opening,broad?3:2,[hi-.64],0x654439);
-        }else face.grid(u,lo,hi,.101,opening,broad?3:2,[hi-.64],0x654439);
+        // All five decks supply their own clear panes from the inside.
+        // Retain the original divisions and rails on the outdoor face.
+        face.grille(u,lo,hi,.101,opening,broad?3:2,[hi-.64],0x654439);
         if(broad||landing){
           face.block(white,u,lo-.343,.222,opening+.47,.61,.467);
           face.block(zinc,u,lo-.043,.314,opening+.55,.104,.582);
@@ -387,13 +388,15 @@ export function facadeObstacle(x,z){
   if(streetObstacle(x,z))return true;
   const inside=commonsPath(x,z);
   if(inside!==undefined)return !inside;
+  if(insideLining(x,z))return true;
   if(z>102&&z<120&&libraryTrees.some(([u,v])=>Math.hypot(x-u,z-v)<.52))return true;
   if(z>102&&z<102.84&&x> -119.2&&x< -99.77)return true;
-  if(inStands(x,z))return x<68.065||!inAisle(z);
+  if(inStands(x,z))return !standPath(x,z);
   if(x< -104.97&&x> -119.5&&z>101.9&&z<140.5){
     const dz=Math.abs(z-lib.z);
     if(dz<5.79)return dz>libraryStair.half-.35||dz<libraryStair.divider+.268||x< -118.24;
-    if(x< -118.03&&z<120)return true;
+    // The folded return of the east pier meets the parapet here.
+    if(x< -118.03&&z<120||x< -117.145&&z>115.934&&z<120)return true;
     if((x< -114.78&&z>118.63&&z<126.74)||Math.hypot(x-centre.x,z-centre.z)<rotunda.r+.38)return true;
   }
   if(Math.abs(x+13.15)<7.64&&z> -58.6&&z< -45.94)return true;
@@ -407,6 +410,7 @@ export function facadeObstacle(x,z){
   }
   if(Math.abs(x-69.32)<.633&&Math.abs(Math.abs(z-51.65)-7.63)<.633)return true;
   if(x>71.94&&x<74.3&&Math.abs(z-51.65-11.76)<2.38)return true;
+  if(x>72.65&&x<73.4&&Math.abs(Math.abs(z-51.65)-5.12)<.608)return true;
   if(x<-99.65&&x>-104.4&&Math.abs(z-dining.z)<5.82){
     return x<-102.84||Math.abs(x+100.93)<.565&&Math.abs(Math.abs(z-dining.z)-4.21)<.565;
   }

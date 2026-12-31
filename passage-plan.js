@@ -2,8 +2,9 @@ import {gallerySides,landing} from './buildings/teaching.js?v=46';
 // Illustrated circulation inside the existing shell, in campus metres.
 // Floors, openings in the shell, wall finishes, and walking limits are all
 // derived from these rectangles. Only a stair can change decks indoors.
-import {foyers,exits} from './entry-layout.js?v=46';
-import {wingAreas} from './wing-plan.js?v=46';
+import {foyers,exits} from './entry-layout.js?v=47';
+import {staircases} from './buildings/staircases.js?v=47';
+import {wingAreas} from './wing-plan.js?v=47';
 
 export const passages=[];
 const almost=(a,b)=>Math.abs(a-b)<.0001;
@@ -21,7 +22,8 @@ function plan(zone,name,base,roof,level=2){
     doors.push({axis,line,at,width,inner,sign,y,level:deck});
   }
   for(const r of foyers.filter(r=>r.zone===zone)){
-    for(const {side,at,width} of exits(r)){
+    for(const {side,at,width,wing} of exits(r)){
+      if(wing)continue;
       const d=side?at:r.depth,v=side?r.offset+side*r.width/2:at;
       const x=r.x-r.c*d+r.s*v,z=r.z+r.s*d+r.c*v;
       const alongX=side?r.s:r.c;
@@ -70,7 +72,7 @@ function plan(zone,name,base,roof,level=2){
     const x=r.c>0?v=>v:reflect;
     tile(x(6.52),end(r,24.4,27.85),24.4,27.85);
     // A full partition separates the flight from the adjacent level aisle.
-    tile(x(2.283),x(6.52),24.4,31.42);
+    tile(x(2.283),x(6.52),23.36,31.42);
     tile(x(-6.895),x(6.52),31.42,34.88);
     stair({x0:x(-1.12),x1:x(2.14),foot:31.42,z0:23.36,z1:26.62,top:x(-5.12),
       line:x(-6.634),at:gallerySides[1].z,width:gallerySides[1].w,y:landing,count:13,ceiling:8.205,sign:'一楼 · '+(r.c>0?'东门':'西门')+'与北门'});
@@ -85,8 +87,8 @@ function plan(zone,name,base,roof,level=2){
       tile(x(-5.12),x(1.356),-91.68,-84.68);
       tile(x(-6.895),x(1.356),-84.68,-81.12);
     }else{
-      tile(x(-1.6),end(r,-55.76,-52.31),-55.76,-52.31);
-      tile(x(-5.92),x(-1.6),-62.75,-47.28);
+      tile(x(1.39),end(r,-55.76,-52.31),-55.76,-52.31);
+      tile(x(-5.92),x(1.39),-62.75,-47.28);
       port('x',x(-5.92),-48.84,1.96,-r.c,'楼间展廊 · '+(r.c>0?'东门':'西门'));
     }
   }
@@ -99,8 +101,10 @@ function plan(zone,name,base,roof,level=2){
   port('z',66.34,81.744,1.93,-1,'东南片区 · 出口');
   tile(80.167,84.97,66.34,70.39);
   tile(81.585,84.97,70.39,73.27);
+  tile(84.97,93.444,71.528,73.27);
   tile(81.585,93.444,73.27,77.16);
   tile(89.64,93.444,77.16,84.64);
+  tile(87.51,89.64,81.79,84.64);
   tile(87.51,112.74,84.64,88.78);
   tile(108.84,112.74,88.78,114.87);
   tile(108.01,112.74,114.87,118.93);
@@ -131,6 +135,9 @@ for(const p of passages){
   for(const r of wingAreas)if(r.zone===p.zone&&r.level===p.level){
     for(const d of r.doors)if(d.host==='passage')p.doors.push({...d,y:r.y,inner:0});
   }
+  for(const t of staircases)if(t.zone===p.zone&&t.level===p.level){
+    p.doors.push({axis:'z',at:t.center,width:t.opening,line:t.line,level:t.level,inner:0,y:p.base});
+  }
   for(const cell of p.cells){
     const {x0,x1,z0,z1,y,flight,roof}=cell;
     for(const dir of [-1,1])for(const a of ['x','z'])outline(p,cell,a,dir);
@@ -143,6 +150,7 @@ for(const p of passages){
 }
 
 export function passageLevel(pose,x,z){
+  if(pose.level>2)return;
   for(const {turns,bounds} of passages){
     if(!turns.length||!fits(bounds,x,z))continue;
     for(const {dir,top,z0,z1} of turns){

@@ -1,9 +1,9 @@
-import {benchX,benchZ,table} from './buildings/dining.js?v=46';
-import {bookRows,archiveTables,archive,throughArchive} from './buildings/library.js?v=46';
+import {benchX,benchZ,table} from './buildings/dining.js?v=47';
+import {bookRows,archiveTables,archive,throughArchive} from './buildings/library.js?v=47';
 import {axis,landing,gallery,bridgeDoors,portal} from './buildings/teaching.js?v=46';
-import {upperTables} from './dining-plan.js?v=46';
-export {mealRise,upperTables} from './dining-plan.js?v=46';
-import {throughDoor} from './entry-layout.js?v=46';
+import {upperTables} from './dining-plan.js?v=47';
+export {mealRise,upperTables} from './dining-plan.js?v=47';
+import {throughDoor} from './entry-layout.js?v=47';
 // The measured thresholds are fixed to the exterior shell. For every room,
 // d increases into the building, v runs across the facade and the door is d=0.
 // All room layouts are illustrative, not a survey of the school.
@@ -13,6 +13,7 @@ function wing(id,x,y,z,c,s,length,width,height,span){
 }
 export const studio=wing('boshi',-13.15,.49,-46.48,0,-1,16.05,14.46,3.48,10.22);
 export const arena=wing('hall',73.354,.371,51.65,-1,0,43.8,29.8,11.45,9.3);
+export const reception={d:4.774,v:4.946,width:.947,length:2.531,sideDoor:7.451};
 export const southHome=wing('dorm-south',-127.75,.371,-73.028,0,1,19.596,12.96,3.18,4.29);
 export const northHome=wing('dorm-north',-127.55,.371,-127.042,0,-1,18.21,12.96,3.18,4.29);
 export const bridge=wing('corridor',axis,landing,gallery.start,0,-1,gallery.length,gallery.width,3.428,0);
@@ -101,7 +102,7 @@ function bridgePath(d,v){
   const a=Math.abs(v);
   if(d<4.114)return Math.abs(a-portal.offset)<portal.width/2-.325;
   if(d<17.539){
-    if(a>9.204||a>8.058&&(d<5.122||d>16.724))return false;
+    if(a>8.986||a>7.694&&(d<5.312||d>16.142))return false;
     return !(Math.abs(d-10.87)<1.582&&a<3.081);
   }
   if(d<18.476)return a<gallery.south.w/2-.3275;
@@ -126,8 +127,10 @@ function studioPath(d,v){
 }
 function arenaPath(d,v){
   const a=Math.abs(v);
-  if(d<5.61)return a<8.227&&(d>1.57||a<4.264)&&!(a>3.58&&a<7.763&&d>=3.76);
-  if(d<6.389)return a<1.73||Math.abs(a-7.451)<.843;
+  if(d<5.61)return a<8.28&&(d>2.169||a<4.264)&&
+    !(Math.abs(d-reception.d)<reception.width/2+.35&&Math.abs(a-reception.v)<reception.length/2+.35)&&
+    !(d<2.724&&a>7.493);
+  if(d<6.389)return a<1.73||Math.abs(a-reception.sideDoor)<.821;
   if(d<37.58){
     if(d<7.88&&a>8.58||d>36.47&&a>9.398)return false;
     if(a<=10.69)return true;
@@ -139,14 +142,15 @@ function arenaPath(d,v){
     return galleryRows.some((t,i)=>i&&Math.abs(a-t+.632)<.204);
   }
   if(d<39.29)return a<2.388;
-  return a<8.48&&d<42.297&&!(Math.abs(d-41.22)<.787&&a<2.879)&&
+  return a<8.48&&d<42.297&&!(d>40.433&&a<2.879)&&
     !(Math.abs(d-40.41)<.66&&Math.abs(v-6.47)<.81);
 }
 function homePath(r,d,v){
   const a=Math.abs(v);
   if(d<1.355)return a<1.67;
   if(d<7.636){
-    if(a>5.842||a>4.68&&d<2.38)return false;
+    // Walk clear of the framed signs and the two plants by the return.
+    if(a>5.842||a>4.31&&d<2.793||a>2.032&&d<1.824)return false;
     if(v< -2.54&&d>3.46&&d<6.675)return false;
     return !(v>4.126&&d>2.469&&d<6.709);
   }

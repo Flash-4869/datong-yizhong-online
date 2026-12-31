@@ -189,3 +189,96 @@
   .atlas-print>div{width:420mm;height:296.95mm;break-inside:avoid}
   .atlas-print>div:not(:last-child){break-after:page}
 }
+
+/* Opt-in walking overlay. Keep navigation outside the drawing itself so
+   the screen tint and markers never become part of a printed A3 plan. */
+.atlas-tools [data-action=route]{color:var(--accent);margin-right:5px}
+.atlas-tools [data-action=route][aria-busy=true]{cursor:progress}
+.atlas-way,.atlas-legs{display:flex;align-items:center}
+.atlas-way{flex:none;background:#e9f3f0;border-bottom:1px solid #cbded9;gap:12px;padding:6px 16px;justify-content:space-between;color:#114b48}
+.atlas-way strong{font-weight:650;font-size:.86rem}
+.atlas-way small{margin-left:13px;color:#426360;font-size:.8rem}
+.atlas-legs{gap:4px}
+.atlas-legs button{min-width:34px;min-height:33px}
+.atlas-legs select{
+  padding:5px 9px;border-radius:6px;border:1px solid #b4d0cb;background:#fff;color:#114b48;cursor:pointer;
+  font:inherit;font-size:.84rem;max-width:230px;min-height:33px;min-width:0;width:auto
+}
+.atlas.routing .atlas-hint,.atlas.routing .atlas-notes{display:none}
+.atlas.routing .atlas-paper [data-plan],.atlas.routing .atlas-paper [data-plan] *{cursor:crosshair}
+.atlas.routing .atlas-paper [data-plan] [data-open]:hover rect{fill:none;stroke:none}
+.atlas.routing .atlas-stage.moving *{cursor:grabbing}
+@media(max-width:1210px){
+  .atlas-way strong,.atlas-way small{display:block;margin:0}
+  .atlas-tools [data-action=route] svg{display:none}
+}
+@media(max-width:780px){
+  .atlas-way{padding:5px 8px;gap:4px}
+  .atlas-way small{font-size:.75rem}
+  .atlas-legs{gap:2px}
+  .atlas-legs button{padding:0 4px;min-width:29px}
+}
+@media(max-width:600px){
+  .atlas-way{flex-wrap:wrap;justify-content:center}
+  .atlas-way [role=status]{display:flex;align-items:center;justify-content:space-between;width:100%;gap:4px}
+  .atlas-way strong{font-size:.774rem;white-space:nowrap}
+  .atlas-way small{font-size:.7rem;text-align:right}
+  .atlas-legs{width:100%}
+  .atlas-legs select{flex:1;max-width:none;min-height:34px}
+  .atlas-legs button{min-width:35px}
+  .atlas-tools [data-action=route]{font-size:.82rem;margin-right:1px}
+  .atlas.routing .atlas-insets{display:none}
+}
+@media(max-width:450px){
+  .atlas [data-action=index] span{display:none}
+}
+@media(max-height:555px) and (orientation:landscape){
+  .atlas-way{padding-block:2px;flex-wrap:nowrap}
+  .atlas-way small{display:none}
+  .atlas-legs,.atlas-way [role=status]{width:auto}
+  .atlas-legs select{flex:auto;min-height:29px;padding-block:3px}
+}
+@media(max-height:555px) and (orientation:landscape) and (max-width:700px){
+  .atlas-name:has(+.atlas-tabs:not([hidden])){display:none}
+}
+
+.atlas.routing .atlas-paper.framed{clip-path:var(--plot)}
+.atlas-legs [data-action=pin]{font-size:.83rem;min-width:auto;color:#126760;font-weight:640}
+.atlas-legs [data-action=pin]:hover{background:#d5eae4}
+.atlas.routing .atlas-legs button:disabled{background:none}
+@media(max-width:380px){
+  .atlas-bar{display:grid;grid-template-columns:auto minmax(0,1fr) auto}
+  .atlas-name h2{font-size:.81rem}
+  .atlas-tabs{grid-column:1/-1}
+  .atlas-way small{font-size:.67rem;letter-spacing:-.025em}
+  .atlas-legs button{min-width:30px}
+  .atlas-legs select{font-size:.79rem;padding-inline:4px}
+}
+
+.atlas-go,.atlas-go a{display:flex;align-items:center}
+.atlas-go{gap:13px;min-width:0}
+.atlas-go a{
+  background:#114b48;color:white;white-space:nowrap;font-size:.82rem;font-weight:600;
+  padding:5px 11px;min-height:32px;text-decoration:none;gap:3px;border-radius:7px
+}
+.atlas-go a:hover{background:#176d65}
+.atlas-go svg{width:15px;height:15px}
+@media(max-width:790px){
+  .atlas-go{gap:6px}
+  .atlas-go a{font-size:.76rem;padding:3px 7px}
+  .atlas-go svg{display:none}
+}
+@media(max-width:600px){
+  .atlas-go{width:100%}
+  .atlas-go a{min-height:29px}
+}
+@media(max-width:355px){
+  .atlas-go [role=status]{display:block}
+  .atlas-go small{text-align:left}
+}
+@media(max-height:555px) and (orientation:landscape){
+  .atlas-go{width:auto}
+  .atlas-go a{min-height:29px}
+  .atlas-go strong{white-space:nowrap;font-size:.78rem}
+  .atlas-go small{display:none}
+}
