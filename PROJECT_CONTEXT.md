@@ -1,6 +1,6 @@
 # 大同一中 · 向阳街校本部项目台账
 
-**最近核对** 2026-12-30 10:51 · 博学楼、图书馆和食堂的实景与图纸共用建筑数据
+**最近核对** 2026-12-31 22:43 · 沿楼梯走到各层，在建筑图纸上从南门查路
 
 [进入校园](https://flash-4869.github.io/datong-yizhong-online/) · [实景南门](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=gate) · [建筑图纸](https://flash-4869.github.io/datong-yizhong-online/?drawings) · [共建地图](https://flash-4869.github.io/datong-yizhong-online/?plan) · [更新日志](https://flash-4869.github.io/datong-yizhong-online/?updates) · [源码历史](https://github.com/Flash-4869/datong-yizhong-online/commits/main/)
 
@@ -62,16 +62,16 @@
 | 图号 | 本版范围 | 读图要点 |
 | --- | --- | --- |
 | G001 | 校园总平面与图纸索引 | 按校园模型的屋顶投影和道路绘制，楼序沿用报到示意图与校友核对结果。 |
-| A101 至 A601 | 博学楼两栋、博士楼两栋、两条教学连廊、标准教室 | [主楼](https://flash-4869.github.io/datong-yizhong-online/?drawings=teaching&floor=1)共五层，每层东西各四间教室，中间和两端有楼梯。后楼画出两层，博士楼两栋各画首层。博学楼连廊画在二层，博士楼连廊画在首层。[样板详图](https://flash-4869.github.io/datong-yizhong-online/?drawings=classroom)对应主楼二层东一教室。 |
-| B101 至 B401 | 图书馆、学生食堂、南北公寓 | [图书馆](https://flash-4869.github.io/datong-yizhong-online/?drawings=library&floor=2)和[食堂](https://flash-4869.github.io/datong-yizhong-online/?drawings=canteen&floor=1)各画两层。图书馆底层用虚线表示圆厅和外阶的上方投影。食堂三层仍封闭，公寓只画已建模的首层。 |
+| A101 至 A601 | 博学楼两栋、博士楼两栋、两条教学连廊、标准教室 | [主楼](https://flash-4869.github.io/datong-yizhong-online/?drawings=teaching&floor=1)共五层，每层东西各四间教室，中间和两端有楼梯。后楼、博士楼两栋各画五层。博学楼连廊画在二层，博士楼连廊画在首层。[样板详图](https://flash-4869.github.io/datong-yizhong-online/?drawings=classroom)对应主楼二层东一教室。 |
+| B101 至 B405 | 图书馆、学生食堂、南北公寓 | [图书馆](https://flash-4869.github.io/datong-yizhong-online/?drawings=library&floor=4)画四层，[食堂](https://flash-4869.github.io/datong-yizhong-online/?drawings=canteen&floor=1)画两层。图书馆底层用虚线表示圆厅和外阶的上方投影。食堂三层仍封闭，两栋公寓各画五层。 |
 | C101 至 C501 | 演运中心、东南片区、田径场、西看台、篮球场和网球场 | [西看台](https://flash-4869.github.io/datong-yizhong-online/?drawings=track&floor=2)和篮球场横向排图，左侧为北。分区名称、球场划线和模型座数都待现场资料核对。 |
 | D101 至 D201 | 向阳街南门、校园西门、自行车棚 | [西门](https://flash-4869.github.io/datong-yizhong-online/?drawings=gate&floor=2)图同时标出食堂南面正中的门和连接两门的校道。北侧白棚按车棚绘制。 |
 
-**依据与边界** 共 28 张 A3 横向矢量图。图中显示的是网页实景模型已复原的部分。楼位、校友确认的结构与公开资料见上方分区核对表。墙线、开间、门扇、朝向、内梯和陈设依模型投影或示意补绘，未取得校方竣工图。尺寸数字按模型换算为毫米，图示比例尺用米。实际通行以校方指引为准，图纸不能作为实测或施工依据。
+**依据与边界** 共 49 张 A3 横向矢量图。图中显示的是网页实景模型已复原的部分。楼位、校友确认的结构与公开资料见上方分区核对表。墙线、开间、门扇、朝向、内梯和陈设依模型投影或示意补绘，未取得校方竣工图。尺寸数字按模型换算为毫米，图示比例尺用米。实际通行以校方指引为准，图纸不能作为实测或施工依据。
 
 **三维与图纸联动** [博学楼、图书馆、食堂](web/buildings/)的实景、行走判断与图纸共用按米记录的布局。博学楼复用教室变换、门窗、桌椅、吊扇、楼梯、后楼和连廊开口。图书馆圆厅的投影随半径更新，二层外阶按实景每跑 28 级绘制，文献区每桌 3 席。食堂按上下层同一批餐桌、圆凳、踏步和出入口绘图。图书馆与食堂东门在外墙处同步留出门洞。以上数字来自现有模型，实际尺寸与排布仍待核实。简约模型和照片后台保持原样。
 
-**维护** [图集目录和实景链接](web/drawings/catalog.js)将可见楼层映射到漫游楼层。部分首层在引擎里使用默认值 2。按[建筑数据联动说明](docs/buildings.md)先改共享布局，运行 `npm run check:buildings`。发布前核对实际图元、通行和座位。几何变化后从同一个公开提交在授权的私有仓库重建 Blender 总装 00，核验内嵌数据与网格，保留 01 至 07。手改 Blender 不会回写网页。原有 GLB、部分构造详图、文字、索引和实景落点仍须人工核对。
+**维护** [图集目录和实景链接](web/drawings/catalog.js)将可见楼层映射到漫游楼层。部分首层在引擎里使用默认值 2。按[建筑数据联动说明](docs/buildings.md)先改共享布局，运行 `npm run check:buildings`。若改变平面范围或通行路径，运行 `npm run build:routes` 更新查路数据。发布前核对实际图元、通行和座位。几何变化后从同一个公开提交在授权的私有仓库重建 Blender 总装 00，核验内嵌数据与网格，保留 01 至 07。手改 Blender 不会回写网页。原有 GLB、部分构造详图、文字、索引和实景落点仍须人工核对。
 
 ## 博学楼（1）内部
 
@@ -95,19 +95,24 @@
 
 ## 楼内公共区域
 
-2026 年 12 月 29 日对照[上一版](https://github.com/Flash-4869/datong-yizhong-online/commit/0bd3e90383f202634deb3fde4e98a89dec36ceef)检查室内。有些楼虽能从门厅走到目标房间，两侧仍有大片空壳。有些看台有椅子却上不去。[九组对比](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-29&view=wing-lib-gate)沿用同一机位、季节、天气和时刻。只改实景，简约模式五处固定画面保持一致。
+2026 年 12 月 29 日先接通各楼首层两翼、图书馆西翼和室内看台。[第一批九组对比](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-29&view=wing-lib-gate)记录了当时的开放范围。12 月 31 日对照 [1ab1efd](https://github.com/Flash-4869/datong-yizhong-online/commit/1ab1efda2282ecc087240eeb17a6d5445e08500f)，补齐多层楼梯与留空区域。[本次八组对比](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-31&view=access-rear)使用同一机位、季节、时刻与天气，均为渲染图。五组简约场景逐字节比对一致。
 
-| 位置 | 模型内可走的路线 | 新增可入座位置 |
+| 位置 | 目前在实景中可以怎样走 | 模型座位 |
 | --- | --- | ---: |
-| [图书馆](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=library&via=reading) | 一楼从原走廊进展厅，经期刊区到西翼楼梯。二楼从安静阅览区经西翼书库回原开架区，沿原楼梯下楼。两层各能到南端书架。 | 96 |
-| [博学楼（2）](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=corridor&via=upper-east) | 一楼两侧走廊及二楼梯井前后通道通往东西两翼，两层共 24 间示意用房。原二楼玻璃连廊继续通主楼。 | 152 |
-| [博士楼](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=boshi&via=north-wing) | 南北两栋沿原走廊进两翼，共 24 间示意用房。保留录播室、演示区及楼间通道。 | 156 |
-| [公寓南楼](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=dorm-south&via=study)和[北楼](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=dorm-north&via=lounge) | 各自从一楼门厅进入左右两翼，书房和休息区两端相通，无需穿过寝室。 | 各 58 |
-| [演运中心](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=hall&via=stands)及[东南片区](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=hall&via=games) | 八条上行通道连接三排共 192 个座位，保留看台前方的平路。东南三处门厅沿主通道到活动厅、活动展廊、交流厅和休息区。 | 后两排 128，东南片区 65 |
+| [图书馆](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=library&via=east-rise) | 首层阅览区通向天井、花池和西北步道。西翼和原内梯通一、二层。二层书架旁通东翼，东梯连通四层，三、四层保留天井挑空。 | 287 |
+| [博学楼（2）及连廊](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=corridor&via=rear-5) | 中间的二层玻璃连廊仍通主楼。两端折返楼梯连通五层，可进两翼研讨、自习、展示等房间。 | 636 |
+| [博士楼（1）](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=boshi&via=south-5)和[博士楼（2）](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=boshi&via=north-5) | 首层保留录播室、演示区和两栋之间的展廊。两栋都能从东西两端走到五层。 | 1,382 |
+| [公寓南楼](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=dorm-south&via=dorm-south-4)和[北楼](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=dorm-north&via=dorm-north-5) | 保留原首层门厅、值班和自习区。两端楼梯连通五层，上层试排寝室、书桌、上下铺和公共空间。 | 178 + 186 |
+| [演运中心](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=hall&via=ring)及[东南片区](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=hall&via=games) | 挪开侧门边的接待台，保留三排室内看台。北、东、南三段环廊连接两处北角厅。东南片区增加端部和入口两侧用房。 | 278 |
+| [田径场西看台](https://flash-4869.github.io/datong-yizhong-online/?drawings=track&floor=2&route=1) | 四条梯道旁分三段，每段六排。每排两端都可通行，座位可坐下、起身并分享。 | 270 |
+| [南门门房](https://flash-4869.github.io/datong-yizhong-online/?drawings=gate&route=1) | 校内侧各有台阶和入口，两座门房的窗边长椅都能入座。 | 6 |
+| [食堂](https://flash-4869.github.io/datong-yizhong-online/?drawings=canteen&floor=2&route=1) | 一、二层餐区及东门、南门、西门外校道保持连通，三层沿用校友回忆保持封闭。 | 1,028 |
 
-**依据与边界** 本轮按原模型外墙、窗列、楼板和既有入口推定通行范围。没有新的图纸或照片确认这些门位、内梯、功能分区及布置。未增加没有依据的整层楼面，公寓仅开放一层示意区，食堂三层仍封闭。博学楼（1）沿用五层 40 间教室和三处楼梯。所有路径仅用于虚拟漫游。
+**依据与边界** 新增楼层依原三维外壳的窗列、层高和楼板标高推定。楼梯数量和位置、门洞、房间功能、床位、座数、天井花池及围合空区的处理均属示意，尚无竣工图或新照片确认。博学楼（1）五层后部封闭玻璃廊沿用原模型，三、四层挑空不铺地。食堂三层与前述玻璃廊不计入可走范围。未开放区、结构墙、花池和家具占地不作为通路。虚拟路线不能作为学校实际通行、疏散或施工依据。
 
-实景的[屋顶遮挡](web/facades.js)同时控制空中雨雪和积雪表面。后楼两翼、博士楼两栋及楼间展廊、图书馆两处楼梯与展厅、两栋公寓和东南片区按屋顶范围合并计算。复核时按天花高度检查通道、平台和房间的覆盖范围，同时保留庭院和室外道路的降水。
+**步行核查** [从南门去图书馆四层](https://flash-4869.github.io/datong-yizhong-online/?drawings=library&floor=4&route=1)。点图纸右上「查路」后点选绿色位置，通过下拉框查看全程或各段，点「定位」放大本段出口或终点。分享会保留目标位置，打印与 SVG 仍用原始工程图。按 12.5 厘米网格从南门外搜索，无跳跃、穿墙或楼层传送。9,603,290 个可站立样点全部连接起点。另按最长 3.125 厘米的子步逐段往返复核了本版 9,603,289 条前驱边。逐项抽查和回放共 10,063 项，含 1,011 处去重的图示门和敞口、40 间主楼教室、5,691 处座位旁站位和 2,124 个分区角落样点。各类检查可能落在同一位置。详见[范围与复验](docs/buildings.md#检查步行路线)。样点结论只适用于本版模型和采样精度。
+
+实景的[屋顶遮挡](web/facades.js)同时控制空中雨雪和积雪表面。后楼两翼、博士楼两栋及楼间展廊、图书馆三处楼梯与展厅、两栋公寓和东南片区按屋顶范围合并计算。复核时按天花高度检查通道、平台和房间的覆盖范围，同时保留庭院和室外道路的降水。
 
 ## 体验与环境决策
 
@@ -118,7 +123,7 @@
 | [实景渲染](docs/real-rendering.md) | 2026 年 12 月 29 日按电脑端卡顿反馈调整。保留门窗、走廊、可通行楼梯和教室远景，走近时分批准备本层，楼梯旁兼顾上下层。玻璃、敞开的门和侧楼梯仍要看得见外面。阴影跟随光照、位置和实际进入的教室刷新，湿地面不可见时可跳过地面倒影。保留室内窗面反射。简约模式和建模总装不变。 |
 | 手机 | 左侧移动、右侧转向，上滑低头。实景点档位轮换，点运动按钮启停加速，点跳跃起跳。简约底栏保留名录、地面漫游和巡游，更多功能收进校园菜单。手机布局修改单独验证桌面端。 |
 | 主楼导览 | 在名录选主楼导览或在楼内按 F。近桌按 E 或点入座，重复操作或移动起身。分享保留楼层与机位。入口参数为 entrance=lower 或 upper，楼层 floor=1…5，教室 room=E1…E4 或 W1…W4，楼梯 stairs=west、center、east。旧教室链接默认二层东 1。 |
-| 室内导览 | 实景名录打开「室内导览」，主楼另有楼层导览和二层连廊按钮。电脑按 F 或手机点下方地点名打开当前导览。7 个分区有 24 个实景机位，其中 6 个分区另有 18 个「楼内直达」位置。图书馆、教学连廊、博士楼、演运中心另有 13 个门外起点。食堂增加 [食堂东门](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=canteen&via=east)、[食堂南门](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=canteen&via=south)、[沿路出西门](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=canteen&via=west)、[从西门回校](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=canteen&via=outside) 四个起点。实景链接用 `via` 选入口，有 `v` 时优先恢复分享机位。门厅和通道内沿路牌步行，在房间内按 E 切换，近座再按 E 或点入座，轻按移动键、推动摇杆或再次操作即可起身。键盘起身在按键时触发，避免低帧率时遗漏短按。分享落座后保留对应过道。公共座位合计 1,876 个，含食堂 1,028 个及其他分区 848 个。按进门楼层与座位位置恢复视角，主楼教室另计。食堂按楼层识别座位与起身位置，分享带 `floor=1` 或 `floor=2`。无楼层的旧链接按原北侧餐区和楼梯恢复。 |
+| 室内导览 | 实景名录打开「室内导览」，主楼另有楼层导览和二层连廊按钮。电脑按 F 或手机点下方地点名打开当前导览。7 个分区有 24 个实景机位，其中 6 个分区另有 50 个「楼内直达」位置，含 6 栋楼共 29 个分层落点。图书馆、教学连廊、博士楼、演运中心另有 13 个门外起点。食堂增加 [食堂东门](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=canteen&via=east)、[食堂南门](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=canteen&via=south)、[沿路出西门](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=canteen&via=west)、[从西门回校](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=canteen&via=outside) 四个起点。实景链接用 `via` 选入口，有 `v` 时优先恢复分享机位。门厅和通道内沿路牌步行，在房间内按 E 切换，近座再按 E 或点入座，轻按移动键、推动摇杆或再次操作即可起身。键盘起身在按键时触发，避免低帧率时遗漏短按。分享落座后保留对应过道。公共座位合计 4,251 个，含食堂 1,028 个和室外西看台 270 个。按进门楼层与座位位置恢复视角，主楼教室另计。食堂按楼层识别座位与起身位置，分享带 `floor=1` 或 `floor=2`。无楼层的旧链接按原北侧餐区和楼梯恢复。 |
 | [室内作息](docs/indoor-day.md) | 40 间教室用房间代码确定陈设，保留 36 个座位与双桌配对。黑板、书包、椅子、阅览桌、食堂两层窗口、录播投影、计分牌与公寓被褥跟随同一校历及示例作息。灯光结合太阳高度、云量和实际灯窗位置，教室南窗在室内有动态倒影。物品、磨损、照明及收拾方式均为示意，未新增照片依据。 |
 | 校园一日 | 实景专用。跟随北京时间，区分上学日、周末与[已核实的假期](docs/school-day.md#日期依据)。课时、班额、值日、窗口和借阅流程均为模型设定，和真实师生行踪无关。已有空座可入座，玩家的座位优先。湿滑积雪、雨雪或大雾时暂停场上运动。 |
 | 片段预览 | 电脑按 T 选课堂、课间、午饭、阅读、运动或晚自习，G 切换两个角度。手机从校园菜单进入，重开「校园一日」换机位。片段使用示例上学日和代表季节，不受当天假期限制。「回到现在」恢复当地日期、天气与时间，保留机位。 |
@@ -144,6 +149,7 @@
 | 实景组装 | [场景](web/world.js)在 campus.glb 上叠加构件、贴图、植被与照明。[南门](web/gate.js)、[立面](web/facades.js)、[门厅](web/halls.js)、[连廊与看台](web/precincts.js)按区域维护。单个 GLB 不含所有网页细节。 |
 | 主楼 | [布局与层高](web/classroom-layout.js)、[墙体开口](web/classroom-openings.js)、[梯下入口](web/lower-entry.js)、[走廊](web/school-halls.js)、[教室](web/classroom.js)。几何、可通行区域、地面高度和分享落点一起检查。 |
 | 室内绘制 | [分批准备](web/interior-stream.js)、[区域判断](web/interior-visibility.js)、[深度查询](web/ground-visibility.js)、[雨雪倒影](web/optics.js)。改动后复核直接进入、来回切换、窗口斜视和楼梯转向。实景使用网页运行时调度，独立建模和导出仍可同步组装完整场景。 |
+| 楼层与查路 | [楼层](web/buildings/storeys.js)、[折返楼梯](web/buildings/staircases.js)、[天井和门房](web/buildings/infill.js)、[实景行走](web/walking-surface.js)与[查路检查](model/reachability.mjs)。查路数据只在开启时加载。 |
 | 实景出入口 | [入口尺寸和通行范围](web/entry-layout.js)、[一层门厅](web/entry-halls.js)与[玻璃门扇](web/room-craft.js)共用门框与通道位置。[通道与标高](web/passage-plan.js)统一驱动墙体开口、[楼梯与陈设](web/passage-interiors.js)和碰撞。图书馆与后楼的一二层各自判断通行、座位与分享落点。[楼内分区](web/wing-plan.js)共用墙线、门宽、桌椅、楼梯和直达点。[分区陈设](web/wing-interiors.js)按接近程度分批准备。图书馆西翼和博学楼后楼分层显示。在室外或梯段保留两层，西翼楼梯本身始终连通。[区域连通测试](tests/wing-access.mjs)从既有入口遍历各层，检查门洞、座位和起身过道。保留[双向行走测试](tests/passages.mjs)与[模型净空测试](tests/interiors.mjs)。新门要同时核对原建筑、入口两面、踏步、栏杆和固定侧窗。 |
 | 公共室内与室外设施 | [门厅](web/commons.js)、[图书馆](web/library.js)、[食堂](web/dining-room.js)共用[通道和座位](web/commons-layout.js)。另见[走廊展板](web/school-gallery.js)、[运动器材](web/sports.js)、[校道与白棚](web/grounds.js)和[自行车](web/cycles.js)。[12 组同机位对比](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-26&view=detail-room)均为渲染图。 |
 | 教室与光照 | [分室陈设和时段](web/indoor-routine.js)、[局部遮挡和灯窗分布](web/indoor-light.js)、[近景表面](web/interior-finish.js)、[教室倒影](web/window-light.js)。[四时段对照](docs/indoor-day.md)与 [40 间教室检查](tests/indoor-day.mjs)随改动复核。私有 00 场景在 1040–1048 帧另设九个作息静帧。 |
@@ -152,7 +158,7 @@
 | 实景人物 | [时段与 12 个机位](web/school-day.js)、[教室和公共空间动线](web/campus-scenes.js)、[人物调度](web/campus-life.js)、[姿态](web/pupil.js)、[批量绘制](web/people-kit.js)、[书页与餐具等](web/school-props.js)。 [校园一日同机位对比](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-26&view=day-lesson)。 |
 | 交互和环境 | [行走](web/walk.js)、[身体](web/body.js)、[简约人物](web/students.js)、[手机](web/phone.js)、[日照](web/climate.js)、[天气](web/weather.js)、[季节](web/seasons.js)、[积雪](web/snow.js)。 |
 | 运行与数据 | GitHub Pages 将 `main` 的 `web/` 发布到 `gh-pages` 根目录。[连接配置](web/config.js)指向 Sites 照片后台。照片接口见 [server](server/)，数据库结构见 [drizzle](drizzle/)。实际照片、历史数据和授权配置在仓库外。 |
-| 可编辑工程 | 独立私有仓库用 Git LFS 保存 Campus.blend。00 是当前总装，含 24 个室内机位（静帧 1016 至 1039，原动画在 1015 帧结束）、10 个门厅通行对照机位（静帧 1049 至 1058）、食堂与西门机位（1059 至 1065）、楼内公共区域机位（1066 至 1074）和可分组编辑的全楼教室吊扇、桌椅、床架、书柜、连廊沙盘与看台。首帧保留建筑原貌，另有可隐藏的「校园一日」集合和动作片段，01 是原始校园，02 至 07 保留门窗试修、分区外景和旧室内版本。编辑前检查共享网格。实时人物行为、日期、天气和程序化光影继续在网页维护。Blender 烘焙主要动作与机位，背景人物保留静态姿态。首版总装对应[梯下入口版](https://github.com/Flash-4869/datong-yizhong-online/commit/529a85414d6c67b519d631e3246ecf6ea43d9634)。 |
+| 可编辑工程 | 独立私有仓库用 Git LFS 保存 Campus.blend。00 是当前总装，含 29 个分层机位和 24 个室内机位（静帧 1016 至 1039，原动画在 1015 帧结束）、10 个门厅通行对照机位（静帧 1049 至 1058）、食堂与西门机位（1059 至 1065）、楼内公共区域机位（1066 至 1074）和可分组编辑的全楼教室吊扇、桌椅、床架、书柜、连廊沙盘与看台。首帧保留建筑原貌，另有可隐藏的「校园一日」集合和动作片段，01 是原始校园，02 至 07 保留门窗试修、分区外景和旧室内版本。编辑前检查共享网格。实时人物行为、日期、天气和程序化光影继续在网页维护。Blender 烘焙主要动作与机位，背景人物保留静态姿态。首版总装对应[梯下入口版](https://github.com/Flash-4869/datong-yizhong-online/commit/529a85414d6c67b519d631e3246ecf6ea43d9634)。 |
 
 ## 下一轮优先核实
 
@@ -165,5 +171,5 @@
 
 - 先读本页及[最新日志](web/updates.json)，再检查两仓的版本记录。台账修订当前结论，旧判断的来龙去脉留在考证文档和 Git 历史里。
 - 按[发布说明](docs/GitHub-Pages.md)新增面向访客的日志。修订受影响的条目和待核项，将页首「最近核对」改成最新日志的北京时间和标题。即使校园事实无变化也核对一次。
-- 对固定机位保持相同日期、光照与天气，检查新旧效果、手机与桌面、简约模式和分享回放。主楼另测两侧进出、一二楼不串层、三处楼梯、前后门及入座。室内另测 7 个分区、24 个机位、18 个楼内直达点、1,876 个公共座位、二层连廊两端、食堂上下楼和舞台高差。运行测试与发布预检。
+- 对固定机位保持相同日期、光照与天气，检查新旧效果、手机与桌面、简约模式和分享回放。主楼另测两侧进出、一二楼不串层、三处楼梯、前后门及入座。另测 24 个室内机位、50 个楼内直达点、4,251 个公共座位、两侧门房和西看台、二层连廊两端、食堂上下楼和舞台高差。复查图纸查路和分享，运行测试与发布预检。
 - 公开仓库提交台账、日志和相关改动。按[发布决策](#发布决策)核对 GitHub Pages 与公开仓库的版本。私有仓库引用本页，在维护记录中写入对应公开提交。几何变化同步修订总装并用 Blender 重开验证，无几何变化明确注明。推送后独立克隆，验证 LFS 文件和校验和。任一环节未通过需明确记录。

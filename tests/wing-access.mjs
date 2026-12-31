@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 import {commonsPath,commonsHeight,insideCommons,commonSeatAt,savedCommonSeat,roomVisits,
   commonSeats,extensionSeats,diningSeats} from '../web/commons-layout.js';
 import {arena,galleryAisles,galleryRows,tierSeats,rowRise} from '../web/indoor-plan.js';
+import {staircases} from '../web/buildings/staircases.js';
 import {wingAreas,wingLevel,wingSeats,wingStops} from '../web/wing-plan.js';
 import {entryLevel,foyerAt,walkingStarts} from '../web/entry-layout.js';
 import {replay} from '../web/updates.js';
@@ -15,10 +16,11 @@ import {publicRoofs} from '../web/facades.js';
 // Independent starting points on existing entrance routes. No jumping or
 // relocation to an interior viewpoint is allowed during this traversal.
 const routes={
+  gate:[-41,10,131,146,[-34.875,134.625,2]],
   library:[-156,-96,87,139,[-101,95,1]],
   corridor:[-80,54,16,54,[-13.125,32,1]],
   boshi:[-80,54,-101,-41,[-13.125,-84,2]],
-  hall:[70,130,33,143,[76,51.625,2]],
+  hall:[70,130,29,143,[76,51.625,2]],
   'dorm-south':[-156,-99,-74,-52,[-127.75,-71,2]],
   'dorm-north':[-156,-99,-146,-126,[-127.5,-129,2]]
 };
@@ -26,8 +28,8 @@ const step=(a,x,z)=>wingLevel(a,x,z)??passageLevel(a,x,z)??entryLevel(a,x,z)??ne
 const seats=commonSeats.concat(extensionSeats,wingSeats,tierSeats);
 
 test('each indoor shortcut is unique and each comparison reopens on a walkable floor',()=>{
-  assert.equal(seats.length+diningSeats.length,1876);
-  assert.equal(Object.values(wingStops).flat().length,18);
+  assert.equal(seats.length+diningSeats.length,3981);
+  assert.equal(Object.values(wingStops).flat().length,50);
   for(const [zone,stops] of Object.entries(wingStops)){
     const ids=walkingStarts(zone).concat(stops).map(s=>s.id);
     assert.equal(new Set(ids).size,ids.length,zone);
@@ -48,18 +50,21 @@ const SCALE=8;
 test('precipitation stays outside the wings, passage ceilings and stairwells',()=>{
   const inside=(x,z,y)=>publicRoofs.some(([a,b,c,d,h])=>x>a&&x<b&&z>c&&z<d&&y<h);
   const edges=(a,b,k)=>[a,b,...publicRoofs.flatMap(r=>r.slice(k,k+2)).filter(n=>n>a&&n<b)];
-  for(const {x0,x1,z0,z1,roof} of wingAreas.concat(passages.flatMap(p=>p.cells))){
+  const indoors=wingAreas.filter(r=>!r.open).concat(passages.flatMap(p=>p.cells),
+    staircases.map(t=>({...t.bounds,roof:t.roof})));
+  for(const {x0,x1,z0,z1,roof} of indoors){
     for(const x of edges(x0,x1,0))for(const z of edges(z0,z1,2)){
       assert.ok(inside(x,z,roof),'exposed inside '+[x,z,roof]);
     }
   }
-  for(const [x,z] of [[11,4],[-45,-72],[-130,-101],[-142,102.9],[87,82],[96,110]])
+  for(const [x,z] of [[-134,110],[11,4],[-45,-72],[-130,-101],[-142,102.9],[87,82],[96,110]])
     assert.equal(inside(x,z,1.65),false,'outdoor path '+[x,z]);
 });
 
 function walk(zone,[x0,x1,z0,z1,[startX,startZ,first]]){
   const width=(x1-x0)*SCALE,rows=(z1-z0)*SCALE,size=width*rows;
-  const cells=new Uint8Array(size*(3-first)),heights=new Float32Array(cells.length);
+  const last=Math.max(...wingAreas.filter(r=>r.zone===zone).map(r=>r.level));
+  const cells=new Uint8Array(size*(1+last-first)),heights=new Float32Array(cells.length);
   const index=(x,z,level=2)=>(level-first)*size+Math.round((z-z0)*SCALE)*width+Math.round((x-x0)*SCALE);
   const pos=i=>({x:x0+(i%width)/SCALE,z:z0+Math.floor(i%size/width)/SCALE,level:first+Math.floor(i/size)});
   for(let i=0;i<cells.length;i++){
@@ -72,9 +77,14 @@ function walk(zone,[x0,x1,z0,z1,[startX,startZ,first]]){
     cells[i]=1;
     heights[i]=y;
   }
-  const start=index(startX,startZ,first),queue=[start];
-  assert.equal(cells[start],1);
-  cells[start]=2;
+  // These two booths meet only on the outdoor paving. The campus-wide
+  // check starts at a single point outside and traverses that link too.
+  const queue=[index(startX,startZ,first)];
+  if(zone==='gate')queue.push(index(3.125,134.625,2));
+  for(const start of queue){
+    assert.equal(cells[start],1);
+    cells[start]=2;
+  }
   for(let k=0;k<queue.length;k++){
     const i=queue[k],p=pos(i);
     for(const offset of [-width,-1,1,width]){
@@ -95,7 +105,7 @@ function walk(zone,[x0,x1,z0,z1,[startX,startZ,first]]){
 for(const [zone,bounds] of Object.entries(routes)){
   test(zone+' public floors, portals, viewpoints and seat exits connect to an entrance',()=>{
     const reaches=walk(zone,bounds);
-    for(const v of [...roomVisits[zone],...wingStops[zone].map(s=>s.view)]){
+    for(const v of [...(roomVisits[zone]??[]),...(wingStops[zone]??[]).map(s=>s.view)]){
       assert.ok(reaches(v),JSON.stringify(v));
       assert.equal(insideCommons(v.x,v.z,v.level),zone);
       assert.equal(commonSeatAt(v.x,v.z,1.074,undefined,v.level),undefined);
@@ -153,9 +163,9 @@ test('the east and west library stairs form a full loop in either direction',()=
 });
 
 test('the original flat aisle is clear and every set of bleacher steps can be walked up and down',()=>{
-  const places=seats.filter(s=>s.id==='hall'&&s.eye.z<68);
+  const places=seats.filter(s=>s.id==='hall'&&(tierSeats.includes(s)||extensionSeats.includes(s)));
   assert.equal(places.length,192);
-  assert.equal(wingSeats.length,585);
+  assert.equal(wingSeats.length,2690);
   for(let i=0;i<=200;i++){
     const z=51.65+i*.09;
     assert.equal(commonsPath(81.744,z),true);

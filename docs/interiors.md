@@ -86,7 +86,7 @@
 
 ### 从走廊进入两翼
 
-按 F 或点画面下方的地点名，在「楼内直达」选择 18 个地点之一。想从头走一遍，可以试试下面几条路线。
+按 F 或点画面下方的地点名，在楼层按钮和「楼内直达」中选择 50 个地点之一。想从头走一遍，可以试试下面几条路线。
 
 - [从图书馆东门出发](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=library&via=east)，沿一楼走廊穿过展厅，左转进入期刊阅览区。走到西南角，沿西翼楼梯上楼。出楼梯后往北走到西翼书库，向东可回到开架区，沿原来的折梯回一楼。
 - [从博学楼后楼北门出发](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=corridor&via=north)，到一层横廊后向左或向右。上二楼后从楼梯井前后绕到两翼走廊。博士楼的展室、讨论室和研习室也能从原走廊进入。
@@ -94,6 +94,14 @@
 - 从演运中心球场走向两侧看台，沿座位旁的踏步上楼，向左或向右移到空位前入座。靠近报到厅的一端保留平路，通往东南片区的活动厅和展廊。
 
 [各分区的依据和开放范围](../PROJECT_CONTEXT.md#楼内公共区域) · [九组同机位对比](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-29&view=wing-lib-gate)。室内动线按模型示意，实际用途和楼梯位置待核。
+
+### 沿楼梯继续上楼
+
+- [从博学楼后楼两翼去五层](https://flash-4869.github.io/datong-yizhong-online/?drawings=corridor&floor=5&route=1)。连廊在二层，到了后楼往东或西走，到尽端按楼梯标识转入。两栋博士楼和两栋公寓也都有东西两处折返楼梯。上台阶到半层平台后横过扶手末端，再转身接着走。
+- [图书馆四层](https://flash-4869.github.io/datong-yizhong-online/?drawings=library&floor=4&route=1)可以从二层阅览区穿过书架旁的门，沿东梯上楼。一层天井只在地面通行，上层沿廊绕行。
+- 演运中心场外环廊和田径场西看台是两处不同地点。前者从室内看台侧门通往北、东、南廊，后者是跑道边的露天座排。
+
+上述楼层和分间参考原模型外壳推定。[平面图查路](buildings.md#检查步行路线)针对虚拟场景，现场通行听从校方指引。
 
 ### 维护和复核
 

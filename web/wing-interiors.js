@@ -1,12 +1,14 @@
 // The same side intervals control clipping, panel spans and pedestrian
 // clearance. Coordinates are in campus metres, height is local to the deck.
-import {tiles,sign} from './classroom-art.js?v=46';
+import {floorOf} from './buildings/staircases.js?v=47';
+import {tiles,sign,chalkboard} from './classroom-art.js?v=46';
 import {glazedBay} from './window-bays.js?v=39';
-import {ceiling,flight} from './passage-interiors.js?v=46';
+import {ceiling,flight} from './passage-interiors.js?v=47';
 import {oak,walnut,steel,pine,ivory,iron,gold,half,wayThrough,seatChair,notebook,
-  poster,picture} from './room-craft.js?v=46';
+  poster,picture} from './room-craft.js?v=47';
 
 const tones={
+  gate:[0x234c53,0xc7b696,'#1d4c52'],
   library:[0x275448,0xcbad86,'#1f4b40'],corridor:[0x265961,0xbad0c7,'#20525b'],
   boshi:[0x304e68,0xacc5cb,'#263f5c'],hall:[0x873d2a,0xcda476,'#803e2c'],
   'dorm-south':[pine,0xd3b683,'#1e4c48'],'dorm-north':[0x344e70,0xc8b898,'#2b4968']
@@ -45,7 +47,7 @@ function partition(kit,r,side,palette){
   for(const d of r.doors)if(d.side===side){
     const {at,width,to,back,axis}=d;
     openings.push([at-width/2,at+width/2]);
-    if(d.host==='twin')continue;
+    if(d.host==='twin'||d.host==='stair')continue;
     if(d.host!=='old'||r.zone==='library')part(box,ivory,at,(2.46+h)/2,0,width,h-2.46,.147);
     wayThrough(kit,axis,line,at,width,dir,to,back,color,0,.182);
   }
@@ -57,7 +59,10 @@ function partition(kit,r,side,palette){
     if(grille)glass(...point(u,(lo+hi)/2,(line-face)*dir),across?.012:width,hi-lo,across?width:.012);
     part(box,accent,u,.075,.074,width,.15,.044);
   }
-  if(r.shared.includes(side))return;
+  if(r.shared.includes(side)){
+    if(r.reveal?.[0]===side)span(r.reveal[1],r.reveal[2]);
+    return;
+  }
   const at=r[u+0],end=r[u+1];
   function span(a,b){
     const w=b-a,v=(a+b)/2;
@@ -71,7 +76,7 @@ function partition(kit,r,side,palette){
     part(box,0xd7d4ca,v,h-.061,.079,w,.095,.114);
     const n=Math.floor(w/1.17);
     for(let j=1;j<n;j++)part(box,0x888c80,a+w*j/n,.583,.095,.014,.815,.012);
-    if(w<3.1||!across)return;
+    if(w<3.1||!across||r.board===side)return;
     const count=Math.max(1,Math.round(w/5.16)),theme=r.zone==='boshi'?3:0;
     for(let j=0;j<count;j++){
       const s=a+w*(j+.5)/count;
@@ -144,6 +149,43 @@ function lounge({box,board,round,contact},{x,z,style:s},accent){
   for(const t of [-1,0,1]){
     round(accent,x+.819*t,.439,z+s*.133,.805,.153,.885);
     round(accent,x+.819*t,.719,z-s*.373,.805,.72,.206,-s*.132);
+  }
+}
+// Unlike the upholstered seats in the lobbies, the court benches have
+// a weatherproof slatted seat. The seat centres and exits stay unchanged.
+function gardenBench({timber,metal,contact},{x,z,style:s}){
+  contact(x,0,z,2.844,1.232);
+  for(const dir of [-1,1]){
+    const u=x+dir*.931;
+    for(const v of [-.13,.392])metal(pine,u,.212,z+v*s,.083,.427,.072);
+    metal(pine,u,.407,z+.134*s,.083,.067,.697);
+    metal(pine,u,.541,z-.262*s,.084,.927,.071,-s*.17);
+    metal(iron,u,.051,z+.134*s,.159,.095,.782);
+  }
+  for(let i=0;i<6;i++)timber(oak,x,.469,z+s*(i-.96)*.114,2.517,.059,.102);
+  for(let i=0;i<4;i++)timber(oak,x,.592+i*.116,z-s*(.196+i*.021),2.517,.098,.064,-s*.17);
+}
+
+// Double-faced blades hang above the walking envelope. Only signs between
+// the two actual stairs point straight on. The door itself has the floor.
+function directions({box,rod,panel},r,ink){
+  const {name,zone,level,x0,x1,z0,z1}=r;
+  const floor=floorOf(zone,level)+'F  ';
+  const mid=(x0+x1)/2,z=(z0+z1)/2,top=r.roof-r.y;
+  function blade(x,west,east){
+    const y=Math.min(2.77,top-.401);
+    for(const d of [-.74,.74])rod(iron,.014,[x,y+.18,z+d],[x,top,z+d]);
+    box(iron,x,y,z,.12,.458,2.087);
+    box(gold,x,y-.207,z,.129,.029,2.095);
+    for(const d of [-1,1])panel(sign(d>0?west:east,ink),x+d*.062,y+.012,z,1.996,.38,d*half);
+  }
+  if(name.endsWith('走廊')&&x1-x0>40){
+    const distance=(x1-x0)*.196;
+    for(const x of [mid-distance,mid+distance])blade(x,floor+'西楼梯 ↑',floor+'东楼梯 ↑');
+  }else if(zone==='hall'&&['北廊','南廊'].includes(name)){
+    blade(mid,name==='北廊'?'主场地 ↑':'南侧通道 ↑','东廊 ↑');
+  }else if(zone==='library'&&name==='东翼长廊'){
+    blade(mid-2.14,level===2?'书库 ↑':'阅览区 ↑',floor+'东梯 ↑');
   }
 }
 function ping({box,contact,rod,metal},{x,z}){
@@ -227,19 +269,114 @@ function stairwell(kit,r,accent){
   // is closed by a solid riser even when seen from the lower floor.
   kit.box(0xb9b8ac,(f.to+x1)/2,(f.top-y-.17)/2,(z0+z1)/2,x1-f.to,f.top-y-.17,z1-z0);
 }
+// An upper and lower bunk share an inset ladder, storage drawers and a
+// fabric roll at the foot. Nothing projects into the central walking lane.
+function bunk({box,metal,round,timber,rod,contact},{x,z,style:s},accent){
+  const blue=(Math.abs(x+z)%3)<1.5?0x527897:0x467272;
+  const steelBlue=0x527077,linen=0xeee8d8;
+  contact(x,0,z,1.366,2.402);
+  for(const a of [-1,1]){
+    for(const b of [-1,1]){
+      metal(steelBlue,x+a*.463,1.012,z+b*.979,.051,2.024,.062);
+      box(iron,x+a*.463,.027,z+b*.979,.071,.054,.079);
+    }
+    for(const y of [.672,1.922])metal(steelBlue,x,y,z+a*.981,.967,.03,.032);
+    timber(0xb18b63,x,.186,z+a*.457,.85,.268,.88);
+    metal(steel,x+s*.445,.221,z+a*.457,.057,.035,.167);
+  }
+  for(const y of [.37,1.592]){
+    timber(oak,x,y,z,.923,.078,1.982);
+    round(linen,x,y+.104,z,.933,.124,1.921);
+    round(paper,x,y+.216,z-.679,.65,.124,.372);
+    round(blue,x,y+.209,z+.222,.928,.114,1.265);
+    round(0x9fb4bd,x,y+.229,z-.342,.95,.093,.172);
+    for(const a of [-1,1])metal(steelBlue,x+a*.477,y-.016,z,.037,.094,2.015);
+  }
+  for(const y of [1.861,1.999])metal(steelBlue,x+s*.482,y,z-.263,.036,.041,1.482);
+  for(const d of [.436,.864])rod(steelBlue,.021,[x+s*.519,.124,z+d],[x+s*.485,2,z+d]);
+  for(let j=0;j<6;j++){
+    const u=x+s*(.516-j*.005),y=.253+j*.265;
+    rod(accent,.018,[u,y,z+.436],[u,y,z+.864]);
+  }
+}
+const lessons=[];
+function boardWall({box,timber,panel,light},r){
+  const s=r.board==='x0'?1:-1,h=(r.z1+r.z0)/2,x=r[r.board],u=x+s*.135;
+  const w=Math.min(3.553,r.z1-r.z0-1.014);
+  const map=lessons[r.topic]??=chalkboard(false,r.topic);
+  timber(walnut,u,1.796,h,.116,1.522,w+.103);
+  box(steel,u+s*.069,1.798,h,.046,1.483,w+.071);
+  panel(map,u+s*.096,1.795,h,w,1.424,s*half);
+  box(steel,u+s*.139,1.067,h,.16,.035,w+.13);
+  box(paper,u+s*.177,1.102,h+.429,.034,.034,.12);
+  box(iron,u+s*.149,1.124,h-.766,.113,.092,.204);
+  box(iron,u+s*.12,2.682,h,.189,.08,w*.82);
+  light(u+s*.131,2.636,h,.157,.019,w*.786);
+}
+
+function gardenBed({box,timber,rod,sphere},r){
+  const {x,z,w,d}=r;
+  box(0xb9ada0,x,.261,z,w,.522,d);
+  box(0xe3d7c6,x,.546,z,w+.064,.05,d+.064);
+  box(0x483628,x,.576,z,w-.147,.02,d-.147);
+  const n=Math.floor(w*d*3.32);
+  for(let j=0;j<n;j++){
+    const a=x+(w-.54)*(((j*19.04/n)%1)-.5);
+    const b=z+(d-.54)*(((j*7.124/n)%1)-.5);
+    const h=.106+Math.abs(Math.sin(j*6.61))*.186;
+    sphere([0x3e6047,0x778253,0x556d49][j%3],a,.633+h*.42,b,.197,h,.187);
+  }
+  if(w>d)return;
+  // A trellis along the eastern return, open to the sky.
+  for(let k=-1;k<=1;k++){
+    timber(oak,x+.19,1.754,z+3.042*k,.148,2.346,.148);
+    rod(steel,.018,[x+.19,1.989,z+3.042*k],[x-.435,2.765,z+3.042*k]);
+  }
+  timber(walnut,x+.19,2.869,z,.165,.216,d-.52);
+  for(let k=-11;k<=11;k++)timber(oak,x-.145,2.995,z+k*.282,1.346,.092,.096);
+}
+function porch(kit,{x,front,run,landing,rise,steps}){
+  const {box,rod}=kit;
+  const edge=front-landing;
+  box(0xb7ad9a,x,-.09,front-landing/2,2.845,.18,landing);
+  for(let i=0;i<steps;i++){
+    const h=-rise*i/steps,z=edge-(i+.5)*run/steps;
+    box(0xcac4b9,x,h-rise/2,z,2.845,rise,run/steps+.001);
+    box(0x7c7870,x,h+.005,z-run/steps*.36,2.832,.011,.032);
+  }
+  for(const s of [-1,1]){
+    const u=x+s*1.326;
+    rod(steel,.038,[u,.917,edge],[u,.917-rise,edge-run]);
+    rod(steel,.038,[u,.917,front-.28],[u,.917,edge]);
+    for(const t of [0,.5,1])rod(iron,.027,[u,-rise*t,edge-t*run],[u,.917-rise*t,edge-t*run]);
+    rod(iron,.027,[u,0,front-.28],[u,.917,front-.28]);
+  }
+}
 export function buildWing(kit,group){
   const palette=tones[group.zone],[accent]=palette;
   for(const r of group.rooms){
     const {x0,x1,z0,z1,roof,y}=r;
-    ceiling(kit,(x0+x1)/2,(z0+z1)/2,x1-x0,z1-z0,roof-y);
+    if(r.booth)porch(kit,r.booth);
+    if(!r.open)ceiling(kit,(x0+x1)/2,(z0+z1)/2,x1-x0,z1-z0,roof-y);
     if(r.flight)stairwell(kit,r,accent);
     else deck(kit,x0,x1,z0,z1);
     for(const side of ['x0','x1','z0','z1'])partition(kit,r,side,palette);
+    if(r.board)boardWall(kit,r);
+    directions(kit,r,palette[2]);
+    if(r.exhibit!==undefined){
+      const i=r.exhibit;
+      const art=prints[i+6]??=i?poster('接力','运 动    /    田 径',['在弯道上加速','伸手接棒','一起冲过终点'],2):
+        poster('投篮','运 动    /    篮 球',['屈膝，找准目标','起跳与出手','观察球的弧线'],1);
+      picture(kit,(x0+x1)/2,1.803,z0+.133,0,art,1.396,1.844);
+    }
     for(const item of r.items){
       if(item.kind==='table')study(kit,item,accent);
       else if(item.kind==='shelf')shelf(kit,item);
+      else if(item.kind==='bench'&&r.open)gardenBench(kit,item);
       else if(item.kind==='bench')lounge(kit,item,accent);
       else if(item.kind==='ping')ping(kit,item);
+      else if(item.kind==='bunk')bunk(kit,item,accent);
+      else if(item.kind==='bed')gardenBed(kit,item);
       else display(kit,item,accent);
     }
   }

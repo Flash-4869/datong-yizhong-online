@@ -1,9 +1,9 @@
 import {bookBays,glazedBay} from './window-bays.js?v=39';
 import {surface,randomStream} from './classroom-kit.js?v=42';
 import {sign} from './classroom-art.js?v=46';
-import {bookRows,archiveTables,archive as plan} from './buildings/library.js?v=46';
+import {bookRows,archiveTables,archive as plan} from './buildings/library.js?v=47';
 import {half,oak,walnut,pine,ivory,iron,gold,railCeiling,seatChair,picture,poster,
-  notebook} from './room-craft.js?v=46';
+  notebook} from './room-craft.js?v=47';
 
 const bronze=0x725433,dark=0x283c39,plum=0x814239;
 function portico({timber,box,light,panel}){
@@ -157,14 +157,14 @@ function localReading(kit){
 export function bookWingRoom(kit,room,stack,parquet){
   const {box,timber,panel,rod,light,plant}=kit,h=room.height;
   portico(kit);
-  const {west,east,side,westDoor,north,south,door}=plan;
+  const {west,east,side,eastDoor,westDoor,north,south,door}=plan;
   const len=east-west+.03,depth=south-north,x=(west+east)/2-.002,z=(north+south)/2;
   box(0xae825e,x,-.085,z,len,.166,depth);
   panel(parquet(),x,.001,z,len,depth,0,-half);
   railCeiling(kit,.443,17.587,-21.038,-8.735,h,5,4,true);
   // The east opening faces the upper landing, just beyond the last stack.
   for(const [u,a,b] of [[west,north,westDoor.z-westDoor.w/2],[west,westDoor.z+westDoor.w/2,south],
-    [east,north,side.z-side.w/2],[east,side.z+side.w/2,south]]){
+    [east,north,eastDoor.z-eastDoor.w/2],[east,eastDoor.z+eastDoor.w/2,side.z-side.w/2],[east,side.z+side.w/2,south]]){
     const mid=(a+b)/2;
     box(ivory,u,h/2,mid,.121,h,b-a);
     timber(oak,u,.483,mid,.167,.965,b-a);
@@ -207,7 +207,7 @@ export function bookWingRoom(kit,room,stack,parquet){
     panel(sign(labels[i],'#204f48','#ffdd99'),-d+.06,2.789,-10.24,1.261,.307,half);
     light(-d,2.611,-10.24,.072,.018,1.281);
   }
-  stack(-.756,-14.671,-half,6.324,6,'新 书 推 荐',4);
-  plant(-.801,-19.347,1.121);
+  stack(-.756,-14.48,-half,5.51,6,'新 书 推 荐',4);
+  plant(-4.52,-20.237,.813);
   localReading(kit);
 }

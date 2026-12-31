@@ -24,6 +24,8 @@ const hasComparison=row=>row.community||row.fieldwork||row.lighting;
 function item(row){
   const kind=Object.keys(categories).find(k=>categories[k]===row.kind);
   const link=row.commit?'<a class="log-code" href="'+source+'/commit/'+row.commit+'" target="_blank" rel="noopener noreferrer" aria-label="查看'+safe(row.title)+'的代码改动" title="在 GitHub 查看改动">'+external+'</a>':'';
+  const walking=row.demo==='walking'?
+    ' <a class="log-demo" href="./?drawings=library&amp;floor=4&amp;route=1">查路到图书馆四层 '+external+'</a>':'';
   const movie=row.lighting?.views.some(v=>v.image==='day-lesson')?
     ' <a class="log-demo" href="./updates/campus-day.mp4" target="_blank" rel="noopener">看校园一日短片 '+external+'</a>':'';
   const demo=row.demo==='studio'?' <a class="log-demo" href="./studio.html">查看试修对比 '+external+'</a>':
@@ -33,7 +35,7 @@ function item(row){
     hasComparison(row)?' <button class="log-demo" data-story="'+row.at+'">对比模型 '+icon('M4 12h16m-6-6 6 6-6 6')+'</button>':'';
   return '<li><time datetime="'+row.at.replace(' ','T')+'+08:00">'+row.at.slice(11)+'</time>'+
     '<div><h3><span class="log-kind '+kind+'">'+row.kind+'</span>'+safe(row.title)+link+'</h3>'+
-    '<p>'+safe(row.detail)+demo+movie+'</p></div></li>';
+    '<p>'+safe(row.detail)+demo+movie+walking+'</p></div></li>';
 }
 function timeline([date,rows]){
   const [year,month,day]=date.split('-');

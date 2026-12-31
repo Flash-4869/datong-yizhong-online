@@ -1,5 +1,162 @@
 [
   {
+    "at": "2026-12-31 22:43",
+    "kind": "建模",
+    "demo": "walking",
+    "title": "沿楼梯走到各层，在建筑图纸上从南门查路",
+    "detail": "博学楼后楼、两栋博士楼和南北公寓可以步行到五层，图书馆可以走到四层。南门门房、图书馆天井、演运中心环廊和西看台各排也已接通。打开「建筑图纸」点「查路」，选绿色区域可分段查看或分享路线。新增楼层、用途和门位依原模型示意，实际布局待核。食堂三层仍封闭，简约模式保持原样。",
+    "lighting": {
+      "title": "原来的墙和栏杆后面 · 八组实景对比",
+      "views": [
+        {
+          "name": "博学楼后楼",
+          "image": "access-rear",
+          "place": "corridor",
+          "text": "从主楼二层沿玻璃连廊到博学楼（2），再向东走。尽头的展板让出了一条通道，穿过门框就能找到通往五层的折返楼梯。",
+          "camera": [
+            1.192,
+            -0.047,
+            74,
+            35.91,
+            1.65,
+            26.105
+          ],
+          "season": "summer",
+          "hour": 13,
+          "weather": "clear",
+          "school": "sample"
+        },
+        {
+          "name": "博士楼东梯",
+          "image": "access-south-foot",
+          "place": "boshi",
+          "text": "从博士楼（1）首层东翼走廊转向北侧，原来的白墙处开了楼梯口。沿左边上半层，在平台转身接着往上走。两栋博士楼的东西两端都能上下楼。",
+          "camera": [
+            0,
+            0.045,
+            76,
+            40.058,
+            1.65,
+            -53.663
+          ],
+          "season": "summer",
+          "hour": 13,
+          "weather": "clear",
+          "school": "sample"
+        },
+        {
+          "name": "公寓南楼",
+          "image": "access-dorm-south-foot",
+          "place": "dorm-south",
+          "text": "东侧休息区旁增加了楼梯，沿走廊可以从两端上下五层。两栋公寓的上层设有示意寝室和公共空间，床铺和分间仍待核实。",
+          "camera": [
+            0,
+            0.045,
+            76,
+            -102.424,
+            1.65,
+            -62.921
+          ],
+          "season": "summer",
+          "hour": 13,
+          "weather": "clear",
+          "school": "sample"
+        },
+        {
+          "name": "图书馆东翼",
+          "image": "access-lib-link",
+          "place": "library",
+          "text": "从二层阅览区往东，穿过书架一旁的门就是东翼。沿这边的楼梯可下到一层，也能继续上到三、四层的阅览区。",
+          "camera": [
+            1.576,
+            -0.022,
+            76,
+            -123.476,
+            1.65,
+            91.578
+          ],
+          "season": "summer",
+          "hour": 13,
+          "weather": "clear",
+          "school": "sample"
+        },
+        {
+          "name": "图书馆天井",
+          "image": "access-yard-door",
+          "place": "library",
+          "text": "从一层阅览区走到窗边，可以穿过门进入露天天井，绕过花池和长椅，从另一侧回到室内。上方保留挑空。",
+          "camera": [
+            1.456,
+            -0.088,
+            76,
+            -144.66,
+            1.65,
+            112.314
+          ],
+          "season": "summer",
+          "hour": 13,
+          "weather": "clear",
+          "school": "sample",
+          "floor": 1
+        },
+        {
+          "name": "演运中心",
+          "image": "access-arena-north",
+          "place": "hall",
+          "text": "室内看台北侧的墙上多了一个通向环廊的开口。北廊、东廊和南廊相接，沿路可以走到两处角厅。西侧接待台也给侧门让出了直行通道。",
+          "camera": [
+            -0.289,
+            -0.093,
+            74,
+            82.52,
+            1.65,
+            41.22
+          ],
+          "season": "summer",
+          "hour": 13,
+          "weather": "clear",
+          "school": "sample"
+        },
+        {
+          "name": "田径场西看台",
+          "image": "access-stand-next",
+          "place": "track",
+          "text": "上四条梯道中的任意一条，都可以转进座排。三段各六排，两头相通。走到座位旁按 E 或点「入座」，再按一次或移动即可起身。",
+          "camera": [
+            -0.385,
+            -0.313,
+            84,
+            70.32,
+            1.65,
+            -75.52
+          ],
+          "season": "summer",
+          "hour": 13,
+          "weather": "clear",
+          "school": "sample"
+        },
+        {
+          "name": "南门门房",
+          "image": "access-gate",
+          "place": "gate",
+          "text": "从南门进校后回头看，东西两侧的门房都增加了朝向校内的台阶与入口。沿扶手上台阶，进门可以到窗边长椅坐下。",
+          "camera": [
+            2.45,
+            -0.032,
+            74,
+            -1.9,
+            1.65,
+            130.5
+          ],
+          "season": "summer",
+          "hour": 13,
+          "weather": "clear",
+          "school": "sample"
+        }
+      ]
+    }
+  },
+  {
     "at": "2026-12-30 10:51",
     "kind": "建模",
     "title": "博学楼、图书馆和食堂的实景与图纸共用建筑数据",

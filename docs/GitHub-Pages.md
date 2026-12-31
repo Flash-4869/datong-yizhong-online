@@ -7,7 +7,7 @@
 ## 在本项目更新网页
 
 1. 克隆 `main` 分支，在 `web/` 修改。推荐 Node.js 22.13 或更新版本。用 `npm run dev` 检查三维与全景，用 `npm test` 测试照片流程。
-2. 使用 `npm run preflight` 核对文件名单。运行 `git status` 和 `git diff` 检查修改，确认所有提交均可公开，没有原始投稿、个人身份信息和密钥。把需要发布的更改提交至本地 `main`。
+2. 如改变楼层范围或通行路径，执行 `npm run build:routes`，一并提交生成的 `web/drawings/paths.json`。运行 `npm test`，再用 `npm run preflight` 核对文件名单、图纸、行走和查路数据。运行 `git status` 和 `git diff` 检查修改，确认所有提交均可公开，没有原始投稿、个人身份信息和密钥。把需要发布的更改提交至本地 `main`。
 3. 使用有推送权限的 GitHub 账户并设置 Git 提交身份。运行 `node scripts/publish.mjs --publish`。该命令只支持原项目 HTTPS 远程地址，不强推。它把 `main` 的源码及 `web/` 对应的静态网页一起推送。若远端主分支已变化，请先拉取核对并合并。
 4. 在 [Actions](https://github.com/Flash-4869/datong-yizhong-online/actions) 核对 Pages 构建，确认线上首页、模型、全景及照片接口均正常。核对 [Pages 更新日志](https://flash-4869.github.io/datong-yizhong-online/?updates)与本次提交的 `web/updates.json`。
 

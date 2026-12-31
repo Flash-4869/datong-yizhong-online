@@ -10,6 +10,7 @@ import {classrooms,entryView,hallView,roomView,stairView} from '../web/classroom
 import {canteen,library,roomVisits} from '../web/commons-layout.js';
 import {buildings} from '../web/indoor-plan.js';
 import {walkingStarts} from '../web/entry-layout.js';
+import {staircases} from '../web/buildings/staircases.js';
 import {wingGroups,wingStops} from '../web/wing-plan.js';
 import {fitWeather} from '../web/patina.js';
 import {interiorState,roomSetting} from '../web/indoor-routine.js';
@@ -103,12 +104,15 @@ test('approach, stairs, direct links and revisits share furniture, weather and l
   const weather=fitWeather(root,new T.Texture(),stream);
   const rooms=root.children[0].children.filter(g=>g.userData.classroom);
   assert.equal(rooms.length,40);
-  assert.equal(stream.tracks.length,rooms.length+root.children.length-1);
+  assert.equal(stream.tracks.length,rooms.length+root.children.filter(g=>g.name!=='楼层外窗 · 远景').length-1);
   const focus=({x,z,level})=>school.focus(x,z,level);
   const detailed=()=>rooms.filter(r=>r.children[0].children.length);
   const dining=root.children.filter(g=>/^学生食堂 · [12]F /.test(g.name));
   const wings=wingGroups.map(w=>root.children.find(g=>g.name===w.name));
-  assert.equal(wings.length,17);
+  assert.equal(wings.length,70);
+  const distant=root.children.find(g=>g.name==='楼层外窗 · 远景');
+  assert.ok(distant.children.length>30);
+  assert.ok(distant.children.every(group=>group.children.every(o=>o.isInstancedMesh)));
   assert.equal(dining.length,5);
   function update(minute){
     const state={hour:minute/60,season:{midnight:Date.UTC(2026,11,22,16),uniform:'winter'},
@@ -196,6 +200,20 @@ test('approach, stairs, direct links and revisits share furniture, weather and l
     ['library',-102.165,107.81,2],['corridor',-13.15,15,2]]){
     school.focus(x,z,level);
     assert.deepEqual(decks(zone),[1,2],zone+' '+[x,z]);
+  }
+  // The whole turn must show the same storeys on both sides of the
+  // centre rail. All the other high windows keep their distant shell.
+  for(const t of staircases){
+    for(let n=t.level;n<t.last;n++){
+      for(const side of [-1,1]){
+        school.focus(t.center+side*.6,t.line+t.dir*(t.turn+.58),side<0?n:n+1);
+        assert.deepEqual(decks(t.zone),[n,n+1],t.name+' at '+n);
+        for(const shell of distant.children){
+          const detail=wings.find(g=>shell.name===g.name+' · 外窗远景');
+          assert.equal(shell.visible,!detail.visible);
+        }
+      }
+    }
   }
   const snapshots=wings.map(g=>g.children.slice());
   school.focus(-16,164.5);

@@ -9,16 +9,22 @@ import {render} from '../web/drawings/atlas.js';
 import {plates} from '../web/drawings/catalog.js';
 
 const original=inspectBuildings();
-test('metric export covers the three occupied buildings, staircases and both rear floors',()=>{
-  const {teaching,library,dining,wings,passages}=JSON.parse(serialize(original));
+test('metric export covers each wing, public storey, stairwell and bleacher row',()=>{
+  const {teaching,library,dining,wings,passages,staircases,stands}=JSON.parse(serialize(original));
   assert.equal(teaching.rooms.length,40);
   assert.equal(teaching.desks.length*teaching.rooms.length,1440);
   assert.equal(teaching.fanCentres.length*teaching.rooms.length,160);
   assert.equal(teaching.stairs.length,3);
-  for(const zone of ['library','corridor']){
-    assert.deepEqual(new Set(wings.filter(w=>w.zone===zone).map(w=>w.level)),new Set([1,2]));
-    assert(passages.some(r=>r.zone===zone));
+  for(const [zone,levels] of Object.entries({corridor:[1,2,3,4,5],library:[1,2,3,4],boshi:[2,3,4,5,6],
+    'dorm-south':[2,3,4,5,6],'dorm-north':[2,3,4,5,6],hall:[2],gate:[2]})){
+    assert.deepEqual(new Set(wings.filter(w=>w.zone===zone).map(w=>w.level)),new Set(levels));
   }
+  assert.equal(new Set(wings.map(w=>w.group)).size,70);
+  assert.equal(wings.length,532);
+  assert.equal(stands.seats.length,270);
+  assert.equal(staircases.length,11);
+  assert.equal(staircases.reduce((n,t)=>n+t.last-t.level,0),42);
+  assert.equal(passages.length,4);
   assert.deepEqual([1,2].map(n=>dining.tables.filter(t=>t.level===n).length),[123,134]);
   assert.equal(library.chairs.length,10);
   assert.equal(library.libraryStair.steps,28);
@@ -71,4 +77,14 @@ test('a stale copy of a coordinate in the drawing fails the publication check',a
   `);
   const {inspectBuildings:check}=await load('model/buildings.mjs');
   assert.throws(()=>check(),/B102 missing chair/);
+});
+
+test('an offset stair on an upper plan also fails the publication check',async t=>{
+  const {append,load}=fixture(t);
+  append('drawings/rooms',`
+    const ordinary=stairPlan;
+    stairPlan=(p,t,n)=>ordinary(p,t.block==='dorm-north'&&n===6?{...t,turn:t.turn+.08}:t,n);
+  `);
+  const {inspectBuildings:check}=await load('model/buildings.mjs');
+  assert.throws(()=>check(),/B405 missing stair/);
 });

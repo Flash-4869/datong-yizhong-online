@@ -1,9 +1,9 @@
 import {flight,passage,table,lineUp} from './buildings/dining.js?v=46';
-import {lunchTables,serviceWindows,benchX,benchZ} from './commons-layout.js?v=46';
+import {lunchTables,serviceWindows,benchX,benchZ} from './commons-layout.js?v=47';
 import {surface,randomStream} from './classroom-kit.js?v=42';
 import {sign,tiles} from './classroom-art.js?v=46';
-import {wayThrough} from './room-craft.js?v=46';
-import {buildStair,upperRoom,columnCover,returnStation,serviceShutter} from './meal-wing.js?v=46';
+import {wayThrough} from './room-craft.js?v=47';
+import {buildStair,upperRoom,columnCover,returnStation,serviceShutter} from './meal-wing.js?v=47';
 
 const half=Math.PI/2,china=0xe9e7dc,oak=0xc18a52,iron=0x435354;
 const steel=0xaeb8b6,base=0x526962,teal=0x285951,brass=0xd5ab63;

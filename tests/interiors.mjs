@@ -1,9 +1,11 @@
+import {rayIndex} from './support/rays.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import * as T from '../web/three.js';
 import {foyers,lanes,leafWidth,entryLevel,librarySide,backSchool,innerDoor} from '../web/entry-layout.js';
 import {passages} from '../web/passage-plan.js';
+import {changeDeck,staircases} from '../web/buildings/staircases.js';
 import {wingAreas} from '../web/wing-plan.js';
 import {buildHalls} from '../web/school-halls.js';
 import {fitGrounds} from '../web/grounds.js';
@@ -15,7 +17,7 @@ import {openClassroom} from '../web/classroom-openings.js';
 import {schoolFloor,schoolPath,elevation,plazaDoors} from '../web/classroom-layout.js';
 import {prepareFacades,facadeObstacle,floorHeight} from '../web/facades.js';
 import {buildings,campusPoint,bridgeDoors,bridge,mealRise,arena,studio} from '../web/indoor-plan.js';
-import {commonsPath,commonsHeight,mealDoors,commonSeatAt,savedCommonSeat,insideCommons,commonSeats,extensionSeats,
+import {allSeats,commonsPath,commonsHeight,mealDoors,commonSeatAt,savedCommonSeat,insideCommons,commonSeats,extensionSeats,
   roomVisits,library,canteen,nextVisit} from '../web/commons-layout.js';
 import {firstPersonPose} from '../web/ground.js';
 import {roomField} from '../web/indoor-light.js';
@@ -36,6 +38,13 @@ function flood({x,z},id){
     const h=height(x+i/8,z+j/8);
     for(const [a,b] of [[i+1,j],[i-1,j],[i,j+1],[i,j-1]]){
       if(visited.has(key(a,b))||!allowed(a,b))continue;
+      // This older test deliberately checks the room guide on deck 2 only.
+      // The multistorey test crosses the seam at each half landing.
+      const step=changeDeck({x:x+i/8,z:z+j/8,level:2},x+a/8,z+b/8);
+      if(step!==undefined){
+        assert.ok(Math.abs(commonsHeight(x+a/8,z+b/8,step)-h)<.105);
+        continue;
+      }
       assert.ok(Math.abs(height(x+a/8,z+b/8)-h)<.105,id+' cliff '+[x+i/8,z+j/8,h]);
       q.push([a,b]);
     }
@@ -172,51 +181,6 @@ test('ground entrances work in both directions and stay separate from overlappin
   }
 });
 
-function rayIndex(scene){
-  // Material batches in the GLB span the entire campus. Partition large
-  // static meshes without discarding or clipping triangles. Index each
-  // partition by its full bounds, even if a triangle crosses a cell edge.
-  const meshes=[];
-  function add(object,local){
-    meshes.push({object,bounds:local.clone().applyMatrix4(object.matrixWorld).expandByScalar(.001)});
-  }
-  function index(object){
-    if(!object.isMesh)return;
-    const g=object.geometry,attr=g.attributes.position,n=g.index?.count??attr.count;
-    if(object.isInstancedMesh||object.isSkinnedMesh||n<6000||Array.isArray(object.material)){
-      const source=object.isInstancedMesh?object:g;
-      if(!source.boundingBox)source.computeBoundingBox();
-      add(object,source.boundingBox);
-      return;
-    }
-    const cells=new Map(),v=new T.Vector3();
-    for(let i=g.drawRange.start;i+2<Math.min(n,g.drawRange.start+g.drawRange.count);i+=3){
-      v.fromBufferAttribute(attr,g.index?g.index.getX(i):i).applyMatrix4(object.matrixWorld);
-      const key=Math.floor(v.x/16)*1024+Math.floor(v.z/16);
-      if(!cells.has(key))cells.set(key,{bounds:new T.Box3(),ids:[]});
-      const {bounds,ids}=cells.get(key);
-      for(let k=i;k<i+3;k++){
-        const id=g.index?g.index.getX(k):k;
-        ids.push(id);
-        bounds.expandByPoint(v.fromBufferAttribute(attr,id));
-      }
-    }
-    for(const {bounds,ids} of cells.values()){
-      const geometry=new T.BufferGeometry().setAttribute('position',attr).setIndex(ids);
-      geometry.boundingBox=bounds;
-      geometry.boundingSphere=bounds.getBoundingSphere(new T.Sphere());
-      const part=new T.Mesh(geometry,object.material);
-      part.matrixWorld.copy(object.matrixWorld);
-      add(part,bounds);
-    }
-  }
-  scene.traverse(index);
-  return ray=>{
-    const line=new T.Box3().setFromPoints([ray.ray.origin,ray.ray.at(ray.far,new T.Vector3())]);
-    return ray.intersectObjects(meshes.filter(m=>m.bounds.intersectsBox(line)).map(m=>m.object),false);
-  };
-}
-
 test('the original GLB and new facade details do not seal doors, stairs or interior passages',async t=>{
   const data=readFileSync(new URL('../web/campus.glb',import.meta.url));
   const {scene}=await new T.GLTFLoader().setMeshoptDecoder(T.MeshoptDecoder)
@@ -318,6 +282,30 @@ test('the original GLB and new facade details do not seal doors, stairs or inter
         return transparent(dx?pos:at,y+1.636,dx?at:pos,dx?sign:0,dx?0:sign,length);
       });
       assert.ok(clear.length>=3,'blocked window at '+[room.name,side,u,face,y]);
+    }
+  }
+  // Every public seat needs enough headroom to stand, including outdoor
+  // bleacher rows, the lower library and the upper residential study desks.
+  for(const {stand:{x,z,level}} of allSeats){
+    const y=commonsHeight(x,z,level)??floorHeight(x,z);
+    through({x,z},{x,z},y+.221,y+1.995);
+  }
+  for(const stair of staircases){
+    const {line,dir,center,width,foot,turn,heights,length}=stair;
+    const point=(u,d)=>({x:center+u,z:line+dir*d});
+    for(let i=0;i<heights.length-1;i++){
+      const bottom=heights[i],top=heights[i+1],mid=(bottom+top)/2;
+      for(const dy of [.32,1.65,2.08])for(const s of [-1,1]){
+        const u=s*width/4,y=(s<0?bottom:top)+dy;
+        through(point(0,-.78),point(0,.796),y);
+        through(point(0,.796),point(u,.796),y);
+        through(point(u,.796),point(u,foot),y);
+        through(point(u,foot),point(u,turn),y,mid+dy);
+        through(point(u,turn),point(u,length-.608),mid+dy);
+        through(point(u,length-.608),point(0,length-.608),mid+dy);
+      }
+      const bay=stair.bays[i];
+      pane(bay.u+.097,mid+1.672,bay.wall-dir*.453,0,dir,Math.abs(bay.face-bay.wall)+.639);
     }
   }
   for(const face of diningFaces){

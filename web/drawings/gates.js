@@ -1,4 +1,4 @@
-import {canteenEntrance} from './rooms.js?v=46';
+import {canteenEntrance,wings} from './rooms.js?v=47';
 import {shelter} from '../landmarks.js?v=46';
 import {diningShell,southFront,westGate} from '../dining-plan.js?v=46';
 import {ink,seq,paper} from './pen.js?v=45';
@@ -7,13 +7,9 @@ function south(p){
   const axis=-15.85,pier=7.28,outer=22.56,back=137.8,front=142.35;
   const a=axis-outer,b=axis+outer;
   p.dash([[a,135.84],[b,135.84],[b,144.48],[a,144.48],[a,135.84]],'survey',.39);
+  wings(p,'gate',2);
   for(const side of [-1,1]){
-    const x=axis+side*pier,house=axis+side*19.02;
-    const left=house-2.91,right=house+2.91;
-    p.rect(left,137.16,right,142.98,'wall','url(#@-hatch)');
-    for(const z of [137.16,142.98])p.window('z',z,house,4.85,6);
-    for(const y of [left,right])p.window('x',y,140.07,4.62,6);
-    p.label(house,140.04,'门房',4.26,'room');
+    const x=axis+side*pier;
     for(const z of [back,front]){
       p.box(x,z,1.4,1.4,'rail',paper);
       p.box(x,z,.886,.886,'rail',ink);
@@ -35,12 +31,12 @@ function south(p){
   p.label(axis,139.03,'校门通道',9.46,'major');
   p.label(axis,141.126,'通往楼前广场',10.6,'path');
   p.label(axis+3.34,145.12,'向阳街',4.9,'street');
-  Object.assign(p,{scale:150,bounds:[a,135.84,b,144.48],
+  Object.assign(p,{scale:150,bounds:[a,134.43,b,144.48],
     x:[a+6.45,axis-pier,axis+pier,b-6.45],z:[back,front],
     details:[['西侧门房与侧栏',a+4.08,140.09,125],['活动门与门柱',axis+pier,142.406,75]],
     notes:[['复原依据','正门影像可核对玻璃雨棚、钢架、门柱与铁艺格栅。'],
       ['读图','虚线为雨棚投影和滑门位置，箭头示意模型开合。'],
-      ['绘制范围','门房仅绘外轮廓及窗带，内部未建模。']]});
+      ['绘制范围','两侧门房从校园内上台阶进入，门位与陈设为示意。']]});
 }
 function west(p){
   const {x,z}=westGate,d=diningShell.x;

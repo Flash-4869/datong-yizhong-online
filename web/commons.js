@@ -1,30 +1,34 @@
+import {indoorSurface} from './indoor-surface.js?v=47';
 import {eastEntry} from './buildings/dining.js?v=46';
-import {link} from './buildings/library.js?v=46';
-import {buildDiningArea} from './dining-areas.js?v=46';
-import {diningStep,diningAreas,inDiningStair} from './dining-plan.js?v=46';
-import {interiorView,publicSight,approachDistance} from './interior-visibility.js?v=46';
-import {passages,passageLevel,passageAt} from './passage-plan.js?v=46';
-import {buildPassages} from './passage-interiors.js?v=46';
-import {wingGroups,wingLevel,wingAt} from './wing-plan.js?v=46';
-import {buildWing} from './wing-interiors.js?v=46';
-import {foyers,entryLevel} from './entry-layout.js?v=46';
-import {buildFoyer} from './entry-halls.js?v=46';
+import {link} from './buildings/library.js?v=47';
+import {buildDiningArea} from './dining-areas.js?v=47';
+import {diningAreas,inDiningStair} from './dining-plan.js?v=46';
+import {interiorView,publicSight,approachDistance} from './interior-visibility.js?v=47';
+import {passages,passageAt} from './passage-plan.js?v=47';
+import {buildPassages} from './passage-interiors.js?v=47';
+import {staircases} from './buildings/staircases.js?v=47';
+import {buildStaircase} from './stair-interiors.js?v=47';
+import {wingGroups,wingAt} from './wing-plan.js?v=47';
+import {distantWing} from './wing-distance.js?v=47';
+import {buildWing} from './wing-interiors.js?v=47';
+import {foyers} from './entry-layout.js?v=47';
+import {buildFoyer} from './entry-halls.js?v=47';
 // Public interiors are illustrative. Steps and doors follow the existing
 // facade, with all dimensions relative to the top of the last tread.
 import * as T from './three.js';
 import {roomKit,surface} from './classroom-kit.js?v=42';
 import {sign} from './classroom-art.js?v=46';
-import {library,canteen,commonsPath,commonsHeight} from './commons-layout.js?v=46';
-import {buildLibrary} from './library.js?v=46';
-import {buildCanteen,buildUpperCanteen} from './dining-room.js?v=46';
+import {library,canteen} from './commons-layout.js?v=47';
+import {buildLibrary} from './library.js?v=47';
+import {buildCanteen,buildUpperCanteen} from './dining-room.js?v=47';
 
-import {buildings,studio,arena,bridge,mealRise} from './indoor-plan.js?v=46';
-import {gateLeaves} from './room-craft.js?v=46';
-import {buildStudio} from './recording-room.js?v=46';
-import {buildBridge} from './teaching-bridge.js?v=46';
-import {buildArena} from './venue.js?v=46';
+import {buildings,studio,arena,bridge,mealRise} from './indoor-plan.js?v=47';
+import {gateLeaves} from './room-craft.js?v=47';
+import {buildStudio} from './recording-room.js?v=47';
+import {buildBridge} from './teaching-bridge.js?v=47';
+import {buildArena} from './venue.js?v=47';
 import {interiorState} from './indoor-routine.js?v=34';
-import {buildResidence} from './residence.js?v=46';
+import {buildResidence} from './residence.js?v=47';
 
 function doors(kit,isLibrary){
   const {box,glass,rod,panel,light}=kit;
@@ -97,6 +101,9 @@ function doorMat({panel,box},isLibrary){
 
 export function addCommons(root,school,stream){
   const updates=[],regions=[];
+  const distant=new T.Group();
+  distant.name='楼层外窗 · 远景';
+  if(stream)root.add(distant);
   let last;
   function install(target,part,group,make){
     // Keep group order stable even when the visitor approaches from the back.
@@ -108,7 +115,9 @@ export function addCommons(root,school,stream){
       if(last)update(...last);
     }
     if(!stream){build();return}
-    regions.push({target,part,request:stream.register(group,build,{preview:true})});
+    const shell=part==='wing'&&(target.level>2||target.zone==='gate')?distantWing(target):null;
+    if(shell)distant.add(shell);
+    regions.push({target,part,shell,request:stream.register(group,build,{preview:true})});
   }
   for(const room of [library,canteen]){
     const isLibrary=room===library;
@@ -185,6 +194,15 @@ export function addCommons(root,school,stream){
       return kit.build();
     });
   }
+  for(const shaft of staircases){
+    const group=new T.Group();
+    group.name=shaft.name;
+    install(shaft,'shaft',group,()=>{
+      const kit=roomKit(group,new T.Vector3(shaft.width,shaft.length,shaft.roof),null,shaft.zone);
+      buildStaircase(kit,shaft);
+      return kit.build();
+    });
+  }
   for(const area of wingGroups){
     const {name,zone,y,roof,bounds:{x0,x1,z0,z1}}=area;
     const group=new T.Group();
@@ -200,26 +218,34 @@ export function addCommons(root,school,stream){
     const view=stream&&interiorView(x,z,level);
     const refresh=school.focus(x,z,level,view);
     if(stream){
-      // Keep both decks on the stairs and when looking in from outdoors.
-      // The library west stair is one group spanning two storeys.
-      const oneFloor=(view.zone==='library'||view.zone==='corridor')&&
-        !passageAt(x,z,level)?.cell?.shaft&&!wingAt(x,z,level)?.stair;
-      for(const {target,part,request} of regions){
+      // The nearest landing is always complete. On the return load
+      // the adjoining deck in time for the turn, retaining both doors.
+      const here=wingAt(x,z,level),tower=here?.shaft;
+      const oldSteps=passageAt(x,z,level)?.cell?.shaft||here?.stair&&!tower;
+      const adjacent=tower&&level+(level===tower.level?1:level===tower.last?-1:x<tower.center?1:-1);
+      for(const {target,part,shell,request} of regions){
         const zone=target.zone??target.id;
         const d=approachDistance(x,z,target,part);
-        // At the stair both floors are visible. From the street look through
-        // both rows of windows, but avoid building distant table batches.
-        const sector=part==='dining';
-        const hiddenFloor=zone===view.zone&&level!==target.level&&(
-          sector&&!inDiningStair(canteen.x-x,z-canteen.z)||
-          part==='wing'&&oneFloor&&!target.stair);
-        const visible=publicSight(view,zone,part)&&!hiddenFloor;
-        const show=visible&&(!sector||d<96)&&(part!=='wing'||d<68);
-        // Reserve a synchronous finish for a doorway or direct arrival.
-        // At 22 m the bridge could otherwise interrupt the plaza approach.
-        // Start the nearby wing in idle slices before its windows come into
-        // view. Skip remote rooms behind the teaching block on the plaza.
-        const prepare=part==='wing'?visible&&d<78:d<64;
+        const same=zone===view.zone;
+        let show=publicSight(view,zone,part),prepare=show;
+        if(part==='wing'){
+          if(zone==='gate')show=d<21;
+          if(target.level>2){
+            show=same&&(level===target.level||adjacent===target.level);
+          }else if(same&&!target.stair&&level!==target.level&&!oldSteps&&adjacent!==target.level){
+            show=false;
+          }
+          prepare=(show||same&&tower&&Math.abs(target.level-level)===1)&&d<78;
+          show=show&&d<68;
+        }else if(part==='shaft'){
+          prepare=show&&d<65;
+          show=show&&d<54;
+        }else if(part==='dining'){
+          if(same&&level!==target.level&&!inDiningStair(canteen.x-x,z-canteen.z))show=false;
+          prepare=show&&d<64;
+          show=show&&d<96;
+        }else prepare=d<64;
+        if(shell)shell.visible=!show;
         request(show,prepare?d:Infinity,d<6);
       }
       stream.schedule();
@@ -227,9 +253,7 @@ export function addCommons(root,school,stream){
     return refresh;
   }
   return {...school,focus,stream,
-    nextLevel:(pose,x,z)=>diningStep(pose,x,z)??wingLevel(pose,x,z)??passageLevel(pose,x,z)??entryLevel(pose,x,z)??school.nextLevel(pose,x,z),
-    floor:(x,z,level)=>school.floor(x,z,level)??commonsHeight(x,z,level),
-    path:(x,z,level)=>commonsPath(x,z,level)??school.path(x,z,level),
+    ...indoorSurface(school),
     update(hour,day,sky,climate){
       const state=interiorState(climate);
       last=[hour,day,sky,state];

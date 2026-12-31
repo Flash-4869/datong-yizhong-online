@@ -1,12 +1,12 @@
-import {centre,rotunda} from '../buildings/library.js?v=46';
+import {centre,rotunda} from '../buildings/library.js?v=47';
 import {footprint,teachingBays,shelter} from '../landmarks.js?v=46';
 import {axis,paths,beds,planting} from '../layout.js?v=11';
 import {westGate,diningShell,southFront} from '../dining-plan.js?v=46';
 import {avenueTrees} from '../street-layout.js?v=30';
-import {buildings,plates,pick} from './catalog.js?v=46';
+import {buildings,plates,pick} from './catalog.js?v=47';
 import {seq,path,rect,circle,ink,accent,blue,faint,esc} from './pen.js?v=45';
-import {courts,tennis,racetrack} from './sports.js?v=46';
-import {label,line,project} from './sheet.js?v=45';
+import {courts,tennis,racetrack} from './sports.js?v=47';
+import {label,line,project} from './sheet.js?v=47';
 
 // Use the roof projections from the tour map, with separate addresses for
 // joined volumes, the two galleries, the west gate and the outdoor stands.

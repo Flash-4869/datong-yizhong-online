@@ -1,5 +1,5 @@
 import {surface,randomStream} from './classroom-kit.js?v=42';
-import {half,iron,steel,ivory} from './room-craft.js?v=46';
+import {half,iron,steel,ivory} from './room-craft.js?v=47';
 
 // Scale in metres. Stagger each course independently. The paint is laid
 // over the parquet, with the wood grain still visible under the coloured keys.

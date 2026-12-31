@@ -1,12 +1,12 @@
-import {centre,outerRadius,rotunda} from './buildings/library.js?v=46';
+import {centre,outerRadius,rotunda} from './buildings/library.js?v=47';
 // Real mode only. Units and the order of the baked vertex stream match
 // campus.glb after the existing surface corrections and landscape strips.
 import * as T from './three.js';
 import {exposureMap,snowField,snowShader} from './snow-cover.js?v=37';
 import {partition} from './regions.js?v=12';
-import {entranceCover} from './facades.js?v=46';
+import {entranceCover} from './facades.js?v=47';
 
-import {finishDetail,ripple,puddle,spill,roomView} from './patina.js?v=46';
+import {finishDetail,ripple,puddle,spill,roomView} from './patina.js?v=47';
 
 const loader=new T.TextureLoader();
 const surfaces={

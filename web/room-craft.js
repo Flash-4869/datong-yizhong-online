@@ -1,4 +1,4 @@
-import {lanes,leafWidth} from './entry-layout.js?v=46';
+import {lanes,leafWidth} from './entry-layout.js?v=47';
 import {surface,randomStream} from './classroom-kit.js?v=42';
 import {sign} from './classroom-art.js?v=46';
 

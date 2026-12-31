@@ -244,7 +244,7 @@ async function refresh(){
     closeDrawings?.();closeDrawings=null;
     content.innerHTML='<div class="waiting" role="status">正在展开图纸…</div>';
     try{
-      const {showDrawings}=await import('./drawings.js?v=46');
+      const {showDrawings}=await import('./drawings.js?v=47');
       if(job===seq)closeDrawings=showDrawings(content);
     }catch(error){
       console.error(error);
@@ -256,7 +256,7 @@ async function refresh(){
     content.innerHTML='<div class="waiting" role="status">正在读取更新日志…</div>';
     try{
       const [{showUpdates},response]=await Promise.all([
-        import('./updates.js?v=36'),fetch('./updates.json',{cache:'no-cache'})
+        import('./updates.js?v=47'),fetch('./updates.json',{cache:'no-cache'})
       ]);
       if(!response.ok)throw Error();
       const entries=await response.json();

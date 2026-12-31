@@ -1,10 +1,10 @@
-import {angle,ringPoint,outerRadius,openToGallery,rotunda} from './buildings/library.js?v=46';
+import {angle,ringPoint,outerRadius,openToGallery,rotunda} from './buildings/library.js?v=47';
 // Close-range details for the high school campus. See docs/fieldwork.md
 // for the distinction between photo features and inferred construction.
 import {teachingBays} from './landmarks.js?v=46';
 import {avenueEdges} from './avenue.js?v=37';
-import {linkFaces} from './precincts.js?v=46';
-import {facade} from './facades.js?v=46';
+import {linkFaces} from './precincts.js?v=47';
+import {facade} from './facades.js?v=47';
 
 const axis=-13.15,turn=Math.PI/2;
 const ivory=0xd6d0c0,ash=0xb5ad9f,slate=0x585858,shadow=0x252626;

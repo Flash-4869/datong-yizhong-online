@@ -11,24 +11,25 @@ import {Drawing} from '../web/drawings/pen.js';
 import {levels,classrooms,desks,furniture,stairs,run,turn,steps,halfWidth,lower,plazaDoors,hallWindows,
   elevation,schoolPath} from '../web/classroom-layout.js';
 import {room,deskGrid,fanCentres,tallSash,paneWidth,gallery,gallerySides,portal,bridgeDoors} from '../web/buildings/teaching.js';
-import {bridge,bridgeBenches} from '../web/indoor-plan.js';
+import {bridge,bridgeBenches,tierSeats} from '../web/indoor-plan.js';
 import {library,rotunda,centre,libraryStair,readingTable,readingSeats,chairOffset,windowStools,
   archive,bookRows,archiveTables,link,eastDoors,stacks} from '../web/buildings/library.js';
 import {canteen,diningShell,diningAreas,southEntry,clearSouth,southFront,serviceWindows,mealDoors,
   mealRise,eastEntry,flight,starts,run as mealRun,benchX,benchZ,tablesOn,table,lineUp,passage} from '../web/buildings/dining.js';
 import {diningWalk,diningHeight,diningFloor} from '../web/dining-plan.js';
 import {diningFaces} from '../web/dining-shell.js';
-import {wingAreas} from '../web/wing-plan.js';
+import {wingAreas,floorLinks,wingSeats} from '../web/wing-plan.js';
 import {passages} from '../web/passage-plan.js';
-import {foyers} from '../web/entry-layout.js';
-import {commonSeats,diningSeats,extensionSeats,commonsPath} from '../web/commons-layout.js';
+import {staircases,floorOf} from '../web/buildings/staircases.js';
+import {standSeats,standRows,standAisles} from '../web/field-plan.js';
+import {foyers,exits} from '../web/entry-layout.js';
+import {commonSeats,diningSeats,extensionSeats,commonsHeight,commonsPath} from '../web/commons-layout.js';
 
-const relevant=r=>r.zone==='library'||r.zone==='corridor';
 const rounded=v=>typeof v==='number'?Math.round(v*1e5)/1e5:v;
 const key=(name,args)=>name+' '+args.map(rounded).join(' ');
 function inspect(id,level=1){
   const p=new Drawing(),plate=pick(id,level),calls=new Set();
-  for(const name of ['opening','stair','box','chair','dot','case','rect','entrance']){
+  for(const name of ['opening','stair','box','chair','dot','case','rect','entrance','study','bench']){
     const original=p[name];
     p[name]=function(...args){
       for(let n=2;n<=args.length;n++)calls.add(key(name,args.slice(0,n)));
@@ -172,19 +173,55 @@ function checkDining(){
 
 export function inspectBuildings(){
   const teaching=checkTeaching(),library=checkLibrary(),dining=checkDining();
-  const wings=wingAreas.filter(relevant).map(({zone,level,name,x0,x1,z0,z1,y,roof,doors,bays,items,flight})=>
-    ({zone,level,name,x0,x1,z0,z1,y,roof,doors,bays,items,flight}));
+  const wings=wingAreas.map(({group,...area})=>({...area,group:group.name}));
   const plans=new Map();
-  for(const r of wings){
-    const id=r.zone+r.level;
-    if(!plans.has(id))plans.set(id,inspect(r.zone,r.level));
-    const {has}=plans.get(id);
-    has('rect',r.x0,r.z0,r.x1,r.z1);
-    for(const d of r.doors)if(d.level===r.level)has('opening',d.axis,d.line,d.at,d.width);
-    for(const b of r.bays)has('opening',b.side[0],r[b.side],b.u,b.width,'glass');
+  function plan(zone,bounds,level){
+    const sheet=zone==='boshi'&&bounds.z1< -79?'boshi-north':
+      zone==='hall'&&bounds.z0>71?'annex':zone;
+    const floor=zone==='hall'||zone==='gate'?1:floorOf(zone,level);
+    const id=sheet+floor;
+    if(!plans.has(id))plans.set(id,inspect(sheet,floor));
+    return plans.get(id);
   }
-  return {schema:1,unit:'m',teaching,library,dining,wings,
-    passages:passages.filter(relevant),foyers:foyers.filter(relevant).map(({path,...item})=>item)};
+  for(const r of wings){
+    const {has}=plan(r.zone,r,r.level);
+    has('rect',r.x0,r.z0,r.x1,r.z1);
+    for(const d of r.doors){
+      plan(r.zone,r,d.level).has('opening',d.axis,d.line,d.at,d.width);
+      assert(commonsPath(d.axis==='x'?d.line:d.at,d.axis==='z'?d.line:d.at,d.level),r.group+' / '+r.name);
+    }
+    for(const b of r.bays)has('opening',b.side[0],r[b.side],b.u,b.width,'glass');
+    for(const {kind,x,z,w,d} of r.items){
+      if(kind==='table')has('study',x,z,w);
+      else if(kind==='bench')has('bench',x,z,w);
+      else if(['book','shelf','print'].includes(kind))has('case',x,z,w,d);
+      else has('box',x,z,w,d);
+    }
+  }
+  for(const t of staircases){
+    const {bounds,center:x,width,line,dir,foot,turn,steps,opening}=t;
+    for(let level=t.level;level<=t.last;level++){
+      const {has}=plan(t.zone,bounds,level);
+      const y=t.heights[level-t.level],z=d=>line+dir*d;
+      has('rect',bounds.x0,bounds.z0,bounds.x1,bounds.z1);
+      has('opening','z',line,x,opening,'open');
+      if(level<t.last)has('stair','z',z(foot),z(turn),x-width/2+.066,x-.066,steps);
+      if(level>t.level)has('stair','z',z(turn),z(foot),x+.066,x+width/2-.066,steps);
+      const bay=t.bays[Math.max(0,level-t.level-1)];
+      has('opening','z',bay.wall,bay.u,bay.width,'glass');
+      const connects=d=>d.axis==='z'&&d.level===level&&Math.abs(d.line-line)<.001&&
+        Math.abs(d.at-x)<.001&&Math.abs(d.width-opening)<.001;
+      assert([...wings,...passages].some(r=>r.zone===t.zone&&r.doors.some(connects))&&
+        Math.abs(commonsHeight(x,z(-.5),level)-y)<.001,
+        t.name+' / '+level+' unaligned landing');
+    }
+  }
+  const stands=inspect('track',2);
+  for(const {eye} of standSeats)stands.has('chair',eye.x,eye.z,90);
+  return {schema:1,unit:'m',teaching,library,dining,wings,staircases,
+    floorLinks,wingSeatCount:wingSeats.length,tierSeatCount:tierSeats.length,
+    stands:{seats:standSeats,rows:standRows,aisles:standAisles},
+    passages,foyers:foyers.map(({path,...r},i)=>({...r,exits:exits(foyers[i])}))};
 }
 export function serialize(model){
   return JSON.stringify(model,(k,v)=>{
@@ -204,6 +241,6 @@ if(process.argv[1]&&realpathSync(process.argv[1])===fileURLToPath(import.meta.ur
   }
   const {rooms,desks,fanCentres}=model.teaching;
   console.log('Checked',rooms.length,'classrooms,',rooms.length*desks.length,'desks,',rooms.length*fanCentres.length,
-    'fans,',model.wings.length,'wing areas,',model.dining.tables.length,'tables');
+    'fans,',model.wings.length,'wing areas,',model.staircases.length,'stairwells,',model.stands.seats.length,'track seats,',model.dining.tables.length,'dining tables,',plates.length,'sheets');
   console.log('Building layout SHA-256',createHash('sha256').update(bytes).digest('hex'));
 }

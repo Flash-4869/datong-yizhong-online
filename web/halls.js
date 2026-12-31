@@ -1,9 +1,11 @@
-import {library as lib,libraryStair,angle,centre,outerRadius,rotunda,ringPoint,openToGallery} from './buildings/library.js?v=46';
-import {librarySide} from './entry-layout.js?v=46';
+import {library as lib,libraryStair,angle,centre,outerRadius,rotunda,ringPoint,openToGallery} from './buildings/library.js?v=47';
+import {wingAreas} from './wing-plan.js?v=47';
+import {staircases} from './buildings/staircases.js?v=47';
+import {librarySide} from './entry-layout.js?v=47';
 // The two signed entrances in the 2026 registration album. See docs/fieldwork.md.
 // Projecting letters and handrails are solids. No photography is used as a map.
 import * as T from './three.js';
-import {facade,glazingBatch,skylight,libraryTrees} from './facades.js?v=46';
+import {facade,glazingBatch,skylight,libraryTrees} from './facades.js?v=47';
 import {letters} from './letters.js?v=25';
 
 const chalk=0xe2e0da, stone=0xcebfaa, trim=0xb6bbb8, dark=0x373b3c;
@@ -179,7 +181,10 @@ export function readingRoom(kit,group,materials){
   // Open the second floor of the pier in line with the new reading hall.
   // Its occupied strip is behind the lettering, outside the glazed drum.
   box(brick,-121.052,2.188,122.61,11.603,4.376,7.085);
-  box(brick,-121.052,11.283,122.61,11.603,4.898,7.085);
+  // Retain the signed corner outside the new gallery and the backing
+  // beside the drum. The north arm now turns west at both upper levels.
+  box(brick,-117.075,11.283,122.61,3.65,4.898,7.085);
+  box(brick,-122.916,11.283,124.362,8.032,4.898,3.582);
   box(brick,-117.497,6.589,121.381,4.482,4.516,4.627);
   box(brick,-115.44,6.589,124.771,.41,4.516,2.751);
   const pier=facade(kit,wall,-115.208,122.61,angle);
@@ -188,7 +193,7 @@ export function readingRoom(kit,group,materials){
   facade(kit,wall,-116.647,126.166).pane(0,.015,13.728,0,2.836);
   const returnWall=facade(kit,wall,-120.99,119.031,Math.PI);
   returnWall.pane(0,.018,4.371,0,11.684);
-  returnWall.pane(0,8.329,13.713,0,11.684);
+  returnWall.pane(-3.948,8.329,13.713,0,3.716);
   returnWall.pane(-3.38,4.371,8.329,0,4.929);
   for(const y of [.116,.339,.562,.785,1.008])pier.block(iron,0,y,0,7.14,.207,.118);
   pier.block(trim,0,13.813,-.114,7.14,.145,.494);
@@ -196,13 +201,36 @@ export function readingRoom(kit,group,materials){
   const z=lib.z;
   // South face of the north wing, seen on the right of the library photograph.
   const face=facade(kit,glass,-109.456,102.36);
-  facade(kit,wall,-109.456,102.332).pane(0,.012,16.129,0,19.356);
-  face.block(brick,0,8.015,-.348,19.34,16.02,.626);
+  // Preserve the projection and the facade fittings, but split both
+  // solid backings at every actual window, including the half landings.
+  const apertures=wingAreas.filter(r=>r.zone==='library').flatMap(r=>
+    r.bays.filter(b=>b.side==='z1'&&Math.abs(b.face-102.36)<.01)
+      .map(b=>({...b,lo:b.lo+r.y,hi:b.hi+r.y})))
+    .concat(staircases.find(t=>t.zone==='library').bays);
+  const relief=facade(kit,wall,-109.456,102.332);
+  const breaks=[.012,16.129,...apertures.flatMap(b=>[b.lo,b.hi])].sort((a,b)=>a-b);
+  for(let i=1;i<breaks.length;i++){
+    const a=breaks[i-1],b=breaks[i];
+    if(b-a<.001)continue;
+    function span(l,r){
+      const u=(l+r)/2+109.456;
+      if(r-l<.001)return;
+      relief.pane(u,a,b,0,r-l);
+      face.block(brick,u,(a+b)/2,-.348,r-l,b-a,.626);
+    }
+    let start=-119.134;
+    for(const hole of apertures.filter(v=>v.lo<b&&v.hi>a).sort((p,q)=>p.u-q.u)){
+      span(start,hole.u-hole.width/2);
+      start=hole.u+hole.width/2;
+    }
+    span(start,-99.778);
+  }
   face.block(trim,0,16.198,-.098,19.453,.186,.604);
   face.block(iron,0,.283,.024,19.367,.549,.209);
   for(let row=0;row<4;row++){
     const y=1.29+3.896*row;
     for(const u of [-7.13,-4.23,-1.32,2.87,6.89]){
+      if(apertures.some(v=>Math.abs(v.u+109.456-u)<1.25&&v.lo<y+2.23&&v.hi>y))continue;
       face.grid(u,y,y+2.23,.016,2.041,3,[y+1.72],dark,.054);
       face.block(trim,u,y-.169,.069,2.1,.34,.148);
       face.block(chalk,u,y+2.313,.069,2.14,.136,.195);
@@ -240,9 +268,9 @@ export function readingRoom(kit,group,materials){
     tube(iron,.033,[-117.64,1.013,u],[-118.8,1.526,u]);
     for(let j=0;j<=3;j++)tube(iron,.022,[-117.68-.343*j,.16,u],[-117.68-.343*j,1.048+.151*j,u]);
   }
-  w.grid(-.22,8.45,12.197,-1.72,16.87,16,[9.73,10.94],bronze,.072);
+  // The upper bays and their interior reveals now come from the wing plan.
   for(const y of [4.254,8.529,12.438]){
-    w.block(chalk,-.196,y,-.38,17.41,.363,3.721);
+    w.block(chalk,-.196,y,y<6?-.38:.575,17.41,.363,y<6?3.721:1.811);
     w.block(trim,-.196,y+.198,1.41,17.454,.08,.248);
   }
   for(let i=-2;i<=2;i++){

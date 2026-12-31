@@ -1,4 +1,5 @@
 import {mealStarts,inGateApproach} from './dining-plan.js?v=46';
+import {sideExits} from './buildings/infill.js?v=47';
 // Local metres, as in indoor-plan. d=0 is the door, +d points inwards.
 // The old shell fixes the thresholds. The rooms and circulation beyond
 // them are illustrations, not claims about the school's floor plan.
@@ -52,7 +53,7 @@ export function exits(r){
     return r===backSchool?flanks:[...flanks,{...back,to:'录播教室 · 物理演示区'}];
   }
   const to={library:'二层阅览区',corridor:'二层玻璃连廊',boshi:'录播教室 · 物理演示区',hall:'演运中心 · 主场地'};
-  return [{...back,to:to[r.zone]}];
+  return [{...back,to:to[r.zone]},...sideExits(r)];
 }
 
 export function innerDoor(r,d,v){
@@ -120,6 +121,7 @@ const approach=r=>r===librarySide?.616:r.span/2-.28;
 // Enter the lower storey only across the foot of the steps. The reading
 // gallery and bridge above have independent side and rear wall collisions.
 export function entryLevel(pose,x,z){
+  if(pose.level>2)return;
   for(const r of stacked){
     const before=depth(r,pose.x,pose.z),after=depth(r,x,z);
     if(before< -r.steps&&after>=-r.steps&&Math.abs(across(r,x,z))<approach(r))return 1;
@@ -128,7 +130,7 @@ export function entryLevel(pose,x,z){
 }
 export function foyerAt(x,z,level=2){
   for(const r of foyers){
-    if(stacked.includes(r)&&level!==1)continue;
+    if(level!==(stacked.includes(r)?1:2))continue;
     const d=depth(r,x,z);
     if(d< -r.steps||d>r.depth+(r.link?0:.35))continue;
     const v=across(r,x,z);

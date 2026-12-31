@@ -4,7 +4,11 @@
 
 [**建筑图纸 · 校园总平面图**](https://flash-4869.github.io/datong-yizhong-online/?drawings) · [博学楼二层](https://flash-4869.github.io/datong-yizhong-online/?drawings=teaching&floor=2) · [标准教室](https://flash-4869.github.io/datong-yizhong-online/?drawings=classroom) · [图书馆二层](https://flash-4869.github.io/datong-yizhong-online/?drawings=library&floor=2)
 
-在校园菜单打开「建筑图纸」，点总图上的建筑或从目录选图。拖动平移，滚轮或双指缩放，点详图放大。左右方向键翻页，按 0 显示整张。右上角可切换图层、复制链接、下载单张 SVG 或打印全册 28 张。打印请用 A3 横向、原始大小，以图示比例尺校验。[图集依据与范围](PROJECT_CONTEXT.md#建筑平面图集)均以虚拟校园为准，未作现场测量。
+[从南门查路到图书馆四层](https://flash-4869.github.io/datong-yizhong-online/?drawings=library&floor=4&route=1) · [去博士楼北楼五层](https://flash-4869.github.io/datong-yizhong-online/?drawings=boshi-north&floor=5&route=1) · [到西看台入座](https://flash-4869.github.io/datong-yizhong-online/?drawings=track&floor=2&route=1) · [八组新旧对比](https://flash-4869.github.io/datong-yizhong-online/?updates=model&view=access-rear)
+
+在「建筑图纸」点「查路」，再点绿色区域选终点。下拉框可看全程和途经楼层，点「定位」放大本段终点。用分享菜单复制路线。蓝线按虚拟模型水平网格估算，实际楼层结构和用途仍待核实。[查看步行检查方法](docs/buildings.md#检查步行路线)。
+
+在校园菜单打开「建筑图纸」，点总图上的建筑或从目录选图。拖动平移，滚轮或双指缩放，点详图放大。左右方向键翻页，按 0 显示整张。右上角可切换图层、复制链接、下载单张 SVG 或打印全册 49 张。打印请用 A3 横向、原始大小，以图示比例尺校验。[图集依据与范围](PROJECT_CONTEXT.md#建筑平面图集)均以虚拟校园为准，未作现场测量。
 
 [校园一日 · 进入课堂](https://flash-4869.github.io/datong-yizhong-online/?mode=real&moment=lesson) · [图书馆圆厅](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=library&v=-2.735,-0.077,68,-121.162,1.65,126.465) · [食堂一层](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=canteen&v=-1.204,-0.114,68,-107.695,1.65,-15.577) · [实景细节前后对比](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-26&view=detail-room) · [室内复原范围](docs/interior-evidence.md)
 
@@ -33,7 +37,7 @@
 | 主楼入口 | 从广场绕到室外大台阶的侧面，沿梯下通道到正中玻璃门可进一层。走正面台阶通往二层平台。也可以在「主楼导览」直接选择这两个入口。 |
 | 走进教室 | 在实景名录点「主楼导览」，或在楼内按 F 选择楼层、教室与楼梯。五层东西两翼各四间，中央与两端均可上下楼。靠近课桌按 E 或点「入座」，再次操作或移动即可起身。点「回到广场」回到主教学楼前。 |
 | 参观室内 | 实景名录选「室内导览」。按 F 或点画面下方地点名切换机位，主楼使用分层导览。按 E 或点提示可进入、换位置或就近入座，移动即可起身。 |
-| 楼内直达 | 实景里按 F 或点当前地点，选分区后可直达 18 处室内地点。试试[图书馆西翼楼梯](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=library&via=stair)、[博学楼后楼二层](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=corridor&via=upper-east)、[演运中心看台后排](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=hall&via=stands)。[九组同机位对比](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-29&view=wing-lib-gate)与[示意范围](PROJECT_CONTEXT.md#楼内公共区域)。 |
+| 楼内直达 | 实景里按 F 或点当前地点，选分区后可直达 50 处楼内地点，含 29 个分层落点。试试[图书馆西翼楼梯](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=library&via=stair)、[博学楼后楼二层](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=corridor&via=upper-east)、[演运中心看台后排](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=hall&via=stands)。[九组同机位对比](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-29&view=wing-lib-gate)与[示意范围](PROJECT_CONTEXT.md#楼内公共区域)。 |
 | 从门口步行 | 在图书馆、教学连廊、博士楼或演运中心的室内导览选入口。试试从[图书馆东门](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=library&via=east)直行，左转上楼，半层平台右转，进书库后左转去圆厅。见[13 条示意路线](docs/interiors.md#从门厅步行到室内)。 |
 | 食堂与校园西门 | 从[食堂南门](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=canteen&via=south)进入，右转找打饭窗口。由[食堂东门](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=canteen&via=east)进入，右转上楼，楼梯尽头直走到西区。出南门右转可[沿路出西门](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=canteen&via=west)，也能[从西门回校](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=canteen&via=outside)。[七组同机位对比](https://flash-4869.github.io/datong-yizhong-online/?updates=model&view=meal-south)。 |
 | 电脑漫游 | 点「实景」后，移动鼠标即可环视。按 Esc 显示指针，点回画面继续环视。直接打开实景链接时先点一下画面。浏览器不允许锁定指针时可按住左键拖动环顾。 |

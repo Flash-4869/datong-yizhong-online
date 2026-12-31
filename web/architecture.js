@@ -1,13 +1,13 @@
-import {centre,angle as drumAngle,rotunda,ringPoint,outerRadius} from './buildings/library.js?v=46';
+import {centre,angle as drumAngle,rotunda,ringPoint,outerRadius} from './buildings/library.js?v=47';
 // Fit details to the exported surfaces in world metres. These are interpretive
 // fittings, separate from the original mesh, the AO stream and the photo overlay.
 import * as T from './three.js';
 import {teachingBays} from './landmarks.js?v=46';
-import {facadeBuilders} from './facades.js?v=46';
-import {precinctBuilders} from './precincts.js?v=46';
+import {facadeBuilders} from './facades.js?v=47';
+import {precinctBuilders} from './precincts.js?v=47';
 
 import {stonework} from './stonework.js?v=37';
-import {exteriorBuilders} from './exterior.js?v=46';
+import {exteriorBuilders} from './exterior.js?v=47';
 
 const steel=0x59636a,aluminium=0xbec6c7,shadow=0x28353a,stone=0xc5c0b1,brass=0xcda667;
 const up=new T.Vector3(0,1,0);

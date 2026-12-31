@@ -1,10 +1,10 @@
 // Only the detailed first-person world imports this module.
 import * as T from './three.js';
 import {frame,peopleKit} from './people-kit.js?v=31';
-import {pupil} from './pupil.js?v=46';
-import {gameBall} from './school-props.js?v=46';
+import {pupil} from './pupil.js?v=47';
+import {gameBall} from './school-props.js?v=47';
 import {schoolDay} from './school-day.js?v=31';
-import {campusCast,footballAt} from './campus-scenes.js?v=46';
+import {campusCast,footballAt} from './campus-scenes.js?v=47';
 import {seatedHeight} from './classroom-layout.js?v=46';
 import {footfall} from './footfall.js?v=31';
 

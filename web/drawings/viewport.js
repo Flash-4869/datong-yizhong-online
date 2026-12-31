@@ -1,4 +1,4 @@
-import {page} from './sheet.js?v=45';
+import {page} from './sheet.js?v=47';
 
 const [width,height]=page;
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
@@ -7,7 +7,7 @@ const centre=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
 
 // Keep the page in paper coordinates. Changing the actual SVG viewport lets
 // the browser re-rasterise fine linework even at high magnifications.
-export function viewport(stage,paper,report,open){
+export function viewport(stage,paper,report,open,select){
   const pointers=new Map();
   let scale=1,x=0,y=0,W=0,H=0,fit=1,regions={},framing='sheet',tap,lastTap,frame;
   function draw(){
@@ -83,6 +83,7 @@ export function viewport(stage,paper,report,open){
     const hit=tap;
     tap=null;
     if(!hit||e.type!=='pointerup'||span(hit.p,point(e))>=5)return;
+    if(select?.(e)){lastTap=null;return}
     if(hit.link){
       const {open:id,index,zoom:part}=hit.link.dataset;
       if(part)show(part);
@@ -105,6 +106,12 @@ export function viewport(stage,paper,report,open){
       lastTap=null;
       resize();
       show(W<700&&H>W&&!wide?'plan':'sheet');
+    },
+    focus(element){
+      if(!element)return;
+      const t=element.getBoundingClientRect(),r=stage.getBoundingClientRect();
+      const base={x:t.left+t.width/2-r.left,y:t.top+t.height/2-r.top};
+      zoom(Math.max(1,fit*5/scale),base,{x:W/2,y:H/2});
     },
     zoom,show,
     destroy(){observer.disconnect();cancelAnimationFrame(frame)}

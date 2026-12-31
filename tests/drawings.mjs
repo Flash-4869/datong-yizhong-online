@@ -1,3 +1,4 @@
+import {floorOf} from '../web/buildings/staircases.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {build,render} from '../web/drawings/atlas.js';
@@ -16,7 +17,7 @@ test('site index covers every building and all projected roofs, with stable floo
   const {markup}=render(pick('site'));
   assert.deepEqual(sections.map(s=>s[1]),['G','A','B','C','D']);
   assert.equal(buildings.length,18);
-  assert.equal(plates.length,28);
+  assert.equal(plates.length,49);
   assert.equal(new Set(plates.map(p=>p.no)).size,plates.length);
   assert.equal(new Set(plates.map(address)).size,plates.length);
   for(const plate of plates){
@@ -120,8 +121,8 @@ test('wing doors match the floor cells, with no glazing across a doorway or stai
   }
   for(const r of wingAreas){
     for(const d of r.doors){
-      const id=r.zone==='hall'?'annex':r.zone==='boshi'&&r.z1< -79?'boshi-north':r.zone;
-      const sheet=pick(id,['library','corridor'].includes(id)?d.level:1);
+      const id=r.zone==='hall'&&r.z0>71?'annex':r.zone==='boshi'&&r.z1< -79?'boshi-north':r.zone;
+      const sheet=pick(id,['hall','gate'].includes(id)?1:floorOf(r.zone,d.level));
       const passage=data.get(sheet.no).some(c=>c.axis===d.axis&&Math.abs(c.line-d.line)<.01&&
         Math.abs(c.at-d.at)<.01&&Math.abs(c.width-d.width)<.01);
       assert.ok(passage,sheet.no+' '+r.name);
@@ -164,7 +165,8 @@ test('walk links use reachable room poses and the correct internal floor convent
     else{
       assert.equal(insideCommons(x,z,level),id,pl.no);
       assert.ok(commonsPath(x,z,level),pl.no);
-      if(['library','corridor','canteen'].includes(pl.id))assert.equal(level,pl.index,pl.no);
+      if(['library','corridor','canteen','boshi','dorm-south','dorm-north'].includes(id)&&pl.id!=='bridge')
+        assert.equal(floorOf(id,level),pl.index,pl.no);
     }
   }
 });

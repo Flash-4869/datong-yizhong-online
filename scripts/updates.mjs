@@ -28,7 +28,7 @@ export function validateUpdates(rows){
     if(seen.has(at+title))throw Error('更新日志存在重复记录。');
     seen.add(at+title);
     if(commit!==undefined&&!(typeof commit==='string'&&/^[0-9a-f]{40}$/.test(commit)))throw Error('请使用完整的公开提交编号。');
-    if(demo!==undefined&&!['studio','classroom','floors','lower'].includes(demo))throw Error('未知的试修演示。');
+    if(demo!==undefined&&!['studio','classroom','floors','lower','walking'].includes(demo))throw Error('未知的试修演示。');
     const count=[community,fieldwork,lighting].filter(value=>value!==undefined).length;
     if(!count)continue;
     if(count!==1)throw Error('每条日志只选一个建模来源。');
@@ -43,11 +43,9 @@ export function validateUpdates(rows){
       if(lighting)fields.push('season','weather','hour','snowHour','moment','angle','school','floor');
       only(v,fields);
       if(lighting){
-        const teaching=v.place==='teaching'&&Number.isInteger(v.floor)&&v.floor>=1&&v.floor<=5;
-        const entrance=['library','corridor'].includes(v.place)&&v.floor===1;
-        const dining=v.place==='canteen'&&[1,2].includes(v.floor);
-        if(v.floor!==undefined&&!teaching&&!entrance&&!dining)
-          throw Error('回放楼层可选主楼 1 至 5 层、食堂 1 或 2 层、图书馆或后楼的一层。');
+        const top={teaching:5,corridor:5,library:4,boshi:5,'dorm-north':5,'dorm-south':5,canteen:2};
+        if(v.floor!==undefined&&!(Number.isInteger(v.floor)&&v.floor>=1&&v.floor<=top[v.place]))
+          throw Error('回放楼层超出实景中的开放范围。');
         if(v.school!==undefined&&(v.school!=='sample'||v.moment))throw Error('作息回放只能使用示例上学日或指定校园一日片段。');
         if(v.angle!==undefined&&(!v.moment||v.angle!=='second'))throw Error('校园一日机位无效。');
         if(v.moment!==undefined){
