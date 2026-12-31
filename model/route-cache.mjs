@@ -4,13 +4,41 @@
 import {existsSync,readFileSync,writeFileSync} from 'node:fs';
 import {plates} from '../web/drawings/catalog.js';
 import {build} from '../web/drawings/atlas.js';
-import {checkRoutes,sampleSurface} from './reachability.mjs';
+import {checkRoutes,sampleSurface,clearEdge} from './reachability.mjs';
 import {walkingMap} from './walk-map.mjs';
 import {standingBarriers,standingScene} from './standing-space.mjs';
 import {fixtureMap} from '../web/fixture-map.js';
 
 const url=new URL('../web/drawings/paths.json',import.meta.url);
-export function encodeRoutes({width,depth,metre,plane,last,x0,z0,start,flags,parent}){
+// The tree certifies only the step towards the gate. For arbitrary origins
+// certify the other edges too. Save only exceptions to "adjacent free cells
+// connect", plus the actual crossings between decks. Each undirected edge
+// is visited once, eastwards or southwards (even on descending flights).
+export function walkLinks(map,{width,plane,metre,x0,z0,flags,height,parent}){
+  const east=[],south=[],stairs=[];
+  const position=i=>({x:x0+i%width/metre,z:z0+Math.floor(i%plane/width)/metre,level:1+Math.floor(i/plane)});
+  const offsets=[1,width];
+  for(let i=0;i<flags.length;i++){
+    if(!flags[i])continue;
+    const p=position(i);
+    for(const step of offsets){
+      const flat=i+step;
+      if(parent[i]===flat+1||parent[flat]===i+1)continue;
+      const q=position(flat);
+      if(q.level!==p.level||Math.abs(p.x-q.x)>1/metre)continue;
+      q.level=map.school.nextLevel(p,q.x,q.z);
+      const j=flat+(q.level-p.level)*plane;
+      const valid=flags[j]&&Math.abs(height[j]-height[i])<=.185&&
+        map.school.nextLevel(q,p.x,p.z)===p.level&&clearEdge(map,p,q,height[i]!==height[j]);
+      if(valid&&j!==flat)stairs.push([i,j]);
+      if(flags[flat]&&(!valid||j!==flat))(step===1?east:south).push(i);
+    }
+  }
+  return {east,south,stairs};
+}
+
+export function encodeRoutes({width,depth,metre,plane,last,x0,z0,start,flags,parent},links){
+  if(!links)throw Error('缺少双向通行数据');
   const jumps=new Map();
   for(const shift of [-1,0,1])for(const step of [-1,1,-width,width])
     jumps.set(shift*plane+step,jumps.size+1);
@@ -48,7 +76,7 @@ export function encodeRoutes({width,depth,metre,plane,last,x0,z0,start,flags,par
     return [p.no,[Math.min(a,...xs),Math.min(b,...zs),Math.max(c,...xs),Math.max(d,...zs)]];
   }));
   const info={version:1,width,depth,metre,last,x0,z0,start,bounds};
-  return '{"info":'+JSON.stringify(info)+',"rows":[\n'+rows.join(',\n')+'\n]}\n';
+  return '{"info":'+JSON.stringify(info)+',"rows":[\n'+rows.join(',\n')+'\n],"links":'+JSON.stringify(links)+'}\n';
 }
 
 // Delta-coded gaps and run lengths in floor-major order.
@@ -77,7 +105,7 @@ export async function verifyRoutes(write=false){
   const map=walkingMap(fixtureMap(obstacles));
   for(const i of blocked)samples.flags[i]=0;
   let data;
-  const result=checkRoutes(map,grid=>{data=encodeRoutes(grid)},null,samples);
+  const result=checkRoutes(map,grid=>{data=encodeRoutes(grid,walkLinks(map,grid))},null,samples);
   if(write){
     writeFileSync(fixtures,code);
     writeFileSync(url,data);

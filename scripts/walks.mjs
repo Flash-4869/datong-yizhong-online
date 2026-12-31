@@ -4,7 +4,8 @@
 // from the gate for every distinct target. This can take tens of minutes.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {encodeRoutes} from '../model/route-cache.mjs';
+import {encodeRoutes,walkLinks} from '../model/route-cache.mjs';
+import {crossings} from '../web/navigation/planner.js';
 import {checkRoutes} from '../model/reachability.mjs';
 import {walkingMap,walkDirections,walkSegment} from '../model/walk-map.mjs';
 import {routeGrid} from '../web/drawings/route-grid.js';
@@ -19,11 +20,15 @@ function point(i){
 }
 
 function roundTrips(data){
-  assert(encodeRoutes(data)===source,'Run npm run build:routes after editing the layout.');
+  const links=walkLinks(map,data);
+  assert(encodeRoutes(data,links)===source,'Run npm run build:routes after editing the layout.');
+  const {next}=crossings(grid,links);
   const {parent,start}=data;
   for(let i=0;i<parent.length;i++){
     if(!parent[i]||i===start)continue;
-    const a=point(i),b=point(parent[i]-1);
+    const j=parent[i]-1,a=point(i),b=point(j);
+    const k=a.x===b.x?(a.z<b.z?3:2):(a.x<b.x?1:0);
+    assert(next(i,k)===j&&next(j,k^1)===i,'Missing two-way navigation edge '+i);
     if(!walkSegment(map,a,b)||!walkSegment(map,b,a))throw Error('Blocked segment '+JSON.stringify({a,b}));
     if(++edges%500000===0)console.log('步行路段往返',edges);
   }

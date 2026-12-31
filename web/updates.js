@@ -29,6 +29,7 @@ function item(row){
   const movie=row.lighting?.views.some(v=>v.image==='day-lesson')?
     ' <a class="log-demo" href="./updates/campus-day.mp4" target="_blank" rel="noopener">看校园一日短片 '+external+'</a>':'';
   const demo=row.demo==='studio'?' <a class="log-demo" href="./studio.html">查看试修对比 '+external+'</a>':
+    row.demo==='navigation'?' <a class="log-demo" href="./?mode=real&amp;start=library&amp;via=court&amp;navigate=B104">从图书馆天井走到四层 '+external+'</a>':
     row.demo==='lower'?' <a class="log-demo" href="./?mode=real&amp;start=classroom&amp;entrance=lower">走进一层入口 '+external+'</a>':
     row.demo==='floors'?' <a class="log-demo" href="./?mode=real&amp;start=classroom&amp;floor=2&amp;stairs=center">从中央楼梯出发 '+external+'</a>':
     row.demo==='classroom'?' <a class="log-demo" href="./?mode=real&amp;start=classroom">走进教室 '+external+'</a>':

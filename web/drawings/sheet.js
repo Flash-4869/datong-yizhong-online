@@ -207,10 +207,13 @@ function patterns(s){
     rect(0,0,width,width,'fill="'+fill+'"')+line(0,0,0,width,weight,color)+'</pattern>';
   return hatch('hatch',n(8/s),'#edf2f2','#a5b8c3',n(1.2/s))+hatch('land',6.5,'#e1ebe9','#91a9ae',1.6);
 }
+export function definitions(p,s){
+  return '<defs>'+patterns(s)+[...p.symbols].map(([id,str])=>'<g id="@-'+id+'">'+str+'</g>').join('')+
+    p.definitions()+'</defs>';
+}
 export function sheet(p,plate,extra=''){
   const v=project(p),{cx,cz,px,py,angle,s}=v;
-  const defs='<defs>'+patterns(s)+[...p.symbols].map(([id,str])=>'<g id="@-'+id+'">'+str+'</g>').join('')+
-    p.definitions()+'</defs>';
+  const defs=definitions(p,s);
   const part='<g data-plan="" transform="translate('+px+' '+py+') rotate('+angle+') scale('+s+') translate('+n(-cx)+' '+n(-cz)+')">'+p.body(s)+'</g>';
   const art='<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" viewBox="0 0 1680 1188" stroke="none" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" fill="none" role="img" aria-labelledby="@-title @-desc" lang="zh-CN">'+
     '<title id="@-title">大同一中 · '+esc(plate.caption)+'</title><desc id="@-desc">按校园漫游模型绘制，尺寸为毫米，非实测。'+esc(p.notes.map(v=>v.join(' ')).join('。'))+'</desc>'+

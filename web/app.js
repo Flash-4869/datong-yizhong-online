@@ -15,7 +15,7 @@ import {insideCommons,roomVisits,commonSeatAt,savedCommonSeat,nextVisit} from '.
 import {levels,colors,wings,stairs,belowStairs,entryView,roomView,stairView,hallView,currentRoom,staircase,
   inRoom,inHall,nearbySeat,seatedAt,savedSeat} from './classroom-layout.js?v=47';
 import {diningFloor,mealLocation,onWestRoad} from './dining-plan.js?v=47';
-import {Walker,eyeHeight,paces} from './walk.js?v=43';
+import {Walker,eyeHeight,paces} from './walk.js?v=48';
 import {inStands} from './field-plan.js?v=47';
 
 const $=id=>document.getElementById(id);
@@ -76,7 +76,7 @@ const scene=$('scene'),canvas=$('world'),pc=$('panorama'),poster=$('poster'),amb
 const linkedLevel=levels.includes(+args.get('floor'))?+args.get('floor'):2;
 const classroomLink=args.get('start')==='classroom'&&args.get('mode')==='real';
 let world,pano,tour,engine='loading',index=stages.indexOf(classroomLink?'teaching':canonicalPlace(args.get('start')));
-let standAt,day,guide;
+let standAt,day,guide,nav,loadingNav;
 const linkedMoment=args.get('mode')==='real'?findMoment(args.get('moment')):undefined;
 const linkedShot=args.get('angle')==='second'?linkedMoment?.alt:linkedMoment;
 if(linkedShot&&!args.has('start'))index=stages.indexOf(linkedShot.place);
@@ -337,6 +337,9 @@ function display(){
   document.body.classList.toggle('tour',touring);
   document.body.classList.toggle('walking',walking());
   document.body.classList.toggle('first-person',inPerson());
+  if(!inPerson())nav?.hide();
+  else if(nav)nav.show();
+  else if(!loadingNav)loadNavigation().catch(()=>say('小地图加载失败，按 M 可重试'));
   if(!inPerson())$('interiorTools').hidden=true;
   $('moveControls').hidden=!walking();
   displayPace();
@@ -809,7 +812,7 @@ function stand(){
 function useRoom(){
   const action=roomAction();
   if(!action||action==='此处有人')return;
-  endGuide();
+  guide?.takeOver();
   if(standAt)return stand();
   if(action==='进入教室')return visit(teaching,roomView());
   const place=localFacility();
@@ -833,6 +836,10 @@ function useRoom(){
 act('roomAction',useRoom);
 function drawWorld(active){
   updateRoom();
+  if(inPerson()){
+    if(!standAt)guide?.observe();
+    nav?.update();
+  }
   const motion=walking()&&!standAt?walker.sample(performance.now(),reduced):null;
   world.draw(pose,viewFov(),active,motion);
 }
@@ -970,6 +977,21 @@ function clearControls(){
   keys.clear();touches.clear();joystick=null;axes=[0,0];pinch=null;$('stick').hidden=true;
   brisk=false;updateBrisk();
 }
+function loadNavigation(){
+  return loadingNav??=import('./navigation/index.js?v=48').then(({navigation})=>{
+    nav=navigation({
+      body:walker,draw,stand,svg,reduced,close:endGuide,
+      get world(){return world},get pose(){return pose},get guide(){return guide},
+      ready:()=>inPerson()&&!changing&&!document.body.classList.contains('reading'),
+      current:()=>({...pose,...standAt,world}),
+      beforeMap(){resetInput();directory(false);$('times').hidden=true},
+      beforeWalk(){endGuide();stand();resetInput();$('hint').classList.add('fade')},
+      attach(g){guide=g;draw()}
+    });
+    if(inPerson()){nav.show();draw()}
+    return nav;
+  }).catch(error=>{loadingNav=null;throw error});
+}
 function endGuide(){
   if(!guide)return;
   guide.remove();
@@ -984,7 +1006,7 @@ function resetInput({keepMouse=false}={}){
   walker.reset();
 }
 function jump(){
-  endGuide();
+  guide?.takeOver();
   if(standAt)return stand();
   if(!walking()||!walker.jump())return;
   $('hint').classList.add('fade');draw();
@@ -1091,7 +1113,7 @@ function move(dt){
     if(!ahead&&!side)return;
     stand();
   }
-  if(side||ahead)endGuide();
+  if(side||ahead)guide?.takeOver();
   const fast=brisk||keys.has('shift');
   if(guide?.running)guide.advance(dt,fast);
   else walker.advance(dt,pose,side,ahead,fast,(x,z)=>world.advance(pose,x,z));
@@ -1195,6 +1217,11 @@ addEventListener('keydown',e=>{
   if(k==='p'&&guide&&inPerson()){
     e.preventDefault();if(!e.repeat)guide.play();return;
   }
+  if(k==='m'&&inPerson()){
+    e.preventDefault();
+    if(!e.repeat)loadNavigation().then(n=>n.open()).catch(()=>say('小地图加载失败，请稍后再试'));
+    return;
+  }
   if(k==='g'&&inPerson()&&selectedMoment){
     if(!e.repeat)chooseMoment(selectedMoment,!secondShot);
     return;
@@ -1211,7 +1238,7 @@ addEventListener('keydown',e=>{
     if(!e.repeat)useRoom();
     return;
   }
-  if(k===' '&&e.target.closest?.('#snowPanel button'))return;
+  if(k===' '&&e.target.closest?.('#snowPanel button,#navRadar button,#walkingGuide button'))return;
   if(walking()&&k===' '){
     e.preventDefault();if(!e.repeat)jump();return;
   }
@@ -1357,6 +1384,8 @@ act('help',()=>{
   const rows=real?(coarse?[['单指拖动','绕校园旋转'],['双指捏合、拖动','缩放、平移'],['地面漫游','左手移动，右手环顾']]:[['左键 / 右键拖动','旋转 / 平移'],['滚轮 / L 键','缩放 / 切换标注'],['地面漫游','W A S D 行走，拖动环顾']]):[['拖动画面','左右环顾、上下俯仰'],['滚轮或双指捏合','缩放画面']];
   if(realWorld())rows.splice(0,rows.length,...(coarse?[['移动和转向','左侧滑动行走，右侧拖动环顾']]:[['W A S D','行走，滚轮调整视野']]),['视角复位','回到所在地点的地面机位'],['简约模式','切换至简约后可查看鸟瞰和自动巡游']);
   if(realWorld())rows.push(['校园一日',coarse?'菜单里可预览六个校园片段。再打开「校园一日」可换机位或回到现在。':'按 T 选片段，按 G 切换两个机位。再按 T 可回到现在。'],
+    ['步行导航',(coarse?'点小地图':'按 M 或点小地图')+'，选楼层和终点。从这里出发可自动带路，也能手动跟线。'],
+    ['路线接管',(coarse?'移动摇杆':'按 WASD')+'可接管，走偏后自动重算。'+(coarse?'点继续恢复带路。':'按 P 暂停、继续或返程。')],
     ['主楼导览','在校园名录选择主楼导览。每层东西各四间教室，中央与两端楼梯右上左下。'],
     ['主楼入口','从广场绕到大台阶侧面，走到梯下正中，进玻璃门到一楼。沿室外台阶上行到二楼。'],
     ['室内导览',coarse?'从校园名录打开室内导览。选择建筑和房间，或沿校道从敞开的门走进去。':'按 F 打开导览，选择建筑和房间。在楼外按 E 进入，或从敞开的门走进去。'],
@@ -1430,12 +1459,11 @@ async function enableWorld(restore=false){
       await world.select(look,progress);
       say('实景模型加载失败，已切换为简约模式');
     }
-    let itinerary,followWalk;
+    let itinerary;
     if(restore&&look==='real'&&args.get('start')==='gate'&&args.has('follow')){
       try{
-        const mod=await import('./drawings/follow.js?v=47');
+        const mod=await import('./drawings/follow.js?v=48');
         itinerary=await mod.readWalk(args);
-        followWalk=mod.followWalk;
       }catch{
         say('步行路线暂不可用，可以在南门自由行走',4200);
       }
@@ -1456,7 +1484,8 @@ async function enableWorld(restore=false){
     if(saved)visit(index,saved);
     else if(itinerary){
       pose={...itinerary.start,y:eyeHeight};
-      guide=followWalk(itinerary,{body:walker,world,pose,draw,svg,reduced,close:endGuide});
+      try{(await loadNavigation()).start(itinerary)}
+      catch{say('步行路线暂不可用，可以在南门自由行走')}
       $('hint').classList.add('fade');
     }
     else if(entrance)visit(index,{...entrance.view,y:eyeHeight});
@@ -1469,6 +1498,9 @@ async function enableWorld(restore=false){
       else visit(teaching,stair?stairView(linkedLevel,stair.id):roomView(linkedLevel,args.get('room')?.toUpperCase()));
     }
     display();paint();show(canvas);pano?.dispose();pano=null;
+    if(restore&&inPerson()&&!itinerary&&args.has('navigate')){
+      loadNavigation().then(n=>n.open(args.get('navigate'))).catch(()=>say('小地图加载失败，请稍后再试'));
+    }
   }catch(error){
     console.warn('3D rendering unavailable',error);
     enablePanorama(restore);say('当前设备已切换为 360° 全景浏览',4200);

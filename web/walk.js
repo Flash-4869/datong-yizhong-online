@@ -54,6 +54,21 @@ export class Walker{
     this.sway=clamp(this.sway+yaw,-.32,.32);
     this.nod=clamp(this.nod+pitch,-.23,.23);
   }
+  // At a guided corner the normal idle cutoff can leave a fraction of a
+  // millimetre on the wrong side of a mask pixel. Finish only that last
+  // braking step, through the same axis and storey checks as advance().
+  finishStep(pose,x,z,free){
+    if(this.vx||this.vz||Math.hypot(pose.x-x,pose.z-z)>=.001)return false;
+    if(x!==pose.x){
+      if(!free(x,pose.z))return false;
+      pose.x=x;
+    }
+    if(z!==pose.z){
+      if(!free(pose.x,z))return false;
+      pose.z=z;
+    }
+    return true;
+  }
   vertical(dt){
     if(this.windup){
       this.windup=Math.max(0,this.windup-dt);
@@ -75,7 +90,7 @@ export class Walker{
     }
     this.lift=clamp(this.height/(launch*launch/(2*gravity)),0,1);
   }
-  advance(dt,pose,side,ahead,fast,free){
+  advance(dt,pose,side,ahead,fast,free,goal){
     const size=Math.max(1,Math.hypot(side,ahead));
     const target=fast?paces[this.pace].speed:walk;
     const speed=target/size;
@@ -92,9 +107,12 @@ export class Walker{
       this.vx=approach(this.vx,dx,step,rate);
       this.vz=approach(this.vz,dz,step,rate);
       const x=pose.x+this.vx*step,z=pose.z+this.vz*step;
-      if(Math.abs(this.vx)<.005||!free(x,pose.z))this.vx=0;
+      // On a short approach from an arbitrary camera, one component can
+      // start below the normal idle cutoff. Let that axis accelerate until
+      // both components are within the final millimetre together.
+      if(Math.abs(this.vx)<.005&&(!goal||Math.abs(goal[0]-pose.x)<.00065)||!free(x,pose.z))this.vx=0;
       else pose.x=x;
-      if(Math.abs(this.vz)<.005||!free(pose.x,z))this.vz=0;
+      if(Math.abs(this.vz)<.005&&(!goal||Math.abs(goal[1]-pose.z)<.00065)||!free(pose.x,z))this.vz=0;
       else pose.z=z;
       const actual=Math.hypot(this.vx,this.vz);
       this.speed=approach(this.speed,actual,step,18);

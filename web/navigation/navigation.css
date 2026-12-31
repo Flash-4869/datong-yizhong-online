@@ -1,0 +1,227 @@
+/* The live map belongs to the real first-person view only. */
+#navRadar{
+  --size:clamp(132px,11.4vw,170px);
+  position:absolute;z-index:2;left:var(--side);top:calc(var(--head) + 68px);
+  width:var(--size);pointer-events:auto;color:white
+}
+body:not(.first-person) #navRadar,#tourUI:has(#directory:not([hidden])) :is(#navRadar,#walkingGuide),
+.browsing #navRadar,body:has(#walkingGuide) #snowPanel{display:none}
+#navOpen{
+  display:flex;width:100%;flex-direction:column;gap:0;overflow:hidden;
+  border:1px solid #ffffffa6;border-radius:18px;box-shadow:0 4px 18px #10283c33;
+  background:#122e40ee;touch-action:manipulation
+}
+#navOpen:hover{background:#0e494d}
+.nav-window{position:relative;width:100%;display:block;aspect-ratio:1.12;background:#f4f3e9;overflow:hidden}
+.nav-window canvas{position:absolute;inset:50% auto auto 0;transform:translateY(-50%);width:100%;height:auto}
+.nav-pointer{
+  position:absolute;top:calc(50% - 13px);left:calc(50% - 13px);width:26px;height:26px;
+  fill:#036966;stroke:white;stroke-width:2.6px;filter:drop-shadow(0 1px 3px #0d2e4780)
+}
+.nav-here{
+  position:absolute;bottom:4px;left:50%;transform:translateX(-50%);
+  padding:2px 7px;background:#fdfcf5ed;color:#152e40;white-space:nowrap;
+  font-size:12px;font-weight:650;border-radius:6px;text-overflow:ellipsis;max-width:98%;overflow:hidden
+}
+.nav-north{display:grid;justify-items:center;position:absolute;left:7px;top:5px;font-size:11px;
+  font-weight:700;background:#fffef5de;color:#163a47;border-radius:5px;width:19px;line-height:1.4;padding-bottom:3px}
+.nav-north:after{content:'';background:currentColor;width:8px;height:10px;clip-path:polygon(50% 0,100% 100%,50% 75%,0 100%)}
+#navLabel{display:inline-flex;align-items:center;justify-content:center;gap:7px;font-weight:600;font-size:14px;min-height:36px}
+#navLabel svg{color:#ffdf9d;width:16px;height:16px}
+#navLabel kbd{font:500 12px system-ui;border:1px solid #ffffff66;padding:0 4px;border-radius:4px}
+#navRadar .nav-fold{position:absolute;top:0;right:0;width:36px;height:36px}
+#navRadar .nav-fold svg{background:#102a3cdb;border-radius:50%;padding:4px;width:24px;height:24px}
+#navRadar.nav-folded .nav-window{display:none}
+#navRadar.nav-folded #navLabel{padding-right:26px}
+#navRadar.nav-folded .nav-fold svg{background:#ffffff26}
+#navRadar.nav-folded .nav-fold:after{content:'';position:absolute;width:1.5px;height:11px;background:currentColor;border-radius:2px}
+.mouse-look #navRadar{pointer-events:none;top:var(--side);opacity:.91}
+.mouse-look #navRadar .nav-fold{display:none}
+#walkingGuide .follow-pick{color:#ffdf9d}
+#walkingGuide .follow-end{border-radius:50%}
+#walkingGuide .follow-end:hover{background:#ffffff1c}
+#walkingGuide[data-state="manual"]>div:after{background:linear-gradient(to right,#ffdc91 var(--walked),#ffffff30 var(--walked))}
+#walkingGuide>div{min-width:min(190px,24vw)}
+#walkingGuide:not([hidden]) strong{font-family:inherit}
+@media (min-width:601px) and (pointer:fine) and (max-height:500px){
+  body:not(.mouse-look) #walkingGuide{top:calc(var(--head) + 70px)}
+  #walkingGuide strong,#walkingGuide span{display:block}
+}
+#routePlan{
+  color-scheme:light;background:#fffefa;color:#172f40;border:none;padding:0;
+  max-height:none;max-width:none;width:min(830px,94vw);height:min(745px,92dvh);
+  box-shadow:0 16px 90px #0719263b;overflow:hidden;--pad-x:22px
+}
+#routePlan[open]{display:flex;flex-direction:column}
+#routePlan .head{padding:18px var(--pad-x) 14px;flex:none}
+#routePlan h2{font:700 1.48rem var(--serif);letter-spacing:.06em;outline:none}
+#routePlan .head button{width:40px;height:40px;background:#eef2ef}
+#routePlan .head>div{display:flex;align-items:baseline;gap:20px}
+#navOrigin{font-size:.9rem;color:#106461;font-weight:550}
+#navOrigin:before,.nav-legend span:before{
+  content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#096b66;
+  vertical-align:1px;margin-right:6px
+}
+.nav-choice,.nav-meta,.nav-foot,.nav-choice label,#navFloors{display:flex;align-items:center;gap:12px;flex:none}
+.nav-choice{padding:0 var(--pad-x) 14px}
+.nav-choice label{font-size:.9rem;font-weight:550;gap:9px;color:#425765}
+#routePlan select{font-size:.95rem;border:1px solid #c3d2ce;border-radius:10px;padding:0 12px;color:var(--ink);background:#fffefa;height:42px;max-width:100%;cursor:pointer}
+#navBuilding{width:212px;font-weight:600}
+#navFloors{gap:3px;margin-left:auto;background:#eaf0ec;border-radius:12px;padding:3px}
+#navFloors:empty{display:none}
+#navFloors button{min-width:60px;min-height:36px;font-size:.9rem;font-weight:550;border-radius:9px;padding:0 10px}
+#navFloors button[aria-pressed="true"]{color:white;background:#14374a}
+.nav-board{margin:0 var(--pad-x);position:relative;min-height:0;flex:1;overflow:hidden;
+  border:1px solid #cfddd8;border-radius:15px;background-color:#f4f7f3;
+  background-image:linear-gradient(#47616a0a 1px,transparent 1px),linear-gradient(90deg,#47616a0a 1px,transparent 1px);background-size:19px 19px}
+#navStage{position:absolute;inset:0;touch-action:none;cursor:crosshair;overflow:hidden}
+@media(min-width:691px) and (min-height:501px){
+  #navStage{right:61px}
+}
+#navStage.moving{cursor:grabbing}
+#navPaper{position:absolute;left:0;top:0;pointer-events:none}
+#navPaper svg{display:block;width:100%;height:100%;stroke:none;fill:none}
+.nav-board .nav-north{pointer-events:none;left:11px;top:10px;font-size:13px;width:28px;padding:4px;background:#fffefa}
+.nav-board .nav-north:after{width:11px;height:16px}
+.nav-zoom{position:absolute;right:11px;top:11px;display:flex;flex-direction:column;
+  background:#fffefaf5;border:1px solid #ccd8d6;border-radius:13px;overflow:hidden;box-shadow:0 2px 8px #1b394711}
+.nav-zoom button{width:42px;height:42px;font-size:22px;color:#263f4a}
+.nav-zoom button+button{border-top:1px solid #dfe4e2}
+.nav-zoom button:hover,#navFloors button:not([aria-pressed=true]):hover,#routePlan .head button:hover{background:#dceae6}
+.nav-legend{position:absolute;bottom:9px;left:10px;display:flex;gap:14px;align-items:center;background:#fffefae8;
+  font-size:12px;padding:5px 10px;color:#324f58;border-radius:8px;pointer-events:none}
+.nav-legend span:first-child:before{border-radius:0;clip-path:polygon(50% 0,100% 100%,50% 80%,0 100%);height:12px;width:11px;vertical-align:-1px}
+.nav-legend span:nth-child(2):before{background:#df561e}
+.nav-legend span:nth-child(3):before{background:#a3e9c2;border-radius:2px;width:11px;height:10px}
+.nav-loading{position:absolute;inset:0;display:grid;place-items:center;color:#3c5863;background:#f5f7f3}
+.nav-meta{padding:6px var(--pad-x);justify-content:space-between;min-height:52px;font-size:.85rem;color:#4e666f}
+#navHint.nav-error{color:#a44423;font-weight:600}
+#routePlan #navSteps{max-width:51%;font-size:.85rem;height:37px;min-width:147px;font-weight:550}
+.nav-foot{padding:15px var(--pad-x);border-top:1px solid #dce6e2}
+.nav-foot>div{margin-right:auto;display:flex;align-items:baseline;gap:12px;min-width:0}
+#navLength{font-size:1.24rem;font-weight:650;color:#0b5a58;white-space:nowrap;font-variant-numeric:tabular-nums}
+#navPlace{font-size:.9rem;color:#4b6470;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav-foot button{background:#e6f0eb;color:#0e4c4b;border-radius:13px;padding:0 20px;min-height:48px;font-weight:600;white-space:nowrap}
+#navGo{background:#0d5051;color:white}
+#navGo svg{width:16px;color:#ffdb91}
+#routePlan button:disabled{opacity:.5;cursor:default}
+.nav-foot button:enabled:hover{filter:brightness(1.1)}
+@media (max-width:940px) and (min-width:601px){
+  #navRadar{--size:122px}
+  #walkingGuide{max-width:calc(100vw - 320px)}
+  #walkingGuide>div{min-width:0}
+}
+@media (max-width:600px),(any-pointer:coarse) and (max-width:1000px) and (max-height:555px) and (orientation:landscape){
+  #navRadar{left:var(--gutter);top:calc(var(--head) + 6px);--size:clamp(100px,28vw,121px)}
+  #navLabel{font-size:13px;min-height:30px}
+  #navLabel kbd{display:none}
+  #navRadar .nav-fold{width:38px;height:38px;top:-2px;right:-2px}
+  #navRadar .nav-fold svg{width:23px;height:23px}
+  .nav-here{font-size:11px;padding:1px 4px;bottom:2px}
+  .nav-window{aspect-ratio:1.08}
+  .nav-north{left:4px;top:3px;width:16px;font-size:10px}
+  #walkingGuide{left:calc(var(--gutter) + clamp(100px,28vw,121px) + 8px);right:var(--gutter);
+    transform:none;max-width:292px;width:auto;gap:4px 9px;flex-wrap:wrap;padding:9px 9px 7px}
+  #walkingGuide>div{order:-1;width:100%;min-width:0;line-height:1.52}
+  #walkingGuide strong,#walkingGuide span{display:block;font-size:13px;margin:0}
+  #walkingGuide span{font-size:12px}
+  #walkingGuide button,#walkingGuide a{min-height:40px}
+  #walkingGuide .follow-end{margin-left:auto}
+  #tourUI:has(#walkingGuide)~#toast{top:calc(var(--head) + 134px)}
+}
+@media(max-width:690px){
+  #routePlan{--pad-x:13px;width:calc(100vw - 16px);height:min(850px,96dvh);border-radius:19px}
+  #routePlan .head{padding-block:13px 11px}
+  #routePlan .head>div{display:block}
+  #routePlan h2{font-size:1.24rem}
+  #navOrigin{font-size:13px;margin-top:4px}
+  .nav-choice{flex-wrap:wrap;gap:9px;padding-bottom:9px}
+  .nav-choice label{justify-content:space-between;width:100%}
+  #navBuilding{width:calc(100% - 58px)}
+  #navFloors{width:100%}
+  #navFloors button{flex:1;min-width:0;padding-inline:4px}
+  .nav-meta{font-size:12px;gap:6px;min-height:50px}
+  #routePlan #navSteps{padding:0 4px;font-size:12px;max-width:46%;min-width:106px}
+  #routePlan select{font-size:16px}
+  #navStage{bottom:50px}
+  .nav-zoom{right:4px;top:auto;bottom:4px;flex-direction:row}
+  .nav-zoom button{width:42px;height:40px}
+  .nav-zoom button+button{border-top:0;border-left:1px solid #dfe4e2}
+  .nav-legend{left:5px;bottom:5px;min-height:40px;font-size:11px;gap:9px;padding:4px 8px}
+  .nav-board .nav-north{left:4px;top:4px;width:20px;font-size:11px}
+  .nav-foot{padding-block:10px;gap:7px}
+  .nav-foot>div{display:grid;gap:1px;flex:auto}
+  .nav-foot button{font-size:14px;padding-inline:12px;min-height:46px;gap:5px}
+  #navLength{font-size:16px}
+  #navPlace{font-size:12px}
+}
+@media(max-width:370px){
+  #routePlan #navSteps{min-width:118px;max-width:51%}
+  .nav-legend{gap:5px;padding-inline:3px;font-size:10px}
+  .nav-legend span:before{margin-right:3px}
+  .nav-zoom button{width:36px}
+  #navGo svg{display:none}
+  .nav-foot button{font-size:13px;padding-inline:8px}
+  #navLength{font-size:14px}
+  #walkingGuide{gap:4px;padding:7px}
+  #walkingGuide .follow-end{min-width:26px}
+  #walkingGuide .follow-play{padding:0 6px}
+}
+@media(max-width:600px) and (orientation:portrait) and (max-height:625px){
+  .first-person:has(#walkingGuide){--pad:30dvh}
+}
+@media(max-width:600px) and (orientation:portrait){
+  #tourUI:has(#snowPanel:not([hidden])):not(:has(#walkingGuide)) #navRadar{
+    top:calc(var(--head) + 129px);--size:88px
+  }
+  #tourUI:has(#snowPanel:not([hidden])):not(:has(#walkingGuide)) #navRadar :is(.nav-window,.nav-fold){display:none}
+  #tourUI:has(#snowPanel:not([hidden])):not(:has(#walkingGuide)) #navLabel{padding-right:0;min-height:38px}
+}
+@media(orientation:landscape) and (max-height:555px){
+  #navRadar{--size:100px}
+  .mouse-look #navRadar{top:10px}
+  #routePlan{--pad-x:12px;width:96vw;height:97dvh;border-radius:14px}
+  #routePlan .head{padding:4px var(--pad-x)}
+  #routePlan .head>div{display:flex;gap:8px}
+  #routePlan h2{font-size:18px}
+  #navOrigin{font-size:12px}
+  .nav-choice{gap:5px;flex-wrap:nowrap;padding-bottom:5px}
+  .nav-choice label{width:auto;font-size:12px}
+  #routePlan select{height:34px;font-size:13px}
+  #navBuilding{width:136px;padding:0 4px}
+  #navFloors{width:auto}
+  #navFloors button{flex:none;min-width:38px;padding:0 7px;min-height:30px;font-size:13px}
+  .nav-meta{min-height:34px;padding-block:3px}
+  #routePlan #navSteps{height:30px}
+  .nav-foot{padding-block:5px}
+  .nav-foot button{min-height:38px;font-size:14px}
+  #navLength{font-size:15px}
+  .nav-foot>div{display:flex}
+  .nav-zoom button{height:33px;width:36px}
+  .nav-legend{font-size:11px;bottom:3px}
+}
+@media(orientation:landscape) and (max-height:500px){
+  #navStage{inset:0 51px 0 81px}
+  .nav-legend{left:3px;flex-direction:column;align-items:start;gap:4px;padding:4px}
+  .nav-board .nav-north{top:5px;left:9px;width:22px;font-size:11px}
+  .nav-zoom{top:50%;right:6px;bottom:auto;transform:translateY(-50%);flex-direction:column}
+  .nav-zoom button+button{border-top:1px solid #dfe4e2;border-left:0}
+}
+@media (orientation:landscape) and (max-height:555px) and (max-width:600px),
+       (any-pointer:coarse) and (orientation:landscape) and (max-height:555px) and (max-width:1000px){
+  #navRadar{--size:clamp(80px,24dvh,103px)}
+  .first-person #tourUI:not(.browsing) #stick[hidden]+#restStick{
+    bottom:min(var(--pad),calc(100dvh - var(--head) - clamp(80px,24dvh,103px) - 127px))
+  }
+  #navLabel{min-height:26px;font-size:12px}
+  #navRadar .nav-fold{width:30px;height:30px}
+  #navRadar .nav-fold svg{width:21px;height:21px}
+  .nav-here{font-size:10px;bottom:0}
+  #walkingGuide{left:calc(50% - 165px);right:auto;width:330px;max-width:330px;flex-wrap:nowrap;padding:3px 6px}
+  #walkingGuide>div{order:0;min-width:0}
+}
+@media (orientation:landscape) and (max-height:555px) and (max-width:600px){
+  #walkingGuide{left:calc(var(--gutter) + clamp(80px,24dvh,103px) + 8px);right:137px;width:auto;gap:5px}
+  #walkingGuide .follow-play{padding:0 6px}
+  #walkingGuide .follow-end{min-width:25px}
+}

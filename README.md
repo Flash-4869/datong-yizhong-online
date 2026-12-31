@@ -2,6 +2,10 @@
 
 [**项目台账**](PROJECT_CONTEXT.md) · [维护约定](AGENTS.md) · [建筑数据联动](docs/buildings.md) · [发布说明](docs/GitHub-Pages.md)
 
+[**从图书馆一层走到四层**](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=library&via=court&navigate=B104) · [从食堂走出校园西门](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=canteen&floor=1&v=0,-0.04,72,-127.875,1.65,-13.125&navigate=D102)
+
+实景里按 **M** 或点左上角小地图。选楼栋、楼层，再点浅绿色的走道或空地。选「从这里出发」自动带路，或「手动跟线」自己走。地图上北下南，箭头表示朝向，蓝线随楼层更新。用 WASD 或摇杆接管后，走偏会重算，按 **P** 或点「继续」才会恢复自动行走。到达后可以返程。路线只用于虚拟校园。
+
 [**建筑图纸 · 校园总平面图**](https://flash-4869.github.io/datong-yizhong-online/?drawings) · [博学楼二层](https://flash-4869.github.io/datong-yizhong-online/?drawings=teaching&floor=2) · [标准教室](https://flash-4869.github.io/datong-yizhong-online/?drawings=classroom) · [图书馆二层](https://flash-4869.github.io/datong-yizhong-online/?drawings=library&floor=2)
 
 [从南门查路到图书馆四层](https://flash-4869.github.io/datong-yizhong-online/?drawings=library&floor=4&route=1) · [去博士楼北楼五层](https://flash-4869.github.io/datong-yizhong-online/?drawings=boshi-north&floor=5&route=1) · [到西看台入座](https://flash-4869.github.io/datong-yizhong-online/?drawings=track&floor=2&route=1) · [八组新旧对比](https://flash-4869.github.io/datong-yizhong-online/?updates=model&view=access-rear)

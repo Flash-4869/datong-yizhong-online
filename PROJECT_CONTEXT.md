@@ -1,6 +1,6 @@
 # 大同一中 · 向阳街校本部项目台账
 
-**最近核对** 2026-12-31 22:43 · 沿楼梯走到各层，在建筑图纸上从南门查路
+**最近核对** 2027-01-01 03:32 · 从当前位置带路，小地图随楼层切换
 
 [进入校园](https://flash-4869.github.io/datong-yizhong-online/) · [实景南门](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=gate) · [建筑图纸](https://flash-4869.github.io/datong-yizhong-online/?drawings) · [共建地图](https://flash-4869.github.io/datong-yizhong-online/?plan) · [更新日志](https://flash-4869.github.io/datong-yizhong-online/?updates) · [源码历史](https://github.com/Flash-4869/datong-yizhong-online/commits/main/)
 
@@ -18,7 +18,7 @@
 ## 接手时先看
 
 - 校址为山西大同向阳街 179 号。认图先对照南侧向阳街、北侧柳航里、东操场、西侧生活区，再看圆形「博」字校徽、阶梯状侧翼、红色窗间板。北校、南校及同名学校照片不可直接认作本部。
-- 优先完善**实景第一人称**。简约沙盘、预览图和小地图保留现有画风。涉及校徽、名称、用途或布局的事实更正要检查所有入口，避免旧错误留在缩略图和投稿标点中。
+- 优先完善**实景第一人称**。简约沙盘、预览图和投稿简图保留现有画风。涉及校徽、名称、用途或布局的事实更正要检查所有入口，避免旧错误留在缩略图和投稿标点中。
 - **校友确认**指本项目收到的明确回忆。**公开依据**只支持资料中能辨认的部分。**模型设定**包括原工程尺度、动线和为可玩性补出的构件。新证据与旧判断冲突时，先核校区、年代和拍摄方向，并保留更正依据。报道时间不能替代拍摄时间，同一组图的转载只计一次。
 - 位置以[高中部报到图](https://q3.itc.cn/q_70/images03/20260710/95018c529ede448393801f531bfcecd5.png)、[考点路线](https://www.douyin.com/video/7512813312600132924)及校园回忆相互核对。报到图上的红箭头仅表示当次路线。图面比例、设施容量和道路尺寸均未经测绘。
 
@@ -57,7 +57,7 @@
 
 ## 建筑平面图集
 
-电脑主导航和手机校园菜单都有「建筑图纸」。从 [G001 总平面图](https://flash-4869.github.io/datong-yizhong-online/?drawings)点选建筑，或从目录选择分图。相邻楼层、校门和看台可在页顶切换。图签里的位置索引可以返回总图。漫游小地图和照片投稿的地点标注仍用原来的简图。
+电脑主导航和手机校园菜单都有「建筑图纸」。从 [G001 总平面图](https://flash-4869.github.io/datong-yizhong-online/?drawings)点选建筑，或从目录选择分图。相邻楼层、校门和看台可在页顶切换。图签里的位置索引可以返回总图。实景第一人称小地图和选点面板共用分层图纸，简约模式和照片投稿的地点标注沿用原简图。
 
 | 图号 | 本版范围 | 读图要点 |
 | --- | --- | --- |
@@ -110,7 +110,11 @@
 
 **依据与边界** 新增楼层依原三维外壳的窗列、层高和楼板标高推定。楼梯数量和位置、门洞、房间功能、床位、座数、天井花池及围合空区的处理均属示意，尚无竣工图或新照片确认。博学楼（1）五层后部封闭玻璃廊沿用原模型，三、四层挑空不铺地。食堂三层与前述玻璃廊不计入可走范围。未开放区、结构墙、花池和家具占地不作为通路。虚拟路线不能作为学校实际通行、疏散或施工依据。
 
-**实景带路** [从南门步行到图书馆四层](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=gate&sheet=B104&follow=example)。查路后点「沿线走」，第一人称从南门外出发，优先选转弯少、离障碍物远的路。可以用 Shift 或手机的加速按钮加速，按 P 或点按钮暂停、继续或返程。移动鼠标或右手拖动可自由环顾，暂停后继续可重新跟随。手动移动、跳跃或切换地点后由你控制。系统偏好减少动态效果时等用户点「出发」。使用正常行走碰撞与楼层判定，遇到障碍停下。
+**从当前位置导航** [图书馆一层天井到四层](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=library&via=court&navigate=B104) · [食堂一层经南门到校园西门](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=canteen&floor=1&v=0,-0.04,72,-127.875,1.65,-13.125&navigate=D102)。在实景里点左上角小地图或按 M，选择目的地和楼层，点浅绿色位置选终点。查看全程或分段时保留终点。点「从这里出发」自动行走，或选「手动跟线」。地图固定上北，箭头跟随视角，蓝线只在当前行走层显示，换层后切图。实际楼层按建筑和位置判断，室外过门与上楼分开提示。地图可收起。导航只使用虚拟角色位置，选点、查路均在浏览器内完成。
+
+**接管和返程** WASD、上下方向键、摇杆或跳跃转为手动。偏离约一米或换到路线以外的楼层会重新规划，保留原终点，须点「继续」或按 P 恢复自动行走。到达后可以返回出发地附近的可站网格点。主动切换地点或退出实景会结束导航。箭头、距离和推荐路线只供模型漫游，不作现实通行依据。楼层、通行边界与构件沿用此前校友确认和模型推定，本次未新增实地依据，未改 Blender 总装几何。
+
+**从南门带路** [从南门步行到图书馆四层](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=gate&sheet=B104&follow=example)。查路后点「沿线走」，第一人称从南门外出发，优先选转弯少、离障碍物远的路。可以用 Shift 或手机的加速按钮加速，按 P 或点按钮暂停、继续或返程。移动鼠标或右手拖动可自由环顾，暂停后继续可重新跟随。接管后同样保留目的地。系统偏好减少动态效果时等用户点「出发」。使用正常行走碰撞与楼层判定，遇到障碍停下。
 
 **步行核查** [从南门去图书馆四层](https://flash-4869.github.io/datong-yizhong-online/?drawings=library&floor=4&route=1)。点图纸右上「查路」后点选绿色位置，通过下拉框查看全程或各段，点「定位」放大本段出口或终点。分享会保留目标位置，打印与 SVG 仍用原始工程图。按 12.5 厘米网格从南门外搜索，无跳跃、穿墙或楼层传送。9,588,906 个可站立样点全部连接起点。另按最长 3.125 厘米的子步逐段往返复核了本版 9,588,905 条前驱边。逐项抽查和回放共 10,499 项，含 1,011 处去重的图示门和敞口、40 间主楼教室、5,691 处座位旁站位和 2,560 个分区角落样点。各类检查可能落在同一位置。详见[范围与复验](docs/buildings.md#检查步行路线)。样点结论只适用于本版模型和采样精度。
 
@@ -153,7 +157,7 @@
 | 实景组装 | [场景](web/world.js)在 campus.glb 上叠加构件、贴图、植被与照明。[南门](web/gate.js)、[立面](web/facades.js)、[门厅](web/halls.js)、[连廊与看台](web/precincts.js)按区域维护。单个 GLB 不含所有网页细节。 |
 | 主楼 | [布局与层高](web/classroom-layout.js)、[墙体开口](web/classroom-openings.js)、[梯下入口](web/lower-entry.js)、[走廊](web/school-halls.js)、[教室](web/classroom.js)。几何、可通行区域、地面高度和分享落点一起检查。 |
 | 室内绘制 | [分批准备](web/interior-stream.js)、[区域判断](web/interior-visibility.js)、[深度查询](web/ground-visibility.js)、[雨雪倒影](web/optics.js)。改动后复核直接进入、来回切换、窗口斜视和楼梯转向。实景使用网页运行时调度，独立建模和导出仍可同步组装完整场景。 |
-| 楼层与查路 | [楼层](web/buildings/storeys.js)、[折返楼梯](web/buildings/staircases.js)、[天井和门房](web/buildings/infill.js)、[实景行走](web/walking-surface.js)与[查路检查](model/reachability.mjs)。[带路](web/drawings/follow.js)和[转弯控制](web/drawings/walk-route.js)复用正常行走。路线数据只在查路或带路时加载。 |
+| 楼层与查路 | [楼层](web/buildings/storeys.js)、[折返楼梯](web/buildings/staircases.js)、[天井和门房](web/buildings/infill.js)、[实景行走](web/walking-surface.js)与[查路检查](model/reachability.mjs)。[带路](web/drawings/follow.js)和[转弯控制](web/drawings/walk-route.js)复用正常行走。[定位与分层图](web/navigation/location.js)、[选点](web/navigation/picker.js)、[两点规划](web/navigation/planner.js)与[按需加载](web/navigation/search.js)共用图纸通行数据。普通漫游不加载路线文件。 |
 | 实景出入口 | [入口尺寸和通行范围](web/entry-layout.js)、[一层门厅](web/entry-halls.js)与[玻璃门扇](web/room-craft.js)共用门框与通道位置。[通道与标高](web/passage-plan.js)统一驱动墙体开口、[楼梯与陈设](web/passage-interiors.js)和碰撞。图书馆与后楼的一二层各自判断通行、座位与分享落点。[楼内分区](web/wing-plan.js)共用墙线、门宽、桌椅、楼梯和直达点。[分区陈设](web/wing-interiors.js)按接近程度分批准备。图书馆西翼和博学楼后楼分层显示。在室外或梯段保留两层，西翼楼梯本身始终连通。[区域连通测试](tests/wing-access.mjs)从既有入口遍历各层，检查门洞、座位和起身过道。保留[双向行走测试](tests/passages.mjs)与[模型净空测试](tests/interiors.mjs)。新门要同时核对原建筑、入口两面、踏步、栏杆和固定侧窗。 |
 | 公共室内与室外设施 | [门厅](web/commons.js)、[图书馆](web/library.js)、[食堂](web/dining-room.js)共用[通道和座位](web/commons-layout.js)。另见[走廊展板](web/school-gallery.js)、[运动器材](web/sports.js)、[校道与白棚](web/grounds.js)和[自行车](web/cycles.js)。[12 组同机位对比](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-26&view=detail-room)均为渲染图。 |
 | 教室与光照 | [分室陈设和时段](web/indoor-routine.js)、[局部遮挡和灯窗分布](web/indoor-light.js)、[近景表面](web/interior-finish.js)、[教室倒影](web/window-light.js)。[四时段对照](docs/indoor-day.md)与 [40 间教室检查](tests/indoor-day.mjs)随改动复核。私有 00 场景在 1040–1048 帧另设九个作息静帧。 |
@@ -175,5 +179,5 @@
 
 - 先读本页及[最新日志](web/updates.json)，再检查两仓的版本记录。台账修订当前结论，旧判断的来龙去脉留在考证文档和 Git 历史里。
 - 按[发布说明](docs/GitHub-Pages.md)新增面向访客的日志。修订受影响的条目和待核项，将页首「最近核对」改成最新日志的北京时间和标题。即使校园事实无变化也核对一次。
-- 对固定机位保持相同日期、光照与天气，检查新旧效果、手机与桌面、简约模式和分享回放。主楼另测两侧进出、一二楼不串层、三处楼梯、前后门及入座。另测 24 个室内机位、50 个楼内直达点、4,251 个公共座位、两侧门房和西看台、二层连廊两端、食堂上下楼和舞台高差。复查图纸查路和分享，运行测试与发布预检。
+- 对固定机位保持相同日期、光照与天气，检查新旧效果、手机与桌面、简约模式和分享回放。主楼另测两侧进出、一二楼不串层、三处楼梯、前后门及入座。另测 24 个室内机位、50 个楼内直达点、4,251 个公共座位、两侧门房和西看台、二层连廊两端、食堂上下楼和舞台高差。复查图纸查路和分享，运行测试与发布预检。 修改导航时还要跑 `npm run check:navigation`，在手机实测摇杆接管、分段选点和横竖屏切换，在电脑核对鼠标锁定、暂停、重算、返程及旧南门链接。
 - 公开仓库提交台账、日志和相关改动。按[发布决策](#发布决策)核对 GitHub Pages 与公开仓库的版本。私有仓库引用本页，在维护记录中写入对应公开提交。几何变化同步修订总装并用 Blender 重开验证，无几何变化明确注明。推送后独立克隆，验证 LFS 文件和校验和。任一环节未通过需明确记录。
