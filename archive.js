@@ -256,7 +256,7 @@ async function refresh(){
     content.innerHTML='<div class="waiting" role="status">正在读取更新日志…</div>';
     try{
       const [{showUpdates},response]=await Promise.all([
-        import('./updates.js?v=47'),fetch('./updates.json',{cache:'no-cache'})
+        import('./updates.js?v=48'),fetch('./updates.json',{cache:'no-cache'})
       ]);
       if(!response.ok)throw Error();
       const entries=await response.json();

@@ -1,13 +1,12 @@
 import {page} from './sheet.js?v=47';
 
-const [width,height]=page;
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 const span=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const centre=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
 
 // Keep the page in paper coordinates. Changing the actual SVG viewport lets
 // the browser re-rasterise fine linework even at high magnifications.
-export function viewport(stage,paper,report,open,select){
+export function viewport(stage,paper,report,open,select,[width,height]=page){
   const pointers=new Map();
   let scale=1,x=0,y=0,W=0,H=0,fit=1,regions={},framing='sheet',tap,lastTap,frame;
   function draw(){
@@ -52,10 +51,11 @@ export function viewport(stage,paper,report,open,select){
     const r=stage.getBoundingClientRect();
     return {x:e.clientX-r.left,y:e.clientY-r.top};
   };
-  stage.addEventListener('wheel',e=>{
+  function wheel(e){
     e.preventDefault();
     zoom(Math.exp(-clamp(e.deltaY*(e.deltaMode?18:1)*(e.ctrlKey ? .012 : .002),-.55,.55)),point(e));
-  },{passive:false});
+  }
+  stage.addEventListener('wheel',wheel,{passive:false});
   stage.onpointerdown=e=>{
     if(e.button!==0||pointers.size>=2)return;
     const p=point(e);
@@ -114,6 +114,12 @@ export function viewport(stage,paper,report,open,select){
       zoom(Math.max(1,fit*5/scale),base,{x:W/2,y:H/2});
     },
     zoom,show,
-    destroy(){observer.disconnect();cancelAnimationFrame(frame)}
+    destroy(){
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+      stage.removeEventListener('wheel',wheel);
+      stage.onpointerdown=stage.onpointermove=stage.onpointerup=stage.onpointercancel=stage.onlostpointercapture=null;
+      stage.classList.remove('moving');
+    }
   };
 }

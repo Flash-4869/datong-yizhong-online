@@ -1,7 +1,7 @@
 import {address} from './catalog.js?v=47';
 import {routeGrid,routeSheet,waypoints,stopsAlong} from './route-grid.js?v=47';
 
-function tint(sheet,metre){
+export function tint(sheet,metre){
   const {x,z,w,h,data}=sheet.pixels();
   const c=document.createElement('canvas');
   c.width=w;c.height=h;
@@ -13,7 +13,7 @@ function tint(sheet,metre){
 }
 const short=p=>p.id==='site'?'全程总览':p.name+(p.tabs.length>1?' · '+p.tab:'');
 const marker=([x,z],r,fill)=>'<circle cx="'+x+'" cy="'+z+'" r="'+r+'" fill="'+fill+'" stroke="#fff" stroke-width="'+r*.3+'"/>';
-function linework(grid,sheet,path,size){
+export function linework(grid,sheet,path,size){
   const parts=waypoints(grid,sheet,path);
   const d=parts.map(segment=>'M'+segment.map(point=>point.join(' ')).join('L')).join('');
   const stroke=(c,w)=>'<path d="'+d+'" stroke="'+c+'" stroke-width="'+w+'" fill="none" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/>';
