@@ -66,7 +66,10 @@ function controls(){
         </div>
       </div>
       <div class="atlas-way" hidden>
-        <div role="status"><strong></strong><small></small></div>
+        <div class="atlas-go">
+          <div role="status"><strong></strong><small></small></div>
+          <a title="从南门出发，沿这条路线步行到终点" aria-label="进入实景，从南门沿线走到终点">沿线走${icon('visit')}</a>
+        </div>
         <div class="atlas-legs">
           <button data-action="pin" title="放大本段出口或终点">定位</button>
           <button data-leg="-1" aria-label="上一段">${icon('left')}</button>
@@ -171,6 +174,10 @@ export function showDrawings(content){
     noticeTimer=setTimeout(()=>notice.hidden=true,2400);
   }
   function popover(which){
+    const share=action('share'),label=walking?'复制整条步行路线':'复制本张链接';
+    share.title=label;
+    share.setAttribute('aria-label',label);
+    share.querySelector('span').textContent=label;
     for(const name of ['layers','export']){
       const box=find('.atlas-'+name);
       const show=which===name&&box.hidden;

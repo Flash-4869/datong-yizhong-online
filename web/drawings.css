@@ -254,3 +254,31 @@
   .atlas-legs button{min-width:30px}
   .atlas-legs select{font-size:.79rem;padding-inline:4px}
 }
+
+.atlas-go,.atlas-go a{display:flex;align-items:center}
+.atlas-go{gap:13px;min-width:0}
+.atlas-go a{
+  background:#114b48;color:white;white-space:nowrap;font-size:.82rem;font-weight:600;
+  padding:5px 11px;min-height:32px;text-decoration:none;gap:3px;border-radius:7px
+}
+.atlas-go a:hover{background:#176d65}
+.atlas-go svg{width:15px;height:15px}
+@media(max-width:790px){
+  .atlas-go{gap:6px}
+  .atlas-go a{font-size:.76rem;padding:3px 7px}
+  .atlas-go svg{display:none}
+}
+@media(max-width:600px){
+  .atlas-go{width:100%}
+  .atlas-go a{min-height:29px}
+}
+@media(max-width:355px){
+  .atlas-go [role=status]{display:block}
+  .atlas-go small{text-align:left}
+}
+@media(max-height:555px) and (orientation:landscape){
+  .atlas-go{width:auto}
+  .atlas-go a{min-height:29px}
+  .atlas-go strong{white-space:nowrap;font-size:.78rem}
+  .atlas-go small{display:none}
+}

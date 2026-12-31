@@ -3,6 +3,8 @@
 import {readFileSync} from 'node:fs';
 import {inflateSync} from 'node:zlib';
 import assert from 'node:assert/strict';
+import {Walker} from '../web/walk.js';
+import {walkingRoute} from '../web/drawings/walk-route.js';
 import {walkingSurface,terrain} from '../web/walking-surface.js';
 import {indoorSurface} from '../web/indoor-surface.js';
 import {schoolPath,schoolFloor,nextLevel} from '../web/classroom-layout.js';
@@ -37,9 +39,9 @@ export function decodeWalk(data){
   return (u,v)=>(raw[v*(stride+1)+1+(u>>3)]&(128>>(u&7)))===0;
 }
 
-export function walkingMap(){
+export function walkingMap(obstructed){
   const free=terrain(decodeWalk(readFileSync(new URL('../web/walk.png',import.meta.url))));
-  const school=indoorSurface({nextLevel,path:schoolPath,floor:schoolFloor});
+  const school=indoorSurface({nextLevel,path:schoolPath,floor:schoolFloor},obstructed);
   const movement=walkingSurface({name:'real',school,facadeObstacle,entrance:{walkable:gate}},free);
   return {...movement,school,height:(x,z,level)=>school.floor(x,z,level)??floorHeight(x,z)};
 }
@@ -70,4 +72,24 @@ export function followSegment(map,from,to,step=.03125){
 export function walkSegment(map,from,to){
   const end=followSegment(map,from,to);
   return !!end&&(end.level??2)===(to.level??2);
+}
+
+// Drive the same guide the visitor can use. Do not change position,
+// velocity or floor at a corner or between outbound and return legs.
+export function walkDirections(map,g,path,no,fast=false){
+  const body=new Walker(),[x,z,level]=g.point(g.start),pose={x,z,level,yaw:0,pitch:0};
+  const move=(x,z)=>map.advance(pose,x,z);
+  for(const steps of [path,[...path].reverse()]){
+    const trip=walkingRoute(g,steps);
+    const [x,z,level]=g.point(steps.at(-1));
+    for(let i=0;!trip.done&&!trip.blocked&&i<2400+150*trip.length;i++){
+      const dt=fast?[.15,.046,.012,.017][i%4]:1/30;
+      if(fast)body.pace=Math.floor(i/100)%3;
+      trip.advance(dt,body,pose,move,fast);
+      trip.look(dt,pose,map.height);
+    }
+    assert(trip.done&&Math.hypot(x-pose.x,z-pose.z)<.003&&(pose.level??2)===level
+      &&Number.isFinite(pose.yaw+pose.pitch)&&trip.remaining===0,
+      no+' stopped short '+JSON.stringify({x,z,level,pose,remaining:trip.remaining}));
+  }
 }

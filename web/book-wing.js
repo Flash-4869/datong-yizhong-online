@@ -1,6 +1,6 @@
 import {bookBays,glazedBay} from './window-bays.js?v=39';
 import {surface,randomStream} from './classroom-kit.js?v=42';
-import {sign} from './classroom-art.js?v=46';
+import {sign} from './classroom-art.js?v=47';
 import {bookRows,archiveTables,archive as plan} from './buildings/library.js?v=47';
 import {half,oak,walnut,pine,ivory,iron,gold,railCeiling,seatChair,picture,poster,
   notebook} from './room-craft.js?v=47';

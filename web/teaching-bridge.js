@@ -1,5 +1,5 @@
 import {portal,gallery,gallerySides} from './buildings/teaching.js?v=46';
-import {tiles,sign,exhibit} from './classroom-art.js?v=46';
+import {tiles,sign,exhibit} from './classroom-art.js?v=47';
 import {surface} from './classroom-kit.js?v=42';
 import {bridgeDoors,bridgeBenches} from './indoor-plan.js?v=47';
 import {half,oak,walnut,steel,pine,ivory,iron,gold,wall,openFrame,railCeiling,

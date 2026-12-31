@@ -1,4 +1,4 @@
-import {library,archive} from './buildings/library.js?v=47';
+import {library,archive,centre,outerRadius} from './buildings/library.js?v=47';
 import {gallerySides,landing} from './buildings/teaching.js?v=46';
 // Public space inside the existing shells. Clearances and room uses are
 // illustrations. Every threshold belongs to two adjoining walkable surfaces.
@@ -328,6 +328,13 @@ export function wingLevel(pose,x,z){
 }
 
 function clear(r,x,z,level){
+  // The glass drum flares outwards. Include the rain lip where it
+  // projects past the rectangular outline of the upper reading rooms.
+  if(r.zone==='library'&&level>=3&&z>121){
+    const y=Math.min(13.696,r.y+1.96);
+    const radius=outerRadius(y)+(level===4?.42:.18);
+    if(Math.hypot(x-centre.x,z-centre.z)<radius+padding)return false;
+  }
   for(const side of ['x0','x1','z0','z1']){
     const dx=side[0]==='x';
     if(Math.abs((dx?x:z)-r[side])>=padding)continue;

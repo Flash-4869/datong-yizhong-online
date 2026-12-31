@@ -71,7 +71,7 @@
 
 **三维与图纸联动** [博学楼、图书馆、食堂](web/buildings/)的实景、行走判断与图纸共用按米记录的布局。博学楼复用教室变换、门窗、桌椅、吊扇、楼梯、后楼和连廊开口。图书馆圆厅的投影随半径更新，二层外阶按实景每跑 28 级绘制，文献区每桌 3 席。食堂按上下层同一批餐桌、圆凳、踏步和出入口绘图。图书馆与食堂东门在外墙处同步留出门洞。以上数字来自现有模型，实际尺寸与排布仍待核实。简约模型和照片后台保持原样。
 
-**维护** [图集目录和实景链接](web/drawings/catalog.js)将可见楼层映射到漫游楼层。部分首层在引擎里使用默认值 2。按[建筑数据联动说明](docs/buildings.md)先改共享布局，运行 `npm run check:buildings`。若改变平面范围或通行路径，运行 `npm run build:routes` 更新查路数据。发布前核对实际图元、通行和座位。几何变化后从同一个公开提交在授权的私有仓库重建 Blender 总装 00，核验内嵌数据与网格，保留 01 至 07。手改 Blender 不会回写网页。原有 GLB、部分构造详图、文字、索引和实景落点仍须人工核对。
+**维护** [图集目录和实景链接](web/drawings/catalog.js)将可见楼层映射到漫游楼层。部分首层在引擎里使用默认值 2。按[建筑数据联动说明](docs/buildings.md)先改共享布局，运行 `npm run check:buildings`。若改变门、家具、立面、楼层范围或通行路径，运行 `npm run build:routes` 同步实景遮挡和查路数据。发布前核对实际图元、通行和座位。几何变化后从同一个公开提交在授权的私有仓库重建 Blender 总装 00，核验内嵌数据与网格，保留 01 至 07。手改 Blender 不会回写网页。原有 GLB、部分构造详图、文字、索引和实景落点仍须人工核对。
 
 ## 博学楼（1）内部
 
@@ -99,7 +99,7 @@
 
 | 位置 | 目前在实景中可以怎样走 | 模型座位 |
 | --- | --- | ---: |
-| [图书馆](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=library&via=east-rise) | 首层阅览区通向天井、花池和西北步道。西翼和原内梯通一、二层。二层书架旁通东翼，东梯连通四层，三、四层保留天井挑空。 | 287 |
+| [图书馆](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=library&via=east-rise) | 首层阅览区通向天井、花池和西北步道。一、二层之间可走西翼楼梯或原有东侧转角楼梯。穿过二层书架旁的门，再沿东翼新梯上三、四层。天井上方保留挑空。 | 287 |
 | [博学楼（2）及连廊](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=corridor&via=rear-5) | 中间的二层玻璃连廊仍通主楼。两端折返楼梯连通五层，可进两翼研讨、自习、展示等房间。 | 636 |
 | [博士楼（1）](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=boshi&via=south-5)和[博士楼（2）](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=boshi&via=north-5) | 首层保留录播室、演示区和两栋之间的展廊。两栋都能从东西两端走到五层。 | 1,382 |
 | [公寓南楼](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=dorm-south&via=dorm-south-4)和[北楼](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=dorm-north&via=dorm-north-5) | 保留原首层门厅、值班和自习区。两端楼梯连通五层，上层试排寝室、书桌、上下铺和公共空间。 | 178 + 186 |
@@ -110,7 +110,11 @@
 
 **依据与边界** 新增楼层依原三维外壳的窗列、层高和楼板标高推定。楼梯数量和位置、门洞、房间功能、床位、座数、天井花池及围合空区的处理均属示意，尚无竣工图或新照片确认。博学楼（1）五层后部封闭玻璃廊沿用原模型，三、四层挑空不铺地。食堂三层与前述玻璃廊不计入可走范围。未开放区、结构墙、花池和家具占地不作为通路。虚拟路线不能作为学校实际通行、疏散或施工依据。
 
-**步行核查** [从南门去图书馆四层](https://flash-4869.github.io/datong-yizhong-online/?drawings=library&floor=4&route=1)。点图纸右上「查路」后点选绿色位置，通过下拉框查看全程或各段，点「定位」放大本段出口或终点。分享会保留目标位置，打印与 SVG 仍用原始工程图。按 12.5 厘米网格从南门外搜索，无跳跃、穿墙或楼层传送。9,603,290 个可站立样点全部连接起点。另按最长 3.125 厘米的子步逐段往返复核了本版 9,603,289 条前驱边。逐项抽查和回放共 10,063 项，含 1,011 处去重的图示门和敞口、40 间主楼教室、5,691 处座位旁站位和 2,124 个分区角落样点。各类检查可能落在同一位置。详见[范围与复验](docs/buildings.md#检查步行路线)。样点结论只适用于本版模型和采样精度。
+**实景带路** [从南门步行到图书馆四层](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=gate&sheet=B104&follow=example)。查路后点「沿线走」，第一人称从南门外出发，优先选转弯少、离障碍物远的路。可以用 Shift 或手机的加速按钮加速，按 P 或点按钮暂停、继续或返程。移动鼠标或右手拖动可自由环顾，暂停后继续可重新跟随。手动移动、跳跃或切换地点后由你控制。系统偏好减少动态效果时等用户点「出发」。使用正常行走碰撞与楼层判定，遇到障碍停下。
+
+**步行核查** [从南门去图书馆四层](https://flash-4869.github.io/datong-yizhong-online/?drawings=library&floor=4&route=1)。点图纸右上「查路」后点选绿色位置，通过下拉框查看全程或各段，点「定位」放大本段出口或终点。分享会保留目标位置，打印与 SVG 仍用原始工程图。按 12.5 厘米网格从南门外搜索，无跳跃、穿墙或楼层传送。9,588,906 个可站立样点全部连接起点。另按最长 3.125 厘米的子步逐段往返复核了本版 9,588,905 条前驱边。逐项抽查和回放共 10,499 项，含 1,011 处去重的图示门和敞口、40 间主楼教室、5,691 处座位旁站位和 2,560 个分区角落样点。各类检查可能落在同一位置。详见[范围与复验](docs/buildings.md#检查步行路线)。样点结论只适用于本版模型和采样精度。
+
+**实物与通行** [网页模型的静态构件](model/standing-space.mjs)参与通行检查。保留门扇上的把手，去掉博学楼二层西侧和中间两对门开启后残留在通道内的旧把手。主楼入口绕过花盆和门廊砖柱。食堂二层从楼梯上来可朝北走进窗口区，或直通西侧餐区。去东侧餐区要绕过楼梯旁的短墙。图书馆高层避开圆厅外挑，公寓、教学连廊和演运中心按门框、盆栽、主席台座椅等物件的实际占地留出空间。推荐路线的终点尽量朝向开阔处，手选和分享的网格位置保持原样。
 
 实景的[屋顶遮挡](web/facades.js)同时控制空中雨雪和积雪表面。后楼两翼、博士楼两栋及楼间展廊、图书馆三处楼梯与展厅、两栋公寓和东南片区按屋顶范围合并计算。复核时按天花高度检查通道、平台和房间的覆盖范围，同时保留庭院和室外道路的降水。
 
@@ -149,7 +153,7 @@
 | 实景组装 | [场景](web/world.js)在 campus.glb 上叠加构件、贴图、植被与照明。[南门](web/gate.js)、[立面](web/facades.js)、[门厅](web/halls.js)、[连廊与看台](web/precincts.js)按区域维护。单个 GLB 不含所有网页细节。 |
 | 主楼 | [布局与层高](web/classroom-layout.js)、[墙体开口](web/classroom-openings.js)、[梯下入口](web/lower-entry.js)、[走廊](web/school-halls.js)、[教室](web/classroom.js)。几何、可通行区域、地面高度和分享落点一起检查。 |
 | 室内绘制 | [分批准备](web/interior-stream.js)、[区域判断](web/interior-visibility.js)、[深度查询](web/ground-visibility.js)、[雨雪倒影](web/optics.js)。改动后复核直接进入、来回切换、窗口斜视和楼梯转向。实景使用网页运行时调度，独立建模和导出仍可同步组装完整场景。 |
-| 楼层与查路 | [楼层](web/buildings/storeys.js)、[折返楼梯](web/buildings/staircases.js)、[天井和门房](web/buildings/infill.js)、[实景行走](web/walking-surface.js)与[查路检查](model/reachability.mjs)。查路数据只在开启时加载。 |
+| 楼层与查路 | [楼层](web/buildings/storeys.js)、[折返楼梯](web/buildings/staircases.js)、[天井和门房](web/buildings/infill.js)、[实景行走](web/walking-surface.js)与[查路检查](model/reachability.mjs)。[带路](web/drawings/follow.js)和[转弯控制](web/drawings/walk-route.js)复用正常行走。路线数据只在查路或带路时加载。 |
 | 实景出入口 | [入口尺寸和通行范围](web/entry-layout.js)、[一层门厅](web/entry-halls.js)与[玻璃门扇](web/room-craft.js)共用门框与通道位置。[通道与标高](web/passage-plan.js)统一驱动墙体开口、[楼梯与陈设](web/passage-interiors.js)和碰撞。图书馆与后楼的一二层各自判断通行、座位与分享落点。[楼内分区](web/wing-plan.js)共用墙线、门宽、桌椅、楼梯和直达点。[分区陈设](web/wing-interiors.js)按接近程度分批准备。图书馆西翼和博学楼后楼分层显示。在室外或梯段保留两层，西翼楼梯本身始终连通。[区域连通测试](tests/wing-access.mjs)从既有入口遍历各层，检查门洞、座位和起身过道。保留[双向行走测试](tests/passages.mjs)与[模型净空测试](tests/interiors.mjs)。新门要同时核对原建筑、入口两面、踏步、栏杆和固定侧窗。 |
 | 公共室内与室外设施 | [门厅](web/commons.js)、[图书馆](web/library.js)、[食堂](web/dining-room.js)共用[通道和座位](web/commons-layout.js)。另见[走廊展板](web/school-gallery.js)、[运动器材](web/sports.js)、[校道与白棚](web/grounds.js)和[自行车](web/cycles.js)。[12 组同机位对比](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-26&view=detail-room)均为渲染图。 |
 | 教室与光照 | [分室陈设和时段](web/indoor-routine.js)、[局部遮挡和灯窗分布](web/indoor-light.js)、[近景表面](web/interior-finish.js)、[教室倒影](web/window-light.js)。[四时段对照](docs/indoor-day.md)与 [40 间教室检查](tests/indoor-day.mjs)随改动复核。私有 00 场景在 1040–1048 帧另设九个作息静帧。 |

@@ -46,6 +46,7 @@ export async function walkPlans({plates,bar,paper,display,message,signal}){
     const n=steps.indexOf(plate);
     prev.disabled=n<=0;next.disabled=n>=steps.length-1;
     select.selectedIndex=n;
+    bar.querySelector('.atlas-go a').href='?mode=real&start=gate&sheet='+goal.no+'&follow='+path.at(-1);
     const count=(path.length-1)/grid.metre;
     desc.textContent=(example?'示例 · ':'')+'南门出发 约 '+Math.round(count)+' 米';
     hint.textContent=(sheet.site?'全程投影':(sheet.includes(path.at(-1))?'橙点为终点':'蓝点为出口'))+' · 点绿色区域换终点';

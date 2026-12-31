@@ -83,7 +83,7 @@ try{
   validateUpdates(rows);
   checkContext(rows);
   serialize(inspectBuildings());
-  const {indoor,exteriorOnRoute,targets}=verifyRoutes();
+  const {indoor,exteriorOnRoute,targets}=await verifyRoutes();
   console.log('南门往返通过，覆盖 '+(indoor+exteriorOnRoute)+' 个步行网格点、'+targets+' 项检查。');
   if(process.argv.length===3&&process.argv[2]==='--publish')publish(files,rows);
   else{

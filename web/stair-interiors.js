@@ -2,7 +2,7 @@
 // landing can be seen from both floors without a slab across the stair.
 import {floorOf} from './buildings/staircases.js?v=47';
 import {glazedBay} from './window-bays.js?v=39';
-import {tiles,sign} from './classroom-art.js?v=46';
+import {tiles,sign} from './classroom-art.js?v=47';
 import {half,walnut,ivory,iron,steel,gold,wayThrough} from './room-craft.js?v=47';
 
 let terrazzo;

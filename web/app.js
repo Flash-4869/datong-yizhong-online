@@ -13,8 +13,8 @@ import {passageAt} from './passage-plan.js?v=47';
 import {foyerAt,lowerEntry,legacyGroundEntry,walkingStarts} from './entry-layout.js?v=47';
 import {insideCommons,roomVisits,commonSeatAt,savedCommonSeat,nextVisit} from './commons-layout.js?v=47';
 import {levels,colors,wings,stairs,belowStairs,entryView,roomView,stairView,hallView,currentRoom,staircase,
-  inRoom,inHall,nearbySeat,seatedAt,savedSeat} from './classroom-layout.js?v=46';
-import {diningFloor,mealLocation,onWestRoad} from './dining-plan.js?v=46';
+  inRoom,inHall,nearbySeat,seatedAt,savedSeat} from './classroom-layout.js?v=47';
+import {diningFloor,mealLocation,onWestRoad} from './dining-plan.js?v=47';
 import {Walker,eyeHeight,paces} from './walk.js?v=43';
 import {inStands} from './field-plan.js?v=47';
 
@@ -44,7 +44,7 @@ function button(id,name,label){
 for(const name of ['share','help','home','full'])button(name,name);
 for(const name of ['close','exit','closeCopy'])button(name,'close');
 button('sound','mute');
-import {landmarks as sites,campusPlan,westBuildingAt,canonicalPlace,inShelter} from './landmarks.js?v=46';
+import {landmarks as sites,campusPlan,westBuildingAt,canonicalPlace,inShelter} from './landmarks.js?v=47';
 Object.assign(icon,{
   map:'<path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2zm6-2v16m6-14v16"/>',
   list:'<path d="M9 6h12M9 12h12M9 18h12M3 6h1m-1 6h1m-1 6h1"/>',
@@ -76,7 +76,7 @@ const scene=$('scene'),canvas=$('world'),pc=$('panorama'),poster=$('poster'),amb
 const linkedLevel=levels.includes(+args.get('floor'))?+args.get('floor'):2;
 const classroomLink=args.get('start')==='classroom'&&args.get('mode')==='real';
 let world,pano,tour,engine='loading',index=stages.indexOf(classroomLink?'teaching':canonicalPlace(args.get('start')));
-let standAt,day;
+let standAt,day,guide;
 const linkedMoment=args.get('mode')==='real'?findMoment(args.get('moment')):undefined;
 const linkedShot=args.get('angle')==='second'?linkedMoment?.alt:linkedMoment;
 if(linkedShot&&!args.has('start'))index=stages.indexOf(linkedShot.place);
@@ -191,6 +191,7 @@ async function changeLook(name,event){
     }
     return;
   }
+  endGuide();
   changing=name;
   // Use the click while it still counts as a user gesture. The model may
   // take several seconds to load, and Esc during that wait must be honoured.
@@ -520,6 +521,7 @@ function lowerAccess(x,z){
 }
 function visit(i,view=null,walk=false,keepZone=false){
   if(!tour||engine==='loading')return;
+  endGuide();
   standAt=undefined;
   if(realWorld()){walk=true;i=groundStop(i)}
   resetInput({keepMouse:walk&&look==='real'});touring=playing=false;
@@ -807,6 +809,7 @@ function stand(){
 function useRoom(){
   const action=roomAction();
   if(!action||action==='此处有人')return;
+  endGuide();
   if(standAt)return stand();
   if(action==='进入教室')return visit(teaching,roomView());
   const place=localFacility();
@@ -866,8 +869,8 @@ function tick(now){
     pose=blend(flight.a,flight.b,t*t*(3-2*t),flight.arc);
     if(t===1){pose=flight.b;flight=null}
   }
-  if(keys.size||joystick!==null||walker.active)move(Math.min(dt,.15));
-  const active=!!(flight||playing||keys.size||joystick!==null||walker.active);
+  if(guide?.running||keys.size||joystick!==null||walker.active)move(Math.min(dt,.15));
+  const active=!!(flight||playing||guide?.running||keys.size||joystick!==null||walker.active);
   paint(true);clearTimeout(settle);
   if(active)draw();
   else{last=0;settle=setTimeout(()=>paint(false),170)}
@@ -967,13 +970,21 @@ function clearControls(){
   keys.clear();touches.clear();joystick=null;axes=[0,0];pinch=null;$('stick').hidden=true;
   brisk=false;updateBrisk();
 }
+function endGuide(){
+  if(!guide)return;
+  guide.remove();
+  guide=undefined;
+  draw();
+}
 function resetInput({keepMouse=false}={}){
+  guide?.pause();
   clearControls();
   if(!keepMouse&&locked())document.exitPointerLock();
   if(walking()&&pose&&!standAt)pose.y=eyeHeight;
   walker.reset();
 }
 function jump(){
+  endGuide();
   if(standAt)return stand();
   if(!walking()||!walker.jump())return;
   $('hint').classList.add('fade');draw();
@@ -1039,6 +1050,7 @@ function interrupt(){
   $('times').hidden=true;
 }
 function turn(dx,dy){
+  if(dx||dy)guide?.lookAround();
   if(walking()&&!standAt)walker.look(dx,dy);
   if(mode==='top'){mode='orbit';display()}
   if(pose.range&&engine==='3d'){
@@ -1079,7 +1091,10 @@ function move(dt){
     if(!ahead&&!side)return;
     stand();
   }
-  walker.advance(dt,pose,side,ahead,brisk||keys.has('shift'),(x,z)=>world.advance(pose,x,z));
+  if(side||ahead)endGuide();
+  const fast=brisk||keys.has('shift');
+  if(guide?.running)guide.advance(dt,fast);
+  else walker.advance(dt,pose,side,ahead,fast,(x,z)=>world.advance(pose,x,z));
   if(!walker.speed)return;
   if(insideSchool()){
     if(index!==teaching){index=teaching;display()}
@@ -1177,6 +1192,9 @@ addEventListener('keydown',e=>{
     if(!e.repeat)selectPace(Number(e.code.at(-1)));
     return;
   }
+  if(k==='p'&&guide&&inPerson()){
+    e.preventDefault();if(!e.repeat)guide.play();return;
+  }
   if(k==='g'&&inPerson()&&selectedMoment){
     if(!e.repeat)chooseMoment(selectedMoment,!secondShot);
     return;
@@ -1199,6 +1217,7 @@ addEventListener('keydown',e=>{
   }
   if(phone.matches&&k===' '&&e.target.closest('button'))return;
   if(k==='escape'&&locked()){document.exitPointerLock();return}
+  if(k==='escape'&&guide?.running){guide.pause();return}
   if(k==='escape'&&(inPerson()||changing==='real')){
     if(!$('directory').hidden)directory(false);
     $('times').hidden=true;
@@ -1386,7 +1405,7 @@ function savedPose(){
 }
 function enablePanorama(restore=false){
   if(look==='real')index=groundStop(index);
-  standAt=undefined;resetInput();engine='pano';flight=null;touring=playing=false;mode='pano';
+  endGuide();standAt=undefined;resetInput();engine='pano';flight=null;touring=playing=false;mode='pano';
   $('progress').hidden=true;pose=initial(index);
   const saved=restore&&savedPose();
   if(saved)Object.assign(pose,{yaw:saved.yaw,pitch:saved.pitch,fov:saved.fov});
@@ -1411,6 +1430,16 @@ async function enableWorld(restore=false){
       await world.select(look,progress);
       say('实景模型加载失败，已切换为简约模式');
     }
+    let itinerary,followWalk;
+    if(restore&&look==='real'&&args.get('start')==='gate'&&args.has('follow')){
+      try{
+        const mod=await import('./drawings/follow.js?v=47');
+        itinerary=await mod.readWalk(args);
+        followWalk=mod.followWalk;
+      }catch{
+        say('步行路线暂不可用，可以在南门自由行走',4200);
+      }
+    }
     setLook();
     engine='3d';touring=playing=false;flight=null;
     const saved=restore&&savedPose();
@@ -1425,6 +1454,11 @@ async function enableWorld(restore=false){
     const byFloor=restore&&realWorld()&&args.has('floor')&&
       wingStops[stages[index]]?.find(stop=>stop.floor===linkedLevel);
     if(saved)visit(index,saved);
+    else if(itinerary){
+      pose={...itinerary.start,y:eyeHeight};
+      guide=followWalk(itinerary,{body:walker,world,pose,draw,svg,reduced,close:endGuide});
+      $('hint').classList.add('fade');
+    }
     else if(entrance)visit(index,{...entrance.view,y:eyeHeight});
     else if(byFloor)visit(index,{...byFloor.view,y:eyeHeight});
     else if(restore&&linkedShot&&realWorld()&&!classroomLink&&stages[index]===linkedShot.place)visit(index,momentView(linkedShot));

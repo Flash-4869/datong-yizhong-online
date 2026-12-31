@@ -1,6 +1,6 @@
-import {southEntrance,campusWest} from './dining-entrances.js?v=46';
+import {southEntrance,campusWest} from './dining-entrances.js?v=47';
 import * as T from './three.js';
-import {shelter} from './landmarks.js?v=46';
+import {shelter} from './landmarks.js?v=47';
 import {avenueTrees,avenueLamps,binStops,benchStops} from './street-layout.js?v=30';
 import {roomKit,surface,randomStream} from './classroom-kit.js?v=42';
 import {fitSports} from './sports.js?v=42';

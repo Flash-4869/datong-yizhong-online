@@ -2,7 +2,7 @@ import {indoorSurface} from './indoor-surface.js?v=47';
 import {eastEntry} from './buildings/dining.js?v=46';
 import {link} from './buildings/library.js?v=47';
 import {buildDiningArea} from './dining-areas.js?v=47';
-import {diningAreas,inDiningStair} from './dining-plan.js?v=46';
+import {diningAreas,inDiningStair} from './dining-plan.js?v=47';
 import {interiorView,publicSight,approachDistance} from './interior-visibility.js?v=47';
 import {passages,passageAt} from './passage-plan.js?v=47';
 import {buildPassages} from './passage-interiors.js?v=47';
@@ -17,7 +17,7 @@ import {buildFoyer} from './entry-halls.js?v=47';
 // facade, with all dimensions relative to the top of the last tread.
 import * as T from './three.js';
 import {roomKit,surface} from './classroom-kit.js?v=42';
-import {sign} from './classroom-art.js?v=46';
+import {sign} from './classroom-art.js?v=47';
 import {library,canteen} from './commons-layout.js?v=47';
 import {buildLibrary} from './library.js?v=47';
 import {buildCanteen,buildUpperCanteen} from './dining-room.js?v=47';

@@ -1,6 +1,6 @@
 import {canteenEntrance,wings} from './rooms.js?v=47';
-import {shelter} from '../landmarks.js?v=46';
-import {diningShell,southFront,westGate} from '../dining-plan.js?v=46';
+import {shelter} from '../landmarks.js?v=47';
+import {diningShell,southFront,westGate} from '../dining-plan.js?v=47';
 import {ink,seq,paper} from './pen.js?v=45';
 
 function south(p){

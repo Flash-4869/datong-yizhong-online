@@ -102,6 +102,9 @@ function diningPath(d,v,level){
     if(v> -flight.south-.437&&v< -flight.south+.403&&d<22.31)return Math.abs(d-passage.d)<passage.w/2-.39;
     if(d<=22.31&&v<=-flight.south-.437&&v>=flight.south+.437)return frontRoom(d,v);
   }else{
+    // The short wall at the head of the stairs continues past the west
+    // doorway to the main aisle. Walk around its end to the east tables.
+    if(d<22.36&&Math.abs(v-flight.south)<.437)return false;
     if(v<flight.north-.003&&d<22.31)return v<=flight.north-.403&&upperRoom(d,v);
     if(d<22.31&&v<flight.north+.457)return false;
     if(v<flight.south+.437&&v>=flight.north-.003&&d<=flight.front-.135)return false;

@@ -1,7 +1,7 @@
 import {arena,galleryAisles,galleryRows,gallerySections,reception} from '../indoor-plan.js?v=47';
 import {arenaSlits} from '../window-bays.js?v=39';
 import {standBanks,standAisles,standRows,standSeats} from '../field-plan.js?v=47';
-import {tennisCourts} from '../landmarks.js?v=46';
+import {tennisCourts} from '../landmarks.js?v=47';
 import {wings,lobbies,passage,stadium} from './rooms.js?v=47';
 import {ink,seq} from './pen.js?v=45';
 

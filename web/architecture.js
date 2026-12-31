@@ -1,8 +1,9 @@
+import {axis,plazaDoors} from './classroom-layout.js?v=47';
 import {centre,angle as drumAngle,rotunda,ringPoint,outerRadius} from './buildings/library.js?v=47';
 // Fit details to the exported surfaces in world metres. These are interpretive
 // fittings, separate from the original mesh, the AO stream and the photo overlay.
 import * as T from './three.js';
-import {teachingBays} from './landmarks.js?v=46';
+import {teachingBays} from './landmarks.js?v=47';
 import {facadeBuilders} from './facades.js?v=47';
 import {precinctBuilders} from './precincts.js?v=47';
 
@@ -102,10 +103,13 @@ function teaching({box,tube,strip}){
       strip(x,15.696,z,1.26,.032,.14);
     }
   }
-  // The eastern pair is open. Its handles move with the two leaves.
-  for(let pair=-3;pair<3;pair++){
+  // The three open pairs already carry their handles on the swung
+  // leaves in school-halls.js. Only closed pairs need front-facing pulls.
+  for(let pair=-3;pair<=3;pair++){
+    const middle=axis+pair*1.486;
+    if(plazaDoors.some(x=>Math.abs(x-middle)<.001))continue;
     for(const s of [-1,1]){
-      const x=-13.15+pair*1.486+s*.105;
+      const x=middle+s*.105;
       tube(aluminium,.026,[x,5.58,58.015],[x,6.45,58.015]);
       for(const y of [5.66,6.37])tube(steel,.025,[x,y,57.862],[x,y,58.015]);
     }

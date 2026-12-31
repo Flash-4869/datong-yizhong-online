@@ -1,7 +1,7 @@
 // The visible floor is a building storey. The real walker uses level 2 as
 // the default ground plane in several single-storey scenes.
 import {roomVisits} from '../commons-layout.js?v=47';
-import {levels} from '../classroom-layout.js?v=46';
+import {levels} from '../classroom-layout.js?v=47';
 import {wingStops,floorLinks} from '../wing-plan.js?v=47';
 import {standAisles} from '../field-plan.js?v=47';
 

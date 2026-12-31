@@ -313,3 +313,38 @@ body:not(.first-person) #mini [data-via]{display:none}
   #dayGuide .day-foot:has(#dayOther:not([hidden])) #dayStatus{grid-column:1/-1}
   #dayOther{font-size:.854rem;padding-inline:7px}
 }
+
+/* Shown only for an opt-in walk from the atlas. */
+#walkingGuide{
+  position:absolute;left:50%;top:calc(var(--head) + 70px);transform:translateX(-50%);
+  display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100vw - 24px);
+  border-radius:15px;border:1px solid #ffffff40;background:#102a3cee;z-index:2;color:#fff;
+  padding:7px 9px;box-shadow:0 5px 18px #11263a21;pointer-events:auto;font-size:.84rem
+}
+#walkingGuide>div{min-width:0;line-height:1.43}
+#walkingGuide strong,#walkingGuide span{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#walkingGuide strong{font-size:.91rem;font-weight:600}
+#walkingGuide span{color:#cce3e1;font-size:.76rem;font-variant-numeric:tabular-nums}
+#walkingGuide>div:after{content:"";display:block;height:3px;margin-top:5px;border-radius:5px;background:linear-gradient(to right,#69e2c6 var(--walked),#ffffff30 var(--walked))}
+#walkingGuide button,#walkingGuide a{min-height:38px;white-space:nowrap;flex:none}
+#walkingGuide a{color:#ffdc91;text-decoration:none;display:inline-flex;align-items:center}
+#walkingGuide :is(button,a):hover{filter:brightness(1.16)}
+#walkingGuide .follow-play{background:#ffdc91;color:#142d3c;border-radius:10px;font-weight:650;gap:5px;padding:0 11px}
+#walkingGuide .follow-play svg{width:15px;height:15px}
+#walkingGuide .follow-end{min-width:32px}
+body:has(#walkingGuide) #hint{display:none}
+.mouse-look #walkingGuide{top:16px;pointer-events:none}
+.mouse-look #walkingGuide :is(button,a){display:none}
+@media (max-width:600px),(any-pointer:coarse) and (max-width:1000px) and (max-height:555px) and (orientation:landscape){
+  #walkingGuide{top:calc(var(--head) + 6px);gap:9px;font-size:.79rem;padding:6px 5px 6px 7px}
+  #walkingGuide strong{font-size:.84rem}
+  #walkingGuide span{font-size:.73rem}
+  #walkingGuide .follow-play{padding:0 8px;gap:3px}
+  #tourUI:has(#walkingGuide)~#toast{top:calc(var(--head) + 76px)}
+}
+@media (max-height:500px) and (orientation:landscape){
+  #walkingGuide{top:calc(var(--head) + 5px);gap:9px;padding-block:3px}
+  #walkingGuide span,#walkingGuide strong{display:inline-block;vertical-align:middle}
+  #walkingGuide strong{margin-right:7px}
+  #walkingGuide>div:after{margin-top:2px}
+}

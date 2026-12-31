@@ -1,3 +1,5 @@
+import {planOpenings,throughOpening} from '../model/plan-openings.mjs';
+import {walkingMap} from '../model/walk-map.mjs';
 import {rayIndex} from './support/rays.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -51,7 +53,7 @@ function flood({x,z},id){
   }
   return point=>visited.has(key(Math.round((point.x-x)*8),Math.round((point.z-z)*8)));
 }
-test('the seven interior guides, all 152 new seats and the existing 87 seats connect to their entrance',()=>{
+test('seven interior guides, 152 original extensions and 87 base seats connect to an entrance',()=>{
   const counts={boshi:30,corridor:12,hall:64,'dorm-south':0,'dorm-north':8,library:6,canteen:32};
   assert.deepEqual(Object.keys(roomVisits).sort(),Object.keys(counts).sort());
   assert.equal(extensionSeats.length,152);assert.equal(commonSeats.length,87);
@@ -217,6 +219,15 @@ test('the original GLB and new facade details do not seal doors, stairs or inter
   fitGrounds(scene);
   scene.updateMatrixWorld(true);
   hits=rayIndex(scene);
+  // Confirm the rendered approach to every plan opening as well as the
+  // logical collision map. Use the walking height on each side of a step.
+  const map=walkingMap();
+  for(const door of planOpenings())for(const offset of [-.235,0,.235]){
+    assert(throughOpening(map,door,offset,(a,b)=>{
+      const y=map.height(a.x,a.z,a.level),end=map.height(b.x,b.z,b.level??2);
+      for(const h of [.32,1.1,1.65,2.08])through(a,b,y+h,end+h);
+    }),door.no);
+  }
   for(const dy of [.31,1.65,2.22]){
     // Cast along the full-width passages, after adding all furnishings.
     for(const dx of [-1.97,0,1.97]){
@@ -251,7 +262,12 @@ test('the original GLB and new facade details do not seal doors, stairs or inter
     }
   }
   for(const z of mealDoors)through({x:-100,z:canteen.z+z},{x:-106,z:canteen.z+z},2.021);
-  for(const x of plazaDoors)through({x,z:62},{x,z:56.2},elevation(2)+1.65);
+  // The imported double doors once had a second set of pulls floating
+  // at the centre of the open passage, just below eye height.
+  for(const mid of plazaDoors)for(const dx of [-.29,-.105,0,.105,.29]){
+    const x=mid+dx;
+    for(const h of [.84,1.18,1.65,2.08])through({x,z:62},{x,z:56.2},elevation(2)+h);
+  }
   function transparent(x,y,z,dx,dz,limit){
     const ray=new T.Raycaster(new T.Vector3(x,y,z),new T.Vector3(dx,0,dz),0,limit);
     const surfaces=hits(ray);

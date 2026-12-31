@@ -1,7 +1,7 @@
 import {flight,starts,run} from './buildings/dining.js?v=46';
 import {glazedBay} from './window-bays.js?v=39';
 import {surface} from './classroom-kit.js?v=42';
-import {sign,tiles} from './classroom-art.js?v=46';
+import {sign,tiles} from './classroom-art.js?v=47';
 import {upperTables,mealRise} from './indoor-plan.js?v=47';
 import {half,steel,iron,ivory,pine,oak,railCeiling,picture,poster,wayThrough} from './room-craft.js?v=47';
 

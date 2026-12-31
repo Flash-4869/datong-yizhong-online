@@ -27,7 +27,7 @@ export function planOpenings(){
 // A clear centre point can still lead straight into a table or a wall.
 // Traverse a metre on both sides of the threshold and walk back on the
 // same line. Let the walker decide if the two sides belong to different decks.
-export function throughOpening(map,{axis,line,at,level},offset=0){
+export function throughOpening(map,{axis,line,at,level},offset=0,inspect){
   function point(d){
     return axis==='x'?{x:line+d,z:at+offset}:{x:at+offset,z:line+d};
   }
@@ -35,6 +35,7 @@ export function throughOpening(map,{axis,line,at,level},offset=0){
   for(const side of [-1,1]){
     const end=followSegment(map,centre,point(side));
     if(!end||!walkSegment(map,end,centre))return false;
+    inspect?.(centre,end);
   }
   return true;
 }

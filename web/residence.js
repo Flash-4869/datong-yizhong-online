@@ -1,5 +1,5 @@
 import {glazedBay} from './window-bays.js?v=39';
-import {sign,tiles,exercise} from './classroom-art.js?v=46';
+import {sign,tiles,exercise} from './classroom-art.js?v=47';
 import {southHome,studyDesks} from './indoor-plan.js?v=47';
 import {half,oak,walnut,steel,pine,ivory,iron,gold,wall,openFrame,railCeiling,
   seatChair,picture,poster,notebook} from './room-craft.js?v=47';

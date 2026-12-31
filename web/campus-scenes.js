@@ -1,7 +1,7 @@
 // Positions are measured from the same chairs, stairs, thresholds and sports
 // grounds as the first-person walker. No student is tied to a real person.
 import {routes} from './routes.js?v=11';
-import {currentRoom,inHall,desks,wings,elevation,seatedAt,furniture} from './classroom-layout.js?v=46';
+import {currentRoom,inHall,desks,wings,elevation,seatedAt,furniture} from './classroom-layout.js?v=47';
 import {library,canteen,commonSeats,lunchTables,benchX,benchZ,serviceWindows} from './commons-layout.js?v=47';
 
 const half=Math.PI/2;

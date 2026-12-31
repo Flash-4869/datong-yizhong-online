@@ -2,15 +2,15 @@ import {library as lib,libraryStair,centre,rotunda} from './buildings/library.js
 // Measurements are offsets from the four exported walls, in metres.
 // See docs/fieldwork.md for the photographs and the limits of each inference.
 import * as T from './three.js';
-import {diningShell as dining,southFront,westGate} from './dining-plan.js?v=46';
-import {diningFaces} from './dining-shell.js?v=46';
+import {diningShell as dining,southFront,westGate} from './dining-plan.js?v=47';
+import {diningFaces} from './dining-shell.js?v=47';
 import {stoneMaterial} from './stonework.js?v=37';
 import {avenue as street} from './avenue.js?v=37';
 import {avenueTrees,avenueLamps,streetObstacle} from './street-layout.js?v=30';
 import {insideLining} from './ground-linings.js?v=47';
 import {foyers} from './entry-layout.js?v=47';
 import {commonsHeight,commonsPath} from './commons-layout.js?v=47';
-import {separate} from './surfaces.js?v=46';
+import {separate} from './surfaces.js?v=47';
 import {standBanks,standAisles,standPath,standHeight,inStands} from './field-plan.js?v=47';
 
 const white=0xe0dfd6, zinc=0xbfc1ba, oxide=0x6a463b, ink=0x302e2c, iron=0x545454;
@@ -395,7 +395,8 @@ export function facadeObstacle(x,z){
   if(x< -104.97&&x> -119.5&&z>101.9&&z<140.5){
     const dz=Math.abs(z-lib.z);
     if(dz<5.79)return dz>libraryStair.half-.35||dz<libraryStair.divider+.268||x< -118.24;
-    if(x< -118.03&&z<120)return true;
+    // The folded return of the east pier meets the parapet here.
+    if(x< -118.03&&z<120||x< -117.145&&z>115.934&&z<120)return true;
     if((x< -114.78&&z>118.63&&z<126.74)||Math.hypot(x-centre.x,z-centre.z)<rotunda.r+.38)return true;
   }
   if(Math.abs(x+13.15)<7.64&&z> -58.6&&z< -45.94)return true;
@@ -409,6 +410,7 @@ export function facadeObstacle(x,z){
   }
   if(Math.abs(x-69.32)<.633&&Math.abs(Math.abs(z-51.65)-7.63)<.633)return true;
   if(x>71.94&&x<74.3&&Math.abs(z-51.65-11.76)<2.38)return true;
+  if(x>72.65&&x<73.4&&Math.abs(Math.abs(z-51.65)-5.12)<.608)return true;
   if(x<-99.65&&x>-104.4&&Math.abs(z-dining.z)<5.82){
     return x<-102.84||Math.abs(x+100.93)<.565&&Math.abs(Math.abs(z-dining.z)-4.21)<.565;
   }

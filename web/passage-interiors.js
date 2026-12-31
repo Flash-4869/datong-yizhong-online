@@ -1,5 +1,5 @@
 import {surface} from './classroom-kit.js?v=42';
-import {tiles,sign} from './classroom-art.js?v=46';
+import {tiles,sign} from './classroom-art.js?v=47';
 import {half,oak,walnut,gold,ivory,iron,steel,wayThrough,picture} from './room-craft.js?v=47';
 
 const palettes={

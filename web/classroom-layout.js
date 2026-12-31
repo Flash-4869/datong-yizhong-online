@@ -1,5 +1,5 @@
 import {room,deskGrid,landing,rise,axis,gallery} from './buildings/teaching.js?v=46';
-import {teachingBays} from './landmarks.js?v=46';
+import {teachingBays} from './landmarks.js?v=47';
 
 // Campus coordinates in metres. The plaza stair lands on the second floor.
 // XZ alone cannot identify a walkable point in a multi-storey building.
@@ -167,17 +167,17 @@ export function schoolPath(x,z,level=2){
     const end=x<axis?stairs[0]:stairs[2],u=(x-end.x)*Math.sign(end.x-axis);
     if(z<end.z||z>74.42||u>4.76)return false;
     if(u< -5.11&&(z<63.9||z>65.91))return false;
-    if(z<end.z+.25&&Math.abs(u)<2.5&&(Math.abs(u)>1.94||Math.abs(u)<.27))return false;
+    // The glazed return and the caps on the unused first/last flights
+    // extend into the lobby. Use the same lane widths on both sides.
+    if(z<end.z+.341&&!stairsOpen(end,x,end.z,level))return false;
     // The lower bench stops before the door at the end of each wing.
     if(u>4.21&&z>(level===1?69.45:66.8)&&z<72.45)return false;
     return true;
   }
   if(z<54.59)return false;
   if(z<=57.01){
-    if(z<55.23&&Math.abs(x-axis)<2.49){
-      const d=Math.abs(x-axis);
-      if(d>1.94||d<.27)return false;
-    }
+    if(z<stairs[1].z+.341&&Math.abs(x-axis)<2.49&&
+      !stairsOpen(stairs[1],x,stairs[1].z,level))return false;
     return true;
   }
   const u=Math.abs(x-axis);
@@ -186,12 +186,16 @@ export function schoolPath(x,z,level=2){
   if(front)return u<front.half-.44&&z<front.plane-.52;
   if(level!==2)return false;
   if(plazaSide(u,z)){
-    // The two lamppost bases at the foot of the steps remain solid.
-    return Math.hypot(u-13.15,z-78.8)>.64;
+    // Leave room for the concrete bowls as well as the lamp bases.
+    // At hip height the rim extends 0.77 m from the centre of each pot.
+    return Math.hypot(u-13.15,z-78.8)>.64&&Math.hypot(u-11.88,z-78.63)>1.1;
   }
   if(u>=10.39&&u<lower.edge&&z>=67.77&&z<=79.36)return false;
-  if(z<=58.25&&plazaDoors.some(door=>Math.abs(x-door)<.435))return true;
-  if(z<67.55)return z>58.21&&x> -20.02&&x< -6.3;
+  if(z<=58.794)return plazaDoors.some(door=>Math.abs(x-door)<.435);
+  // Brick piers project from the outer jambs. Beyond the piers the
+  // entrance landing widens again before the external stair.
+  if(z<64.245)return u<5.38;
+  if(z<67.55)return x> -20.02&&x< -6.3;
   if(x< -24.34||x> -1.95)return;
   if(z>79.36)return true;
   if(z<67.78)return x> -20.21&&x< -6.29&&

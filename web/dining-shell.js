@@ -1,7 +1,7 @@
 import {southEntry} from './buildings/dining.js?v=46';
 // Shared by the GLB clipping pass and the exterior grilles. The east
 // entrance, stair and existing serveries already have their own inner kit.
-import {diningShell,southFront,westGate} from './dining-plan.js?v=46';
+import {diningShell,southFront,westGate} from './dining-plan.js?v=47';
 
 const {x,z,w,d}=diningShell;
 export const diningFaces=[

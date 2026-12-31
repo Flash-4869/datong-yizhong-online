@@ -1,12 +1,12 @@
 import {library as lib,archive,link} from './buildings/library.js?v=47';
 import {bridgeDoors,portal} from './buildings/teaching.js?v=46';
-import {diningCuts} from './dining-shell.js?v=46';
+import {diningCuts} from './dining-shell.js?v=47';
 import {passageCuts} from './passage-plan.js?v=47';
 import {wingCuts} from './wing-plan.js?v=47';
 import {entryCuts} from './entry-layout.js?v=47';
 import {windowCuts} from './window-bays.js?v=39';
 import * as T from './three.js';
-import {wings,stairs,run,turn,halfWidth,axis,lower,soffit,hallWindows,elevation} from './classroom-layout.js?v=46';
+import {wings,stairs,run,turn,halfWidth,axis,lower,soffit,hallWindows,elevation} from './classroom-layout.js?v=47';
 
 // The GLB is batched by material. Clip the original triangles against each
 // opening after the AO bake. Keep the same holes for rendering, picking and

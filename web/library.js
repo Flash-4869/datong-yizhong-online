@@ -1,6 +1,6 @@
 import {glazedBay} from './window-bays.js?v=39';
 import {surface,randomStream} from './classroom-kit.js?v=42';
-import {exercise,textbooks,sign} from './classroom-art.js?v=46';
+import {exercise,textbooks,sign} from './classroom-art.js?v=47';
 import {readingTable,readingSeats,rotunda,stacks,chairOffset,windowStools,openToGallery,angle,archive,link as corridor} from './buildings/library.js?v=47';
 
 import {bookWingRoom} from './book-wing.js?v=47';

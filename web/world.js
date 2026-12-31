@@ -1,11 +1,11 @@
 import {terrain,walkingSurface} from './walking-surface.js?v=47';
-import {diningFloor} from './dining-plan.js?v=46';
+import {diningFloor} from './dining-plan.js?v=47';
 import {exposureMap} from './snow-cover.js?v=37';
-import {miniature} from './miniature.js?v=43';
-import {inShelter} from './landmarks.js?v=46';
-import {addFacilities,onCourt} from './facilities.js?v=46';
+import {miniature} from './miniature.js?v=47';
+import {inShelter} from './landmarks.js?v=47';
+import {addFacilities,onCourt} from './facilities.js?v=47';
 import {students} from './students.js?v=19';
-import {alignSurfaces} from './surfaces.js?v=46';
+import {alignSurfaces} from './surfaces.js?v=47';
 import {planting,removePlant} from './layout.js?v=11';
 import {addLandscape} from './landscape.js?v=11';
 import * as T from './three.js';
@@ -226,7 +226,7 @@ async function detailed(scene,data,software,lightweight,onProgress,renderer,eage
     software?null:texture('./sky.jpg'),readJSON('./maps.json'),
     surroundings(scene,[data[0].filter(p=>!clearApproach(p)).concat(extraPlants),data[1]],lightweight),
     loadFinishes(lightweight).catch(err=>{console.warn('Using base materials',err);return null}),
-    import('./gate.js?v=46').then(m=>m.loadEntrance(glb,texture))
+    import('./gate.js?v=47').then(m=>m.loadEntrance(glb,texture))
       .catch(err=>{console.warn('Using existing south gate',err);return null})
   ]);
   onProgress(85);
@@ -287,7 +287,7 @@ async function detailed(scene,data,software,lightweight,onProgress,renderer,eage
   school.stream=stream;
   const halos=(await import('./lamplight.js?v=26')).lamps(scene);
   const lights=addArchitecture(gltf.scene,!entrance,facadeMaterials);
-  const {fitGrounds}=await import('./grounds.js?v=46');
+  const {fitGrounds}=await import('./grounds.js?v=47');
   const grounds=fitGrounds(gltf.scene);
   const fittings=(await import('./patina.js?v=47')).fitWeather(gltf.scene,bake?.reflection,stream);
   if(entrance)gltf.scene.add(entrance.group);
@@ -432,7 +432,7 @@ export async function makeWorld(canvas,{eagerInteriors=false}={}){
     camera.fov=fov+(motion?.fov||0);camera.aspect=w/h;camera.near=Math.max(.16,Math.min(220,(y-34)*.42));camera.updateProjectionMatrix();
     const lean=motion?.lean||0;
     if(current.school?.focus(x,z,level))renderer.shadowMap.needsUpdate=true;
-    const floor=current.school?.floor(x,z,level)??current.floorHeight?.(x,z)??0;
+    const floor=ground(x,z,level);
     camera.position.set(x+lean*Math.cos(yaw),floor+y+(motion?.up||0),z+lean*Math.sin(yaw));
     camera.rotation.set(pitch,-yaw,motion?.roll||0,'YXZ');
     const time=reduced.matches?0:performance.now()/1000;
@@ -456,5 +456,6 @@ export async function makeWorld(canvas,{eagerInteriors=false}={}){
   }
   const walkable=(...point)=>current.surface.walkable(...point);
   const advance=(pose,x,z)=>current.surface.advance(pose,x,z);
-  return {draw,free:walkable,advance,setClimate,hit,project,select,animationDelay};
+  const ground=(x,z,level)=>current.school?.floor(x,z,level)??current.floorHeight?.(x,z)??0;
+  return {draw,free:walkable,advance,ground,setClimate,hit,project,select,animationDelay};
 }

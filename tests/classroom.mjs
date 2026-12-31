@@ -229,7 +229,10 @@ test('40 unique rooms and 1,440 distinct seated views restore to an open aisle o
 test('walk around either flank to the same ground door, through the lobby and back out',()=>{
   for(const side of [-1,1]){
     const approach=axis+side*12.08;
-    const path=[[approach,79.81],[approach,70.41],[axis,70.41],[axis,56.18]];
+    // The outside bend around the planter is on the campus terrain
+    // (covered by routes.mjs). From here the hall owns the whole trip.
+    assert.equal(schoolPath(approach,78.63,2),false);
+    const path=[[approach,76.8],[approach,70.41],[axis,70.41],[axis,56.18]];
     assert.equal(walkLevel(2,...path),1);
     assert.equal(walkLevel(1,...path.toReversed()),2);
     assert.equal(schoolPath(axis+side*13.15,78.8,2),false);

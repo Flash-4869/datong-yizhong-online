@@ -6,8 +6,8 @@ import {wingAt,wingSeats} from './wing-plan.js?v=47';
 import {foyerAt,entryHeight,entryPath} from './entry-layout.js?v=47';
 import {arena,tierSeats,tierHeight,buildingAt,buildingPath,buildingFloor,bookWing,archivePath,
   extendSeating,specialViews} from './indoor-plan.js?v=47';
-import {canteen,lunchTables,benchX,benchZ,diningFloor,diningWalk,diningHeight,diningAreas} from './dining-plan.js?v=46';
-export {canteen,lunchTables,serviceWindows,benchX,benchZ,mealDoors} from './dining-plan.js?v=46';
+import {canteen,lunchTables,benchX,benchZ,diningFloor,diningWalk,diningHeight,diningAreas} from './dining-plan.js?v=47';
+export {canteen,lunchTables,serviceWindows,benchX,benchZ,mealDoors} from './dining-plan.js?v=47';
 
 export {library,rotunda,readingSeats,stacks,chairOffset,windowStools};
 export const commonSeats=[];

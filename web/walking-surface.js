@@ -1,9 +1,9 @@
 // The browser and the offline route checks share the complete movement
 // contract. Only the decoder for the 1600 x 1600 terrain mask differs.
-import {occupied,onCourt} from './facilities.js?v=46';
-import {inShelter} from './landmarks.js?v=46';
+import {occupied,onCourt} from './facilities.js?v=47';
+import {inShelter} from './landmarks.js?v=47';
 import {renewedGround} from './layout.js?v=11';
-import {diningFloor,westPass} from './dining-plan.js?v=46';
+import {diningFloor,westPass} from './dining-plan.js?v=47';
 import {standPath} from './field-plan.js?v=47';
 
 export function terrain(clearPixel){

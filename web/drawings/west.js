@@ -3,8 +3,8 @@ import {angle,centre,link,readingTable,eastDoors,archive,libraryStair} from '../
 import {library as lib,rotunda,windowStools,readingSeats,stacks,chairOffset} from '../commons-layout.js?v=47';
 import {southHome,northHome,studyDesks,bookRows,archiveTables} from '../indoor-plan.js?v=47';
 import {bookBays} from '../window-bays.js?v=39';
-import {diningAreas,canteen,diningShell,southFront,mealDoors,serviceWindows,flight,lineUp,starts,run,eastEntry,passage as southPass,tablesOn} from '../dining-plan.js?v=46';
-import {diningFaces} from '../dining-shell.js?v=46';
+import {diningAreas,canteen,diningShell,southFront,mealDoors,serviceWindows,flight,lineUp,starts,run,eastEntry,passage as southPass,tablesOn} from '../dining-plan.js?v=47';
+import {diningFaces} from '../dining-shell.js?v=47';
 import {passages} from '../passage-plan.js?v=47';
 import {paper,seq} from './pen.js?v=45';
 import {passage,wings,flight as drawFlight,lobbies,tableSet,canteenEntrance} from './rooms.js?v=47';

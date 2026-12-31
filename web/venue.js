@@ -1,6 +1,6 @@
 import {glazedBay,arenaSlits,slitRows} from './window-bays.js?v=39';
 import {surface} from './classroom-kit.js?v=42';
-import {sign,tiles} from './classroom-art.js?v=46';
+import {sign,tiles} from './classroom-art.js?v=47';
 import {gallerySections,galleryRows,galleryAisles,rowRise,reception} from './indoor-plan.js?v=47';
 import {half,oak,walnut,steel,pine,ivory,iron,gold,wall,railCeiling,picture,poster,
   notebook} from './room-craft.js?v=47';

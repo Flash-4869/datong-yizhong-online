@@ -8,6 +8,8 @@
 
 在「建筑图纸」点「查路」，再点绿色区域选终点。下拉框可看全程和途经楼层，点「定位」放大本段终点。用分享菜单复制路线。蓝线按虚拟模型水平网格估算，实际楼层结构和用途仍待核实。[查看步行检查方法](docs/buildings.md#检查步行路线)。
 
+[跟着路线从南门走到图书馆四层](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=gate&sheet=B104&follow=example)。在图纸选好终点后点「沿线走」，可以暂停，抵达后能返程。电脑按 P 控制演示，按住 Shift 加速。手机点加速按钮即可。自己走动或跳跃就能接手。开启减少动态效果时，点「出发」后开始行走。
+
 在校园菜单打开「建筑图纸」，点总图上的建筑或从目录选图。拖动平移，滚轮或双指缩放，点详图放大。左右方向键翻页，按 0 显示整张。右上角可切换图层、复制链接、下载单张 SVG 或打印全册 49 张。打印请用 A3 横向、原始大小，以图示比例尺校验。[图集依据与范围](PROJECT_CONTEXT.md#建筑平面图集)均以虚拟校园为准，未作现场测量。
 
 [校园一日 · 进入课堂](https://flash-4869.github.io/datong-yizhong-online/?mode=real&moment=lesson) · [图书馆圆厅](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=library&v=-2.735,-0.077,68,-121.162,1.65,126.465) · [食堂一层](https://flash-4869.github.io/datong-yizhong-online/?mode=real&start=canteen&v=-1.204,-0.114,68,-107.695,1.65,-15.577) · [实景细节前后对比](https://flash-4869.github.io/datong-yizhong-online/?updates=model&day=2026-12-26&view=detail-room) · [室内复原范围](docs/interior-evidence.md)

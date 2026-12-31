@@ -12,7 +12,9 @@ import {wingAreas,wingStops} from '../web/wing-plan.js';
 import {passages} from '../web/passage-plan.js';
 import {walkingStarts,foyers,lanes} from '../web/entry-layout.js';
 import {allSeats,commonSeatAt,roomVisits} from '../web/commons-layout.js';
-import {diningFloor,inDining,diningWalk} from '../web/dining-plan.js';
+import {campusPoint,buildings,buildingAt} from '../web/indoor-plan.js';
+import {archive,library} from '../web/buildings/library.js';
+import {canteen,diningAreas,diningFloor,inDining,diningWalk} from '../web/dining-plan.js';
 import {standAisles,standRows,standBanks,inStands} from '../web/field-plan.js';
 import {landmarks} from '../web/landmarks.js';
 
@@ -53,11 +55,20 @@ export function clearEdge(map,p,q,sloped){
   return true;
 }
 
-function connected(map){
+// Two passes give the Chebyshev distance to a blocked cell, capped at
+// six samples. Each storey has a non-walkable border.
+function clearance(flags){
+  const d=new Uint8Array(flags.length);
+  for(let i=0;i<d.length;i++)if(flags[i])
+    d[i]=1+Math.min(5,d[i-1],d[i-width-1],d[i-width],d[i-width+1]);
+  for(let i=d.length-1;i>=0;i--)if(d[i]>1)
+    d[i]=Math.min(d[i],1+Math.min(d[i+1],d[i+width-1],d[i+width],d[i+width+1]));
+  return d;
+}
+
+export function sampleSurface(map){
   const flags=new Uint8Array(plane*last);
   const height=new Float32Array(flags.length);
-  const parent=new Int32Array(flags.length);
-  let count=0,indoor=0;
   for(let level=1;level<=last;level++)for(const [a,b,c,d] of ranges(level)){
     const left=Math.max(0,Math.floor((a-x0)*metre)),right=Math.min(width-1,Math.ceil((b-x0)*metre));
     const bottom=Math.min(depth-1,Math.ceil((d-z0)*metre));
@@ -74,33 +85,63 @@ function connected(map){
         if(!inside&&level!==2)throw Error('Unowned upper surface '+JSON.stringify(position(i)));
         if(inside||inStands(x,z)||x< -93&&x> -159&&z> -44&&z<126)height[i]=map.height(x,z,level);
         flags[i]=inside?2:1;
-        if(inside)indoor++;
-        count++;
       }
     }
   }
+  return {flags,height,plane,width,depth,metre,last,x0,z0};
+}
+
+function connected(map,{flags,height}=sampleSurface(map)){
+  const parent=new Int32Array(flags.length);
+  let count=0,indoor=0;
+  for(const flag of flags){
+    if(flag)count++;
+    if(flag===2)indoor++;
+  }
   assert(flags[start],'South gate starting point blocked');
-  const queue=new Int32Array(count);
-  let length=1,reached=0;
-  queue[0]=start;parent[start]=start+1;
-  for(let k=0;k<length;k++){
-    const i=queue[k],p=position(i),level=p.level;
+  // A shortest path along a row of mask pixels can graze the exact
+  // boundary of a wall. A person braking before the next corner needs
+  // space on both sides. Prefer clearance, keep narrow aisles available
+  // and use the central gate before turning onto campus.
+  const margin=clearance(flags);
+  const cost=new Uint32Array(flags.length).fill(0xffffffff);
+  const risk=[0,40,16,7,3,1,0];
+  // Integer edge weights are below 128. Reuse distance buckets and leave
+  // obsolete candidates behind until their turn. A negative predecessor
+  // marks a settled node during the search.
+  const buckets=Array.from({length:128},()=>[]);
+  let length=0,reached=0,pending=1,rank=0;
+  cost[start]=0;parent[start]=start+1;
+  buckets[0].push(start);
+  while(pending){
+    while(!buckets[rank%128].length)rank++;
+    const i=buckets[rank%128].pop();
+    pending--;
+    if(parent[i]<0)continue;
+    const heading=i-parent[i]+1;
+    parent[i]*=-1;
+    length++;
+    const p=position(i),level=p.level;
     if(flags[i]===2)reached++;
-    // The grid includes a non-walkable border at x0 and z0. Use the
-    // movement engine to choose the landing before looking up its node.
     for(const step of neighbours){
       const flat=i+step;
-      if(parent[flat]&&flags[i]===1&&flags[flat]===1)continue;
+      if(parent[flat]<0&&flags[i]===1&&flags[flat]===1)continue;
       const q=position(flat);
       if(q.level!==level||Math.abs(q.x-p.x)>.126)continue;
       const to=map.school.nextLevel(p,q.x,q.z),next=flat+(to-level)*plane;
-      if(!flags[next]||parent[next]||Math.abs(height[next]-height[i])>.185)continue;
+      if(!flags[next]||parent[next]<0||Math.abs(height[next]-height[i])>.185)continue;
+      const approach=flags[i]===1&&p.z>136&&Math.abs(step)===1;
+      const candidate=rank+4+risk[margin[next]]+(heading===step?0:5)+(approach?22:0);
+      if(candidate>=cost[next])continue;
       q.level=to;
       if(map.school.nextLevel(q,p.x,p.z)!==level||!clearEdge(map,p,q,height[i]!==height[next]))continue;
       parent[next]=i+1;
-      queue[length++]=next;
+      cost[next]=candidate;
+      buckets[candidate%128].push(next);
+      pending++;
     }
   }
+  for(let i=0;i<parent.length;i++)if(parent[i])parent[i]*=-1;
   if(length!==count){
     const miss=[];
     for(let i=0;i<flags.length&&miss.length<6;i++)if(flags[i]&&!parent[i])miss.push(position(i));
@@ -126,23 +167,24 @@ function replayer(map,grid){
     return true;
   }
   function access(p){
-    if(!map.walkable(p.x,p.z,p.level))return false;
+    if(!map.walkable(p.x,p.z,p.level))return;
     const i=index(p.x,p.z,p.level);
     for(const step of [0,...neighbours,width+1,width-1,1-width,-1-width]){
-      if(parent[i+step]&&both(position(i+step),p)&&replay(i+step))return true;
+      if(parent[i+step]&&both(position(i+step),p)&&replay(i+step))return i+step;
     }
-    return false;
   }
   return {access,both,checked};
 }
 
 
-function checkTargets(map,grid){
+function checkTargets(map,grid,onTarget){
   const {access,both,checked}=replayer(map,grid);
   const problems=[],stats={};
   function test(key,label,point,valid=true){
     const {x,z}=point,level=point.level??diningFloor(x,z)??2;
-    if(!valid||!access({x,z,level}))problems.push({key,label,x,z,level,valid});
+    const sample=valid?access({x,z,level}):undefined;
+    if(sample===undefined)problems.push({key,label,x,z,level,valid});
+    else onTarget?.(sample,key,label);
     stats[key]=(stats[key]||0)+1;
   }
   for(const b of classrooms){
@@ -184,27 +226,49 @@ function checkTargets(map,grid){
     ports.add(id);
     test('portals',label,{x:axis==='x'?line:at,z:axis==='x'?at:line,level});
   }
-  for(const r of wingAreas){
-    for(const d of r.doors)opening(r.group.name+' / '+r.name,d);
-    // For each corner select the nearest genuinely free grid point, not
-    // the wall itself, the back of a wardrobe or an unbuilt landing.
-    if(r.flight)continue;
-    const {x0,x1,z0,z1,level}=r;
+  // The nearest free sample inside each part, excluding the wall itself,
+  // the back of a cabinet, or floor space that belongs to the next room.
+  function checkCorners(label,{x0,x1,z0,z1,level},inside){
     const corners=[[x0,z0],[x0,z1],[x1,z0],[x1,z1]].map(([x,z])=>({x,z,d:Infinity}));
     for(let u=Math.ceil(x0*metre);u<=x1*metre;u++)for(let v=Math.ceil(z0*metre);v<=z1*metre;v++){
       const x=u/metre,z=v/metre;
-      if(grid.flags[index(x,z,level)]!==2)continue;
+      if(grid.flags[index(x,z,level)]!==2||inside&&!inside(x,z))continue;
       for(const c of corners){
         const d=(x-c.x)**2+(z-c.z)**2;
         if(d<c.d){c.d=d;c.point={x,z,level}}
       }
     }
     for(const c of corners){
-      assert(c.point,r.group.name+' / '+r.name+' is empty');
-      test('corners',r.group.name+' / '+r.name,c.point);
+      assert(c.point,label+' is empty');
+      test('corners',label,c.point);
     }
   }
-  for(const p of passages)for(const d of p.doors)opening(p.name,d);
+  for(const r of wingAreas){
+    const label=r.group.name+' / '+r.name;
+    for(const d of r.doors)opening(label,d);
+    if(!r.flight)checkCorners(label,r);
+  }
+  for(const p of passages){
+    for(const d of p.doors)opening(p.name,d);
+    for(const cell of p.cells)if(!cell.flight)checkCorners(p.name,cell);
+  }
+  for(const b of classrooms)checkCorners(b.code,{
+    x0:b.left,x1:b.right,z0:room.front+b.dz,z1:room.back+b.dz,level:b.level
+  });
+  for(const {rect:[a,b,c,d],name,level} of diningAreas)checkCorners(name,{
+    x0:canteen.x-b,x1:canteen.x-a,z0:canteen.z+c,z1:canteen.z+d,level
+  });
+  checkCorners('library archive',{x0:library.x+archive.west,x1:library.x+archive.east,
+    z0:library.z+archive.north,z1:library.z+archive.south,level:2});
+  function localBounds(r,length,offset,level){
+    const a=campusPoint(r,0,offset-r.width/2),b=campusPoint(r,length,offset+r.width/2);
+    return {x0:Math.min(a.x,b.x),x1:Math.max(a.x,b.x),z0:Math.min(a.z,b.z),z1:Math.max(a.z,b.z),level};
+  }
+  for(const r of buildings)checkCorners(r.id,localBounds(r,r.length,0,2),(x,z)=>buildingAt(x,z)?.r===r);
+  for(const r of foyers){
+    const level=['corridor','library'].includes(r.zone)?1:2;
+    checkCorners(r.label,localBounds(r,r.depth,r.offset,level));
+  }
   for(const t of staircases){
     const {line,dir,center,width,foot,turn,length}=t;
     for(let n=t.level;n<=t.last;n++){
@@ -232,10 +296,10 @@ function checkTargets(map,grid){
   return {stats,edges:checked.size-1};
 }
 
-export function checkRoutes(map=walkingMap(),onGrid){
-  const grid=connected(map);
+export function checkRoutes(map=walkingMap(),onGrid,onTarget,samples){
+  const grid=connected(map,samples);
   if(onGrid)onGrid({...grid,width,depth,metre,plane,last,x0,z0,start});
-  const {stats,edges}=checkTargets(map,grid);
+  const {stats,edges}=checkTargets(map,grid,onTarget);
   const targets=Object.values(stats).reduce((a,b)=>a+b,0);
   return {indoor:grid.indoor,exteriorOnRoute:grid.outside,targets,edges,stats};
 }

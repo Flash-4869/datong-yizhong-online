@@ -1,4 +1,4 @@
-import {mealStarts,inGateApproach} from './dining-plan.js?v=46';
+import {mealStarts,inGateApproach} from './dining-plan.js?v=47';
 import {sideExits} from './buildings/infill.js?v=47';
 // Local metres, as in indoor-plan. d=0 is the door, +d points inwards.
 // The old shell fixes the thresholds. The rooms and circulation beyond

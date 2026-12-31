@@ -1,4 +1,4 @@
-import {southFront,westGate} from './dining-plan.js?v=46';
+import {southFront,westGate} from './dining-plan.js?v=47';
 import {axis,beds,paths,outline} from './layout.js?v=11';
 // 模型坐标以米为单位，东为 +x，南为 +z，y 是标签悬挂高度。w、d 对应东西宽度和南北进深。
 const plan=['高中部报到示意图','https://www.sohu.com/a/1048315728_121123766'];

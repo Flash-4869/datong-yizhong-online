@@ -3,10 +3,10 @@ import {glazedBay,lobbyCenter,towerOffset,towerSide} from './window-bays.js?v=39
 import * as T from './three.js';
 import {gallery as displayGallery} from './school-gallery.js?v=42';
 import {roomKit,surface,randomStream} from './classroom-kit.js?v=42';
-import {lowerEntry} from './lower-entry.js?v=46';
-import {tiles} from './classroom-art.js?v=46';
+import {lowerEntry} from './lower-entry.js?v=47';
+import {tiles} from './classroom-art.js?v=47';
 import {wings,levels,stairs,steps,run,turn,halfWidth,rise,elevation,axis,colors,
-  plazaDoors,classDoors,hallWindows} from './classroom-layout.js?v=46';
+  plazaDoors,classDoors,hallWindows} from './classroom-layout.js?v=47';
 
 const ivory=0xf1ede1,cream=0xede8db,base=0x514f48,steel=0x9aa6a7,walnut=0x73462d;
 const half=Math.PI/2;

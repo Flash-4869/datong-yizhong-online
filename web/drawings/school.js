@@ -1,7 +1,7 @@
 import {schoolBlocks,deckOf,staircases} from '../buildings/staircases.js?v=47';
 import {room,deskGrid,fanCentres,paneWidth,tallSash,gallery,gallerySides,portal} from '../buildings/teaching.js?v=46';
 import {axis,wings,stairs,steps,run,turn,halfWidth,classDoors,desks,furniture,lower,hallWindows,plazaDoors,baseBay}
-  from '../classroom-layout.js?v=46';
+  from '../classroom-layout.js?v=47';
 import {bridge,bridgeDoors,bridgeBenches,lectureRows,lecturePairs,studio,campusPoint} from '../indoor-plan.js?v=47';
 import {passages} from '../passage-plan.js?v=47';
 import {towerSide,towerOffset,lobbyCenter} from '../window-bays.js?v=39';

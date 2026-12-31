@@ -1,5 +1,6 @@
 import {planLevel} from './catalog.js?v=47';
-import {diningShell} from '../dining-plan.js?v=46';
+import {bridge,buildingAt} from '../indoor-plan.js?v=47';
+import {diningShell} from '../dining-plan.js?v=47';
 
 // Each non-empty row is run-length encoded. A sample stores only the step
 // back to the gate. Decode a row when a sheet or a path actually needs it.
@@ -53,13 +54,25 @@ export function routeSheet(grid,plate,bounds){
   const {index,point,value,indoor,metre}=grid;
   const {no}=plate,site=no==='G001',exterior=outside.has(no),deck=planLevel(plate);
   const [a,b,c,d]=bounds;
+  const left=Math.ceil(a*metre)/metre,right=Math.floor(c*metre)/metre;
+  const top=Math.ceil(b*metre)/metre,bottom=Math.floor(d*metre)/metre;
+  // The south end of the A501 sheet also covers the main stairwell on
+  // A102. Only the two portal lanes actually lead into the bridge.
+  const clipped=no==='A501';
+  const inBridge=(x,z)=>buildingAt(x,z,deck)?.r===bridge;
   function includes(i){
     const [x,z,l]=point(i);
     if(!site&&(l!==(no==='D102'&&yard(x,z)?1:deck)||x<a||x>c||z<b||z>d))return false;
+    if(clipped&&!inBridge(x,z))return false;
     return exterior?!!value(i):indoor(value(i));
   }
   function sample(x,z){
     if(x<a||x>c||z<b||z>d)return -1;
+    // At the very edge of a plan round to the closest *on-sheet*
+    // sample. Ordinary clicks on walls keep their own coordinates.
+    x=Math.min(right,Math.max(left,x));
+    z=Math.min(bottom,Math.max(top,z));
+    if(no==='D102'&&yard(x,z))z=Math.min(z,Math.floor((diningShell.z+diningShell.d/2)*metre)/metre);
     if(site){
       for(let l=1;l<=grid.last;l++){
         const i=index(x,z,l);
@@ -70,20 +83,35 @@ export function routeSheet(grid,plate,bounds){
     return includes(i)?i:-1;
   }
   // Examples are *only* hints. A click on a wall must never silently pick
-  // the opposite side. Always use the unmodified point for manual input.
+  // the opposite side. Only examples can search for a nearby free space.
+  // A bounding-box centre can land flush against a column. End a sample
+  // walk a few paces earlier if it would leave the camera facing a wall.
+  // Never adjust a visitor's selected position or a shared target.
+  function openView(i){
+    const path=grid.path(i),last=path.length-1;
+    for(let j=last;j>0&&j>=last-3*metre&&includes(path[j]);j--){
+      const goal=path[j],dir=goal-path[j-1];
+      if(Math.abs(dir)!==1&&Math.abs(dir)!==grid.width)continue;
+      let n=1;
+      while(n<=1.5*metre&&grid.value(goal+n*dir))n++;
+      if(n>1.5*metre)return goal;
+    }
+    return i;
+  }
   function example(){
     const [x,z]={
-      G001:[-138.95,109.75],A601:[6.48,60],B101:[-138.95,109.75],
-      B102:[-106.16,92.14],C101:[117.5,35],C201:[119,136],C302:[70.26,-70.6],
+      G001:[-138.95,109.75],A601:[9.375,62],B101:[-138.95,109.75],
+      B102:[-106.16,92.14],B103:[-122.125,109.875],B104:[-122.125,109.875],
+      C101:[117.5,35],C201:[119,136],C302:[70.26,-70.6],
       D101:[-34.87,140.07],D102:[-170,20.88],D201:[-13,-147.44]
     }[no]??[(a+c)/2,(b+d)/2];
     for(let n=0;n<Math.max(c-a,d-b)*metre;n++){
       for(let j=-n;j<=n;j++)for(const sign of [-1,1]){
         const u=sign*n/metre,v=j/metre;
         const i=sample(x+u,z+v);
-        if(i>=0)return i;
+        if(i>=0)return openView(i);
         const k=sample(x+v,z+u);
-        if(k>=0)return k;
+        if(k>=0)return openView(k);
       }
     }
     return -1;
@@ -104,6 +132,7 @@ export function routeSheet(grid,plate,bounds){
         const ground=no==='D102'?row(v+j):null;
         for(let k=0;k<w;k++){
           const code=(ground&&yard(x0+(u+k)/metre,z)?ground:line)[k+u];
+          if(clipped&&code&&!inBridge(x0+(u+k)/metre,z))continue;
           if(indoor(code))rgba[j*w+k]=0x929edb24;
           else if(code&&exterior&&!rgba[j*w+k])rgba[j*w+k]=0x79c6e886;
         }
